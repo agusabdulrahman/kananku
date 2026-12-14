@@ -1,0 +1,49 @@
+# AI assistant number: a SECOND WhatsApp (separate SIM) running WACrew on the VPS.
+# The boss's main number is never linked here, so if this number is ever banned,
+# only the assistant is lost. Plan: docs/ai-assistant-plan.md
+#
+#   cp .env.assistant.example .env.assistant   # fill PANEL_USER / PANEL_PASS / keys
+#   docker compose --env-file .env.assistant -f docker-compose.assistant.yml up -d
+#   ssh -L 3100:localhost:3100 <user>@<vps-ip>   # from your laptop, then open
+#   http://localhost:3100/config and scan the QR with the ASSISTANT phone
+#
+# --env-file is required: compose reads the ${...} values below from it.
+#
+# It can run next to docker-compose.yml (another account) on the same VPS: different
+# container, port and volume, so the two never share a session or data.
+services:
+  assistant:
+    image: ${ASSISTANT_IMAGE:-ghcr.io/sumioshi/wacrew:latest}
+    container_name: wacrew-assistant
+    restart: unless-stopped
+    env_file:
+      - path: .env.assistant
+        required: true
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      AUTH_DIR: /data/auth
+      DATA_DIR: /data/data
+      WAC_DATA_DIR: /data/data
+      GROUPS_CONFIG: /data/groups.config.json
+      WAC_GROUPS_CONFIG: /data/groups.config.json
+      WAC_CONTROL_PORT: "4310"
+      TRANSCRIBE_BACKEND: ${TRANSCRIBE_BACKEND:-openrouter}
+      # Voice notes in the groups are Indonesian (the default would be Portuguese).
+      WAC_WHISPER_LANG: ${WAC_WHISPER_LANG:-id}
+      PANEL_USER: ${PANEL_USER:?set PANEL_USER in .env.assistant}
+      PANEL_PASS: ${PANEL_PASS:?set PANEL_PASS in .env.assistant}
+    ports:
+      # Bound to localhost: put Caddy/Nginx with HTTPS (or Tailscale) in front.
+      - "127.0.0.1:${ASSISTANT_PORT:-3100}:3000"
+    volumes:
+      - assistant-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:3000/login"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+
+volumes:
+  assistant-data:

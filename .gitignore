@@ -6,6 +6,7 @@ dist/
 
 # Segredos / sessão do WhatsApp (NUNCA versionar)
 .env
+.env.assistant
 auth/
 
 # Conteúdo coletado dos grupos
