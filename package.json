@@ -32,7 +32,7 @@
   },
   "dependencies": {
     "@elevenlabs/elevenlabs-js": "^2.71.0",
-    "baileys": "^7.0.2",
+    "baileys": "^7.2.1",
     "link-preview-js": "^4.0.4",
     "pino": "^10.3.1",
     "qrcode-terminal": "^0.12.0",
