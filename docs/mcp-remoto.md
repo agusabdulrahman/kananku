@@ -1,44 +1,36 @@
-# MCP remoto (conector do claude.ai)
+# Remote MCP (claude.ai Connector)
 
-Com o painel no ar (Railway, VPS, Docker), o WACrew também atende como servidor MCP
-remoto em `https://<seu-painel>/mcp`. Serve para o conector personalizado do claude.ai
-(inclusive no app do celular) e para qualquer cliente MCP com OAuth.
+With the panel running (Railway, VPS, Docker), WACrew also acts as a remote MCP server at `https://<your-panel>/mcp`. It works for claude.ai's custom connector (including the mobile app) and for any MCP client with OAuth.
 
-## Conectar
+## Connect
 
-1. No claude.ai: Configurações → Conectores → **Adicionar conector personalizado**.
-2. Cole `https://<seu-painel>/mcp` (o endereço completo aparece em Configurações →
-   Apps de IA no painel, com botão de copiar).
-3. O claude.ai abre a tela de autorização do painel. Entre com o login do dono, escolha
-   **Só leitura** ou **Leitura e envio** e clique em Permitir.
+1. In claude.ai, go to **Settings → Connectors → Add custom connector**.
+2. Paste `https://<your-panel>/mcp` (the full address appears in **Settings → AI Apps** in the panel, with a copy button).
+3. claude.ai will open the panel's authorization screen. Log in with the owner's credentials, choose **Read-only** or **Read and send**, and click **Allow**.
 
-Cada painel é um WhatsApp: para conectar duas contas, adicione dois conectores.
+> **Note:** Each panel corresponds to one WhatsApp account. To connect two accounts, add two separate connectors.
 
-## Escopos
+## Scopes
 
-| Escopo | O que o app enxerga |
-|---|---|
-| Só leitura | listar e ler conversas, buscar, resumir, ver mídia, transcrever, estado da triagem, agenda (só ver) |
-| Leitura e envio | todas as tools do MCP, incluindo responder, reagir, editar, mudar modo e agenda |
+| Scope             | What the app can access                                                                                         |
+| :---------------- | :-------------------------------------------------------------------------------------------------------------- |
+| **Read-only**     | List and read conversations, search, summarize, view media, transcribe, triage status, and schedule (view only) |
+| **Read and send** | All MCP tools, including reply, react, edit, change mode, and schedule                                          |
 
-Envio pelo conector passa pelas mesmas travas do MCP local: revisão de texto, entrega com
-latência humana e o [anti-flood](anti-flood.md).
+Sending via the connector goes through the same safeguards as the local MCP: text review, delivery with human-like latency, and anti-flood protection.
 
-## Desconectar
+## Disconnect
 
-Configurações → Apps de IA → **Desconectar**. O acesso para na hora (o token e a
-renovação deixam de valer).
+Go to **Settings → AI Apps → Disconnect**. Access is revoked immediately (both the access token and refresh token are invalidated).
 
-## Como funciona
+## How It Works
 
-- O processo do MCP roda dentro do container em modo HTTP, só em `127.0.0.1`
-  (`scripts/mcp-http.sh`, porta `WAC_MCP_HTTP_PORT`, padrão 4320). `WAC_MCP_HTTP=0` desliga.
-- O painel expõe `/mcp`, valida o token e repassa a chamada com o escopo concedido.
-- OAuth 2.1 no próprio painel: descoberta em `/.well-known/oauth-protected-resource` e
-  `/.well-known/oauth-authorization-server`, registro dinâmico de cliente
-  (`/api/oauth/register`), autorização com PKCE (`/oauth/authorize`, só o dono) e
-  token com renovação (`/api/oauth/token`). Acesso dura 1 hora; renovação, 60 dias,
-  girando a cada uso.
-- O estado fica em `DATA_DIR/.oauth.json` (permissão 0600), só com hashes de código e token.
-- Atrás de proxy, a URL pública vem de `x-forwarded-host`/`x-forwarded-proto`. Para fixar,
-  defina `WAC_PUBLIC_URL`.
+- **Process & Port:** The MCP process runs inside the container in HTTP mode, listening only on `127.0.0.1` (`scripts/mcp-http.sh`, port `WAC_MCP_HTTP_PORT`, default `4320`). Setting `WAC_MCP_HTTP=0` disables it.
+- **Routing:** The panel exposes `/mcp`, validates the token, and forwards the call with the granted scope.
+- **OAuth 2.1:** Runs directly on the panel with the following endpoints and token lifespans:
+  - **Discovery:** `/.well-known/oauth-protected-resource` and `/.well-known/oauth-authorization-server`
+  - **Dynamic Client Registration:** `/api/oauth/register`
+  - **Authorization (PKCE, owner only):** `/oauth/authorize`
+  - **Token & Refresh:** `/api/oauth/token` (Access tokens last **1 hour**; refresh tokens last **60 days**, rotating on each use)
+- **Storage:** State is stored in `DATA_DIR/.oauth.json` (`0600` permissions), containing only code and token hashes.
+- **Proxy Configuration:** Behind a proxy, the public URL is inferred from `x-forwarded-host`/`x-forwarded-proto`. To hardcode it, set `WAC_PUBLIC_URL`.

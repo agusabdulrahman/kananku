@@ -9,12 +9,12 @@ O que o operador digita no próprio celular não passa pela API e nunca é bloqu
 
 ## Regras
 
-| Regra | Grupo | Conversa (DM) |
-|---|---|---|
-| Intervalo mínimo entre envios ao mesmo chat | 20 s | 5 s |
-| Envios por chat em 10 min | 4 | 8 |
-| Envios por chat em 1 hora | 12 | 30 |
-| Envios automáticos por hora, somando todos os chats | 40 | 40 |
+| Regra                                               | Grupo | Conversa (DM) |
+| --------------------------------------------------- | ----- | ------------- |
+| Intervalo mínimo entre envios ao mesmo chat         | 20 s  | 5 s           |
+| Envios por chat em 10 min                           | 4     | 8             |
+| Envios por chat em 1 hora                           | 12    | 30            |
+| Envios automáticos por hora, somando todos os chats | 40    | 40            |
 
 Só para envio automático em grupo:
 
@@ -97,6 +97,7 @@ comando de liberação disponível). Depois disso a automação volta a passar p
   `citacaoIdadeMax_min`, `citacaoDistanciaMax`, `proporcaoMax`, `proporcaoPiso`, `proporcaoMinPessoas`),
   `dm` (`intervaloMin_s`, `por10min`, `porHora`), `contaPorHora`,
   `painelMultiplicador`, `bloqueio` (`recusas`, `janela_min`, `expira_h`). Lido na partida do coletor.
+
 - `.anti-flood-estado.json`: envios recentes, recusas e bloqueios (o ritmo sobrevive
   a um restart).
 - `.anti-flood.jsonl`: uma linha por recusa (chat, regra, limite, trecho do texto),
