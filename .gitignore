@@ -45,3 +45,7 @@ __pycache__/
 docs/superpowers/
 
 .backup/
+
+
+# Data 
+/auth.bak-2026-12-14T14-41-07-683Z
