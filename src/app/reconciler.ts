@@ -6,10 +6,10 @@ import { fundirConversa } from '../storage/fundir-conversa.js';
 import { type Buraco, detectarBuraco, precisaAvatar, proximaExecucaoMs, type RegistroTail } from './reconciler-core.js';
 
 /**
- * Reconciliador: de tempos em tempos (intervalo configurável pelo painel),
- * confere nomes de grupo e buracos de histórico, e pede backfill ao celular
- * quando há âncora. Vive DENTRO do coletor — a sessão Baileys é uma só e não
- * pode ser compartilhada com outro processo.
+ * Reconciler: from time to time (interval configurable by the panel),
+ * checks group names and history gaps, and asks the phone for a backfill
+ * when there is an anchor. Lives INSIDE the collector — the Baileys session is single and cannot
+ * be shared with another process.
  */
 
 export interface ReconcilerDeps {
@@ -22,11 +22,11 @@ export interface ReconcilerDeps {
     ancora: { id: string; timestampMs: number; fromMe: boolean; sender: string },
   ): Promise<boolean>;
   watchedEntries(): Array<{ id: string; slug: string | undefined }>;
-  /** Telefone real de um user-part (LID→fone), pelo sidecar de contatos. */
+  /** Real phone of a user-part (LID→phone), from the contacts sidecar. */
   phoneOf(userPart: string): string | null;
-  /** URL da foto de perfil de um jid (null se não tem/erro). */
+  /** Profile photo URL of a jid (null if none/error). */
   avatarUrl(jid: string): Promise<string | null>;
-  /** Baixa e grava a foto de um contato no diretório do slug. */
+  /** Downloads and saves a contact's photo in the slug's directory. */
   saveAvatarDm(slug: string, url: string | null): Promise<boolean>;
 }
 
@@ -45,25 +45,25 @@ interface StatusFile {
   proximaExecucao: string | null;
   intervaloMin: number;
   resumo: ReconcilerResumo | null;
-  /** slug -> última âncora já pedida (não repete pedido pra mesma âncora). */
+  /** slug -> last anchor already requested (does not repeat the request for the same anchor). */
   ancorasTentadas: Record<string, string>;
 }
 
-/** Teto de pedidos de histórico por tick — cada pedido acorda o celular. */
+/** Cap of history requests per tick — each request wakes the phone. */
 const MAX_PEDIDOS_POR_TICK = 5;
 const DEFAULT_INTERVALO_MIN = 15;
-/** Quantos bytes do fim do jsonl bastam pra detecção (≈ dezenas de msgs). */
+/** How many bytes at the end of the jsonl suffice for detection (≈ dozens of msgs). */
 const TAIL_BYTES = 64 * 1024;
 /**
- * Teto de cada chamada externa do ciclo (WhatsApp ou download). Sem ele, uma
- * promessa que nunca resolve deixa `rodando` preso para sempre, e o ciclo para
- * de fundir DMs LID×telefone.
+ * Cap of each external call in the cycle (WhatsApp or download). Without it, a
+ * promise that never resolves leaves `rodando` stuck forever, and the cycle stops
+ * merging LID×phone DMs.
  */
 const TETO_CHAMADA_MS = 90_000;
-/** Ciclo que passou disso é dado como travado e não bloqueia o próximo. */
+/** A cycle that exceeds this is considered stuck and does not block the next one. */
 const CICLO_TRAVADO_MS = 15 * 60_000;
 
-/** Rejeita se `p` não resolver em `ms` — a promessa original segue solta. */
+/** Rejects if `p` does not resolve within `ms` — the original promise is left running. */
 export function comTeto<T>(p: Promise<T>, ms: number, rotulo: string): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const teto = new Promise<never>((_, rejeitar) => {
@@ -93,12 +93,12 @@ export class Reconciler {
       const raw = JSON.parse(await readFile(this.statusPath(), 'utf8')) as Partial<StatusFile>;
       if (raw.ancorasTentadas) this.ancorasTentadas = raw.ancorasTentadas;
     } catch {
-      // primeiro boot — sem estado anterior
+      // first boot — no previous state
     }
     await this.agendar();
   }
 
-  /** Intervalo vigente — relido a cada agendamento (painel edita sem restart). */
+  /** Current interval — re-read on every scheduling (panel edits without restart). */
   private async intervaloMin(): Promise<number> {
     try {
       const cfg = JSON.parse(await readFile(this.configPath(), 'utf8')) as {
@@ -106,7 +106,7 @@ export class Reconciler {
       };
       if (typeof cfg.intervaloMin === 'number' && cfg.intervaloMin > 0) return cfg.intervaloMin;
     } catch {
-      // sem config → default
+      // no config → default
     }
     return DEFAULT_INTERVALO_MIN;
   }
@@ -124,7 +124,7 @@ export class Reconciler {
     await this.persistStatus(null, proxima, intervalo);
   }
 
-  /** Executa um ciclo agora (auto ou manual) e reagenda o próximo. */
+  /** Runs a cycle now (auto or manual) and schedules the next one. */
   async tickNow(motivo: 'auto' | 'manual'): Promise<ReconcilerResumo> {
     if (this.rodando && Date.now() - this.rodandoDesde > CICLO_TRAVADO_MS) {
       logger.warn(
@@ -156,17 +156,17 @@ export class Reconciler {
       avataresAtualizados: 0,
     };
     try {
-      // 1) DMs duplicadas (LID×telefone) — fusão local, independe da conexão.
-      // Vem primeiro: não fica refém de chamada de rede dos passos seguintes.
+      // 1) Duplicate DMs (LID×phone) — local merge, independent of the connection.
+      // Comes first: it is not held hostage by the network calls of the following steps.
       await this.fundirDuplicatasDm(resumo);
 
       if (resumo.conectado) {
-        // 2) Nomes/renames — barato e idempotente (slug estável não fragmenta).
+        // 2) Names/renames — cheap and idempotent (a stable slug does not fragment).
         await comTeto(this.deps.refreshGroups(), TETO_CHAMADA_MS, 'refreshGroups').catch((err) =>
           logger.warn({ err }, 'Reconciliador: refreshGroups falhou.'),
         );
 
-        // 3) Buracos de histórico nos grupos monitorados.
+        // 3) History gaps in the monitored groups.
         for (const { id: jid, slug } of this.deps.watchedEntries()) {
           if (!slug) continue;
           resumo.chatsVerificados++;
@@ -181,7 +181,7 @@ export class Reconciler {
           if (resumo.pedidosBackfill >= MAX_PEDIDOS_POR_TICK) break;
         }
       }
-      // 4) Fotos de perfil de contatos ativos (grupos já têm fluxo próprio).
+      // 4) Profile photos of active contacts (groups already have their own flow).
       if (resumo.conectado) await this.atualizarAvataresDm(resumo);
       logger.info({ motivo, ...resumo }, '🔄 Reconciliador executado.');
     } finally {
@@ -197,7 +197,7 @@ export class Reconciler {
     buraco: Extract<Buraco, { tipo: 'com_ancora' }>,
     resumo: ReconcilerResumo,
   ): Promise<void> {
-    // Mesma âncora de antes = o celular não tinha mais nada; não insiste.
+    // Same anchor as before = the phone had nothing more; do not insist.
     if (this.ancorasTentadas[slug] === buraco.ancora.id) return;
     try {
       const ok = await comTeto(
@@ -216,9 +216,9 @@ export class Reconciler {
   }
 
   /**
-   * Funde diretórios `dm-<lid>` no `dm-<telefone>` quando o sidecar de
-   * contatos conhece o mapeamento (fonte confiável — nunca por nome). Pula
-   * diretórios com escrita recente (o coletor pode estar gravando neles).
+   * Merges `dm-<lid>` directories into `dm-<phone>` when the contacts
+   * sidecar knows the mapping (reliable source — never by name). Skips
+   * directories with a recent write (the collector may be writing to them).
    */
   private async fundirDuplicatasDm(resumo: ReconcilerResumo): Promise<void> {
     const TETO_POR_TICK = 3;
@@ -240,7 +240,7 @@ export class Reconciler {
         const s = await stat(join(this.deps.dataDir, dir, 'messages.jsonl'));
         if (Date.now() - s.mtimeMs < ESCRITA_RECENTE_MS) continue;
       } catch {
-        // sem jsonl — fusão vira mover simples, segue
+        // no jsonl — the merge becomes a simple move, carry on
       }
       const r = await fundirConversa(this.deps.dataDir, alvo, dir);
       if (r.ok) {
@@ -251,8 +251,8 @@ export class Reconciler {
   }
 
   /**
-   * Busca foto de perfil pros DMs ativos sem avatar (ou com avatar velho).
-   * Teto por tick + pausa entre chamadas — foto de perfil tem rate limit.
+   * Fetches the profile photo for active DMs without an avatar (or with an old avatar).
+   * Cap per tick + pause between calls — profile photos have a rate limit.
    */
   private async atualizarAvataresDm(resumo: ReconcilerResumo): Promise<void> {
     const TETO_POR_TICK = 8;
@@ -275,13 +275,13 @@ export class Reconciler {
       try {
         avatarMtime = (await stat(join(this.deps.dataDir, dir, 'avatar.jpg'))).mtimeMs;
       } catch {
-        // sem avatar ainda
+        // no avatar yet
       }
       if (!precisaAvatar(msgsMtime, avatarMtime, agora)) continue;
 
       const id = dir.slice(3);
       const fone = this.deps.phoneOf(id) ?? (/^\d{10,15}$/.test(id) ? id : null);
-      if (!fone) continue; // LID sem telefone conhecido — sem jid discável
+      if (!fone) continue; // LID without a known phone — no dialable jid
       try {
         const url = await comTeto(
           this.deps.avatarUrl(`${fone}@s.whatsapp.net`),
@@ -293,8 +293,8 @@ export class Reconciler {
           resumo.avataresAtualizados++;
           logger.info({ slug: dir }, '🖼️  Foto do contato atualizada.');
         } else if (avatarMtime === null) {
-          // Sem foto disponível (privacidade/sem foto): não insistir a cada tick.
-          // O mtime do jsonl segue guiando; o custo de re-tentar é 1 chamada — ok.
+          // No photo available (privacy/no photo): do not insist on every tick.
+          // The jsonl mtime keeps guiding; the cost of retrying is 1 call — fine.
         }
         await new Promise((r) => setTimeout(r, 400));
       } catch (err) {
@@ -303,7 +303,7 @@ export class Reconciler {
     }
   }
 
-  /** Últimos registros do messages.jsonl (só o rabo — leitura barata). */
+  /** Latest records of messages.jsonl (only the tail — cheap read). */
   private async lerTail(slug: string): Promise<RegistroTail[]> {
     const path = join(this.deps.dataDir, slug, 'messages.jsonl');
     let fh: Awaited<ReturnType<typeof open>> | null = null;
@@ -314,7 +314,7 @@ export class Reconciler {
       const buf = Buffer.alloc(size - inicio);
       await fh.read(buf, 0, buf.length, inicio);
       const linhas = buf.toString('utf8').split('\n');
-      // Primeira linha pode estar cortada pelo recorte — descarta se não parseia.
+      // The first line may be cut by the trim — discard it if it does not parse.
       const out: RegistroTail[] = [];
       for (const linha of linhas) {
         if (!linha.trim()) continue;
@@ -333,12 +333,12 @@ export class Reconciler {
             sender: r.sender ?? '',
           });
         } catch {
-          // linha cortada/corrompida — ignora
+          // cut/corrupted line — ignore
         }
       }
       return out;
     } catch {
-      return []; // diretório sem jsonl ainda
+      return []; // directory without a jsonl yet
     } finally {
       await fh?.close();
     }

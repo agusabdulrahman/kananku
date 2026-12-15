@@ -4,8 +4,8 @@ import { dirname, join } from 'node:path';
 import type { UpstreamCommit, UpstreamSnapshot } from './upstream-core.js';
 
 /**
- * Adaptador de rede do vigia de upstream: commits da master do Baileys (GitHub)
- * e dist-tag `latest` (npm). `fetch` é injetável pra testar sem rede.
+ * Network adapter of the upstream watcher: commits on Baileys' master (GitHub)
+ * and the `latest` dist-tag (npm). `fetch` is injectable to test without a network.
  */
 
 const GITHUB_COMMITS =
@@ -19,8 +19,8 @@ interface GithubCommit {
 }
 
 export interface UpstreamFetchOpts {
-  /** Token do GitHub (qualquer escopo serve pra repo público). Sem ele o limite
-   *  anônimo é por IP — na nuvem o IP é compartilhado e devolve 403 direto. */
+  /** GitHub token (any scope works for a public repo). Without it the anonymous limit
+   *  is per IP — in the cloud the IP is shared and returns 403 right away. */
   token?: string | null;
 }
 
@@ -28,7 +28,7 @@ export async function buscarUpstream(
   fetchFn: typeof globalThis.fetch = globalThis.fetch,
   opts: UpstreamFetchOpts = {},
 ): Promise<UpstreamSnapshot> {
-  // GitHub é a fonte principal: sem ela não há o que comparar → erro sobe.
+  // GitHub is the main source: without it there is nothing to compare → the error propagates.
   const headers: Record<string, string> = {
     accept: 'application/vnd.github+json',
     'user-agent': UA,
@@ -47,7 +47,7 @@ export async function buscarUpstream(
     });
   }
 
-  // npm é complemento: falha vira "sem versão", não derruba a checagem.
+  // npm is a complement: a failure becomes "no version", it does not bring down the check.
   let versaoNpm: string | null = null;
   try {
     const npm = await fetchFn(NPM_DIST_TAGS, { headers: { 'user-agent': UA } });
@@ -63,9 +63,9 @@ export async function buscarUpstream(
 }
 
 /**
- * Versão do baileys que ESTE processo carrega (não a do package.json da raiz,
- * que é um range). Sobe a partir do entrypoint resolvido até achar o
- * package.json do pacote — o baileys não expõe o próprio package.json nos exports.
+ * Version of baileys that THIS process loads (not the root package.json's,
+ * which is a range). Climbs from the resolved entrypoint until it finds the
+ * package's package.json — baileys does not expose its own package.json in the exports.
  */
 export function versaoBaileysInstalada(): string {
   const req = createRequire(import.meta.url);

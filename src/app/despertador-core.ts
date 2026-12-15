@@ -1,18 +1,18 @@
 /**
- * Despertador do plantão na nuvem: decide quando disparar a tarefa agendada do
- * Claude que atende o WhatsApp, e o que dizer a ela.
+ * On-call waker in the cloud: decides when to fire Claude's scheduled task
+ * that handles WhatsApp, and what to tell it.
  *
- * Regras puras sobre um estado em memória; quem envia é o `despertador.ts`.
- * O aviso nunca leva o conteúdo das mensagens: texto de cliente dentro dele viraria
- * instrução para a sessão. Ela lê o conteúdo pelo conector, onde ele é dado.
+ * Pure rules over in-memory state; the sending is done by `despertador.ts`.
+ * The notice never carries the content of messages: client text inside it would become an
+ * instruction for the session. It reads the content through the connector, where it is data.
  */
 
 export interface ConfigDespertador {
-  /** Silêncio no chat antes de acordar (a rajada fecha). */
+  /** Silence in the chat before waking (the burst closes). */
   silencio_ms: number;
-  /** Intervalo mínimo entre dois despertares. */
+  /** Minimum interval between two wake-ups. */
   intervaloMin_ms: number;
-  /** Teto de despertares por hora (fica abaixo do limite da conta). */
+  /** Cap of wake-ups per hour (stays below the account's limit). */
   porHora: number;
 }
 
@@ -38,7 +38,7 @@ export interface EstadoDespertador {
 
 export const novoEstado = (): EstadoDespertador => ({ pendentes: new Map(), disparos: [] });
 
-/** Mensagem de cliente num chat com plantão: entra (ou soma) na fila daquele chat. */
+/** Client message in a chat on call: enters (or adds to) that chat's queue. */
 export function anotar(
   e: EstadoDespertador,
   m: { slug: string; nome: string; grupo: boolean; em: number },
@@ -60,7 +60,7 @@ export function anotar(
   }
 }
 
-/** O operador respondeu na mão: o chat é dele, ninguém acorda a thread por ele. */
+/** The operator replied by hand: the chat is theirs, nobody wakes the thread for it. */
 export function descartar(e: EstadoDespertador, slug: string): boolean {
   return e.pendentes.delete(slug);
 }
@@ -70,7 +70,7 @@ export type Passo =
   | { acao: 'esperar'; motivo: 'intervalo' | 'teto'; ate: number }
   | { acao: 'acordar'; chats: Pendente[] };
 
-/** Quais chats já fecharam a rajada e se dá para acordar agora. */
+/** Which chats have already closed the burst and whether it is possible to wake now. */
 export function decidir(cfg: ConfigDespertador, e: EstadoDespertador, agora: number): Passo {
   const prontos = [...e.pendentes.values()].filter((p) => agora - p.ultima >= cfg.silencio_ms);
   if (!prontos.length) return { acao: 'nada' };
@@ -86,18 +86,18 @@ export function decidir(cfg: ConfigDespertador, e: EstadoDespertador, agora: num
       ate: (naHora[naHora.length - cfg.porHora] ?? agora) + 3_600_000,
     };
   }
-  // Cópias: a fila continua recebendo mensagens enquanto o texto é enviado.
+  // Copies: the queue keeps receiving messages while the text is sent.
   return {
     acao: 'acordar',
     chats: prontos.map((p) => ({ ...p })).sort((a, b) => a.primeira - b.primeira),
   };
 }
 
-/** Depois de um despertar aceito: tira os chats da fila e conta o disparo. */
+/** After an accepted wake-up: removes the chats from the queue and counts the firing. */
 export function confirmar(e: EstadoDespertador, chats: Pendente[], agora: number): void {
   for (const c of chats) {
     const atual = e.pendentes.get(c.slug);
-    // Chegou mensagem depois do snapshot: fica para o próximo despertar.
+    // A message arrived after the snapshot: it stays for the next wake-up.
     if (atual && atual.ultima <= c.ultima) e.pendentes.delete(c.slug);
     else if (atual) {
       atual.mensagens -= c.mensagens;
@@ -114,7 +114,7 @@ const horaBrt = (ms: number) =>
     minute: '2-digit',
   });
 
-/** Texto que acorda a thread: só metadados, nada do que o cliente escreveu. */
+/** Text that wakes the thread: only metadata, nothing the client wrote. */
 export function textoDoDespertar(conta: string, chats: Pendente[]): string {
   const linhas = chats.map((c) => {
     const qtd = `${c.mensagens} mensage${c.mensagens === 1 ? 'm' : 'ns'}`;

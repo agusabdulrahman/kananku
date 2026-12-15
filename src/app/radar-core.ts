@@ -1,16 +1,16 @@
 /**
- * Núcleo puro do radar de sem-resposta: decide quem está aguardando e quando
- * vale mandar digest. Sem I/O e sem relógio próprio — o Radar (loop) injeta.
+ * Pure core of the no-reply radar: decides who is waiting and when
+ * a digest is worth sending. No I/O and no clock of its own — the Radar (loop) injects them.
  */
 
 export interface RadarConfig {
   ativo: boolean;
-  /** "YYYY-MM-DD" — chat cuja última atividade é ANTERIOR fica de fora (dormente). */
+  /** "YYYY-MM-DD" — a chat whose last activity is EARLIER is left out (dormant). */
   dataCorte: string | null;
   prazoMinimoMin: number;
   intervaloMin: number;
   digestCooldownMin: number;
-  /** Vigia de upstream do Baileys (commits na master + versão no npm) → self-chat. */
+  /** Baileys upstream watcher (commits on master + npm version) → self-chat. */
   upstreamAtivo: boolean;
   upstreamIntervaloH: number;
 }
@@ -42,7 +42,7 @@ export interface Pendencia {
 
 const H_MS = 60 * 60_000;
 
-/** Pendência = última mensagem é do CLIENTE, espera ≥ prazo, chat vivo e não silenciado. */
+/** Pending = last message is from the CLIENT, wait ≥ deadline, chat alive and not muted. */
 export function calcularPendencias(
   entradas: EntradaRadar[],
   agoraMs: number,
@@ -67,7 +67,7 @@ export function calcularPendencias(
   return out.sort((a, b) => b.horas - a.horas);
 }
 
-/** Identidade do CONJUNTO de pendências (a espera crescer não é novidade). */
+/** Identity of the SET of pending items (the wait growing is not news). */
 export function hashPendencias(pendencias: Pendencia[]): string {
   return pendencias
     .map((p) => p.slug)
@@ -75,7 +75,7 @@ export function hashPendencias(pendencias: Pendencia[]): string {
     .join('|');
 }
 
-/** Digest sai só quando o conjunto muda E o cooldown passou. Vazio nunca dispara. */
+/** Digest goes out only when the set changes AND the cooldown has passed. Empty never fires. */
 export function deveEnviarDigest(
   hashAtual: string,
   ultimoHash: string | null,
@@ -93,23 +93,23 @@ function rotuloEspera(horas: number): string {
   return horas < 24 ? `${horas}h` : `${Math.floor(horas / 24)}d`;
 }
 
-/** Nome legível = tem letra e não é o placeholder de captura ("desconhecido"). */
+/** Readable name = has a letter and is not the capture placeholder ("desconhecido"). */
 export function ehNomeLegivel(s: string | null | undefined): boolean {
   if (!s || !/\p{L}/u.test(s)) return false;
   return s.trim().toLowerCase() !== 'desconhecido';
 }
 
-/** Formata dígitos como telefone: BR (55…) vira +55 DD XXXXX-XXXX; resto, +digitos. */
+/** Formats digits as a phone: BR (55…) becomes +55 DD XXXXX-XXXX; the rest, +digits. */
 export function formatarFone(digits: string): string {
   const m = /^55(\d{2})(\d{4,5})(\d{4})$/.exec(digits);
   if (m) return `+55 ${m[1]} ${m[2]}-${m[3]}`;
   return `+${digits}`;
 }
 
-/** Teto de nomes no digest — o resto vira "… e mais N" (detalhe fica no painel). */
+/** Cap of names in the digest — the rest becomes "… e mais N" (detail stays in the panel). */
 const DIGEST_MAX_NOMES = 8;
 
-/** Digest com formatação do WhatsApp: título em *negrito*, um item por linha. */
+/** Digest with WhatsApp formatting: title in *bold*, one item per line. */
 export function formatarDigest(pendencias: Pendencia[]): string {
   const mostradas = pendencias.slice(0, DIGEST_MAX_NOMES);
   const resto = pendencias.length - mostradas.length;

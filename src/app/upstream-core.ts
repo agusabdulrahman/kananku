@@ -1,7 +1,7 @@
 /**
- * Núcleo puro do vigia de upstream do Baileys: dado o que o GitHub e o npm
- * devolveram e o que já foi avisado, decide o que é novidade e formata o aviso.
- * Sem I/O e sem relógio próprio — o Radar (loop) injeta.
+ * Pure core of the Baileys upstream watcher: given what GitHub and npm
+ * returned and what has already been notified, decides what is news and formats the notice.
+ * No I/O and no clock of its own — the Radar (loop) injects them.
  */
 
 export interface UpstreamCommit {
@@ -11,13 +11,13 @@ export interface UpstreamCommit {
   titulo: string;
 }
 
-/** O que a rede devolveu: commits do mais novo pro mais velho + dist-tag latest. */
+/** What the network returned: commits from newest to oldest + the latest dist-tag. */
 export interface UpstreamSnapshot {
   commits: UpstreamCommit[];
   versaoNpm: string | null;
 }
 
-/** O que já foi avisado (persistido no status do radar). */
+/** What has already been notified (persisted in the radar status). */
 export interface UpstreamEstado {
   ultimoSha: string | null;
   ultimaVersaoNpm: string | null;
@@ -29,10 +29,10 @@ export interface UpstreamNovidades {
 }
 
 /**
- * Commits novos = os que vêm ANTES do último sha visto na lista (mais novos).
- * Sem sha visto é a primeira execução: nada a avisar, só marcar de onde partir —
- * senão o primeiro aviso despejaria a janela inteira de histórico. Sha visto que
- * não está mais na janela conta tudo como novo (melhor avisar demais que perder).
+ * New commits = those that come BEFORE the last seen sha in the list (newest).
+ * With no seen sha it is the first run: nothing to notify, just mark where to start —
+ * otherwise the first notice would dump the whole history window. A seen sha that
+ * is no longer in the window counts everything as new (better to over-notify than to miss).
  */
 export function novidadesUpstream(
   snap: UpstreamSnapshot,
@@ -53,10 +53,10 @@ export function novidadesUpstream(
   return { commitsNovos, versaoNova };
 }
 
-/** Teto de commits listados no aviso — o resto vira "… e mais N". */
+/** Cap of commits listed in the notice — the rest becomes "… e mais N". */
 const MAX_COMMITS = 10;
 
-/** Aviso com formatação do WhatsApp; string vazia = nada a mandar. */
+/** Notice with WhatsApp formatting; an empty string = nothing to send. */
 export function formatarUpstream(n: UpstreamNovidades, versaoInstalada: string): string {
   if (n.commitsNovos.length === 0 && n.versaoNova === null) return '';
   const blocos: string[] = ['🔭 *Baileys upstream*'];
@@ -74,7 +74,7 @@ export function formatarUpstream(n: UpstreamNovidades, versaoInstalada: string):
   return blocos.join('\n\n');
 }
 
-/** Uma checagem por intervalo (horas); nunca verificou → verifica. */
+/** One check per interval (hours); never checked → check. */
 export function deveVerificarUpstream(
   verificadoEmMs: number | null,
   agoraMs: number,

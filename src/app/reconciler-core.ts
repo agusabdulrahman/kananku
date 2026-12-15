@@ -1,9 +1,9 @@
 /**
- * Núcleo puro do reconciliador: detecção de buraco de histórico e agendamento.
- * Sem I/O — o Reconciler (com socket/disco) consome estas funções.
+ * Pure core of the reconciler: history-gap detection and scheduling.
+ * No I/O — the Reconciler (with socket/disk) consumes these functions.
  */
 
-/** Recorte mínimo de um registro do messages.jsonl usado na detecção. */
+/** Minimal slice of a messages.jsonl record used in detection. */
 export interface RegistroTail {
   id: string;
   timestampMs: number;
@@ -15,26 +15,26 @@ export type Buraco =
   | { tipo: 'sem_ancora' }
   | { tipo: 'com_ancora'; ancora: RegistroTail };
 
-/** Diferenças menores que isto não são buraco (clock skew, entrega atrasada). */
+/** Differences smaller than this are not a gap (clock skew, delayed delivery). */
 const MARGEM_MS = 5 * 60_000;
-/** Salto entre mensagens consecutivas do rabo que caracteriza buraco no meio. */
+/** Jump between consecutive tail messages that characterizes a gap in the middle. */
 const SALTO_MS = 6 * 60 * 60_000;
 
 /**
- * Detecta buraco de histórico num chat a partir do rabo do jsonl e da última
- * atividade conhecida (`conversationTimestamp` do WhatsApp, em segundos).
+ * Detects a history gap in a chat from the jsonl tail and the last
+ * known activity (WhatsApp's `conversationTimestamp`, in seconds).
  *
- * - `com_ancora`: existe mensagem local DEPOIS do buraco → dá pra pedir
- *   histórico pra trás dela (fetchMessageHistory).
- * - `sem_ancora`: o buraco é no fim (o WhatsApp conhece atividade mais nova que
- *   tudo que temos) → só resolve quando chegar uma msg ao vivo pra ancorar.
+ * - `com_ancora`: there is a local message AFTER the gap → history can be requested
+ *   backwards from it (fetchMessageHistory).
+ * - `sem_ancora`: the gap is at the end (WhatsApp knows activity newer than
+ *   everything we have) → it only resolves when a live msg arrives to anchor it.
  */
 export function detectarBuraco(
   tail: RegistroTail[],
   lastActivityS: number | null,
   agoraMs: number,
 ): Buraco | null {
-  // 1) Salto no meio do rabo → âncora = primeira mensagem depois do salto.
+  // 1) Jump in the middle of the tail → anchor = first message after the jump.
   for (let i = tail.length - 1; i > 0; i--) {
     const antes = tail[i - 1];
     const depois = tail[i];
@@ -43,7 +43,7 @@ export function detectarBuraco(
     }
   }
 
-  // 2) Atividade conhecida mais nova que a última local → buraco no fim.
+  // 2) Known activity newer than the last local one → gap at the end.
   if (lastActivityS !== null) {
     const ultimaLocalMs = tail.at(-1)?.timestampMs ?? 0;
     if (lastActivityS * 1000 - ultimaLocalMs > MARGEM_MS) {
@@ -51,26 +51,26 @@ export function detectarBuraco(
     }
   }
 
-  void agoraMs; // reservado p/ heurísticas futuras (ex.: idade máxima do rabo)
+  void agoraMs; // reserved for future heuristics (e.g. maximum tail age)
   return null;
 }
 
-/** Próxima execução do loop: `intervaloMin` à frente, piso de 1 minuto. */
+/** Next run of the loop: `intervaloMin` ahead, floor of 1 minute. */
 export function proximaExecucaoMs(agoraMs: number, intervaloMin: number): number {
   const min = Math.max(1, intervaloMin);
   return agoraMs + min * 60_000;
 }
 
 const DIA_MS = 24 * 60 * 60_000;
-/** Só busca foto de contato pra chat com atividade recente. */
+/** Only fetches a contact photo for a chat with recent activity. */
 const AVATAR_ATIVIDADE_MAX_MS = 30 * DIA_MS;
-/** Foto buscada há menos que isto não é renovada. */
+/** A photo fetched less than this ago is not renewed. */
 const AVATAR_FRESCO_MS = 7 * DIA_MS;
 
 /**
- * Decide se vale buscar a foto de perfil de um contato: chat ativo (mensagem
- * nos últimos 30 dias) e avatar ausente ou com mais de 7 dias. Evita gastar
- * chamadas com histórico morto e re-buscar toda hora.
+ * Decides whether it is worth fetching a contact's profile photo: active chat (message
+ * in the last 30 days) and avatar missing or older than 7 days. Avoids spending
+ * calls on dead history and re-fetching all the time.
  */
 export function precisaAvatar(
   mtimeMsgsMs: number,

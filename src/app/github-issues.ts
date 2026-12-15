@@ -1,4 +1,4 @@
-/** Cliente mínimo da API REST do GitHub pras ações do Despacho sobre issues. */
+/** Minimal GitHub REST API client for Dispatch's actions on issues. */
 export interface GitHubIssues {
   adicionarLabel(repo: string, numero: number, label: string): Promise<void>;
   comentar(repo: string, numero: number, corpo: string): Promise<void>;

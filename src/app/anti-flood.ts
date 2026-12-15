@@ -20,7 +20,7 @@ export interface AntiFloodDeps {
   dataDir: string;
   selfJid(): string | null;
   sendText(jid: string, text: string): Promise<void>;
-  /** Nome legível do chat, para o aviso ao operador. */
+  /** Readable name of the chat, for the notice to the operator. */
   nomeDoChat?(jid: string): string | undefined;
 }
 
@@ -37,21 +37,21 @@ interface Estado {
 }
 
 const HORA = 60 * 60_000;
-/** O que guardamos de cada chat para as regras de conversa (citação, proporção). */
+/** What we keep for each chat for the conversation rules (quote, proportion). */
 const MEMORIA_CHAT_MS = 6 * HORA;
 const MEMORIA_CHAT_MAX = 600;
 
 const normalizar = (jid: string): string => jid.replace(/:\d+(?=@)/, '').toLowerCase();
 
 /**
- * Anti-flood do coletor: decide se cada envio pedido pela API de controle pode
- * sair, guarda o que saiu (o ritmo sobrevive a um restart) e bloqueia a
- * automação num chat que insiste depois de recusado, até o operador liberar.
+ * Collector anti-flood: decides whether each send requested through the control API may
+ * go out, stores what went out (the pacing survives a restart) and blocks
+ * automation in a chat that insists after being refused, until the operator releases it.
  *
- * Arquivos em DATA_DIR:
- * - `anti-flood.json` (opcional): override dos limites (ver CONFIG_PADRAO);
- * - `.anti-flood-estado.json`: envios recentes, recusas e bloqueios;
- * - `.anti-flood.jsonl`: registro de cada recusa, para auditoria.
+ * Files in DATA_DIR:
+ * - `anti-flood.json` (optional): override of the limits (see CONFIG_PADRAO);
+ * - `.anti-flood-estado.json`: recent sends, refusals and blocks;
+ * - `.anti-flood.jsonl`: record of each refusal, for audit.
  */
 export class AntiFlood {
   readonly cfg: ConfigAntiFlood;
@@ -78,7 +78,7 @@ export class AntiFlood {
     return join(this.deps.dataDir, '.anti-flood-estado.json');
   }
 
-  /** Alimenta a memória de conversa com cada mensagem do fluxo (recebida ou própria). */
+  /** Feeds the conversation memory with each message of the flow (received or own). */
   observar(msg: {
     id: string;
     groupJid: string;
@@ -102,9 +102,9 @@ export class AntiFlood {
   }
 
   /**
-   * Avalia um envio e registra recusas no log. Insistir em citar histórico
-   * confirmado pode bloquear o chat e dispara um aviso ao operador.
-   * `ignorarTicket`: ticket vivo que este envio vai substituir (não conta duas vezes).
+   * Evaluates a send and records refusals in the log. Insisting on quoting confirmed
+   * history can block the chat and triggers a notice to the operator.
+   * `ignorarTicket`: live ticket that this send will replace (does not count twice).
    */
   verificar(p: {
     jid: string;
@@ -180,7 +180,7 @@ export class AntiFlood {
     return decisao;
   }
 
-  /** Registra um envio que foi aceito (conta para o ritmo daqui em diante). */
+  /** Records a send that was accepted (counts toward the pacing from here on). */
   registrar(p: { jid: string; regime: Regime; citou: boolean; ticket?: string }): void {
     this.estado.envios.push({
       jid: normalizar(p.jid),
@@ -192,7 +192,7 @@ export class AntiFlood {
     this.gravar();
   }
 
-  /** Devolve a vaga de um envio que não chegou a sair nada (cancelado ou substituído). */
+  /** Returns the slot of a send where nothing actually went out (cancelled or replaced). */
   estornar(ticket: string): void {
     const antes = this.estado.envios.length;
     this.estado.envios = this.estado.envios.filter((e) => e.ticket !== ticket);
@@ -204,7 +204,7 @@ export class AntiFlood {
     return Object.entries(this.estado.bloqueios).map(([jid, b]) => ({ jid, ...b }));
   }
 
-  /** Libera um chat (por jid, slug ou número) ou "todos". Devolve os liberados. */
+  /** Releases a chat (by jid, slug or number) or "todos". Returns the ones released. */
   liberar(alvo: string): string[] {
     const a = alvo.trim().toLowerCase();
     const liberados: string[] = [];
@@ -226,7 +226,7 @@ export class AntiFlood {
     return liberados;
   }
 
-  /** Comando "libera <chat>" do operador no self-chat. Devolve a resposta enviada. */
+  /** Operator's "libera <chat>" command in the self-chat. Returns the reply sent. */
   async onMensagem(msg: {
     fromMe: boolean;
     isDirect: boolean;
@@ -291,7 +291,7 @@ export class AntiFlood {
       .catch((err) => logger.warn({ err }, 'anti-flood: falha ao gravar estado'));
   }
 
-  /** Espera a última gravação (testes e shutdown). */
+  /** Waits for the last write (tests and shutdown). */
   async flush(): Promise<void> {
     await this.gravando;
   }

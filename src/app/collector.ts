@@ -41,8 +41,8 @@ import { mediaFileName, slugForGroup } from '../storage/paths.js';
 import type { PresenceStore } from '../storage/presenceStore.js';
 
 /**
- * Orquestra o fluxo de uma mensagem: filtra grupos monitorados, baixa a mídia
- * (com dedup) e grava o registro. Depende só das portas — nunca do Baileys.
+ * Orchestrates the flow of a message: filters monitored groups, downloads the media
+ * (with dedup) and writes the record. Depends only on the ports — never on Baileys.
  */
 export class Collector {
   constructor(
@@ -52,7 +52,7 @@ export class Collector {
   ) {}
 
   async handle(msg: InboundMessage): Promise<void> {
-    // DMs são sempre coletados; grupos só quando marcados (opt-in).
+    // DMs are always collected; groups only when marked (opt-in).
     if (!msg.isDirect && !this.groups.isWatched(msg.groupJid)) return;
 
     const slug = msg.conversationSlug;
@@ -85,7 +85,7 @@ export class Collector {
     }
   }
 
-  /** Grava uma reação (emoji) de um grupo monitorado ou de um DM. */
+  /** Writes a reaction (emoji) from a monitored group or a DM. */
   async handleReaction(reaction: InboundReaction): Promise<void> {
     if (!reaction.isDirect && !this.groups.isWatched(reaction.groupJid)) return;
     const slug = reaction.conversationSlug;
@@ -104,7 +104,7 @@ export class Collector {
     }
   }
 
-  /** Persiste a definição de uma enquete (sem secret) p/ o painel apurar votos. */
+  /** Persists a poll's definition (without the secret) so the panel can tally votes. */
   async handlePoll(poll: InboundPoll): Promise<void> {
     if (!poll.isDirect && !this.groups.isWatched(poll.groupJid)) return;
     const record: PollRecord = {
@@ -121,7 +121,7 @@ export class Collector {
     }
   }
 
-  /** Persiste um voto de enquete (append-only; apuração idempotente no leitor). */
+  /** Persists a poll vote (append-only; idempotent tally in the reader). */
   async handlePollVote(vote: InboundPollVote): Promise<void> {
     if (!vote.isDirect && !this.groups.isWatched(vote.groupJid)) return;
     const record: PollVoteRecord = {
@@ -138,9 +138,9 @@ export class Collector {
     }
   }
 
-  /** Grava um receipt (entrega/leitura) de uma mensagem própria em grupo monitorado ou DM. */
+  /** Writes a receipt (delivery/read) of an own message in a monitored group or DM. */
   async handleReceipt(receipt: InboundReceipt): Promise<void> {
-    // DMs são sempre coletados; grupos só quando marcados (opt-in) — espelha handle().
+    // DMs are always collected; groups only when marked (opt-in) — mirrors handle().
     if (!receipt.isDirect && !this.groups.isWatched(receipt.groupJid)) return;
     const slug = receipt.conversationSlug;
     const record: ReceiptRecord = {
@@ -160,9 +160,9 @@ export class Collector {
   }
 
   /**
-   * Grava uma chamada (calls.jsonl, append-only). O status evolui (offer→...→
-   * accept/reject/timeout); cada transição é uma linha, e o leitor aplica
-   * "último vence" por callId. Mesmo opt-in (DM sempre; grupo só monitorado).
+   * Writes a call (calls.jsonl, append-only). The status evolves (offer→...→
+   * accept/reject/timeout); each transition is a line, and the reader applies
+   * "last wins" by callId. Same opt-in (DM always; group only if monitored).
    */
   async handleCall(call: InboundCall): Promise<void> {
     if (!call.isDirect && !this.groups.isWatched(call.chatJid)) return;
@@ -184,8 +184,8 @@ export class Collector {
   }
 
   /**
-   * Grava uma edição de mensagem recebida (edits.jsonl, append-only). O
-   * messages.jsonl é append-only — a edição vive aqui e é aplicada na leitura.
+   * Writes an edit of a received message (edits.jsonl, append-only). The
+   * messages.jsonl is append-only — the edit lives here and is applied at read time.
    */
   async handleEdit(edit: InboundEdit): Promise<void> {
     if (!edit.isDirect && !this.groups.isWatched(edit.chatJid)) return;
@@ -202,8 +202,8 @@ export class Collector {
   }
 
   /**
-   * Grava a revogação de uma mensagem ("apagada para todos") no deletes.jsonl
-   * (append-only). A leitura esconde o conteúdo original e marca "apagada".
+   * Writes the revocation of a message ("deleted for everyone") to deletes.jsonl
+   * (append-only). The read hides the original content and marks it "deleted".
    */
   async handleDelete(del: InboundDelete): Promise<void> {
     if (!del.isDirect && !this.groups.isWatched(del.chatJid)) return;
@@ -220,9 +220,9 @@ export class Collector {
   }
 
   /**
-   * Atualiza a presença ATUAL (digitando/online/visto por último) de uma conversa
-   * no sidecar volátil. Presença é efêmera: sobrescreve, não acumula histórico.
-   * Mesmo opt-in das outras leituras (DM sempre; grupo só quando monitorado).
+   * Updates the CURRENT presence (typing/online/last seen) of a conversation
+   * in the volatile sidecar. Presence is ephemeral: it overwrites, it does not accumulate history.
+   * Same opt-in as the other reads (DM always; group only when monitored).
    */
   handlePresence(presence: InboundPresence): void {
     if (!presence.isDirect && !this.groups.isWatched(presence.chatJid)) return;
@@ -237,8 +237,8 @@ export class Collector {
   }
 
   /**
-   * Baixa a foto de um grupo monitorado a partir da URL e salva como avatar.jpg
-   * (cache sobrescrito). `url` null/erro = grupo sem foto → não faz nada.
+   * Downloads a monitored group's photo from the URL and saves it as avatar.jpg
+   * (overwritten cache). `url` null/error = group without a photo → does nothing.
    */
   async saveAvatar(groupJid: string, groupName: string, url: string | null): Promise<void> {
     if (!url || !this.groups.isWatched(groupJid)) return;
@@ -255,13 +255,13 @@ export class Collector {
   }
 
   /**
-   * Foto de perfil de CONTATO (DM): salva direto pelo slug — DMs não passam
-   * pelo groups.config, então não há guard de watch aqui.
+   * CONTACT (DM) profile photo: saved directly by slug — DMs do not go
+   * through groups.config, so there is no watch guard here.
    */
   async saveAvatarDm(slug: string, url: string | null): Promise<boolean> {
     if (!url) return false;
     try {
-      // Teto de 30 s: download pendurado prendia o ciclo do reconciliador.
+      // 30 s cap: a hanging download held up the reconciler cycle.
       const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
       if (!res.ok || !res.body) return false;
       const stream = Readable.fromWeb(res.body as Parameters<typeof Readable.fromWeb>[0]);
@@ -273,7 +273,7 @@ export class Collector {
     }
   }
 
-  /** Baixa e salva a mídia. Erros são logados sem derrubar o processo. */
+  /** Downloads and saves the media. Errors are logged without bringing the process down. */
   private async persistMedia(msg: InboundMessage, slug: string): Promise<string | null> {
     const media = msg.media;
     if (!media) return null;

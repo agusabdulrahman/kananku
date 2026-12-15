@@ -1,7 +1,7 @@
 /**
- * Núcleo puro do Despacho: formata a fila de decisões pro WhatsApp e interpreta
- * os comandos do operador. Sem I/O — o loop (despacho.ts) injeta arquivos e relógio.
- * O contrato JSON é o mesmo que o painel grava em `data/despacho/`.
+ * Pure core of Dispatch: formats the decision queue for WhatsApp and interprets
+ * the operator's commands. No I/O — the loop (despacho.ts) injects files and clock.
+ * The JSON contract is the same one the panel writes to `data/despacho/`.
  */
 export type TipoItem = 'issue' | 'pergunta' | 'bug' | 'info';
 export type AcaoItem = 'nenhuma' | 'label' | 'enviar';
@@ -31,7 +31,7 @@ export interface ArquivoDespacho {
 
 export const DESPACHO_MAX_ITENS = 12;
 
-/** '2026-09-04T0610' → '04/09 06:10' (a passada já vem no fuso do operador). */
+/** '2026-09-04T0610' → '04/09 06:10' (the pass already comes in the operator's timezone). */
 export function rotuloPassada(passada: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2})(\d{2})$/.exec(passada);
   if (!m) return passada;
@@ -44,7 +44,7 @@ function linhaIssue(i: ItemDespacho): string {
   return `${i.n}. ${i.cliente} — ${i.titulo}${num}${bug}`;
 }
 
-/** Digest no formato do WhatsApp: título em negrito, seções por tipo, itens numerados. */
+/** Digest in WhatsApp format: bold title, sections by type, numbered items. */
 export function formatarDespacho(a: ArquivoDespacho, maxItens = DESPACHO_MAX_ITENS): string {
   const titulo = `📋 *despacho — ${rotuloPassada(a.passada)}*`;
   if (a.itens.length === 0) return `${titulo}\n\nnada novo pra decidir nesta passada.`;
@@ -75,7 +75,7 @@ export type Comando =
   | { tipo: 'ok' | 'nao'; alvo: number | 'todos' }
   | { tipo: 'edita'; n: number; texto: string };
 
-/** Só a mensagem inteira conta como comando; texto solto do operador é ignorado. */
+/** Only the whole message counts as a command; loose operator text is ignored. */
 export function parseComando(texto: string): Comando | null {
   const t = texto.trim();
   const simples = /^(ok|não|nao)\s+(\d+|todos)$/i.exec(t);
@@ -100,7 +100,7 @@ export function acharItem(
   return null;
 }
 
-/** Itens que ainda aceitam `ok`: têm ação e não foram executados. */
+/** Items that still accept `ok`: they have an action and were not executed. */
 export function pendentes(arquivo: ArquivoDespacho): ItemDespacho[] {
   return arquivo.itens.filter((i) => i.acao !== 'nenhuma' && !i.executadoEm);
 }

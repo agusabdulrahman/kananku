@@ -1,38 +1,38 @@
 /**
- * Anti-flood: regras puras que decidem se um envio pode sair.
+ * Anti-flood: pure rules that decide whether a send may go out.
  *
- * Vale para todo envio que passa pela API de controle (MCP, painel, scripts),
- * nunca para o que o operador digita no próprio celular. A recusa vem com o
- * motivo e com o que fazer no lugar, para quem chamou (pessoa ou agente)
- * corrigir o comportamento em vez de só esperar o tempo passar.
+ * Applies to every send that goes through the control API (MCP, panel, scripts),
+ * never to what the operator types on their own phone. The refusal comes with the
+ * reason and what to do instead, so that the caller (person or agent)
+ * fixes the behavior instead of just waiting for time to pass.
  */
 
 export type Regime = 'automacao' | 'painel';
 
 export interface LimitesChat {
-  /** Intervalo mínimo entre dois envios para o mesmo chat. */
+  /** Minimum interval between two sends to the same chat. */
   intervaloMin_s: number;
-  /** Envios por chat numa janela de 10 min. */
+  /** Sends per chat in a 10 min window. */
   por10min: number;
-  /** Envios por chat numa janela de 1 h. */
+  /** Sends per chat in a 1 h window. */
   porHora: number;
 }
 
 export interface LimitesGrupo extends LimitesChat {
-  /** Envios citando uma mensagem (reply) por grupo, por hora. */
+  /** Sends quoting a message (reply) per group, per hour. */
   citacoesPorHora: number;
-  /** Idade máxima da mensagem citada. */
+  /** Maximum age of the quoted message. */
   citacaoIdadeMax_min: number;
-  /** Quantas mensagens podem ter chegado depois da citada. */
+  /** How many messages may have arrived after the quoted one. */
   citacaoDistanciaMax: number;
-  /** Fração máxima das mensagens do grupo na última hora que podem ser da conta. */
+  /** Maximum fraction of the group's messages in the last hour that may be from the account. */
   proporcaoMax: number;
-  /** Piso da regra de proporção (grupo parado não trava a 1ª resposta). */
+  /** Floor of the proportion rule (an idle group does not block the 1st reply). */
   proporcaoPiso: number;
   /**
-   * Pessoas diferentes (fora a conta) que precisam ter falado na última hora para a
-   * regra de proporção valer. Grupo de atendimento com um ou dois clientes é conversa
-   * a dois: responder cada pergunta é o esperado, e o ritmo já segura o excesso.
+   * Distinct people (besides the account) who must have spoken in the last hour for the
+   * proportion rule to apply. A support group with one or two clients is a conversation
+   * between two: answering every question is expected, and the pacing already holds back the excess.
    */
   proporcaoMinPessoas: number;
 }
@@ -41,13 +41,13 @@ export interface ConfigAntiFlood {
   ativo: boolean;
   grupo: LimitesGrupo;
   dm: LimitesChat;
-  /** Envios automáticos por hora somando todos os chats da conta. */
+  /** Automatic sends per hour summed across all chats of the account. */
   contaPorHora: number;
-  /** Multiplicador dos limites de ritmo para envio de pessoa pelo painel. */
+  /** Multiplier of the pacing limits for a person's send through the panel. */
   painelMultiplicador: number;
   /**
-   * Recusas de citação antiga confirmada no mesmo chat podem bloquear a automação. O bloqueio cai
-   * sozinho depois de `expira_h` horas (0 = só o operador libera).
+   * Refusals of a confirmed old quote in the same chat can block automation. The block lifts
+   * by itself after `expira_h` hours (0 = only the operator releases it).
    */
   bloqueio: { recusas: number; janela_min: number; expira_h: number };
 }
@@ -71,7 +71,7 @@ export const CONFIG_PADRAO: ConfigAntiFlood = {
   bloqueio: { recusas: 3, janela_min: 60, expira_h: 12 },
 };
 
-/** Mescla um override parcial (arquivo de config) sobre o padrão, ignorando lixo. */
+/** Merges a partial override (config file) over the default, ignoring junk. */
 export function mesclarConfig(override: unknown): ConfigAntiFlood {
   const o = (override && typeof override === 'object' ? override : {}) as Record<string, unknown>;
   const num = (v: unknown, padrao: number) =>
@@ -93,7 +93,7 @@ export function mesclarConfig(override: unknown): ConfigAntiFlood {
   };
 }
 
-/** Um envio admitido (uma resposta, independente de quantos balões). */
+/** An admitted send (one reply, regardless of how many bubbles). */
 export interface EnvioRegistrado {
   jid: string;
   em: number;
@@ -102,21 +102,21 @@ export interface EnvioRegistrado {
   ticket?: string;
 }
 
-/** Mensagem vista no chat (recebida ou da própria conta), mais recente por último. */
+/** Message seen in the chat (received or from the account itself), most recent last. */
 export interface MensagemVista {
   id: string;
   em: number;
   fromMe: boolean;
-  /** Quem mandou (jid); junta balões seguidos da mesma pessoa numa fala. */
+  /** Who sent it (jid); joins consecutive bubbles from the same person into one utterance. */
   de?: string;
 }
 
-/** Balões seguidos da mesma pessoa, com menos que isto entre eles, são uma fala só. */
+/** Consecutive bubbles from the same person, with less than this between them, are a single utterance. */
 const JUNTA_FALA_MS = 2 * 60_000;
 
 /**
- * Agrupa mensagens em falas: quem escreve em vários balões seguidos fala uma vez.
- * Sem remetente conhecido, cada mensagem de terceiros conta sozinha.
+ * Groups messages into utterances: someone who writes in several consecutive bubbles speaks once.
+ * With no known sender, each message from third parties counts on its own.
  */
 export function falas(msgs: readonly MensagemVista[]): MensagemVista[] {
   const quem = (m: MensagemVista) => (m.fromMe ? 'eu' : (m.de ?? `?${m.id}`));
@@ -140,11 +140,11 @@ export interface Pedido {
 }
 
 export interface Contexto {
-  /** Envios admitidos recentes (todos os chats). */
+  /** Recently admitted sends (all chats). */
   envios: readonly EnvioRegistrado[];
-  /** Mensagens recentes deste chat, em ordem cronológica. */
+  /** Recent messages of this chat, in chronological order. */
   chat: readonly MensagemVista[];
-  /** Chat bloqueado para automação (desde quando). */
+  /** Chat blocked for automation (since when). */
   bloqueadoDesde?: number;
 }
 
@@ -161,11 +161,11 @@ export type Regra =
 export interface Recusa {
   ok: false;
   regra: Regra;
-  /** Frase completa para quem chamou: o que passou do limite e o que fazer. */
+  /** Full sentence for the caller: what went over the limit and what to do. */
   mensagem: string;
   limite: number;
   atual: number;
-  /** Quando a mesma tentativa passaria (só nas regras de ritmo). */
+  /** When the same attempt would pass (only in the pacing rules). */
   liberaEm?: number;
 }
 
@@ -189,7 +189,7 @@ export function recebidaRecente(
   );
 }
 
-/** "em 7 min", "em 40 s": relativo, para não depender de fuso. */
+/** "in 7 min", "in 40 s": relative, so as not to depend on timezone. */
 export function emQuanto(ms: number): string {
   const s = Math.max(1, Math.ceil(ms / 1000));
   if (s < 60) return `em ${s} s`;
@@ -207,7 +207,7 @@ function idade(ms: number): string {
   return m % 60 >= 30 ? `${h}h30` : `${h} h`;
 }
 
-/** Quando a janela libera uma vaga: a mais antiga dentro dela sai. */
+/** When the window frees a slot: the oldest inside it drops out. */
 function liberaJanela(datas: number[], janela: number, limite: number): number {
   const ordenadas = [...datas].sort((a, b) => a - b);
   const idx = ordenadas.length - limite;
@@ -215,8 +215,8 @@ function liberaJanela(datas: number[], janela: number, limite: number): number {
 }
 
 /**
- * Decide se o envio sai. Ordem: bloqueio, ritmo (chat e conta), e só para
- * automação em grupo as regras de conversa (citação, proporção).
+ * Decides whether the send goes out. Order: block, pacing (chat and account), and only for
+ * automation in a group the conversation rules (quote, proportion).
  */
 export function avaliar(cfg: ConfigAntiFlood, p: Pedido, ctx: Contexto): Decisao {
   if (!cfg.ativo) return { ok: true };
@@ -369,7 +369,7 @@ export function avaliar(cfg: ConfigAntiFlood, p: Pedido, ctx: Contexto): Decisao
   return { ok: true };
 }
 
-/** Quantas tentativas de citar histórico confirmado na janela bloqueiam o chat. */
+/** How many attempts to quote confirmed history within the window block the chat. */
 export function deveBloquear(
   cfg: ConfigAntiFlood,
   recusasDoChat: readonly number[],
@@ -379,7 +379,7 @@ export function deveBloquear(
   return recusasDoChat.filter((t) => agora - t < janela).length >= cfg.bloqueio.recusas;
 }
 
-/** Comando do operador no self-chat: "libera <chat>" ou "libera todos". */
+/** Operator command in the self-chat: "libera <chat>" or "libera todos". */
 export function parseLibera(texto: string): { alvo: string } | null {
   const m = /^\s*libera\s+(.+?)\s*$/i.exec(texto ?? '');
   return m?.[1] ? { alvo: m[1] } : null;

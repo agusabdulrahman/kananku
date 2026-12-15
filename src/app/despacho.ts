@@ -19,46 +19,46 @@ export interface DespachoDeps {
   connected(): boolean;
   selfJid(): string | null;
   sendText(jid: string, text: string): Promise<void>;
-  /** Envio humanizado pro chat do cliente (mesmo caminho do /send com humano). */
+  /** Humanized send to the client's chat (same path as /send with human). */
   sendHumano(jid: string, texto: string, slug: string): Promise<void>;
   jidDoSlug(slug: string): string | null;
   github: GitHubIssues | null;
   intervaloMs?: number;
 }
 
-/** Despachos dos últimos N dias aceitam comando; o resto é histórico. */
+/** Dispatches from the last N days accept commands; the rest is history. */
 const JANELA_COMANDOS_MS = 7 * 24 * 60 * 60_000;
 
 const normalizar = (jid: string): string => jid.replace(/:\d+(?=@)/, '').toLowerCase();
 
-/** Resultado de uma execução: `texto` é a linha pro operador, `ok` diz se foi
- * uma execução válida (sucesso ou descarte) — usado pra montar a contagem do
- * `ok todos`. Só falha real (❌) conta como não-ok. */
+/** Result of an execution: `texto` is the line for the operator, `ok` says whether it was
+ * a valid execution (success or discard) — used to build the count of
+ * `ok todos`. Only a real failure (❌) counts as not-ok. */
 interface ResultadoExecucao {
   texto: string;
   ok: boolean;
 }
 
 /**
- * Fila de decisões do operador: envia cada despacho novo pro self-chat e executa
- * os comandos que ele responde ali (`ok N`, `não N`, `edita N: texto`, `ok todos`).
- * Vive no coletor porque precisa da sessão pra enviar e do fluxo de mensagens
- * pra ouvir. Estado é o próprio arquivo em `data/despacho/`.
+ * Operator decision queue: sends each new dispatch to the self-chat and executes
+ * the commands the operator replies with there (`ok N`, `não N`, `edita N: texto`, `ok todos`).
+ * Lives in the collector because it needs the session to send and the message flow
+ * to listen. State is the file itself in `data/despacho/`.
  */
 export class Despacho {
   private timer: ReturnType<typeof setTimeout> | null = null;
 
   /**
-   * `tick()` e `onMensagem()` fazem leitura-modificação-escrita nos mesmos
-   * arquivos (o painel também escreve, mas isso é outro processo — aqui é
-   * dentro do MESMO Despacho). Sem serializar, os dois disputam a mesma
-   * escrita atômica (`writeJsonAtomicNode` usa um nome de tmp por
-   * pid+timestamp — duas escritas no mesmo milissegundo colidem) e, pior,
-   * cada um pode gravar por cima do outro com uma cópia em memória obsoleta
-   * (ex.: onMensagem() grava sua cópia sem o `enviadoEm` que um tick()
-   * concorrente acabou de escrever, apagando o envio). A fila encadeia toda
-   * chamada nesta promise: cada `tick()`/`onMensagem()` só roda depois que o
-   * anterior terminou (sucesso ou erro), nunca dois ao mesmo tempo.
+   * `tick()` and `onMensagem()` do read-modify-write on the same
+   * files (the panel also writes, but that is another process — here it is
+   * inside the SAME Despacho). Without serializing, the two compete for the same
+   * atomic write (`writeJsonAtomicNode` uses a tmp name per
+   * pid+timestamp — two writes in the same millisecond collide) and, worse,
+   * each can overwrite the other with a stale in-memory copy
+   * (e.g. onMensagem() writes its copy without the `enviadoEm` that a concurrent
+   * tick() just wrote, erasing the send). The queue chains every
+   * call on this promise: each `tick()`/`onMensagem()` only runs after the
+   * previous one finished (success or error), never two at the same time.
    */
   private fila: Promise<unknown> = Promise.resolve();
 
@@ -66,10 +66,10 @@ export class Despacho {
 
   private serializar<T>(fn: () => Promise<T>): Promise<T> {
     const resultado = this.fila.then(fn, fn);
-    // Encadeia o PRÓXIMO passo da fila nesta chamada, mas sem deixar uma
-    // rejeição travar as chamadas seguintes — o `.catch(() => {})` aqui é só
-    // pra fila continuar andando; o erro real ainda propaga em `resultado`,
-    // que é o que o chamador recebe e pode tratar/logar.
+    // Chains the NEXT step of the queue on this call, but without letting a
+    // rejection block the following calls — the `.catch(() => {})` here is only
+    // so the queue keeps moving; the real error still propagates in `resultado`,
+    // which is what the caller receives and can handle/log.
     this.fila = resultado.catch(() => {});
     return resultado;
   }
@@ -113,7 +113,7 @@ export class Despacho {
         if (typeof arquivo.passada === 'string' && Array.isArray(arquivo.itens))
           out.push({ nome, arquivo });
       } catch {
-        // arquivo em escrita ou corrompido: ignora nesta rodada
+        // file being written or corrupted: ignore this round
       }
     }
     return out;
@@ -123,7 +123,7 @@ export class Despacho {
     await writeJsonAtomicNode(join(this.dir(), nome), arquivo);
   }
 
-  /** Envia os despachos ainda não enviados pro self-chat do operador. */
+  /** Sends the dispatches not yet sent to the operator's self-chat. */
   async tick(): Promise<{ enviados: number }> {
     return this.serializar(() => this.tickImpl());
   }
@@ -143,7 +143,7 @@ export class Despacho {
     return { enviados };
   }
 
-  /** Trata uma mensagem do fluxo; só age em comando do operador no self-chat. */
+  /** Handles a message from the flow; only acts on an operator command in the self-chat. */
   async onMensagem(msg: {
     fromMe: boolean;
     isDirect: boolean;
@@ -164,12 +164,12 @@ export class Despacho {
       ({ arquivo }) => agora - Date.parse(arquivo.criadoEm) <= JANELA_COMANDOS_MS,
     );
     const arquivos = recentes.map((r) => r.arquivo);
-    // Só grava de volta o(s) arquivo(s) cujo item foi de fato tocado nesta
-    // chamada — nunca todo `recentes`. O mutex serializa tick()/onMensagem()
-    // ENTRE SI, mas o painel (outro processo) pode escrever num desses
-    // arquivos entre o `listar()` acima e a gravação abaixo; regravar um
-    // arquivo que não mudou nesta chamada arriscaria sobrescrever essa
-    // escrita externa com a cópia obsoleta que só lemos de passagem.
+    // Only writes back the file(s) whose item was actually touched in this
+    // call — never all of `recentes`. The mutex serializes tick()/onMensagem()
+    // AMONG THEMSELVES, but the panel (another process) may write to one of those
+    // files between the `listar()` above and the write below; rewriting a
+    // file that did not change in this call would risk overwriting that external
+    // write with the stale copy we only read in passing.
     const tocados = new Set<string>();
     const marcarTocado = (arquivoAlvo: ArquivoDespacho): void => {
       const achado = recentes.find((r) => r.arquivo === arquivoAlvo);
@@ -220,7 +220,7 @@ export class Despacho {
     return resposta;
   }
 
-  /** Executa um item e registra o resultado no próprio objeto (gravado pelo chamador). */
+  /** Executes an item and records the result on the object itself (written by the caller). */
   private async executar(
     item: ItemDespacho,
     decisao: 'ok' | 'nao',

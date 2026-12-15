@@ -13,7 +13,7 @@ import {
   textoDoDespertar,
 } from './despertador-core.js';
 
-/** Resultado de mandar o texto para a thread. */
+/** Result of sending the text to the thread. */
 export interface Envio {
   ok: boolean;
   erro?: string;
@@ -21,9 +21,9 @@ export interface Envio {
 
 export interface DespertadorDeps {
   dataDir: string;
-  /** Rótulo desta conta no texto (ex.: "business", "pessoal"). */
+  /** Label of this account in the text (e.g. "business", "pessoal"). */
   conta: string;
-  /** Entrega o aviso (padrão: disparo da tarefa agendada por API). */
+  /** Delivers the notice (default: firing of the scheduled task through the API). */
   enviar(texto: string): Promise<Envio>;
   selfJid(): string | null;
   sendText(jid: string, text: string): Promise<void>;
@@ -33,15 +33,15 @@ export interface DespertadorDeps {
 
 const PASSO_MS = 15_000;
 const CACHE_ALERTA_MS = 10_000;
-/** Falha seguida: espera antes de tentar de novo (o texto não foi entregue). */
+/** Consecutive failure: waits before trying again (the text was not delivered). */
 const ESPERA_FALHA_MS = 5 * 60_000;
 const AVISO_FALHA_MS = 60 * 60_000;
 
 /**
- * Plantão na nuvem: quando chega mensagem de cliente num chat com alerta ligado,
- * espera a rajada fechar e dispara a tarefa agendada do plantão com a lista de
- * chats. A sessão lê e responde pelo conector WACrew. Resposta do operador pelo celular
- * tira o chat da fila: a conversa é dele.
+ * On-call in the cloud: when a client message arrives in a chat with alerts on,
+ * waits for the burst to close and fires the on-call scheduled task with the list of
+ * chats. The session reads and replies through the WACrew connector. A reply from the operator by phone
+ * takes the chat off the queue: the conversation is theirs.
  */
 export class Despertador {
   private readonly e: EstadoDespertador = novoEstado();
@@ -83,13 +83,13 @@ export class Despertador {
           .map(([k]) => k),
       );
     } catch {
-      // sem triagem ainda: nenhum chat em plantão
+      // no triage yet: no chat on call
     }
     this.alertas = { lidoEm: this.agora(), chats };
     return chats;
   }
 
-  /** Cada mensagem do fluxo (recebida ou própria). */
+  /** Each message of the flow (received or own). */
   async onMensagem(msg: {
     conversationSlug: string;
     groupName: string;
@@ -101,7 +101,7 @@ export class Despertador {
   }): Promise<void> {
     const slug = msg.conversationSlug;
     if (msg.fromMe) {
-      // Operador respondeu (celular, WhatsApp Web ou painel): o chat é dele agora.
+      // Operator replied (phone, WhatsApp Web or panel): the chat is theirs now.
       const manual = msg.origem === 'celular' || msg.origem === 'web' || msg.ator === 'painel';
       if (manual && descartar(this.e, slug)) {
         logger.info({ slug }, '⏰ Plantão: operador respondeu, chat saiu da fila.');
@@ -117,7 +117,7 @@ export class Despertador {
     });
   }
 
-  /** Uma volta do relógio: acorda a thread se algum chat fechou a rajada. */
+  /** One turn of the clock: wakes the thread if any chat has closed the burst. */
   async passo(): Promise<void> {
     if (this.rodando) return;
     const agora = this.agora();
@@ -156,9 +156,9 @@ export class Despertador {
 }
 
 /**
- * Entrega pela API de tarefas agendadas do Claude Code: `POST /fire` com o token
- * da própria tarefa (gerado no claude.ai, vale só para ela). O texto chega na
- * sessão dentro do bloco `routine-fire-payload`, marcado como dado.
+ * Delivery through Claude Code's scheduled-tasks API: `POST /fire` with the task's own
+ * token (generated on claude.ai, valid only for it). The text reaches the
+ * session inside the `routine-fire-payload` block, marked as data.
  */
 export function enviarPelaTarefa(p: {
   tarefa: string;

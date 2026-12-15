@@ -23,9 +23,9 @@ import {
 } from './upstream-core.js';
 
 /**
- * Radar de sem-resposta: a cada tick varre os chats, calcula pendências
- * (regras no radar-core) e manda digest pro PRÓPRIO operador quando o
- * conjunto muda. Vive no coletor — precisa da sessão pra enviar.
+ * No-reply radar: on each tick it scans the chats, computes pending items
+ * (rules in radar-core) and sends a digest to the operator THEMSELVES when the
+ * set changes. Lives in the collector — it needs the session to send.
  */
 
 export interface RadarDeps {
@@ -33,11 +33,11 @@ export interface RadarDeps {
   connected(): boolean;
   selfJid(): string | null;
   sendText(jid: string, text: string): Promise<void>;
-  /** Última atividade conhecida do chat (unix SEGUNDOS, padrão do gateway). */
+  /** Last known activity of the chat (unix SECONDS, gateway standard). */
   lastActivityOf(slug: string): number | null;
-  /** Telefone real de um user-part (LID→fone) pelo sidecar de contatos. */
+  /** Real phone of a user-part (LID→phone) from the contacts sidecar. */
   phoneOf(userPart: string): string | null;
-  /** Vigia de upstream do Baileys; ausente = desligado. */
+  /** Baileys upstream watcher; absent = off. */
   upstream?: {
     versaoInstalada: string;
     buscar(): Promise<UpstreamSnapshot>;
@@ -69,7 +69,7 @@ const UPSTREAM_ZERO: UpstreamStatus = {
   verificadoEm: null,
 };
 
-/** Bytes do fim do jsonl que bastam pra achar a última mensagem real. */
+/** Bytes at the end of the jsonl that suffice to find the last real message. */
 const TAIL_BYTES = 16 * 1024;
 
 export class Radar {
@@ -103,12 +103,12 @@ export class Radar {
         };
       }
     } catch {
-      // primeiro boot — sem estado anterior
+      // first boot — no previous state
     }
     await this.agendar();
   }
 
-  /** Config vigente — relida a cada tick (painel edita sem restart). */
+  /** Current config — re-read on every tick (panel edits without restart). */
   private async config(): Promise<RadarConfig> {
     try {
       const raw = JSON.parse(await readFile(this.configPath(), 'utf8')) as Partial<RadarConfig>;
@@ -174,10 +174,10 @@ export class Radar {
   }
 
   /**
-   * Vigia de upstream: uma vez por `upstreamIntervaloH` busca a master do
-   * Baileys e o npm; novidade vira aviso no self-chat. Primeira checagem só
-   * marca o ponto de partida. Falha de rede não avança nada (tenta no próximo
-   * tick) e nunca derruba o tick das pendências.
+   * Upstream watcher: once per `upstreamIntervaloH` it fetches Baileys' master
+   * and npm; news becomes a notice in the self-chat. The first check only
+   * marks the starting point. A network failure advances nothing (tries on the next
+   * tick) and never brings down the pending-items tick.
    */
   private async vigiarUpstream(cfg: RadarConfig, agora: number): Promise<void> {
     const dep = this.deps.upstream;
@@ -219,7 +219,7 @@ export class Radar {
     );
   }
 
-  /** Varre os diretórios de chat (grupos e DMs) e monta as entradas do core. */
+  /** Scans the chat directories (groups and DMs) and builds the core's entries. */
   private async coletarEntradas(): Promise<EntradaRadar[]> {
     const muted = await this.lerMuted();
     const out: EntradaRadar[] = [];
@@ -247,8 +247,8 @@ export class Radar {
   }
 
   /**
-   * Nome de exibição da pendência: nome legível do rabo → senão, pro DM,
-   * traduz LID→fone pelo sidecar e formata como telefone → senão o slug.
+   * Display name of the pending item: readable name from the tail → otherwise, for a DM,
+   * translates LID→phone via the sidecar and formats it as a phone → otherwise the slug.
    */
   private resolverNome(slug: string, nomeDoRabo: string): string {
     if (ehNomeLegivel(nomeDoRabo)) return nomeDoRabo;
@@ -271,7 +271,7 @@ export class Radar {
     }
   }
 
-  /** Última mensagem real (ignora chamadas) do rabo do jsonl do chat. */
+  /** Last real message (ignores calls) from the tail of the chat's jsonl. */
   private async ultimaMensagem(
     slug: string,
   ): Promise<{ fromMe: boolean; timestampMs: number; nome: string } | null> {
@@ -290,8 +290,8 @@ export class Radar {
         await fh.close();
       }
       const linhas = texto.split('\n').filter(Boolean);
-      // Última mensagem real define fromMe/timestamp; o NOME vem do último
-      // senderName legível de mensagem RECEBIDA no rabo (número cru não serve).
+      // The last real message defines fromMe/timestamp; the NAME comes from the last
+      // readable senderName of a RECEIVED message in the tail (a raw number is no use).
       let ultima: { fromMe: boolean; timestampMs: number; grupo: string | null } | null = null;
       let nomeCliente: string | null = null;
       for (let i = linhas.length - 1; i >= 0; i--) {
@@ -316,7 +316,7 @@ export class Radar {
           }
           if (ultima && (nomeCliente || ultima.grupo)) break;
         } catch {
-          // linha cortada pelo recorte do tail — segue pra anterior
+          // line cut by the tail trim — move on to the previous one
         }
       }
       if (!ultima) return null;
