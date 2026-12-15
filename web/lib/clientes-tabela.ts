@@ -1,7 +1,7 @@
 /**
- * Contas da tabela de clientes: atividade por dia, rótulos de contrato e de data,
- * filtros, ordenação e totais. Puro e sem `node:*`: o servidor monta as linhas e o
- * navegador filtra e ordena com as mesmas funções. Datas sempre em Brasília.
+ * Client table accounts: per-day activity, contract and date labels, filters,
+ * sorting and totals. Pure, no `node:*`: the server builds the rows and the
+ * browser filters and sorts with the same functions. Dates always in Brasília.
  */
 import { hhmm, minutosBrt } from './agenda-semana';
 import type { Contrato, EstadoContrato } from './contratos';
@@ -40,14 +40,14 @@ function diaNum(ms: number): number {
   return Math.floor((ms - OFFSET_MS) / DIA_MS);
 }
 
-/** Mesma contagem para uma data pura `YYYY-MM-DD`. */
+/** Same count for a plain `YYYY-MM-DD` date. */
 function diaNumDaData(data: string): number {
   return Math.floor(Date.parse(`${data}T00:00:00Z`) / DIA_MS);
 }
 
 /**
- * Mensagens por dia de Brasília nos últimos `dias` dias, do mais antigo para hoje
- * (o último valor é hoje). Futuro e data inválida ficam de fora.
+ * Messages per Brasília day over the last `dias` days, oldest first
+ * (the last value is today). Future and invalid dates are dropped.
  */
 export function atividadeDiaria(
   mensagens: ReadonlyArray<{ timestamp: string }>,
@@ -66,8 +66,8 @@ export function atividadeDiaria(
 }
 
 /**
- * Quando foi a última mensagem, do jeito que se lê numa lista: a hora se foi hoje,
- * "ontem", o dia da semana até 6 dias, depois dia e mês (e o ano, se for outro).
+ * When the last message was, the way a list reads it: the time when it was today,
+ * "yesterday", the weekday up to 6 days, then day and month (and the year, if another).
  */
 export function rotuloUltimaMsg(iso: string | null, agoraMs: number): string {
   const ts = iso ? Date.parse(iso) : Number.NaN;
@@ -75,7 +75,7 @@ export function rotuloUltimaMsg(iso: string | null, agoraMs: number): string {
   const atras = diaNum(agoraMs) - diaNum(ts);
   if (atras <= 0) return hhmm(minutosBrt(ts));
   if (atras === 1) return 'ontem';
-  // Os campos UTC deste Date são a data de Brasília.
+  // The UTC fields of this Date are the Brasília date.
   const d = new Date(ts - OFFSET_MS);
   if (atras < 7) return SEMANA[d.getUTCDay()] ?? '—';
   const base = `${d.getUTCDate()} ${MESES[d.getUTCMonth()]}`;
@@ -83,7 +83,7 @@ export function rotuloUltimaMsg(iso: string | null, agoraMs: number): string {
   return d.getUTCFullYear() === anoAgora ? base : `${base} ${d.getUTCFullYear()}`;
 }
 
-/** Data pura `YYYY-MM-DD` curta: "30 out", com o ano só quando não é o atual. */
+/** Plain `YYYY-MM-DD` short date: "30 out", with the year only when it is not the current one. */
 export function diaEMes(data: string | null, agoraMs: number): string {
   if (!data || !/^\d{4}-\d{2}-\d{2}$/.test(data)) return '—';
   const base = `${Number(data.slice(8, 10))} ${MESES[Number(data.slice(5, 7)) - 1] ?? ''}`;
@@ -91,19 +91,19 @@ export function diaEMes(data: string | null, agoraMs: number): string {
   return Number(data.slice(0, 4)) === anoAgora ? base : `${base} ${data.slice(0, 4)}`;
 }
 
-/** Dias até o fim do contrato (0 = vence hoje, negativo = já venceu); sem fim → null. */
+/** Days until the contract end (0 = due today, negative = already past); no end → null. */
 export function diasAteFim(c: Contrato, agoraMs: number): number | null {
   return c.fim ? diaNumDaData(c.fim) - diaNum(agoraMs) : null;
 }
 
-/** Contrato ativo e dentro do prazo: é o que entra na soma mensal. */
+/** Active and in time: the one that goes into the monthly sum. */
 export function contratoValendo(c: Contrato, agoraMs: number): boolean {
   if (c.estado !== 'ativo') return false;
   const dias = diasAteFim(c, agoraMs);
   return dias === null || dias >= 0;
 }
 
-/** Ativo que vence nos próximos 30 dias (inclui hoje). */
+/** Active and ending within the next 30 days (today included). */
 export function renovaEmBreve(c: Contrato, agoraMs: number): boolean {
   const dias = diasAteFim(c, agoraMs);
   return c.estado === 'ativo' && dias !== null && dias >= 0 && dias <= DIAS_RENOVACAO;
@@ -111,40 +111,38 @@ export function renovaEmBreve(c: Contrato, agoraMs: number): boolean {
 
 export type TomContrato = 'ok' | 'warn' | 'danger' | 'neutro' | 'mudo';
 
-/** Estado do contrato numa linha: o tom do ponto e o texto ("Renova em 23 dias"). */
+/** Contract state on a row: the dot color and the text ("Renews in 23 days"). */
 export function rotuloDoContrato(c: Contrato, agoraMs: number): { tom: TomContrato; texto: string } {
   switch (c.estado) {
     case 'ativo': {
       const dias = diasAteFim(c, agoraMs);
-      if (dias !== null && dias < 0) return { tom: 'danger', texto: `Venceu em ${dataCurta(c.fim)}` };
+      if (dias !== null && dias < 0) return { tom: 'danger', texto: `Expired ${dataCurta(c.fim)}` };
       if (dias !== null && dias <= DIAS_RENOVACAO) {
-        const quando = dias === 0 ? 'hoje' : dias === 1 ? 'amanhã' : `em ${dias} dias`;
-        return { tom: 'warn', texto: `Renova ${quando}` };
+        const quando = dias === 0 ? 'today' : dias === 1 ? 'tomorrow' : `in ${dias} days`;
+        return { tom: 'warn', texto: `Renews ${quando}` };
       }
-      return { tom: 'ok', texto: 'Ativo' };
+      return { tom: 'ok', texto: 'Active' };
     }
     case 'pausado':
-      return { tom: 'neutro', texto: 'Pausado' };
+      return { tom: 'neutro', texto: 'Paused' };
     case 'encerrado':
-      return { tom: 'neutro', texto: 'Encerrado' };
+      return { tom: 'neutro', texto: 'Ended' };
     default:
-      return { tom: 'mudo', texto: 'Sem contrato' };
+      return { tom: 'mudo', texto: 'No contract' };
   }
 }
 
 const REAIS_INTEIROS = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 const REAIS_CENTAVOS = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-/** `1800` → `R$ 1.800`; centavos só quando há. Sem valor → null. */
+/** `1800` → `$1,800`; cents only when present. No value → null. */
 export function formatarReais(v: number | null): string | null {
   if (v === null || !Number.isFinite(v)) return null;
   return `R$ ${(Number.isInteger(v) ? REAIS_INTEIROS : REAIS_CENTAVOS).format(v)}`;
 }
 
-/**
- * Cliente de trabalho: tem contrato ou entrega registrada, ou é grupo, ou é conversa
- * direta com etiqueta de empresa. Marcado só como "Pessoal" fica de fora.
- */
+/** Work client: has a contract or a delivery, is a group, or is a direct
+ * conversation with an business tag. Only "Personal" is excluded. */
 export function ehTrabalho(l: Pick<LinhaCliente, 'tipo' | 'etiquetas' | 'contrato' | 'entregasTotal'>): boolean {
   if (l.contrato.estado !== 'sem' || l.entregasTotal > 0) return true;
   const empresas = l.etiquetas.filter((e) => e !== 'Pessoal');
@@ -156,14 +154,14 @@ export function acimaDoLimite(l: Pick<LinhaCliente, 'msgsCliente30d' | 'limite'>
   return l.limite !== null && l.limite > 0 && l.msgsCliente30d > l.limite;
 }
 
-/** "renova" é o ativo que vence em até 30 dias; o resto é o estado do contrato. */
+/** "renova" is the active contract ending within 30 days; the rest is the contract state. */
 export type FiltroContrato = EstadoContrato | 'renova';
 
-/** Recorte rápido da barra de filtros, um de cada vez, como no filtro de antes. */
+/** Quick bar filter, one at a time. */
 export type Segmento = 'todos' | 'esperando' | 'grupos' | 'dms';
 
 export interface FiltrosClientes {
-  /** "trabalho" esconde o pessoal e as conversas soltas. */
+  /** "work" hides personal chats and loose conversations. */
   contexto: 'trabalho' | 'tudo';
   busca: string;
   segmento: Segmento;
@@ -175,7 +173,7 @@ function semAcento(s: string): string {
   return s.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR').trim();
 }
 
-/** Esperando é quem aguarda resposta e não foi silenciado: a mesma conta do rodapé. */
+/** Waiting is who wants a reply and was not silenced: the same count as the footer. */
 function esperando(l: LinhaCliente): boolean {
   return l.aguardando && !l.silenciado;
 }
@@ -187,7 +185,7 @@ function noSegmento(l: LinhaCliente, s: Segmento): boolean {
   return true;
 }
 
-/** Tudo menos o segmento: a base das contagens do seletor. */
+/** Everything but the segment: the base for the selector counts. */
 function passaNoResto(l: LinhaCliente, f: FiltrosClientes, q: string, agoraMs: number): boolean {
   if (f.contexto === 'trabalho' && !ehTrabalho(l)) return false;
   if (f.etiqueta && !l.etiquetas.includes(f.etiqueta)) return false;
@@ -201,8 +199,7 @@ export function filtrarLinhas<T extends LinhaCliente>(linhas: T[], f: FiltrosCli
   const q = semAcento(f.busca);
   return linhas.filter((l) => noSegmento(l, f.segmento) && passaNoResto(l, f, q, agoraMs));
 }
-
-/** Quantos cairiam em cada segmento com o resto dos filtros como está. */
+/** How many fall in each segment with the rest of the filters as they are. */
 export function contagemDosSegmentos(linhas: LinhaCliente[], f: FiltrosClientes, agoraMs: number): Record<Segmento, number> {
   const q = semAcento(f.busca);
   const out: Record<Segmento, number> = { todos: 0, esperando: 0, grupos: 0, dms: 0 };
@@ -216,7 +213,8 @@ export function contagemDosSegmentos(linhas: LinhaCliente[], f: FiltrosClientes,
   return out;
 }
 
-/** "espera" é a ordem do servidor: quem espera há mais tempo primeiro, silenciados no fim. */
+
+/** "espera" is the server order: longest wait first, silenced last. */
 export type ChaveOrdem = 'espera' | 'uso' | 'atividade' | 'entregas' | 'ultima' | 'nome' | 'contrato';
 
 export interface Ordem {
@@ -259,12 +257,12 @@ export function ordenarLinhas<T extends LinhaCliente>(linhas: T[], o: Ordem): T[
 
 export interface TotaisTabela {
   clientes: number;
-  /** Soma do valor mensal dos contratos ativos e dentro do prazo. */
+  /** Sum of monthly value of active, in-time contracts. */
   somaMensal: number;
-  /** Quantos passaram do limite de mensagens do contrato. */
+  /** How many passed the contract message limit. */
   acima: number;
   entregas30d: number;
-  /** Esperando resposta, sem contar os silenciados. */
+  /** Waiting for a reply, excluding silenced. */
   esperando: number;
 }
 

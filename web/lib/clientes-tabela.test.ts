@@ -98,29 +98,29 @@ describe('rotuloUltimaMsg', () => {
 
 describe('rotuloDoContrato', () => {
   it('ativo sem fim próximo', () => {
-    expect(rotuloDoContrato(contrato({ estado: 'ativo' }), AGORA)).toEqual({ tom: 'ok', texto: 'Ativo' });
-    expect(rotuloDoContrato(contrato({ estado: 'ativo', fim: '2026-12-31' }), AGORA)).toEqual({ tom: 'ok', texto: 'Ativo' });
+    expect(rotuloDoContrato(contrato({ estado: 'ativo' }), AGORA)).toEqual({ tom: 'ok', texto: 'Active' });
+    expect(rotuloDoContrato(contrato({ estado: 'ativo', fim: '2026-12-31' }), AGORA)).toEqual({ tom: 'ok', texto: 'Active' });
   });
   it('ativo que vence em até 30 dias pede renovação', () => {
     expect(rotuloDoContrato(contrato({ estado: 'ativo', fim: '2026-11-04' }), AGORA)).toEqual({
       tom: 'warn',
-      texto: 'Renova em 23 dias',
+      texto: 'Renews in 23 days',
     });
-    expect(rotuloDoContrato(contrato({ estado: 'ativo', fim: '2026-10-13' }), AGORA).texto).toBe('Renova amanhã');
-    expect(rotuloDoContrato(contrato({ estado: 'ativo', fim: '2026-10-12' }), AGORA).texto).toBe('Renova hoje');
-    expect(rotuloDoContrato(contrato({ estado: 'ativo', fim: '2026-11-11' }), AGORA).texto).toBe('Renova em 30 dias');
-    expect(rotuloDoContrato(contrato({ estado: 'ativo', fim: '2026-11-12' }), AGORA).texto).toBe('Ativo');
+    expect(rotuloDoContrato(contrato({ estado: 'ativo', fim: '2026-10-13' }), AGORA).texto).toBe('Renews tomorrow');
+    expect(rotuloDoContrato(contrato({ estado: 'ativo', fim: '2026-10-12' }), AGORA).texto).toBe('Renews today');
+    expect(rotuloDoContrato(contrato({ estado: 'ativo', fim: '2026-11-11' }), AGORA).texto).toBe('Renews in 30 days');
+    expect(rotuloDoContrato(contrato({ estado: 'ativo', fim: '2026-11-12' }), AGORA).texto).toBe('Active');
   });
   it('ativo com fim que já passou está vencido', () => {
     expect(rotuloDoContrato(contrato({ estado: 'ativo', fim: '2026-09-30' }), AGORA)).toEqual({
       tom: 'danger',
-      texto: 'Venceu em 30/09',
+      texto: 'Expired 30/09',
     });
   });
   it('pausado, encerrado e sem contrato', () => {
-    expect(rotuloDoContrato(contrato({ estado: 'pausado' }), AGORA)).toEqual({ tom: 'neutro', texto: 'Pausado' });
-    expect(rotuloDoContrato(contrato({ estado: 'encerrado' }), AGORA)).toEqual({ tom: 'neutro', texto: 'Encerrado' });
-    expect(rotuloDoContrato(SEM, AGORA)).toEqual({ tom: 'mudo', texto: 'Sem contrato' });
+    expect(rotuloDoContrato(contrato({ estado: 'pausado' }), AGORA)).toEqual({ tom: 'neutro', texto: 'Paused' });
+    expect(rotuloDoContrato(contrato({ estado: 'encerrado' }), AGORA)).toEqual({ tom: 'neutro', texto: 'Ended' });
+    expect(rotuloDoContrato(SEM, AGORA)).toEqual({ tom: 'mudo', texto: 'No contract' });
   });
 });
 
