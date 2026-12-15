@@ -1,0 +1,40 @@
+# WACrew on Coolify (or any Docker host): builds from this repo's Dockerfile.
+#
+# In Coolify: New Resource -> Docker Compose -> pick this repo/branch -> compose file
+# `docker-compose.coolify.yml`. Under Domains set `https://your.domain:3000`
+# (3000 is the panel port; Coolify/Traefik handles HTTPS, so no `ports:` here).
+# Set PANEL_USER and PANEL_PASS in the Environment tab (required: the panel is public).
+#
+# Everything that matters (WhatsApp session, messages, media, config) lives in the
+# `wacrew-data` volume. Run exactly ONE replica: two collectors on one number kick
+# each other's session out.
+services:
+  wacrew:
+    build: .
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      AUTH_DIR: /data/auth
+      DATA_DIR: /data/data
+      WAC_DATA_DIR: /data/data
+      GROUPS_CONFIG: /data/groups.config.json
+      WAC_GROUPS_CONFIG: /data/groups.config.json
+      WAC_CONTROL_PORT: "4310"
+      WAC_MCP_REMOTE: "1"
+      TRANSCRIBE_BACKEND: ${TRANSCRIBE_BACKEND:-openrouter}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      WAC_NOME_OPERADOR: ${WAC_NOME_OPERADOR:-}
+      PANEL_USER: ${PANEL_USER:?set PANEL_USER in the Environment tab}
+      PANEL_PASS: ${PANEL_PASS:?set PANEL_PASS in the Environment tab}
+    volumes:
+      - wacrew-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:3000/login"]
+      interval: 30s
+      timeout: 5s
+      start_period: 90s
+      retries: 3
+
+volumes:
+  wacrew-data:
