@@ -9,7 +9,7 @@ dari bahasa Portugis ke bahasa Inggris. Urutannya dari yang **paling aman (inter
 | Area | Selesai | Total | Status |
 |---|---|---|---|
 | Komentar `src/` (file non-test) | 51 | 51 | selesai |
-| Komentar `src/` (file `*.test.ts`) | 0 | 45 | belum |
+| Judul tes + komentar `src/` (file `*.test.ts`) | 44 | 45 | selesai (1 file tanpa teks Portugis) |
 | Komentar `web/lib/` | 2 | ? | baru mulai (`sla.ts`, `clientes-tabela.ts`) |
 | Komentar `web/app/`, `scripts/`, docs | 0 | ? | belum |
 | Rename file/identifier (Fase 2 dst.) | 0 | - | belum |
@@ -18,7 +18,10 @@ Catatan: yang diterjemahkan sejauh ini hanya komentar. String runtime (pesan err
 seperti `Você`) sengaja dibiarkan karena test dan data bisa bergantung pada teksnya.
 Ukur sisa dengan: `grep -rlP "[àáâãçéêíóôõú]" src --include=*.ts` (jalankan dengan `LC_ALL=C.UTF-8`).
 
-Known issue (sudah ada sebelum refactor): 6 test di `src/app/despacho.test.ts` gagal
+Known issue (sudah ada sebelum refactor): `src/humano/fila.test.ts` flaky (fake timer + fs nyata),
+gagal acak di sebagian run, juga di kode asli.
+
+Known issue lain: 6 test di `src/app/despacho.test.ts` gagal
 (`ok N` tidak dieksekusi). Gagal juga di commit `0b162da`; belum diselidiki.
 
 ## Aturan main (berlaku di setiap fase)
@@ -56,7 +59,7 @@ Known issue (sudah ada sebelum refactor): 6 test di `src/app/despacho.test.ts` g
 
 Tidak mengubah perilaku sama sekali, cocok untuk pemanasan.
 
-- [ ] Terjemahkan komentar/JSDoc di `src/` (51 file non-test selesai, 45 file test belum):
+- [x] Terjemahkan komentar/JSDoc di `src/` (51 file non-test + 44 file test selesai):
   - [x] `src/core/` (`e8622ea`)
   - [x] `src/storage/` (`210ca97`)
   - [x] `src/humano/` (`c910be5`)
@@ -64,7 +67,7 @@ Tidak mengubah perilaku sama sekali, cocok untuk pemanasan.
   - [x] `src/whatsapp/` (`c12d6d6`)
   - [x] `src/control/` (`435aaaa`)
   - [x] `src/app/` (`8020d83`)
-  - [ ] Nama tes dan komentar di 45 file `src/**/*.test.ts`
+  - [x] Judul `describe`/`it` dan komentar di `src/**/*.test.ts` (`18a3d2e`). Data uji dan string yang di-assert sengaja tidak diubah.
 - [ ] Terjemahkan komentar/JSDoc di `web/lib/`.
 - [ ] Terjemahkan komentar di `web/app/` dan `web/app/components/`.
 - [ ] Terjemahkan komentar di `scripts/` (termasuk `.sh`).
