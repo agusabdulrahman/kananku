@@ -4,7 +4,7 @@ import { writeJsonAtomic } from '../json-store';
 import { DATA_DIR } from '../paths';
 import { LOGIN_RE } from './usuarios';
 
-/** Não lido do atendente: separado do lastSeen do dono (.triage.json). */
+/** Support agent unread: separate from the owner lastSeen (.triage.json). */
 function arquivo(login: string): string {
   if (!LOGIN_RE.test(login)) throw new Error('login inválido');
   return join(DATA_DIR, '.equipe', `visto-${login}.json`);
@@ -34,7 +34,7 @@ export function marcarVisto(login: string, slug: string, iso: string): Promise<v
   return passo;
 }
 
-/** Some com o não lido da conta (apagada): um login recriado começa do zero. */
+/** Removes the unread of the (deleted) account: a recreated login starts from zero. */
 export function apagarVisto(login: string): Promise<void> {
   const anterior = filas.get(login) ?? Promise.resolve();
   const passo = anterior.then(() => rm(arquivo(login), { force: true }));

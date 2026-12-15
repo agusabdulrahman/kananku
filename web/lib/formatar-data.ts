@@ -1,35 +1,35 @@
 /**
- * Formatação de data para a UI, com fuso fixo de Brasília.
+ * Date formatting for the UI, with a fixed Brasília timezone.
  *
- * Duas famílias, porque os dados têm dois formatos e uma regra diferente cada:
+ * Two families, because the data has two formats and a different rule for each:
  *
- * - DATA pura (`YYYY-MM-DD`, como `contrato.inicio`/`contrato.fim`): não tem hora
- *   nem fuso. Passar por `new Date()` a interpreta como meia-noite UTC e, num fuso
- *   negativo, a exibição volta um dia (`2026-12-31` viraria `30/12`). Por isso o
- *   corte é feito por fatia de string, sem `Date` no meio.
- * - INSTANTE (ISO completo, como `geradoEm`): aí sim é `Date` + `Intl` com
- *   `timeZone` fixo. O fuso fixo também é o que faz o HTML do servidor bater com o
- *   do navegador (mesmo padrão do `horaBRT` de `./context`).
+ * - Pure DATE (`YYYY-MM-DD`, like `contrato.inicio`/`contrato.fim`): it has no time
+ *   nor timezone. Passing it through `new Date()` interprets it as UTC midnight and, in a
+ *   negative timezone, the display goes back a day (`2026-12-31` would become `30/12`). That is why the
+ *   cut is done by string slice, with no `Date` in between.
+ * - INSTANT (full ISO, like `geradoEm`): there it is `Date` + `Intl` with a
+ *   fixed `timeZone`. The fixed timezone is also what makes the server HTML match the
+ *   browser one (same pattern as `horaBRT` in `./context`).
  *
- * Puro e sem `node:*` — o componente client importa direto.
+ * Pure and with no `node:*` — the client component imports it directly.
  */
 
 const FUSO = 'America/Sao_Paulo';
 const DATA_RE = /^\d{4}-\d{2}-\d{2}/;
 
-/** `2026-12-31` → `31/12`. Vazio/inválido → `—`. */
+/** `2026-12-31` → `31/12`. Empty/invalid → `—`. */
 export function dataCurta(data: string | null | undefined): string {
   if (!data || !DATA_RE.test(data)) return '—';
   return `${data.slice(8, 10)}/${data.slice(5, 7)}`;
 }
 
-/** `2026-12-31` → `31/12/2026`. Vazio/inválido → `—`. */
+/** `2026-12-31` → `31/12/2026`. Empty/invalid → `—`. */
 export function dataLonga(data: string | null | undefined): string {
   if (!data || !DATA_RE.test(data)) return '—';
   return `${data.slice(8, 10)}/${data.slice(5, 7)}/${data.slice(0, 4)}`;
 }
 
-/** Instante ISO → `31/12` em Brasília. Vazio/inválido → `—`. */
+/** ISO instant → `31/12` in Brasília. Empty/invalid → `—`. */
 export function instanteCurto(iso: string | null | undefined): string {
   if (!iso) return '—';
   const d = new Date(iso);
@@ -37,7 +37,7 @@ export function instanteCurto(iso: string | null | undefined): string {
   return new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, day: '2-digit', month: '2-digit' }).format(d);
 }
 
-/** Instante ISO → `31/12/2026 21:05` em Brasília. Inválido → o ISO cru. */
+/** ISO instant → `31/12/2026 21:05` in Brasília. Invalid → the raw ISO. */
 export function instanteLongo(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;

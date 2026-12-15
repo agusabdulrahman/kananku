@@ -1,20 +1,20 @@
 
 /**
- * Kanban do /clientes: colunas 100% do operador, cartão = chat.
- * Atribuição por exceção: cartão sem entrada em `cartoes` pertence à
- * PRIMEIRA coluna — chat novo entra no board sem escrita nenhuma.
+ * Kanban of /clientes: columns 100% owned by the operator, card = chat.
+ * Assignment by exception: a card with no entry in `cartoes` belongs to the
+ * FIRST column — a new chat enters the board with no write at all.
  */
 
 export interface KanbanColuna {
   id: string;
   nome: string;
-  /** Coluna recolhida na UI (ex.: "Oculto"). */
+  /** Column collapsed in the UI (e.g.: "Oculto"). */
   recolhida?: boolean;
 }
 
 export interface KanbanState {
   colunas: KanbanColuna[];
-  /** slug -> id da coluna. Ausente = primeira coluna. */
+  /** slug -> column id. Absent = first column. */
   cartoes: Record<string, string>;
 }
 
@@ -35,7 +35,7 @@ export function colunaDoCartao(state: KanbanState, slug: string): string {
 
 export function moverCartao(state: KanbanState, slug: string, colunaId: string): KanbanState {
   const cartoes = { ...state.cartoes };
-  // Primeira coluna é o default — sem entrada, o arquivo não acumula lixo.
+  // The first column is the default — with no entry, the file does not accumulate junk.
   if (colunaId === state.colunas[0]?.id) delete cartoes[slug];
   else cartoes[slug] = colunaId;
   return { ...state, cartoes };
@@ -64,9 +64,9 @@ export function recolherColuna(state: KanbanState, id: string, recolhida: boolea
 }
 
 export function excluirColuna(state: KanbanState, id: string): KanbanState {
-  if (state.colunas.length <= 1) return state; // sempre sobra uma coluna
+  if (state.colunas.length <= 1) return state; // there is always one column left
   const colunas = state.colunas.filter((c) => c.id !== id);
-  // Cartões da coluna excluída voltam pro default (primeira restante).
+  // Cards of the deleted column go back to the default (the first remaining).
   const cartoes = Object.fromEntries(
     Object.entries(state.cartoes).filter(([, col]) => col !== id),
   );
@@ -74,8 +74,8 @@ export function excluirColuna(state: KanbanState, id: string): KanbanState {
 }
 
 /**
- * Salva um estado otimista. Se o salvamento falhar (null), devolve o estado
- * anterior para o cartão voltar à coluna de origem.
+ * Saves an optimistic state. If the save fails (null), returns the previous
+ * state so the card goes back to its original column.
  */
 export async function salvarComRollback(
   anterior: KanbanState,

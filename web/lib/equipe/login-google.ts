@@ -1,9 +1,9 @@
 import type { ConfigOAuth } from '../google/oauth';
 
 /**
- * "Entrar com Google": o mesmo cliente OAuth da Agenda, pedindo só a identidade
- * (openid e e-mail). Não guarda token do Google; só usa o e-mail verificado para
- * decidir se a pessoa é o dono.
+ * "Sign in with Google": the same OAuth client as the Agenda, asking only for identity
+ * (openid and email). It does not store a Google token; it only uses the verified email to
+ * decide whether the person is the owner.
  */
 
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
@@ -11,7 +11,7 @@ const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const EMISSORES = new Set(['https://accounts.google.com', 'accounts.google.com']);
 
 export const CAMINHO_CALLBACK_LOGIN = '/api/login/google/callback';
-/** Cookies curtos do vaivém com o Google: o `state` assinado e o destino depois de entrar. */
+/** Short-lived cookies for the round trip with Google: the signed `state` and the destination after sign-in. */
 export const COOKIE_STATE_LOGIN = 'wac_login_google';
 export const COOKIE_DESTINO_LOGIN = 'wac_login_destino';
 
@@ -28,9 +28,9 @@ export function urlDeLoginGoogle(cfg: ConfigOAuth, redirect: string, state: stri
 }
 
 /**
- * E-mail verificado de um id_token recebido direto do endpoint de token do Google
- * (TLS e segredo do cliente): nesse caso o OpenID dispensa conferir a assinatura,
- * mas emissor, destinatário, validade e verificação do e-mail são conferidos.
+ * Verified email from an id_token received directly from Google token endpoint
+ * (TLS and client secret): in that case OpenID makes checking the signature unnecessary,
+ * but issuer, audience, expiry and email verification are checked.
  */
 export function emailDoIdToken(idToken: string, clientId: string, agoraS = Math.floor(Date.now() / 1000)): string | null {
   const partes = idToken.split('.');
@@ -50,7 +50,7 @@ export function emailDoIdToken(idToken: string, clientId: string, agoraS = Math.
   return p.email.trim().toLowerCase();
 }
 
-/** Troca o código da volta do Google pelo e-mail verificado; null em qualquer falha. */
+/** Exchanges the code from the Google return for the verified email; null on any failure. */
 export async function emailDoCodigoGoogle(cfg: ConfigOAuth, code: string, redirect: string): Promise<string | null> {
   try {
     const res = await fetch(TOKEN_URL, {

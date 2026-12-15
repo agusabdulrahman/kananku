@@ -1,13 +1,13 @@
 import { createHash, randomBytes } from "node:crypto";
 
 /**
- * Servidor OAuth 2.1 mínimo para o MCP remoto (conector do claude.ai e de
- * outros clientes MCP): registro dinâmico de cliente, código de autorização
- * com PKCE (S256) e tokens com renovação. Regras puras sobre um estado em
- * memória; quem persiste é o `store`.
+ * Minimal OAuth 2.1 server for the remote MCP (connector of claude.ai and
+ * other MCP clients): dynamic client registration, authorization code
+ * with PKCE (S256) and tokens with renewal. Pure rules over in-memory
+ * state; the `store` is what persists.
  *
- * Nada sai em claro do estado: código, token de acesso e de renovação são
- * guardados só como sha256.
+ * Nothing leaves the state in the clear: code, access token and refresh token are
+ * stored only as sha256.
  */
 
 export type Escopo = "leitura" | "envio";
@@ -32,7 +32,7 @@ interface Token {
   clientId: string;
   escopo: Escopo;
   expira: number;
-  /** Concessão de origem: revogar a concessão derruba todos os tokens dela. */
+  /** Originating grant: revoking the grant brings down all of its tokens. */
   concessao: string;
 }
 
@@ -76,7 +76,7 @@ export class ErroOAuth extends Error {
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 const aleatorio = (bytes = 32) => randomBytes(bytes).toString("base64url");
 
-/** redirect_uri aceitável: https em qualquer host, ou http só em localhost (clientes locais). */
+/** Acceptable redirect_uri: https on any host, or http only on localhost (local clients). */
 export function redirectValido(uri: string): boolean {
   try {
     const u = new URL(uri);
@@ -88,7 +88,7 @@ export function redirectValido(uri: string): boolean {
   }
 }
 
-/** Registro dinâmico (RFC 7591), só clientes públicos (sem segredo, com PKCE). */
+/** Dynamic registration (RFC 7591), public clients only (no secret, with PKCE). */
 export function registrarCliente(
   e: EstadoOAuth,
   pedido: { client_name?: unknown; redirect_uris?: unknown },
@@ -118,7 +118,7 @@ export interface PedidoAutorizacao {
   estado?: string;
 }
 
-/** Valida os parâmetros de /authorize. Erro aqui NÃO volta para o redirect_uri (pode ser falso). */
+/** Validates the /authorize parameters. An error here does NOT go back to the redirect_uri (it may be forged). */
 export function validarAutorizacao(e: EstadoOAuth, p: Partial<PedidoAutorizacao>): Cliente {
   const cliente = p.clientId ? e.clientes[p.clientId] : undefined;
   if (!cliente) throw new ErroOAuth("invalid_client", "Cliente desconhecido. Reconecte pelo app.");
@@ -176,7 +176,7 @@ function emitirTokens(e: EstadoOAuth, clientId: string, escopo: Escopo, concessa
   };
 }
 
-/** grant_type=authorization_code: código de uso único + verificação PKCE. */
+/** grant_type=authorization_code: single-use code + PKCE verification. */
 export function trocarCodigo(
   e: EstadoOAuth,
   p: { code?: string; verifier?: string; clientId?: string; redirectUri?: string },
@@ -198,7 +198,7 @@ export function trocarCodigo(
   return emitirTokens(e, c.clientId, c.escopo, concessao, agora);
 }
 
-/** grant_type=refresh_token: gira o par (o token de renovação velho morre). */
+/** grant_type=refresh_token: rotates the pair (the old refresh token dies). */
 export function renovar(
   e: EstadoOAuth,
   p: { refreshToken?: string; clientId?: string },
@@ -214,7 +214,7 @@ export function renovar(
   return emitirTokens(e, t.clientId, t.escopo, t.concessao, agora);
 }
 
-/** Valida o Bearer de uma chamada ao /mcp. */
+/** Validates the Bearer of a call to /mcp. */
 export function validarAcesso(
   e: EstadoOAuth,
   token: string,
@@ -228,7 +228,7 @@ export function validarAcesso(
   return { escopo: t.escopo, clientId: t.clientId, concessao: t.concessao };
 }
 
-/** Revoga uma concessão e todos os tokens dela. */
+/** Revokes a grant and all of its tokens. */
 export function revogar(e: EstadoOAuth, concessao: string): boolean {
   if (!e.concessoes[concessao]) return false;
   delete e.concessoes[concessao];
@@ -236,7 +236,7 @@ export function revogar(e: EstadoOAuth, concessao: string): boolean {
   return true;
 }
 
-/** Tira o que expirou (códigos, tokens) e clientes que nunca viraram concessão em 1 dia. */
+/** Removes what expired (codes, tokens) and clients that never became a grant within 1 day. */
 export function podar(e: EstadoOAuth, agora: number): void {
   for (const [k, c] of Object.entries(e.codigos)) if (c.expira < agora) delete e.codigos[k];
   for (const [k, t] of Object.entries(e.tokens)) if (t.expira < agora) delete e.tokens[k];

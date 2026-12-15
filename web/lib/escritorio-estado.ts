@@ -18,8 +18,8 @@ import { readTriage, type TriageState } from './triage';
 let envLoaded = false;
 
 /**
- * Carrega variáveis `WAC_CLOUD_*` do `.env` da raiz do monorepo caso o `next dev`
- * tenha sido iniciado de dentro de `web/` sem herdá-las.
+ * Loads `WAC_CLOUD_*` variables from the monorepo root `.env` in case `next dev`
+ * was started from inside `web/` without inheriting them.
  */
 export function ensureRootCloudEnv(): void {
   if (envLoaded) return;
@@ -54,7 +54,7 @@ export function ensureRootCloudEnv(): void {
       }
       break;
     } catch {
-      // ignora erro de leitura
+      // ignores a read error
     }
   }
 }
@@ -70,9 +70,9 @@ export interface ContatoProjetoEscritorio {
   id: string;
   nome: string;
   papel?: string;
-  /** Slug principal da DM monitorada, se houver (ex.: "dm-5511999999999") */
+  /** Main slug of the monitored DM, if any (e.g.: "dm-5511999999999") */
   dmSlug: string | null;
-  /** Todos os slugs de DM associados a esta pessoa (ex.: telefone + LID) */
+  /** All DM slugs associated with this person (e.g.: phone + LID) */
   dmSlugs: string[];
   aguardando: boolean;
   waitingMs: number;
@@ -94,32 +94,32 @@ export interface DmDisponivelEscritorio {
 }
 
 export interface ClienteAssentosConfig {
-  /** Slugs explicitamente colocados em mesa pelo operador */
+  /** Slugs explicitly placed at a desk by the operator */
   fixados?: string[];
-  /** Slugs explicitamente removidos de mesa ("não desenvolvendo") pelo operador */
+  /** Slugs explicitly removed from a desk ("not developing") by the operator */
   ocultos?: string[];
-  /** Mapa opcional slug -> seatUid preferido */
+  /** Optional map slug -> preferred seatUid */
   assentosPorSlug?: Record<string, string>;
-  /** Contatos e DMs extras vinculados manualmente pelo operador por slug de projeto */
+  /** Extra contacts and DMs manually linked by the operator by project slug */
   contatosExtrasPorProjeto?: Record<string, ContatoCustomConfig[]>;
 }
 
 export interface ClienteEscritorio extends ClienteLinha {
-  /** Se o projeto está em desenvolvimento ativo (deve ocupar uma mesa no escritório) */
+  /** Whether the project is in active development (should take a desk in the office) */
   emDesenvolvimento: boolean;
-  /** Nome amigável do projeto/cliente vindo do links.json */
+  /** Friendly project/client name coming from links.json */
   projetoNome: string | null;
-  /** Nome da pasta do repositório vinculado */
+  /** Name of the linked repository folder */
   repoNome: string | null;
-  /** Repositório GitHub (owner/repo) se vinculado */
+  /** GitHub repository (owner/repo) if linked */
   github: string | null;
-  /** Marcado manualmente pelo operador para ocupar mesa */
+  /** Manually marked by the operator to take a desk */
   fixadoMesa: boolean;
-  /** Marcado manualmente pelo operador como fora de desenvolvimento (mesa vazia) */
+  /** Manually marked by the operator as out of development (empty desk) */
   ocultoMesa: boolean;
-  /** Contatos do grupo e DMs individuais monitoradas vinculadas ao projeto */
+  /** Group contacts and monitored individual DMs linked to the project */
   contatosVinculados: ContatoProjetoEscritorio[];
-  /** Quantidade de DMs vinculadas que estão aguardando resposta fora do grupo */
+  /** Number of linked DMs awaiting a reply outside the group */
   dmsAguardando: number;
 }
 
@@ -163,12 +163,12 @@ interface ContatoDefinicaoBase {
 }
 
 /**
- * Catálogo do escritório, mantido pelo operador em `DATA_DIR/.escritorio-catalogo.json`
- * (fora do git, porque descreve clientes e contatos reais):
- * - `ignorar`: grupos internos, de teste ou DMs da própria equipe que nunca ocupam mesa;
- * - `projetosExtras`: projetos ativos que ainda não estão no links.json;
- * - `nomesCurtos`: nome de exibição na baia;
- * - `contatosPorProjeto`: quem participa de cada projeto e as DMs a vigiar.
+ * Office catalog, maintained by the operator in `DATA_DIR/.escritorio-catalogo.json`
+ * (outside git, because it describes real clients and contacts):
+ * - `ignorar`: internal groups, test groups or the team own DMs that never take a desk;
+ * - `projetosExtras`: active projects that are not yet in links.json;
+ * - `nomesCurtos`: display name at the desk;
+ * - `contatosPorProjeto`: who takes part in each project and the DMs to watch.
  */
 export interface CatalogoEscritorio {
   ignorar: string[];
@@ -238,7 +238,7 @@ function resolverContatosDoProjeto(
     ...(catalogo.contatosPorProjeto[slug] ?? []),
   ];
 
-  // Anexa DMs vinculadas ao mesmo repo no links.json que ainda não estejam na lista
+  // Attaches DMs linked to the same repo in links.json that are not yet in the list
   if (repoNome) {
     for (const [otherSlug, l] of Object.entries(links)) {
       if (!otherSlug.startsWith('dm-')) continue;
@@ -256,7 +256,7 @@ function resolverContatosDoProjeto(
     }
   }
 
-  // Contatos/DMs customizados adicionados manualmente pelo operador
+  // Custom contacts/DMs added manually by the operator
   const extras = assentos.contatosExtrasPorProjeto?.[slug] ?? [];
   for (const ex of extras) {
     if (!ex.nome?.trim()) continue;
@@ -301,7 +301,7 @@ function resolverContatosDoProjeto(
       }
     }
 
-    // Verifica se alguma DM deste contato está aguardando resposta (e não foi respondida em um slug irmão mais recente)
+    // Checks whether any DM of this contact is awaiting a reply (and was not answered in a more recent sibling slug)
     let aguardando = false;
     let waitingMs = 0;
     let waitingLabel: string | null = null;
@@ -314,7 +314,7 @@ function resolverContatosDoProjeto(
       const ultimaClienteMs = cx?.ultima?.quando
         ? Date.parse(cx.ultima.quando)
         : Date.parse(esp.desde);
-      // Se o operador já respondeu mais recentemente no outro DM slug da mesma pessoa (ex.: telefone vs LID), não está pendente
+      // If the operator already replied more recently in the person other DM slug (e.g.: phone vs LID), it is not pending
       if (ultimaRespostaMinhaMs > 0 && ultimaRespostaMinhaMs > ultimaClienteMs) {
         continue;
       }
@@ -377,7 +377,7 @@ function montarCardsEscritorio(
     ...summaryBySlug.keys(),
   ]);
 
-  // Descobre quais repositórios já possuem um grupo principal ativo
+  // Finds out which repositories already have an active main group
   const reposComGrupo = new Set<string>();
   for (const slug of allSlugs) {
     if (ignorar.has(slug)) continue;
@@ -403,7 +403,7 @@ function montarCardsEscritorio(
     const temVinculoProjeto = Boolean(link || extra);
     const repoNome = link?.repoPath ? basename(link.repoPath) : (extra?.repo ?? null);
 
-    // DMs sem vínculo de projeto ou DMs cujo projeto já tem grupo principal não duplicam mesa
+    // DMs with no project link or DMs whose project already has a main group do not duplicate a desk
     if (tipo === 'dm' && !fixadosSet.has(slug)) {
       if (!temVinculoProjeto) continue;
       if (repoNome && reposComGrupo.has(repoNome)) continue;
@@ -562,7 +562,7 @@ async function computarEstadoEscritorio(): Promise<EstadoEscritorioPayload> {
     }
   }
 
-  // Execução direta no servidor da nuvem (Railway) ou local: usa o cache de 60s do dashboard + caixaDeEntrada
+  // Direct execution on the cloud server (Railway) or locally: uses the 60s dashboard cache + caixaDeEntrada
   const [links, dash, caixa, groupsSummary, triage] = await Promise.all([
     readLinks().catch(() => ({} as LinksMap)),
     montarDashboardAtual(),
@@ -621,8 +621,8 @@ export async function carregarEstadoEscritorio(
 }
 
 /**
- * Retorna imediatamente o estado em cache (0ms) ou um estado inicial vazio para que a
- * navegação SSR para `/escritorio` seja instantânea enquanto a cena de loader carrega.
+ * Immediately returns the cached state (0ms) or an empty initial state so that
+ * SSR navigation to `/escritorio` is instantaneous while the loader scene loads.
  */
 export function obterEstadoEscritorioImediato(): EstadoEscritorioPayload {
   if (estadoCache) {
@@ -635,7 +635,7 @@ export function obterEstadoEscritorioImediato(): EstadoEscritorioPayload {
     return estadoCache.payload;
   }
 
-  // Dispara aquecimento em background sem bloquear a renderização da página
+  // Fires a background warm-up without blocking the page render
   if (!refreshInFlight) {
     refreshInFlight = computarEstadoEscritorio().finally(() => {
       refreshInFlight = null;

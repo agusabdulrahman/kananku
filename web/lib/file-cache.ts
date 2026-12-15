@@ -1,12 +1,12 @@
 import { readFile, stat } from 'node:fs/promises';
 
 /**
- * Cache em memória de arquivo parseado, invalidado por (mtime, size).
+ * In-memory cache of a parsed file, invalidated by (mtime, size).
  *
- * Feito pro padrão do coletor: arquivos append-only que mudam raramente em
- * relação à frequência de leitura do painel. O caminho quente vira um stat()
- * por arquivo; o parse (leitura + JSON por linha) só roda quando o arquivo
- * realmente mudou. Processo único por container — sem invalidação distribuída.
+ * Built for the collector pattern: append-only files that rarely change relative
+ * to the panel read frequency. The hot path becomes a stat()
+ * per file; the parse (read + JSON per line) only runs when the file
+ * really changed. A single process per container — no distributed invalidation.
  */
 
 interface Entry {
@@ -18,9 +18,9 @@ interface Entry {
 const cache = new Map<string, Entry>();
 
 /**
- * Devolve o parse do arquivo, reusando o cache enquanto (mtime, size) não
- * mudam. Arquivo ausente → null (e não envenena o cache: se surgir depois,
- * é lido normalmente).
+ * Returns the parse of the file, reusing the cache while (mtime, size) do not
+ * change. A missing file → null (and it does not poison the cache: if it appears later,
+ * it is read normally).
  */
 export async function cachedByStat<T>(
   path: string,

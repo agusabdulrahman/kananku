@@ -29,7 +29,7 @@ const cache = new Map<string, { em: number; valor: unknown }>();
 let geracao = 0;
 let renovando: Promise<string> | null = null;
 
-/** Toda escrita (e conectar/desconectar) limpa o cache: a leitura seguinte vai ao Google. */
+/** Every write (and connect/disconnect) clears the cache: the next read goes to Google. */
 export function limparCache(): void {
   cache.clear();
   geracao++;
@@ -40,12 +40,12 @@ async function comCache<T>(chave: string, carregar: () => Promise<T>): Promise<T
   if (c && Date.now() - c.em < CACHE_MS) return c.valor as T;
   const minha = geracao;
   const valor = await carregar();
-  // Leitura que começou antes de uma escrita não guarda o resultado velho.
+  // A read that started before a write does not store the stale result.
   if (minha === geracao) cache.set(chave, { em: Date.now(), valor });
   return valor;
 }
 
-/** Access token válido. Pedidos simultâneos com token vencido dividem uma renovação só. */
+/** Valid access token. Simultaneous requests with an expired token share a single renewal. */
 async function accessToken(forcar = false): Promise<string> {
   const cfg = configOAuth();
   if (!cfg) throw new ErroAgenda('nao_configurado');
@@ -65,7 +65,7 @@ async function accessToken(forcar = false): Promise<string> {
       });
       return novo.access_token;
     } catch (e) {
-      // Permissão revogada no Google: o token guardado não serve mais.
+      // Permission revoked at Google: the stored token is no longer any good.
       if (e instanceof ErroAgenda && e.codigo === 'desconectado') await apagarToken();
       throw e;
     } finally {
@@ -108,7 +108,7 @@ async function google(caminho: string, init: { method?: string; body?: unknown }
       throw new ErroAgenda('google_indisponivel');
     }
     if (res.ok) return res;
-    // 401 com token "válido" = revogado ou trocado: uma renovação forçada decide.
+    // 401 with a "valid" token = revoked or swapped: a forced renewal decides.
     if (res.status === 401 && tentativa === 0) continue;
     if (res.status === 401) throw new ErroAgenda('desconectado');
     throw await erroDoGoogle(res);
@@ -175,7 +175,7 @@ async function eventosDaAgenda(a: Agenda, timeMin: string, timeMax: string): Pro
       pagina = r.nextPageToken;
     } while (pagina && ++paginas < 4);
   } catch (e) {
-    // Agenda que só mostra livre/ocupado ou saiu da conta não derruba as outras.
+    // An agenda that only shows free/busy or left the account does not bring down the others.
     if (e instanceof ErroAgenda && (e.codigo === 'somente_leitura' || e.codigo === 'nao_existe')) return [];
     throw e;
   }
@@ -243,7 +243,7 @@ export async function editarEvento(agenda: string, id: string, patch: PatchEvent
 
 export async function apagarEvento(agenda: string, id: string): Promise<void> {
   const a = await agendaGravavel(agenda);
-  // `all`: se houver convidados, o Google avisa o cancelamento; sem convidados não manda nada.
+  // `all`: if there are guests, Google notifies the cancellation; without guests it sends nothing.
   await google(`${caminhoDoEvento(a.id, id)}?sendUpdates=all`, { method: 'DELETE' });
   limparCache();
 }

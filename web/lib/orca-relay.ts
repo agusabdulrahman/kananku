@@ -19,8 +19,8 @@ const LOCK_STALE_MS = 12_000;
 
 let relayStarted = false;
 const screenCache = new Map<string, { ts: number; tail: string[]; draft?: string | null }>();
-// Handles com stream aberto na nuvem (vem no retorno do sync_push), POR DESTINO: o que
-// um coletor assiste não some quando o outro responde sem watch.
+// Handles with a stream open in the cloud (comes back in the sync_push return), PER DESTINATION: what
+// one collector watches does not vanish when the other answers without a watch.
 const terminaisAssistidos = new Map<string, string[]>();
 
 export function registrarTerminaisAssistidos(destinoUrl: string, handles: string[]): void {
@@ -28,17 +28,17 @@ export function registrarTerminaisAssistidos(destinoUrl: string, handles: string
   else terminaisAssistidos.set(destinoUrl, handles);
 }
 
-/** União dos terminais assistidos em todos os destinos. */
+/** Union of the terminals watched across all destinations. */
 export function terminaisAssistidosAgora(): string[] {
   return [...new Set([...terminaisAssistidos.values()].flat())];
 }
 
-/** Um destino do relay: o coletor na nuvem que recebe o snapshot (e devolve comandos). */
+/** A relay destination: the cloud collector that receives the snapshot (and returns commands). */
 export type OrcaRelayDestino = CloudDestino & { rotulo?: string };
 
 /**
- * Lock POR DESTINO: processos que sincronizam com coletores diferentes (business e
- * pessoal, por exemplo) não disputam o mesmo arquivo. Nome derivado da URL.
+ * Lock PER DESTINATION: processes that sync with different collectors (business and
+ * personal, for example) do not compete for the same file. Name derived from the URL.
  */
 export function orcaRelayLockFile(destino: CloudDestino): string {
   const hash = createHash('sha1').update(destino.url.replace(/\/+$/, '')).digest('hex').slice(0, 8);
@@ -46,10 +46,10 @@ export function orcaRelayLockFile(destino: CloudDestino): string {
 }
 
 /**
- * Tenta ficar com o lock do destino. Lock de outro processo ainda fresco = recusa.
- * Lock livre, velho ou já nosso = aceita. Só grava quando está tomando (livre/velho):
- * a renovação é separada (`renewOrcaRelayLock`) e acontece apenas em ciclo bem-sucedido,
- * para um dono travado não segurar o lock além de LOCK_STALE_MS.
+ * Tries to take the destination lock. A still-fresh lock from another process = refused.
+ * A free, stale or already-ours lock = accepted. It only writes when taking over (free/stale):
+ * renewal is separate (`renewOrcaRelayLock`) and happens only on a successful cycle,
+ * so a stuck owner does not hold the lock beyond LOCK_STALE_MS.
  */
 export async function acquireOrcaRelayLock(lockFile: string, pid: number): Promise<boolean> {
   const now = Date.now();
@@ -59,7 +59,7 @@ export async function acquireOrcaRelayLock(lockFile: string, pid: number): Promi
     if (parsed.pid === pid) return true;
     if (parsed.pid && parsed.ts && now - parsed.ts < LOCK_STALE_MS) return false;
   } catch {
-    // lock não existe ou inválido
+    // lock does not exist or is invalid
   }
   try {
     await writeFile(lockFile, JSON.stringify({ pid, ts: now }), 'utf8');
@@ -73,11 +73,11 @@ export async function renewOrcaRelayLock(lockFile: string, pid: number): Promise
   try {
     await writeFile(lockFile, JSON.stringify({ pid, ts: Date.now() }), 'utf8');
   } catch {
-    // sem lock renovado, outro processo assume depois de LOCK_STALE_MS — comportamento desejado
+    // without a renewed lock, another process takes over after LOCK_STALE_MS — desired behavior
   }
 }
 
-/** Anexa screenTail dos terminais ativos (cache de 6 s por terminal; terminal assistido sempre fresco). */
+/** Attaches screenTail of the active terminals (6 s cache per terminal; a watched terminal always fresh). */
 async function anexarTelas(snapshot: OrcaSnapshot): Promise<void> {
   const now = Date.now();
   const assistidos = new Set(terminaisAssistidosAgora());
@@ -107,7 +107,7 @@ async function anexarTelas(snapshot: OrcaSnapshot): Promise<void> {
   );
 }
 
-/** Snapshot fresco da CLI já com as telas anexadas; lança se a CLI não respondeu. */
+/** Fresh CLI snapshot with the screens already attached; throws if the CLI did not respond. */
 export async function lerSnapshotParaRelay(): Promise<OrcaSnapshot> {
   const snapshot = await readLocalOrcaSnapshot(true);
   if (!snapshot) throw new Error('CLI do Orca não devolveu snapshot');
@@ -116,9 +116,9 @@ export async function lerSnapshotParaRelay(): Promise<OrcaSnapshot> {
 }
 
 /**
- * Um ciclo: publica o snapshot no destino e executa os comandos que voltaram.
- * Sem `destino`, usa o trio `WAC_CLOUD_*`; sem `snapshotPronto`, lê a CLI na hora.
- * Lança quando o push falha (quem chama decide se renova o lock).
+ * One cycle: publishes the snapshot to the destination and executes the commands that came back.
+ * Without `destino`, uses the `WAC_CLOUD_*` trio; without `snapshotPronto`, reads the CLI on the spot.
+ * Throws when the push fails (the caller decides whether to renew the lock).
  */
 export async function runSingleOrcaRelayCycle(
   pendingResults: OrcaCommandResult[] = [],
@@ -158,38 +158,38 @@ export async function runSingleOrcaRelayCycle(
 
 export interface OrcaRelayCycleInfo {
   destino: OrcaRelayDestino;
-  /** false = outro processo está sincronizando este destino. */
+  /** false = another process is syncing this destination. */
   lock: boolean;
   executed: number;
 }
 
 export interface OrcaRelayLoopOptions {
-  /** Destinos a alimentar; default = o trio `WAC_CLOUD_*` (lido a cada ciclo). */
+  /** Destinations to feed; default = the `WAC_CLOUD_*` trio (read every cycle). */
   destinos?: OrcaRelayDestino[];
-  /** Chamado a cada ciclo que falhou (o hospedeiro decide se loga). */
+  /** Called on every cycle that failed (the host decides whether to log). */
   onError?: (err: unknown, destino: OrcaRelayDestino) => void;
-  /** Chamado a cada ciclo concluído. */
+  /** Called on every completed cycle. */
   onCycle?: (info: OrcaRelayCycleInfo) => void;
-  /** `false` mantém o processo vivo só pelo timer (daemon dedicado). */
+  /** `false` keeps the process alive only through the timer (dedicated daemon). */
   unref?: boolean;
 }
 
 /**
- * Inicia em background o loop de sincronização Mac -> Nuvem Railway.
- * Seguro para ser chamado em múltiplos processos (lockfile em tmpdir, um por destino).
+ * Starts the Mac -> Railway Cloud sync loop in the background.
+ * Safe to call in multiple processes (lockfile in tmpdir, one per destination).
  */
 export function startOrcaRemoteRelayLoop(
   intervalMs = 4500,
   opts: OrcaRelayLoopOptions = {},
 ): void {
   if (relayStarted) return;
-  // Desliga a ponte neste processo, pra máquina que não usa o Orca.
+  // Turns off the bridge in this process, for a machine that does not use Orca.
   if (process.env.WAC_ORCA_RELAY === '0') return;
   if (!getOrcaBin()) return;
   relayStarted = true;
 
   const myPid = process.pid;
-  // Resultados de comandos executados que ainda não voltaram para o destino de origem.
+  // Results of executed commands that have not yet gone back to the origin destination.
   const queuedResults = new Map<string, OrcaCommandResult[]>();
   let running = false;
 
@@ -220,15 +220,15 @@ export function startOrcaRemoteRelayLoop(
       try {
         newResults = await runSingleOrcaRelayCycle(pendentes, destino, snapshot);
       } catch (err) {
-        // O push falhou: os resultados voltam para a fila e o lock NÃO é renovado.
+        // The push failed: the results go back to the queue and the lock is NOT renewed.
         guardarResultados(destino, pendentes);
         throw err;
       }
       await renewOrcaRelayLock(lockFile, myPid);
 
-      // Se acabamos de executar comandos vindos da nuvem, fazemos um push imediato
-      // com os resultados e a tela atualizada para resposta < 1s no navegador!
-      // O que esse segundo push devolver (comando enfileirado no meio) sai no próximo ciclo.
+      // If we just executed commands coming from the cloud, we do an immediate push
+      // with the results and the updated screen for a < 1s response in the browser!
+      // Whatever this second push returns (a command queued in the meantime) goes out in the next cycle.
       if (newResults.length > 0) {
         try {
           guardarResultados(destino, await runSingleOrcaRelayCycle(newResults, destino));
@@ -239,7 +239,7 @@ export function startOrcaRemoteRelayLoop(
       }
       opts.onCycle?.({ destino, lock: true, executed: newResults.length });
     } catch (err) {
-      // Silencioso em background para nunca afetar o processo hospedeiro
+      // Silent in the background so as never to affect the host process
       opts.onError?.(err, destino);
     }
   };
@@ -250,35 +250,35 @@ export function startOrcaRemoteRelayLoop(
     if (destinos.length === 0) return;
     running = true;
     try {
-      // A vez antes da CLI: só quem segura o lock de algum destino lê o Orca. Antes, todo
-      // processo (dois MCPs por sessão aberta) subia a CLI a cada passada e só depois
-      // descobria que outro já sincronizava; com várias sessões eram várias CLIs por segundo.
+      // The turn before the CLI: only whoever holds the lock of some destination reads Orca. Before, every
+      // process (two MCPs per open session) brought up the CLI on every pass and only then
+      // found out another was already syncing; with several sessions that was several CLIs per second.
       const comVez: OrcaRelayDestino[] = [];
       for (const destino of destinos) {
         if (await acquireOrcaRelayLock(orcaRelayLockFile(destino), myPid)) comVez.push(destino);
         else opts.onCycle?.({ destino, lock: false, executed: 0 });
       }
       if (comVez.length === 0) return;
-      // Com o app do Orca fechado não há terminal pra espelhar: a CLI nem sobe.
+      // With the Orca app closed there is no terminal to mirror: the CLI does not even start.
       if (!(await orcaAppAberto())) return;
-      // Uma leitura da CLI por passada, compartilhada pelos destinos.
+      // One CLI read per pass, shared across destinations.
       const snapshot = await lerSnapshotParaRelay().catch(() => null);
-      // Destinos em paralelo: um coletor lento ou fora do ar não atrasa o outro.
+      // Destinations in parallel: a slow or down collector does not delay the other.
       await Promise.all(comVez.map((destino) => cicloDoDestino(destino, snapshot)));
     } finally {
       running = false;
     }
   };
 
-  // Reagenda a cada passada: o intervalo encurta enquanto algum terminal está
-  // sendo assistido pelo stream da nuvem e volta ao normal quando ninguém olha.
-  // Erro em qualquer callback nunca interrompe o reagendamento.
+  // Reschedules on every pass: the interval shortens while some terminal is
+  // being watched by the cloud stream and goes back to normal when nobody is looking.
+  // An error in any callback never interrupts the rescheduling.
   const agendar = (ms: number) => {
     const timer = setTimeout(async () => {
       try {
         await tick();
       } catch {
-        // callbacks do hospedeiro podem lançar; o loop segue
+        // host callbacks may throw; the loop continues
       } finally {
         agendar(intervaloRelay(terminaisAssistidosAgora().length, intervalMs));
       }

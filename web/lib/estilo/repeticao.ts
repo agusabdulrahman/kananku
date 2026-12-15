@@ -1,7 +1,7 @@
 /**
- * Repetição em janela: o rascunho contra as últimas mensagens da conta no
- * chat, e a janela inteira contra o baseline do operador. Métricas de corpus
- * não pegam "a mesma abertura três vezes seguidas"; janela pega.
+ * Windowed repetition: the draft against the account latest messages in the
+ * chat, and the whole window against the operator baseline. Corpus metrics
+ * do not catch "the same opening three times in a row"; a window does.
  */
 import type { Baseline, Feature } from "./baseline";
 import { cvTamanho, distinct2, temFeature } from "./baseline";
@@ -26,32 +26,32 @@ export interface EntradaRepeticao {
 export const SAUDACAO_RE = /^\s*(opa|oi|olá|ola|bom dia|boa tarde|boa noite|e aí|e ai|fala)\b/i;
 
 /**
- * Botões de calibração. Os valores default são os calibrados no corpus real do
- * operador (scripts/estilo-baseline.ts imprime a tabela); o script pode
- * sobrescrever em tempo de execução para medir alternativas.
+ * Calibration knobs. The default values are those calibrated on the operator real corpus
+ * (scripts/estilo-baseline.ts prints the table); the script may
+ * override them at run time to measure alternatives.
  */
 export const AJUSTES = {
-  /** fração de bigramas do rascunho já vistos numa mensagem anterior */
+  /** fraction of the draft bigrams already seen in a previous message */
   parafraseLimiar: 0.5,
   parafrasePeso: 3,
   parafraseMinBigramas: 5,
-  /** ritmo é informativo: o limiar é o p10 do próprio operador, que por construção dispara em ~10% das janelas dele */
+  /** rhythm is informational: the threshold is the operator own p10, which by construction fires in ~10% of their windows */
   ritmoPeso: 0,
-  /** mínimo de mensagens da janela com a feature para o z-score contar (com 6 msgs, 2 já davam z ≥ 3 e o hábito por chat estourava) */
+  /** minimum number of messages in the window with the feature for the z-score to count (with 6 msgs, 2 already gave z ≥ 3 and the per-chat habit blew past it) */
   excessoMinK: 3,
-  /** o operador usa exclamação MAIS que a automação; excesso aqui não é sinal de IA */
+  /** the operator uses exclamation marks MORE than the automation; an excess here is not an AI signal */
   excessoSemExclamacao: true,
-  /** balão acima deste tamanho (chars) ou rascunho acima de rascunhoLongoChars soma peso 2 (mediana do operador = 24, p75 = 51) */
+  /** a bubble above this size (chars) or a draft above rascunhoLongoChars adds weight 2 (operator median = 24, p75 = 51) */
   balaoLongoChars: 180,
   rascunhoLongoChars: 260,
-  /** paredão de texto (> 350 chars num balão, > 420 no total, ou > 240 chars com 3+ frases) vira hit grave (peso 3, recusa direto sem ignorarScore) */
+  /** a wall of text (> 350 chars in a bubble, > 420 in total, or > 240 chars with 3+ sentences) becomes a severe hit (weight 3, refused directly without ignorarScore) */
   balaoGraveChars: 350,
   rascunhoGraveChars: 420,
-  /** 3+ mensagens seguidas na janela com pelo menos este tamanho indicam inflação de texto (peso 2) */
+  /** 3+ consecutive messages in the window with at least this size indicate text inflation (weight 2) */
   janelaLongaChars: 110,
 };
 
-/** Features em que o sinal é excesso (o operador usa pouco). Pergunta/emoji/maiúscula são déficit, não hit. */
+/** Features where the signal is excess (the operator uses little). Question/emoji/capital are a deficit, not a hit. */
 const FEATURES_EXCESSO: Feature[] = ["dois_pontos_intro", "travessao", "ponto_final", "exclamacao", "triade", "nao_so_mas", "bullets", "negrito", "parenteses"];
 
 export function zBinomial(k: number, n: number, p: number): number {
@@ -87,7 +87,7 @@ export function scoreRepeticao(e: EntradaRepeticao): { score: number; hits: Hit[
     if (rep >= 2) hits.push({ regra: "abertura", peso: rep >= 3 ? 3 : 2, motivo: `"${ab}" abre ${rep + 1} das últimas ${n} mensagens`, sugestao: "começa pelo fato ou pela resposta, sem a palavra de abertura" });
   }
 
-  // 2. palavra introduzida por mim e repetida
+  // 2. word introduced by me and repeated
   const minhas = e.ultimasMinhas.map((m) => new Set(palavrasDeConteudo(m)));
   for (const w of palavrasDeConteudo(rascunho)) {
     if (topico.has(w)) continue;
@@ -95,7 +95,7 @@ export function scoreRepeticao(e: EntradaRepeticao): { score: number; hits: Hit[
     if (k >= 2) hits.push({ regra: "palavra", peso: k >= 3 ? 2 : 1, motivo: `"${w}…" já apareceu em ${k} das últimas ${e.ultimasMinhas.length} mensagens`, sugestao: "troca por sinônimo ou reestrutura a frase" });
   }
 
-  // 3. quase-paráfrase
+  // 3. near-paraphrase
   const bd = bigramas(rascunho);
   if (bd.size >= AJUSTES.parafraseMinBigramas) {
     for (const m of e.ultimasMinhas) {
@@ -137,7 +137,7 @@ export function scoreRepeticao(e: EntradaRepeticao): { score: number; hits: Hit[
     }
   }
 
-  // 7. saudação reflexa
+  // 7. reflex greeting
   if (e.intervaloDesdeMinhaUltima_s !== undefined && e.intervaloDesdeMinhaUltima_s < 3600 && SAUDACAO_RE.test(e.baloes[0] ?? "")) {
     hits.push({ regra: "saudacao", peso: 2, motivo: `saudação com ${Math.round(e.intervaloDesdeMinhaUltima_s / 60)} min desde a sua última mensagem`, sugestao: "entra direto no assunto" });
   }
@@ -149,7 +149,7 @@ export function scoreRepeticao(e: EntradaRepeticao): { score: number; hits: Hit[
     hits.push({ regra: "resposta_redonda", peso: 1, motivo: "tudo longo, sem pergunta e abrindo com validação", sugestao: "responde uma parte e devolve uma pergunta" });
   }
 
-  // 9. tamanho do balão / rascunho vs mediana do operador (24 chars, p75 = 51, p95 = 270)
+  // 9. bubble / draft size vs the operator median (24 chars, p75 = 51, p95 = 270)
   const mediana = e.baseline.tamanhoMediana || 24;
   const maxBalao = e.baloes.reduce((m, b) => Math.max(m, b.trim().length), 0);
   const totalChars = e.baloes.reduce((s, b) => s + b.trim().length, 0);
@@ -175,7 +175,7 @@ export function scoreRepeticao(e: EntradaRepeticao): { score: number; hits: Hit[
     });
   }
 
-  // 10. janela de mensagens longas seguidas (inflação de texto)
+  // 10. window of consecutive long messages (text inflation)
   if (ult2.length === 2 && totalChars >= AJUSTES.janelaLongaChars && ult2.every((m) => m.trim().length >= AJUSTES.janelaLongaChars)) {
     hits.push({
       regra: "janela_longa",

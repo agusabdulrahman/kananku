@@ -2,28 +2,28 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { CopilotAction, NeutralPrompt } from "./copilot";
 
 /**
- * Camada de PROVEDOR do copiloto — o único lugar acoplado a um SDK/HTTP de modelo.
- * Recebe o NeutralPrompt (lib/copilot.ts) e adapta pra cada provedor:
- *  - "openai": qualquer endpoint OpenAI-compatible (OpenRouter, Ollama local, etc.)
- *  - "anthropic": SDK nativo da Anthropic.
- * Trocar de provedor/modelo é só env — nada de código.
+ * PROVIDER layer of the copilot — the only place coupled to a model SDK/HTTP.
+ * Receives the NeutralPrompt (lib/copilot.ts) and adapts it to each provider:
+ *  - "openai": any OpenAI-compatible endpoint (OpenRouter, local Ollama, etc.)
+ *  - "anthropic": native Anthropic SDK.
+ * Switching provider/model is only env — no code.
  *
- * Misto por ação: `rascunhar` pode usar um modelo diferente (pt-BR mais natural) do
- * usado pra resumir/interpretar/chat (raciocínio). Configurável por env.
+ * Mixed per action: `rascunhar` may use a different model (more natural pt-BR) from the one
+ * used to summarize/interpret/chat (reasoning). Configurable by env.
  */
 
 export type Provider = "anthropic" | "openai";
 
 export interface CopilotProvider {
   provider: Provider;
-  /** Rótulo humano pro painel: "OpenRouter", "Anthropic", "modelo local". */
+  /** Human label for the panel: "OpenRouter", "Anthropic", "modelo local". */
   label: string;
-  /** Base URL (só openai-compatible). */
+  /** Base URL (openai-compatible only). */
   baseUrl?: string;
   apiKey: string;
-  /** Fallbacks do OpenRouter (tenta na ordem). */
+  /** OpenRouter fallbacks (tries in order). */
   fallbacks: string[];
-  /** Modelo pra uma ação (draft tem override). */
+  /** Model for an action (draft has an override). */
   modelFor(action?: CopilotAction): string;
 }
 
@@ -34,9 +34,9 @@ function rotulo(baseUrl: string): string {
 }
 
 /**
- * Resolve o provedor a partir do ambiente. `COPILOT_PROVIDER` força (openai|anthropic);
- * sem ele, usa openai-compatible se tiver `COPILOT_OPENAI_API_KEY`, senão Anthropic se
- * tiver `ANTHROPIC_API_KEY`. Retorna null se nada estiver configurado (→ 503 na rota).
+ * Resolves the provider from the environment. `COPILOT_PROVIDER` forces (openai|anthropic);
+ * without it, uses openai-compatible if `COPILOT_OPENAI_API_KEY` is set, otherwise Anthropic if
+ * `ANTHROPIC_API_KEY` is set. Returns null if nothing is configured (→ 503 on the route).
  */
 export function resolveProvider(): CopilotProvider | null {
   const explicit = process.env.COPILOT_PROVIDER?.toLowerCase();
@@ -61,7 +61,7 @@ export function resolveProvider(): CopilotProvider | null {
       baseUrl,
       apiKey: orKey,
       fallbacks,
-      // sugerir = redação pt-BR (igual rascunhar) → modelo de rascunho.
+      // sugerir = pt-BR drafting (same as rascunhar) → draft model.
       modelFor: (a) =>
         a === "rascunhar" || a === "sugerir" || a === "followup" ? draft : model,
     };
@@ -75,7 +75,7 @@ export function resolveProvider(): CopilotProvider | null {
       label: "Anthropic",
       apiKey: anthropicKey,
       fallbacks: [],
-      // sugerir = redação pt-BR (igual rascunhar) → modelo de rascunho.
+      // sugerir = pt-BR drafting (same as rascunhar) → draft model.
       modelFor: (a) =>
         a === "rascunhar" || a === "sugerir" || a === "followup" ? draft : model,
     };
@@ -91,7 +91,7 @@ export interface StreamArgs {
   signal?: AbortSignal;
 }
 
-/** Streama a resposta do copiloto como deltas de texto (qualquer provedor). */
+/** Streams the copilot response as text deltas (any provider). */
 export async function* streamCopilot(
   p: CopilotProvider,
   args: StreamArgs,
@@ -141,7 +141,7 @@ async function* streamOpenAICompatible(
   p: CopilotProvider,
   { prompt, action, maxTokens, signal }: StreamArgs,
 ): AsyncGenerator<string> {
-  // OpenAI-compatible usa UM system message; junta os blocos neutros.
+  // OpenAI-compatible uses ONE system message; joins the neutral blocks.
   const systemText = prompt.system.map((b) => b.text).join("\n\n");
   const model = p.modelFor(action);
   const body: Record<string, unknown> = {
@@ -150,7 +150,7 @@ async function* streamOpenAICompatible(
     stream: true,
     messages: [{ role: "system", content: systemText }, ...prompt.messages],
   };
-  // OpenRouter: array de fallback de modelos (tenta na ordem se o 1º falhar).
+  // OpenRouter: model fallback array (tries in order if the 1st fails).
   if (p.fallbacks.length) body.models = [model, ...p.fallbacks];
 
   const res = await fetch(`${p.baseUrl}/chat/completions`, {
@@ -158,7 +158,7 @@ async function* streamOpenAICompatible(
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${p.apiKey}`,
-      // Identificação opcional do app (rankings/atribuição no OpenRouter).
+      // Optional app identification (rankings/attribution on OpenRouter).
       "HTTP-Referer": "https://github.com/sumioshi/wacrew",
       "X-Title": "Signal Room Copiloto",
     },
@@ -184,7 +184,7 @@ async function* streamOpenAICompatible(
       buffer = buffer.slice(sep + 2);
       for (const line of eventBlock.split("\n")) {
         const t = line.trimStart();
-        // Comentários SSE do OpenRouter (": OPENROUTER PROCESSING") não começam com "data:".
+        // OpenRouter SSE comments (": OPENROUTER PROCESSING") do not start with "data:".
         if (!t.startsWith("data:")) continue;
         const payload = t.slice(5).trim();
         if (payload === "[DONE]") return;
@@ -197,7 +197,7 @@ async function* streamOpenAICompatible(
         } catch {
           continue;
         }
-        // Erro mid-stream do OpenRouter vem como chunk com campo `error` no topo.
+        // An OpenRouter mid-stream error comes as a chunk with an `error` field at the top.
         if (obj.error) throw new Error(obj.error.message || "erro no provedor");
         const delta = obj.choices?.[0]?.delta?.content;
         if (delta) yield delta;
@@ -207,7 +207,7 @@ async function* streamOpenAICompatible(
   }
 }
 
-/** Extrai a mensagem de erro de um corpo JSON do provedor (pré-stream). */
+/** Extracts the error message from a provider JSON body (pre-stream). */
 function extractError(txt: string): string {
   try {
     const j = JSON.parse(txt) as { error?: { message?: string } };

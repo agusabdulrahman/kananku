@@ -18,8 +18,8 @@ async function ler(): Promise<EstadoOAuth> {
 }
 
 /**
- * Lê, aplica `fn` e grava de volta, uma operação por vez dentro do processo.
- * O arquivo guarda só hashes de código e token, com permissão 0600.
+ * Reads, applies `fn` and writes back, one operation at a time within the process.
+ * The file stores only code and token hashes, with 0600 permission.
  */
 export function comEstado<T>(fn: (e: EstadoOAuth, agora: number) => T, gravar = true): Promise<T> {
   const passo = fila.then(async () => {
@@ -34,7 +34,7 @@ export function comEstado<T>(fn: (e: EstadoOAuth, agora: number) => T, gravar = 
   return passo;
 }
 
-/** URL pública do painel, de onde o claude.ai enxerga (atrás do proxy da Railway). */
+/** Public URL of the panel, from where claude.ai sees it (behind the Railway proxy). */
 export function origemPublica(req: Request): string {
   const fixa = process.env.WAC_PUBLIC_URL?.replace(/\/+$/, "");
   if (fixa) return fixa;

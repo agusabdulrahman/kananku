@@ -1,7 +1,7 @@
 /**
- * Resumo numérico do que a conta escreveu nas últimas mensagens do chat,
- * com instruções positivas para variar. Entra no prompt logo antes de
- * redigir: restrição dada cedo some no multi-turno; número dado na hora fica.
+ * Numeric summary of what the account wrote in the latest messages of the chat,
+ * with positive instructions to vary. It goes into the prompt right before
+ * drafting: a constraint given early vanishes in multi-turn; a number given on the spot sticks.
  */
 import type { Baseline } from "./baseline";
 import { temFeature } from "./baseline";

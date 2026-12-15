@@ -1,6 +1,6 @@
-/** Janela (ms) dentro da qual mensagens consecutivas do MESMO remetente contam
- * como uma rajada (a pessoa mandando várias coisas seguidas sobre o mesmo
- * assunto: vídeo + "olha isso" + áudio). 90s cobre o tempo de gravar/anexar. */
+/** Window (ms) within which consecutive messages from the SAME sender count
+ * as a burst (the person sending several things in a row about the same
+ * subject: video + "olha isso" + audio). 90s covers the time to record/attach. */
 const RAJADA_MS = 90_000;
 
 interface ComRemetenteETempo {
@@ -9,14 +9,14 @@ interface ComRemetenteETempo {
 }
 
 /**
- * Marca rajadas: sequências de mensagens consecutivas do MESMO remetente com
- * menos de RAJADA_MS entre uma e a próxima. Cada rajada com 2+ mensagens recebe
- * um `rajada` (id sequencial 1,2,3...); mensagens isoladas ficam sem o campo.
- * Sem isso, "vídeo + texto + áudio" numa tacada só viram itens soltos e a IA
- * pode misturar assuntos ou separar o que era junto.
+ * Marks bursts: sequences of consecutive messages from the SAME sender with
+ * less than RAJADA_MS between one and the next. Each burst with 2+ messages gets
+ * a `rajada` (sequential id 1,2,3...); isolated messages stay without the field.
+ * Without this, "video + text + audio" in a single go become loose items and the AI
+ * may mix subjects or separate what was together.
  *
- * PURO: muta cada item adicionando `rajada?`, e devolve a mesma lista. Espera a
- * lista em ordem cronológica (como ler_mensagens entrega).
+ * PURE: mutates each item adding `rajada?`, and returns the same list. Expects the
+ * list in chronological order (as ler_mensagens delivers it).
  */
 export function marcarRajadas<T extends ComRemetenteETempo>(msgs: T[]): (T & { rajada?: number })[] {
   let rajadaId = 0;

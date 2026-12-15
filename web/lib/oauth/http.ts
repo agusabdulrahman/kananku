@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ErroOAuth } from "./core";
 
-/** CORS aberto: estas rotas não usam cookie, e clientes MCP no navegador fazem a descoberta. */
+/** Open CORS: these routes do not use cookies, and MCP clients in the browser do the discovery. */
 export const CORS = {
   "access-control-allow-origin": "*",
   "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",

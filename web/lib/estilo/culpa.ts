@@ -1,8 +1,8 @@
 /**
- * Linguagem de auto-incriminação, drama e hedge em mensagem profissional.
- * Assumir a origem de um erro UMA vez, em voz de fato, repara confiança; o que
- * custa é a confissão repetida, o minimizador e a narrativa de acidente.
- * Grupo A bloqueia; B–D e F somam no score; E é contado por conversa.
+ * Language of self-incrimination, drama and hedging in a professional message.
+ * Owning the origin of an error ONCE, in a factual voice, repairs trust; what
+ * costs is the repeated confession, the minimizer and the accident narrative.
+ * Group A blocks; B–D and F add to the score; E is counted per conversation.
  */
 
 export type GrupoCulpa = "A" | "B" | "C" | "D" | "E" | "F";
@@ -34,8 +34,8 @@ const RE: Record<Exclude<GrupoCulpa, "F">, RegExp> = {
 };
 
 const NAO_DA_RE = /\b(não consigo|nao consigo|não dá|nao da|não tem como|nao tem como)/iu;
-// Alternativa = outra hora/caminho na MESMA mensagem. "dá pra"/"consigo" ficam de fora:
-// estão dentro do próprio "não dá pra"/"não consigo" e anulariam a regra.
+// Alternative = another time/path in the SAME message. "dá pra"/"consigo" are left out:
+// they are inside "não dá pra"/"não consigo" themselves and would cancel the rule.
 const ALTERNATIVA_RE = /\b(mas|porém|porem)\b|(o que dá|o que da)|\b(amanhã|amanha|depois|cedo)\b|(à tarde|a tarde|à noite|a noite)|(semana que vem)/iu;
 
 function casos(re: RegExp, texto: string): string[] {

@@ -1,8 +1,8 @@
 /**
- * Baseline de estilo: com que frequência uma feature aparece nas mensagens
- * do operador. O guard compara a janela recente contra isso (z-score), então
- * um traço só vira hit quando destoa DELE, não de uma regra abstrata.
- * Só mensagens que ele mesmo escreveu contam: as da automação contaminariam.
+ * Style baseline: how often a feature appears in the operator
+ * messages. The guard compares the recent window against it (z-score), so
+ * a trait only becomes a hit when it deviates from THEIRS, not from an abstract rule.
+ * Only messages they wrote themselves count: the automation ones would contaminate it.
  */
 import { primeiraPalavra, tokenizar } from "./texto";
 import { temTell } from "./tells";
@@ -106,7 +106,7 @@ export function calcularBaseline(textos: string[], origem: "padrao" | "chat" = "
   };
 }
 
-/** Medido em 2.405 mensagens profissionais do operador, antes da automação. */
+/** Measured on 2,405 professional messages by the operator, before the automation. */
 export const BASELINE_PADRAO: Baseline = {
   n: 2405,
   origem: "padrao",

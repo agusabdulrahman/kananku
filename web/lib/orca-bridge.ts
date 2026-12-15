@@ -80,7 +80,7 @@ export interface OrcaEnvironmentInfo {
   connected: boolean | null;
 }
 
-/** Linha compacta de worktree, para o vínculo manual slug -> pasta na UI. */
+/** Compact worktree row, for the manual slug -> folder link in the UI. */
 export interface OrcaWorktreeRow {
   worktreeId: string;
   folder: string;
@@ -97,7 +97,7 @@ export interface OrcaSnapshot {
   appVersion: string | null;
   runtimeState: string | null;
   connectionState: string | null;
-  /** Nome da máquina onde a CLI rodou (a origem do snapshot). */
+  /** Name of the machine where the CLI ran (the origin of the snapshot). */
   hostLabel: string | null;
   updatedAt: string;
   bySlug: Record<string, OrcaProjectAgentInfo>;
@@ -107,7 +107,7 @@ export interface OrcaSnapshot {
   hosts: OrcaHostInfo[];
   environments: OrcaEnvironmentInfo[];
   allWorktrees: OrcaWorktreeRow[];
-  /** Mapa slug -> pastas vigente na origem (a nuvem o replica em orca-repos.json). */
+  /** Slug -> folders map in force at the origin (the cloud replicates it in orca-repos.json). */
   repos: OrcaReposMap;
 }
 
@@ -129,13 +129,13 @@ export interface OrcaPendingCommand {
   worktreePath?: string;
   text?: string;
   agentType?: string;
-  /** vincular_repo / desvincular_repo: basename do worktree ou nome do repo. */
+  /** vincular_repo / desvincular_repo: worktree basename or repo name. */
   folder?: string;
-  /** parear_ambiente: código `orca://pair?...`. Nunca persistido (fila volátil). */
+  /** parear_ambiente: `orca://pair?...` code. Never persisted (volatile queue). */
   pairingCode?: string;
-  /** parear_ambiente: nome do ambiente salvo; remover_ambiente: id ou nome. */
+  /** parear_ambiente: name of the saved environment; remover_ambiente: id or name. */
   environmentId?: string;
-  /** Teclas cruas (`enviar_teclas`): vão ao PTY como vieram do xterm, sem Enter automático. */
+  /** Raw keys (`enviar_teclas`): go to the PTY as they came from xterm, with no automatic Enter. */
   data?: string;
 }
 
@@ -156,7 +156,7 @@ interface OrcaRemoteQueueFile {
 
 const ORCA_STATE_FILE = () => safeDataPath('.orca-remote-state.json');
 const ORCA_QUEUE_FILE = () => safeDataPath('.orca-remote-queue.json');
-// Arquivo próprio (não a fila) para o stream renovar sem disputar escrita com a fila de comandos.
+// Own file (not the queue) so the stream can renew without competing for a write with the command queue.
 const ORCA_WATCH_FILE = () => safeDataPath('.orca-terminal-watch.json');
 
 let resolvedOrcaBin: string | null | undefined;
@@ -164,8 +164,8 @@ let resolvedOrcaBin: string | null | undefined;
 export function getOrcaBin(): string | null {
   if (resolvedOrcaBin !== undefined) return resolvedOrcaBin;
 
-  // Sessão aberta pelo app exporta ORCA_CLI_BIN_DIR (não ORCA_CLI_COMMAND); fora dela,
-  // o symlink de ~/.local/bin ou o binário dentro do bundle do app.
+  // A session opened by the app exports ORCA_CLI_BIN_DIR (not ORCA_CLI_COMMAND); outside it,
+  // the ~/.local/bin symlink or the binary inside the app bundle.
   const candidates = [
     process.env.ORCA_CLI_COMMAND,
     process.env.ORCA_CLI_BIN_DIR ? join(process.env.ORCA_CLI_BIN_DIR, 'orca') : undefined,
@@ -187,9 +187,9 @@ export function getOrcaBin(): string | null {
 }
 
 /**
- * Alguma linha do `ps -axo command=` é do app do Orca aberto? Vale o binário principal do
- * bundle sem o script da CLI, ou um helper do Electron (só existe com o app de pé). A própria
- * CLI roda o mesmo binário com `out/cli/index.js`, então essa linha não conta.
+ * Is any line of `ps -axo command=` the open Orca app? The main binary of the
+ * bundle without the CLI script counts, or an Electron helper (it only exists with the app up). The CLI
+ * itself runs the same binary with `out/cli/index.js`, so that line does not count.
  */
 export function processoDoAppOrca(psOutput: string): boolean {
   return psOutput.split('\n').some((linha) => {
@@ -202,9 +202,9 @@ const APP_ABERTO_TTL_MS = 5_000;
 let appAbertoCache: { ts: number; aberto: boolean } | null = null;
 
 /**
- * O app do Orca está aberto? Sem ele não há terminal pra espelhar, e cada chamada da CLI sobe
- * o Electron inteiro (~30% de CPU por um segundo). O `ps` custa milissegundos. Fora do macOS, ou
- * se o `ps` falhar, devolve true e mantém o comportamento de antes.
+ * Is the Orca app open? Without it there is no terminal to mirror, and each CLI call brings up
+ * all of Electron (~30% CPU for a second). `ps` costs milliseconds. Outside macOS, or
+ * if `ps` fails, it returns true and keeps the previous behavior.
  */
 export async function orcaAppAberto(): Promise<boolean> {
   if (process.platform !== 'darwin') return true;
@@ -341,12 +341,12 @@ interface OrcaMeta {
   environments: OrcaEnvironmentInfo[];
 }
 
-// `status`, `host list` e `environment list` mudam devagar: lidos a cada 30 s, não a cada snapshot.
+// `status`, `host list` and `environment list` change slowly: read every 30 s, not on every snapshot.
 let metaCache: { ts: number; data: OrcaMeta } | null = null;
 const META_CACHE_TTL_MS = 30_000;
 
-// Só o que a tela precisa: o registro do ambiente pode trazer URL e credencial do
-// pareamento, e o snapshot viaja para a nuvem e para o navegador.
+// Only what the screen needs: the environment record may carry the pairing URL and
+// credential, and the snapshot travels to the cloud and to the browser.
 function normalizeEnvironment(raw: unknown): OrcaEnvironmentInfo | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
@@ -402,9 +402,9 @@ async function readOrcaMeta(forceFresh = false): Promise<OrcaMeta> {
   return data;
 }
 
-// Cache rápido em memória para chamadas ao CLI local (evita múltiplos spawns simultâneos)
+// Quick in-memory cache for local CLI calls (avoids multiple simultaneous spawns)
 let localSnapshotCache: { ts: number; data: OrcaSnapshot } | null = null;
-// Todos os caminhos de worktree vistos no último `worktree ps` (sem o teto da lista compacta).
+// All the worktree paths seen in the last `worktree ps` (without the cap of the compact list).
 let knownWorktreePaths = new Set<string>();
 
 async function worktreePathConhecido(path: string): Promise<boolean> {
@@ -459,7 +459,7 @@ export async function readLocalOrcaSnapshot(forceFresh = false): Promise<OrcaSna
     }
   }
 
-  // Índice rápido de worktrees por basename da pasta
+  // Quick index of worktrees by folder basename
   const worktreesByFolder = new Map<string, RawOrcaWorktree[]>();
   const worktreeById = new Map<string, RawOrcaWorktree>();
 
@@ -471,7 +471,7 @@ export async function readLocalOrcaSnapshot(forceFresh = false): Promise<OrcaSna
     worktreesByFolder.set(folder, arr);
   }
 
-  // Também indexa pelo nome do repo (ex: meu-app-agente)
+  // Also indexes by the repo name (e.g.: meu-app-agente)
   const childWorktreesByRepoName = new Map<string, RawOrcaWorktree[]>();
   for (const w of worktrees) {
     if (!w.isMainWorktree && w.repo) {
@@ -489,7 +489,7 @@ export async function readLocalOrcaSnapshot(forceFresh = false): Promise<OrcaSna
     let matchedWt: RawOrcaWorktree | undefined;
     for (const folder of folderCandidates) {
       const candidates = worktreesByFolder.get(folder.toLowerCase()) ?? [];
-      // Prioriza worktree que tem terminal ativo ou é main worktree
+      // Prioritizes a worktree that has an active terminal or is the main worktree
       matchedWt =
         candidates.find((c) => (c.liveTerminalCount ?? 0) > 0 || (c.agents?.length ?? 0) > 0) ??
         candidates.find((c) => c.isMainWorktree) ??
@@ -526,7 +526,7 @@ export async function readLocalOrcaSnapshot(forceFresh = false): Promise<OrcaSna
       });
     }
 
-    // Se houver terminais vivos no worktree que ainda não apareceram em `agents`
+    // If there are live terminals in the worktree that have not yet shown up in `agents`
     for (const t of wtTerms) {
       const alreadyIncluded = agents.some((a) => a.terminalHandle === t.handle);
       if (!alreadyIncluded && t.agentIdentity) {
@@ -547,7 +547,7 @@ export async function readLocalOrcaSnapshot(forceFresh = false): Promise<OrcaSna
       }
     }
 
-    // Coleta child worktrees (ex.: frentes paralelas de orquestração do projeto)
+    // Collects child worktrees (e.g.: parallel orchestration fronts of the project)
     const childWts: OrcaChildWorktreeSummary[] = [];
     const seenChildIds = new Set<string>();
 
@@ -609,7 +609,7 @@ export async function readLocalOrcaSnapshot(forceFresh = false): Promise<OrcaSna
     };
   }
 
-  // Lista compacta (worktrees com atividade primeiro) para o vínculo manual na UI.
+  // Compact list (worktrees with activity first) for the manual link in the UI.
   const allWorktrees: OrcaWorktreeRow[] = [...worktrees]
     .sort((a, b) => (b.lastActivityAt ?? 0) - (a.lastActivityAt ?? 0))
     .slice(0, ALL_WORKTREES_LIMIT)
@@ -646,7 +646,7 @@ export async function readLocalOrcaSnapshot(forceFresh = false): Promise<OrcaSna
 }
 
 /**
- * Lê as linhas renderizadas na tela de um terminal específico do Orca (`--screen`).
+ * Reads the lines rendered on the screen of a specific Orca terminal (`--screen`).
  */
 export async function readLocalTerminalScreen(
   terminalHandle: string,
@@ -675,7 +675,7 @@ export async function readLocalTerminalScreen(
 }
 
 /**
- * Executa um comando diretamente no Orca CLI local.
+ * Runs a command directly on the local Orca CLI.
  */
 export async function executeLocalOrcaCommand(
   cmd: OrcaPendingCommand,
@@ -720,7 +720,7 @@ export async function executeLocalOrcaCommand(
       const name =
         (cmd.environmentId ?? '').trim() ||
         `remoto-${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')}`;
-      // `--pairing-code` aqui é argumento do subcomando; o runOrcaJson não duplica a flag.
+      // `--pairing-code` here is an argument of the subcommand; runOrcaJson does not duplicate the flag.
       const res = await runOrcaJson<{ ok?: boolean; error?: { message?: string } }>(
         ['environment', 'add', '--name', name, '--pairing-code', code],
         20_000,
@@ -781,7 +781,7 @@ export async function executeLocalOrcaCommand(
           error: 'Terminal ou teclas ausentes.',
         };
       }
-      // Sequencial para manter a ordem das teclas dentro do lote.
+      // Sequential to keep the key order within the batch.
       for (const plano of planos) {
         const sendRes = await runOrcaJson<{ ok?: boolean; error?: { message?: string } }>(
           ['terminal', 'send', '--terminal', cmd.terminalHandle, ...plano.args],
@@ -831,7 +831,7 @@ export async function executeLocalOrcaCommand(
           error: 'worktreePath obrigatório para iniciar agente.',
         };
       }
-      // O caminho vira argumento da CLI: só worktrees que o Orca conhece.
+      // The path becomes a CLI argument: only worktrees that Orca knows.
       if (!(await worktreePathConhecido(cmd.worktreePath))) {
         return {
           id: cmd.id,
@@ -892,7 +892,7 @@ export async function executeLocalOrcaCommand(
         };
       }
 
-      // Se já temos um terminalHandle ativo, enviamos direto para ele
+      // If we already have an active terminalHandle, we send straight to it
       if (cmd.terminalHandle) {
         const sendRes = await runOrcaJson<{
           ok?: boolean;
@@ -929,7 +929,7 @@ export async function executeLocalOrcaCommand(
         };
       }
 
-      // Caso não tenha terminal aberto ainda, mas tenha worktreePath, lança o agente com o prompt!
+      // If there is no open terminal yet, but there is a worktreePath, launch the agent with the prompt!
       if (cmd.worktreePath) {
         return executeLocalOrcaCommand({
           ...cmd,
@@ -963,14 +963,14 @@ export async function executeLocalOrcaCommand(
 }
 
 /**
- * Lê o snapshot salvo via sync remoto (para quando a rota roda na nuvem Railway).
+ * Reads the snapshot saved via remote sync (for when the route runs on the Railway cloud).
  */
 export async function readSyncedOrcaSnapshot(): Promise<OrcaSnapshot | null> {
   try {
     const raw = await readFile(ORCA_STATE_FILE(), 'utf8');
     const parsed = JSON.parse(raw) as Partial<OrcaSnapshot>;
     if (!parsed || typeof parsed !== 'object' || !parsed.bySlug) return null;
-    // Snapshot gravado por uma versão anterior pode não ter os campos novos.
+    // A snapshot written by an earlier version may lack the new fields.
     return {
       ...emptyOrcaSnapshot(),
       ...parsed,
@@ -988,16 +988,16 @@ export async function saveSyncedOrcaSnapshot(snapshot: OrcaSnapshot): Promise<vo
     source: 'remote-sync',
     updatedAt: new Date().toISOString(),
   });
-  // O mapa slug -> pastas é editado na origem; a nuvem só o replica.
+  // The slug -> folders map is edited at the origin; the cloud only replicates it.
   if (snapshot.repos) {
     await syncOrcaReposFromSnapshot(snapshot.repos).catch(() => undefined);
   }
 }
 
 /**
- * Comandos cujo payload não pode ir para o arquivo da fila (pairing code, teclas
- * digitadas no terminal) ficam só na memória deste processo até o relay buscá-los no
- * próximo `sync_push`. Teclas chegam em lotes de dezenas de ms, por isso o teto é alto.
+ * Commands whose payload cannot go into the queue file (pairing code, keys
+ * typed in the terminal) stay only in this process memory until the relay fetches them on the
+ * next `sync_push`. Keys arrive in batches of tens of ms, so the cap is high.
  */
 const volatilePending: OrcaPendingCommand[] = [];
 const VOLATILE_MAX = 400;
@@ -1010,14 +1010,14 @@ export function enqueueVolatileOrcaCommand(cmd: OrcaPendingCommand): OrcaPending
   return cmd;
 }
 
-/** Ações cujo payload não pode ser persistido em disco. */
+/** Actions whose payload cannot be persisted to disk. */
 export function isSecretOrcaAction(acao: OrcaPendingCommand['acao']): boolean {
   return acao === 'parear_ambiente' || acao === 'enviar_teclas';
 }
 
 /**
- * Comando parado na fila além disso não executa mais: o Mac pode ter ficado horas
- * offline e um prompt ou tecla velha não deve disparar quando ele religa.
+ * A command stalled in the queue beyond this no longer executes: the Mac may have been
+ * offline for hours and an old prompt or key must not fire when it comes back.
  */
 export const COMANDO_VALIDADE_MS = 3 * 60_000;
 
@@ -1026,8 +1026,8 @@ export function comandoExpirado(cmd: OrcaPendingCommand, agora = Date.now()): bo
   return !Number.isFinite(ts) || agora - ts > COMANDO_VALIDADE_MS;
 }
 
-// Leitura-modificação-gravação da fila é serializada: dois pedidos simultâneos
-// (teclas em lote e o sync_push) não podem se sobrescrever.
+// The queue read-modify-write is serialized: two simultaneous requests
+// (batched keys and the sync_push) cannot overwrite each other.
 let filaLock: Promise<unknown> = Promise.resolve();
 
 function comFilaSerializada<T>(fn: () => Promise<T>): Promise<T> {
@@ -1053,7 +1053,7 @@ export function enqueueRemoteOrcaCommand(cmd: OrcaPendingCommand): Promise<OrcaP
   return comFilaSerializada(async () => {
     const queue = await readRemoteQueue();
     queue.pending.push(cmd);
-    // Mantém no máximo 30 pendentes
+    // Keeps at most 30 pending
     if (queue.pending.length > 30) {
       queue.pending = queue.pending.slice(-30);
     }
@@ -1063,8 +1063,8 @@ export function enqueueRemoteOrcaCommand(cmd: OrcaPendingCommand): Promise<OrcaP
 }
 
 /**
- * Entrega os comandos pendentes (arquivo + voláteis) ao relay e grava os resultados que
- * ele trouxe. Comando expirado não é entregue: vira resultado `expirado` na hora.
+ * Delivers the pending commands (file + volatile) to the relay and records the results it
+ * brought back. An expired command is not delivered: it becomes an `expirado` result right away.
  */
 export function consumePendingAndSaveResults(
   completedResults?: OrcaCommandResult[],
@@ -1090,7 +1090,7 @@ export function consumePendingAndSaveResults(
     for (const r of resultados) {
       queue.results[r.id] = r;
     }
-    // Limpa resultados antigos mantendo os últimos 50
+    // Clears old results keeping the last 50
     const keys = Object.keys(queue.results);
     if (keys.length > 50) {
       for (const k of keys.slice(0, keys.length - 50)) {
@@ -1134,9 +1134,9 @@ async function readWatchFile(): Promise<WatchTerminais> {
 }
 
 /**
- * Marca um terminal como assistido por um stream na nuvem, valendo por `validadeMs`.
- * O stream renova enquanto está aberto; o relay lê isso no `sync_push` e passa a
- * ler a tela desse terminal a cada ciclo, com ciclo mais curto.
+ * Marks a terminal as watched by a stream in the cloud, valid for `validadeMs`.
+ * The stream renews it while open; the relay reads this on `sync_push` and starts
+ * reading that terminal screen every cycle, with a shorter cycle.
  */
 export async function registrarWatchTerminal(
   terminalHandle: string,
@@ -1150,14 +1150,14 @@ export async function registrarWatchTerminal(
   await writeJsonAtomic(ORCA_WATCH_FILE(), vivo);
 }
 
-/** Handles de terminal com stream aberto na nuvem e prazo ainda válido. */
+/** Terminal handles with a stream open in the cloud and a deadline still valid. */
 export async function lerWatchAtivo(): Promise<string[]> {
   return filtrarWatchValido(await readWatchFile(), Date.now());
 }
 
 /**
- * Tela de um terminal como veio no último snapshot sincronizado (caminho da nuvem,
- * sem CLI). `null` quando o handle não aparece no snapshot.
+ * Screen of a terminal as it came in the last synced snapshot (cloud path,
+ * no CLI). `null` when the handle does not appear in the snapshot.
  */
 export async function readSyncedTerminalScreen(
   terminalHandle: string,
@@ -1174,7 +1174,7 @@ export async function readSyncedTerminalScreen(
 }
 
 /**
- * Obtém o snapshot do Orca (tenta primeiro CLI local; se não houver, cai para o snapshot sincronizado na nuvem).
+ * Gets the Orca snapshot (tries the local CLI first; if there is none, falls back to the snapshot synced in the cloud).
  */
 export async function getOrcaSnapshot(forceFresh = false): Promise<OrcaSnapshot> {
   const local = await readLocalOrcaSnapshot(forceFresh);
@@ -1186,7 +1186,7 @@ export async function getOrcaSnapshot(forceFresh = false): Promise<OrcaSnapshot>
   return emptyOrcaSnapshot();
 }
 
-/** Idade do snapshot e se o relay está vivo (snapshot remoto com menos de 60 s). */
+/** Age of the snapshot and whether the relay is alive (remote snapshot under 60 s old). */
 export function orcaSnapshotHealth(snapshot: OrcaSnapshot): { ageMs: number; relayOk: boolean } {
   const ts = Date.parse(snapshot.updatedAt);
   const ageMs = Number.isFinite(ts) ? Math.max(0, Date.now() - ts) : Number.MAX_SAFE_INTEGER;

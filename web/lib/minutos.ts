@@ -1,7 +1,7 @@
 /**
- * Campo de minutos das Configurações (intervalo da sincronização, prazos do radar).
- * O servidor só aceita a partir de 1 e arredonda; aqui a mesma regra vira mensagem
- * na tela, em vez de o valor ser ignorado sem aviso.
+ * Minutes field of the Settings (sync interval, radar deadlines).
+ * The server only accepts from 1 up and rounds; here the same rule becomes a message
+ * on screen, instead of the value being ignored without notice.
  */
 export type LeituraMinutos = { ok: true; valor: number } | { ok: false; erro: string };
 

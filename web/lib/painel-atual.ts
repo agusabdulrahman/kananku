@@ -38,23 +38,23 @@ function lerTransicoes(raw: string): TransicaoDaFila[] {
         duracao_s: typeof l.duracao_s === 'number' ? l.duracao_s : undefined,
       });
     } catch {
-      // linha cortada por escrita concorrente
+      // line cut by a concurrent write
     }
   }
   return out;
 }
 
-/** Registro de entregas da fila (só existe onde o coletor roda); ausente, nada é da fila. */
+/** Queue deliveries record (only exists where the collector runs); absent, nothing is from the queue. */
 async function transicoesDaFila(): Promise<TransicaoDaFila[]> {
   return (await cachedByStat(join(DATA_DIR, '.entregas.jsonl'), lerTransicoes)) ?? [];
 }
 
 /**
- * As conversas de trabalho com cada mensagem já classificada (cliente, você no
- * celular, você no painel, equipe, IA). Varre todos os chats, por isso fica
- * 60 s em memória; Hoje e Painel leem daqui, sobre a lista de conversas da
- * requisição. O dono é o `PANEL_USER`: envio do painel carimbado com outro login
- * é da equipe. Saída do coletor sem carimbo só é da IA dentro de uma entrega da fila.
+ * The working conversations with each message already classified (client, you on the
+ * phone, you in the panel, team, AI). Scans all chats, so it is kept
+ * 60 s in memory; Hoje and Painel read from here, over the conversation list of the
+ * request. The owner is `PANEL_USER`: a panel send stamped with another login
+ * belongs to the team. Collector output without a stamp is only the AI inside a queue delivery.
  */
 export async function conversasDoAtendimento(): Promise<ConversaPainel[]> {
   const agora = Date.now();
@@ -96,7 +96,7 @@ export async function conversasDoAtendimento(): Promise<ConversaPainel[]> {
   return valor;
 }
 
-/** O Painel do período, com as entregas registradas (o arquivo é lido a cada pedido). */
+/** The Painel for the period, with the recorded deliveries (the file is read on every request). */
 export async function painelAtual(periodo: Periodo): Promise<Painel> {
   const [conversas, features] = await Promise.all([conversasDoAtendimento(), listarFeatures()]);
   return montarPainel(conversas, features, Date.now(), periodo);

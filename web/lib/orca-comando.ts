@@ -1,9 +1,9 @@
 import type { OrcaPendingCommand } from './orca-bridge';
 
 /**
- * Validação de formato dos comandos da ponte Orca antes de executar ou enfileirar.
- * Os valores viram argumentos da CLI do Orca e vão parar em arquivo de fila na nuvem,
- * então o que não casa com o formato esperado é recusado aqui, com mensagem legível.
+ * Format validation of the Orca bridge commands before executing or queueing.
+ * The values become Orca CLI arguments and end up in a queue file in the cloud,
+ * so whatever does not match the expected format is refused here, with a readable message.
  */
 
 const RE_TERMINAL = /^[\w.:-]{1,200}$/;
@@ -14,7 +14,7 @@ export const TAMANHO_MAX_TEXTO = 64 * 1024;
 const vazio = (v?: string) => !v || !v.trim();
 const grande = (v?: string) => typeof v === 'string' && Buffer.byteLength(v, 'utf8') > TAMANHO_MAX_TEXTO;
 
-/** Devolve a mensagem de erro ou `null` quando o comando está em ordem. */
+/** Returns the error message or `null` when the command is in order. */
 export function validarComandoOrca(cmd: OrcaPendingCommand): string | null {
   if (cmd.terminalHandle !== undefined && !RE_TERMINAL.test(cmd.terminalHandle)) {
     return 'terminalHandle inválido';

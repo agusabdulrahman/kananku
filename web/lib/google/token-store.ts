@@ -3,11 +3,11 @@ import { join } from 'node:path';
 import { writeJsonAtomic } from '../json-store';
 import { DATA_DIR } from '../paths';
 
-/** Permissão do Google guardada no volume. Só o servidor lê; nunca sai em resposta. */
+/** Google permission stored on the volume. Only the server reads it; it never goes out in a response. */
 export interface TokenGuardado {
   refresh_token: string;
   access_token: string;
-  /** Epoch em ms. */
+  /** Epoch in ms. */
   expira_em: number;
   email: string | null;
   escopos: string[];

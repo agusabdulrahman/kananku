@@ -1,6 +1,6 @@
-// Dispositivo de toque (ponteiro grosso, ex.: teclado de celular): nele o Enter
-// não tem Shift+Enter por perto, então o Enter quebra linha e o botão Enviar manda.
-// Consultado na hora do keydown (não no render), então é seguro no SSR.
+// Touch device (coarse pointer, e.g.: phone keyboard): there Enter
+// has no Shift+Enter nearby, so Enter breaks the line and the Send button sends.
+// Checked at keydown time (not at render), so it is safe in SSR.
 export function ehPonteiroGrosso(): boolean {
   return (
     typeof window !== "undefined" &&

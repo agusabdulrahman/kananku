@@ -1,20 +1,20 @@
 /**
- * Origem de um pedido HTTP, pelos cabeçalhos `Sec-Fetch-*` que o navegador manda.
- * Serve para rotas que agem no Mac do operador sem login (o painel local roda sem
- * PANEL_USER/PASS): uma página de outro site não pode disparar comandos nelas.
+ * Origin of an HTTP request, from the `Sec-Fetch-*` headers the browser sends.
+ * It serves routes that act on the operator Mac without login (the local panel runs without
+ * PANEL_USER/PASS): a page from another site cannot fire commands at them.
  */
 
 /**
- * `true` quando o pedido veio do próprio site (ou de um cliente que não manda
- * `Sec-Fetch-Site`, como fetch do Node, curl e o relay — esses passam pelo Basic Auth
- * da nuvem). `cross-site` e `same-site` (outro subdomínio) são recusados.
+ * `true` when the request came from the site itself (or from a client that does not send
+ * `Sec-Fetch-Site`, like Node fetch, curl and the relay — those go through the cloud Basic
+ * Auth). `cross-site` and `same-site` (another subdomain) are refused.
  */
 export function origemDoProprioSite(headers: Headers): boolean {
   const site = headers.get('sec-fetch-site');
   return site === null || site === 'same-origin' || site === 'none';
 }
 
-/** `true` quando o corpo declarado é JSON (o que um formulário cross-site não consegue mandar sem preflight). */
+/** `true` when the declared body is JSON (what a cross-site form cannot send without a preflight). */
 export function corpoEhJson(headers: Headers): boolean {
   const tipo = (headers.get('content-type') ?? '').toLowerCase();
   return tipo.startsWith('application/json');

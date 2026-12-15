@@ -1,7 +1,7 @@
 /**
- * Quem pode entrar sem senha (Google ou código por e-mail): os e-mails do dono em
- * PANEL_OWNER_EMAILS, separados por vírgula ou espaço. Sem a variável, esses dois
- * caminhos ficam desligados e só a senha vale.
+ * Who can sign in without a password (Google or email code): the owner emails in
+ * PANEL_OWNER_EMAILS, separated by comma or space. Without the variable, those two
+ * paths stay off and only the password counts.
  */
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -23,9 +23,9 @@ export function ehEmailDoDono(email: string, env: Partial<NodeJS.ProcessEnv> = p
 }
 
 /**
- * Pedido de login vindo da própria tela: JSON e, quando o navegador informa a origem,
- * do mesmo site. Um formulário de outro site não manda application/json sem passar
- * pela checagem do CORS, então isso fecha o login forçado por página de terceiros.
+ * Login request coming from the screen itself: JSON and, when the browser reports the origin,
+ * from the same site. A form from another site does not send application/json without going
+ * through the CORS check, so this closes off forced login by a third-party page.
  */
 export function pedidoDoProprioSite(headers: Headers): boolean {
   const tipo = (headers.get('content-type') ?? '').toLowerCase();

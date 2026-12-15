@@ -4,27 +4,27 @@ import { fundirMensagens } from "./dm-irmaos";
 import { readTriage } from "./triage";
 import { type SlaBand, aguardandoValido, buildSlaInfo } from "./sla";
 
-/** Por que um grupo aparece na caixa de entrada. Ordem = prioridade visual. */
+/** Why a group shows up in the inbox. Order = visual priority. */
 export type InboxReason = "client-waiting" | "mentioned";
 
 export interface InboxItem {
   slug: string;
   groupName: string;
   reason: InboxReason;
-  /** Prévia curta do que disparou o item (texto ou rótulo de mídia). */
+  /** Short preview of what triggered the item (text or media label). */
   preview: string;
-  /** Quem escreveu a mensagem-gatilho (nome de exibição). */
+  /** Who wrote the trigger message (display name). */
   who: string;
-  /** ISO timestamp da mensagem-gatilho (base do "resolvido"). */
+  /** ISO timestamp of the trigger message (basis of "resolved"). */
   timestamp: string;
-  // ── SLA / urgência ─────────────────────────────────────────────────────────
-  /** ISO timestamp da 1ª mensagem do cliente não respondida (base da urgência). */
+  // ── SLA / urgency ──────────────────────────────────────────────────────────
+  /** ISO timestamp of the 1st unanswered client message (basis of urgency). */
   waitingSince: string;
-  /** Milissegundos de espera calculados server-side (agora − waitingSince). */
+  /** Milliseconds of wait computed server-side (now − waitingSince). */
   waitingMs: number;
-  /** Faixa de urgência: fresh < mild < warm < hot. */
+  /** Urgency band: fresh < mild < warm < hot. */
   band: SlaBand;
-  /** Rótulo relativo em pt-BR: "há 3h", "há 2 dias". */
+  /** Relative label in pt-BR: "há 3h", "há 2 dias". */
   waitingLabel: string;
 }
 
@@ -37,14 +37,14 @@ const TYPE_LABEL: Record<string, string> = {
   sticker: "figurinha",
 };
 
-/** Prévia curta de uma mensagem: texto/transcrição ou rótulo de mídia. */
+/** Short preview of a message: text/transcription or media label. */
 function previewOf(m: MensagemAvaliavel): string {
   const body = m.text?.trim() || m.transcript?.trim() || "";
   if (body) return body.length > 120 ? `${body.slice(0, 117)}…` : body;
   return m.type !== "text" ? `[${TYPE_LABEL[m.type] ?? m.type}]` : "";
 }
 
-/** true se o texto menciona algum dos ids que são "você" (@<ownId>). */
+/** true if the text mentions any of the ids that are "you" (@<ownId>). */
 function mentionsMe(text: string, ownIds: Set<string>): boolean {
   for (const match of text.matchAll(/@(\d{6,})/g)) {
     const num = match[1];
@@ -54,37 +54,37 @@ function mentionsMe(text: string, ownIds: Set<string>): boolean {
 }
 
 /**
- * Tipo interno de resultado da avaliação (antes de calcular SLA).
- * waitingSince = timestamp ISO da 1ª mensagem do cliente sem resposta.
+ * Internal type of the evaluation result (before computing the SLA).
+ * waitingSince = ISO timestamp of the 1st client message without a reply.
  */
 export interface GroupVerdict {
   reason: InboxReason;
   preview: string;
   who: string;
-  /** ISO da mensagem-gatilho (a mais recente sem resposta). */
+  /** ISO of the trigger message (the most recent without a reply). */
   timestamp: string;
-  /** ISO da 1ª mensagem do cliente ainda não respondida (início da espera). */
+  /** ISO of the 1st client message still unanswered (start of the wait). */
   waitingSince: string;
 }
 
 /**
- * Decide se um grupo "pede atenção" e por quê, olhando suas mensagens.
+ * Decides whether a group "asks for attention" and why, by looking at its messages.
  *
- * Heurística (deliberadamente simples e honesta — sem NLP):
+ * Heuristic (deliberately simple and honest — no NLP):
  *
- * - **cliente aguardando**: a última mensagem do grupo é de um cliente
- *   (roleOf === "client") e nenhuma mensagem sua (fromMe) veio depois.
- *   waitingSince = timestamp da PRIMEIRA mensagem do cliente nessa sequência
- *   ininterrupta sem resposta (= início real da espera, não só a última msg).
+ * - **client waiting**: the last message in the group is from a client
+ *   (roleOf === "client") and none of your messages (fromMe) came afterwards.
+ *   waitingSince = timestamp of the FIRST client message in that
+ *   uninterrupted sequence without a reply (= the real start of the wait, not just the last msg).
  *
- * - **você foi mencionado**: existe um @você sem resposta sua depois — alguém
- *   te citou e você ainda não escreveu nada após a citação.
- *   waitingSince = timestamp da menção mais recente não respondida.
+ * - **you were mentioned**: there is an @you with no reply from you afterwards — someone
+ *   cited you and you have not written anything since the mention.
+ *   waitingSince = timestamp of the most recent unanswered mention.
  *
- * Limitações conhecidas: não entende o teor (um "obrigado!" do cliente conta
- * como "aguardando"); "respondeu" = qualquer fromMe posterior, não só um reply
- * direto; mídia sem transcrição entra como "[áudio]" etc. Comece honesto: é um
- * radar de "tem coisa parada", não um classificador de intenção.
+ * Known limitations: it does not understand the substance (a client "obrigado!" counts
+ * as "waiting"); "replied" = any later fromMe, not just a direct
+ * reply; media without transcription enters as "[áudio]" etc. Start honest: it is a
+ * radar of "something is stuck", not an intent classifier.
  */
 export type MensagemAvaliavel = Pick<
   MessageView,
@@ -97,7 +97,7 @@ export function evaluateGroup(
 ): GroupVerdict | null {
   if (messages.length === 0) return null;
 
-  // Índice da última mensagem sua — tudo depois dela está "sem resposta".
+  // Index of your last message — everything after it is "without a reply".
   let lastMine = -1;
   for (let i = messages.length - 1; i >= 0; i--) {
     if (messages[i]?.fromMe) {
@@ -110,19 +110,19 @@ export function evaluateGroup(
   if (!last) return null;
   const lastIsMine = lastMine === messages.length - 1;
 
-  // 1) Cliente aguardando: última mensagem é de cliente e não respondi depois.
+  // 1) Client waiting: the last message is from a client and I did not reply afterwards.
   if (!lastIsMine && roleOf(contacts, numberFromJid(last.sender)) === "client") {
-    // Encontra a PRIMEIRA mensagem do cliente nessa sequência sem resposta.
-    // Caminha de trás para frente a partir de lastMine+1 até encontrar uma
-    // mensagem que não seja de cliente (ou chegar ao início).
-    let waitingSince = last.timestamp; // fallback = última msg
+    // Finds the FIRST client message in that sequence without a reply.
+    // Walks backwards from lastMine+1 until it finds a
+    // message that is not from a client (or reaches the start).
+    let waitingSince = last.timestamp; // fallback = last msg
     for (let i = lastMine + 1; i < messages.length; i++) {
       const m = messages[i];
-      if (!m || m.fromMe) break; // deveria ser impossível aqui, mas garante
-      // Só conta mensagens de cliente como "início da espera"
+      if (!m || m.fromMe) break; // should be impossible here, but guarantees it
+      // Only counts client messages as the "start of the wait"
       if (roleOf(contacts, numberFromJid(m.sender)) === "client") {
         waitingSince = m.timestamp;
-        break; // a mais antiga nessa sequência
+        break; // the oldest in that sequence
       }
     }
     return {
@@ -134,8 +134,8 @@ export function evaluateGroup(
     };
   }
 
-  // 2) Você foi mencionado e não respondeu: procura a menção mais recente
-  //    que esteja depois da sua última mensagem.
+  // 2) You were mentioned and did not reply: looks for the most recent mention
+  //    that is after your last message.
   for (let i = messages.length - 1; i > lastMine; i--) {
     const m = messages[i];
     if (!m || m.fromMe) continue;
@@ -145,7 +145,7 @@ export function evaluateGroup(
         preview: previewOf(m),
         who: displayNameOf(contacts, m.senderName, numberFromJid(m.sender)),
         timestamp: m.timestamp,
-        // Para menções, a espera começa na mensagem da menção em si.
+        // For mentions, the wait starts at the mention message itself.
         waitingSince: m.timestamp,
       };
     }
@@ -155,37 +155,37 @@ export function evaluateGroup(
 }
 
 /**
- * Varre todos os grupos monitorados (pulando silenciados) e devolve a lista
- * ordenada por **urgência real**: quem está esperando há mais tempo aparece
- * primeiro (waitingMs decrescente). Itens cujo timestamp já foi marcado
- * "resolvido" no grupo (resolved[slug] >= timestamp) são descartados.
+ * Scans all the monitored groups (skipping muted ones) and returns the list
+ * sorted by **real urgency**: whoever has been waiting longest appears
+ * first (waitingMs descending). Items whose timestamp was already marked
+ * "resolved" in the group (resolved[slug] >= timestamp) are discarded.
  *
- * Regra de ordenação:
- *   1. Todos os itens (client-waiting e mentioned) são ordenados por
- *      waitingMs decrescente — quem espera há mais tempo aparece no topo.
- *   2. Menções não têm prioridade artificial sobre client-waiting: o que importa
- *      é o tempo de espera, seja qual for o motivo. A exceção seria um empate
- *      exato de ms (raro), onde 'mentioned' sobe por ser mais urgente para o
- *      operador (te citou nominalmente). Na prática, o tempo domina.
+ * Ordering rule:
+ *   1. All the items (client-waiting and mentioned) are sorted by
+ *      waitingMs descending — whoever has waited longest appears on top.
+ *   2. Mentions have no artificial priority over client-waiting: what matters
+ *      is the wait time, whatever the reason. The exception would be an exact
+ *      tie in ms (rare), where 'mentioned' goes up for being more urgent to the
+ *      operator (cited them by name). In practice, time dominates.
  *
- * Isso inverte a ordenação anterior (mais-recente primeiro), que colocava o
- * cliente mais recente no topo e afundava o mais antigo — urgência invertida.
+ * This inverts the previous ordering (most-recent first), which put the
+ * most recent client on top and sank the oldest — inverted urgency.
  */
 export interface OpcoesInbox {
-  /** Só estes chats entram (os demais nem são lidos). */
+  /** Only these chats go in (the others are not even read). */
   slugs?: ReadonlySet<string>;
-  /** Não aplica o "silenciado" do dono (a fila de quem atende não some por ele). */
+  /** Does not apply the owner "muted" (the support agent queue does not vanish because of it). */
   ignorarSilenciados?: boolean;
   /**
-   * Slug canônico de cada chat: os que caem no mesmo (DM partida em telefone ×
-   * LID) são avaliados como uma conversa só e viram um item.
+   * Canonical slug of each chat: those that land on the same one (a DM split into phone ×
+   * LID) are evaluated as a single conversation and become one item.
    */
   canonicoDe?: (slug: string) => string;
-  /** Lista de conversas já lida nesta requisição: evita varrer os chats de novo. */
+  /** Conversation list already read in this request: avoids scanning the chats again. */
   grupos?: GroupSummary[];
 }
 
-/** Junta os candidatos pela conversa (`canonicoDe`), na ordem em que aparecem. */
+/** Joins the candidates by conversation (`canonicoDe`), in the order they appear. */
 export function agruparConversas<T extends { slug: string }>(
   candidatos: T[],
   canonicoDe: (slug: string) => string = (s) => s,
@@ -198,7 +198,7 @@ export function agruparConversas<T extends { slug: string }>(
   return [...porSlug].map(([slug, membros]) => ({ slug, membros }));
 }
 
-/** Avalia a conversa com os registros de todos os seus slugs fundidos por id. */
+/** Evaluates the conversation with the records of all its slugs merged by id. */
 export function avaliarConversa<T extends MensagemAvaliavel & { id: string }>(
   listas: T[][],
   contacts: Contacts,
@@ -206,7 +206,7 @@ export function avaliarConversa<T extends MensagemAvaliavel & { id: string }>(
   return evaluateGroup(listas.length === 1 ? (listas[0] ?? []) : fundirMensagens(listas), contacts);
 }
 
-/** Chats que a fila avalia: o recorte pedido, menos os silenciados (salvo se ignorados). */
+/** Chats the queue evaluates: the requested slice, minus the muted ones (unless ignored). */
 export function candidatosDoInbox<T extends { slug: string }>(
   groups: T[],
   muted: Record<string, boolean | undefined>,
@@ -218,7 +218,7 @@ export function candidatosDoInbox<T extends { slug: string }>(
 }
 
 export async function buildInbox(opts: OpcoesInbox = {}): Promise<InboxItem[]> {
-  const now = Date.now(); // calculado uma vez, server-side
+  const now = Date.now(); // computed once, server-side
   const [groups, contacts, triage] = await Promise.all([
     opts.grupos ?? listGroups(),
     buildContacts(),
@@ -234,12 +234,12 @@ export async function buildInbox(opts: OpcoesInbox = {}): Promise<InboxItem[]> {
       const g = membros.find((m) => m.slug === slug) ?? membros[0];
       if (!g) return null;
 
-      // Resolvido até aqui? (lastResolved >= timestamp do gatilho) → some.
+      // Resolved up to here? (lastResolved >= trigger timestamp) → it disappears.
       const resolvedAt = membros.map((m) => triage.resolved[m.slug] ?? "").reduce((a, b) => (b > a ? b : a), "");
       if (resolvedAt && resolvedAt >= verdict.timestamp) return null;
 
       const sla = buildSlaInfo(verdict.waitingSince, now);
-      // Espera antiga demais = histórico morto, não fila (SLA_MAX_IDADE_MS).
+      // A wait too old = dead history, not a queue (SLA_MAX_IDADE_MS).
       if (!aguardandoValido(sla.waitingMs)) return null;
 
       return {
@@ -259,8 +259,8 @@ export async function buildInbox(opts: OpcoesInbox = {}): Promise<InboxItem[]> {
 
   return items
     .filter((it): it is InboxItem => it !== null)
-    // Ordena por urgência: maior tempo de espera primeiro.
-    // Empate de ms (raro): 'mentioned' sobe (mais urgente nominalmente).
+    // Sorts by urgency: longest wait first.
+    // A tie in ms (rare): 'mentioned' goes up (more urgent by name).
     .sort((a, b) => {
       const diff = b.waitingMs - a.waitingMs;
       if (diff !== 0) return diff;

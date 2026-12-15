@@ -1,10 +1,10 @@
 /**
- * Número de telefone digitado à mão para abrir uma conversa direta. O WhatsApp
- * endereça a conta por `<dígitos com DDI>@s.whatsapp.net`; aqui só se confere a
- * forma (entre 8 e 15 dígitos, o teto do padrão internacional). Se a conta existe
- * é o coletor quem pergunta ao WhatsApp na hora do envio.
+ * Phone number typed by hand to open a direct conversation. WhatsApp
+ * addresses the account by `<digits with country code>@s.whatsapp.net`; here we only check the
+ * shape (between 8 and 15 digits, the ceiling of the international standard). Whether the account exists
+ * is something the collector asks WhatsApp at send time.
  *
- * Puro e sem `node:*`: a tela importa direto.
+ * Pure and with no `node:*`: the screen imports it directly.
  */
 
 const MIN_DIGITOS = 8;
@@ -15,10 +15,10 @@ export type AnaliseNumero =
       valido: true;
       digitos: string;
       jid: string;
-      /** Slug da conversa direta (`dm-<dígitos>`), o mesmo que o coletor usa. */
+      /** Slug of the direct conversation (`dm-<digits>`), the same one the collector uses. */
       slug: string;
       exibicao: string;
-      /** Dica que não impede o envio (ex.: número do Brasil sem o 55). */
+      /** Hint that does not prevent sending (e.g.: a Brazil number without the 55). */
       aviso: string | null;
     }
   | { valido: false; digitos: string; erro: string | null };
@@ -27,7 +27,7 @@ function soDigitos(s: string): string {
   return s.replace(/\D/g, '');
 }
 
-/** `5511987654321` → `+55 11 98765-4321`. Número de outro país fica `+<dígitos>`. */
+/** `5511987654321` → `+55 11 98765-4321`. A number from another country becomes `+<digits>`. */
 export function formatarTelefone(numero: string): string {
   const d = soDigitos(numero);
   if (!d) return '';
@@ -37,8 +37,8 @@ export function formatarTelefone(numero: string): string {
 }
 
 /**
- * Celular (DDD + 9 + 8 dígitos) ou fixo (DDD + 8 dígitos começando de 2 a 5) do
- * Brasil, digitado sem o 55 na frente.
+ * Mobile (area code + 9 + 8 digits) or landline (area code + 8 digits starting from 2 to 5) of
+ * Brazil, typed without the 55 in front.
  */
 function pareceBrasilSemDdi(d: string): boolean {
   return /^[1-9]{2}9\d{8}$/.test(d) || /^[1-9]{2}[2-5]\d{7}$/.test(d);

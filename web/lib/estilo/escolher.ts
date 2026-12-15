@@ -1,7 +1,7 @@
 /**
- * Entre dois ou três candidatos, escolhe o que menos destoa. Selecionar em
- * código funciona melhor do que proibir no prompt: nomear a forma proibida
- * ao modelo aumenta a chance de ela sair.
+ * Among two or three candidates, picks the one that deviates least. Selecting in
+ * code works better than forbidding in the prompt: naming the forbidden form
+ * to the model increases the chance of it coming out.
  */
 import type { EntradaRevisao, Revisao } from "./revisar";
 import { revisar } from "./revisar";

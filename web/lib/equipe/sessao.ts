@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export type Papel = 'dono' | 'atendente';
-/** Conteúdo do cookie: login, papel, versão da conta e validade (epoch em segundos). */
+/** Cookie content: login, role, account version and expiry (epoch in seconds). */
 export interface Sessao {
   u: string;
   p: Papel;
@@ -16,8 +16,8 @@ export const VALIDADE_S: Record<Papel, number> = {
 };
 
 /**
- * Chave do HMAC. Sem segredo próprio, deriva da senha do dono: trocar essa
- * senha derruba todas as sessões, inclusive as da equipe.
+ * HMAC key. Without its own secret, it derives from the owner password: changing that
+ * password drops all sessions, including the team ones.
  */
 export function chaveDeSessao(env?: Partial<NodeJS.ProcessEnv>): string | null {
   const e = env || process.env;

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { PRESENCE_FILE } from './paths';
 
-/** Estados de presença que o coletor grava (espelha PresenceState do domínio). */
+/** Presence states the collector writes (mirrors the domain PresenceState). */
 type PresenceState = 'available' | 'unavailable' | 'composing' | 'recording' | 'paused';
 
 interface PresenceEntry {
@@ -9,7 +9,7 @@ interface PresenceEntry {
   participant: string;
   state: PresenceState;
   lastSeen: number | null;
-  /** ms epoch de quando o coletor observou esse estado. */
+  /** epoch ms of when the collector observed this state. */
   updatedAt: number;
 }
 
@@ -20,27 +20,27 @@ interface PresenceSidecar {
 }
 
 /**
- * "Digitando" e "online" são vivos por instantes. Se o último update tem mais que
- * isso, paramos de mostrá-los como ativos (o WhatsApp para de mandar presença
- * quando o app fecha). `lastSeen` segue válido como "visto por último".
+ * "Typing" and "online" are alive for moments. If the last update is older than
+ * this, we stop showing them as active (WhatsApp stops sending presence
+ * when the app closes). `lastSeen` remains valid as "last seen".
  */
-const TYPING_TTL_MS = 12_000; // composing/recording somem rápido
-const ONLINE_TTL_MS = 40_000; // "available" sem update vira offline
+const TYPING_TTL_MS = 12_000; // composing/recording disappear quickly
+const ONLINE_TTL_MS = 40_000; // "available" without an update becomes offline
 
-/** Estado de presença resolvido para a UI (já com staleness aplicada). */
+/** Presence state resolved for the UI (with staleness already applied). */
 export interface PresenceView {
-  /** 'typing' (digitando) · 'recording' (gravando áudio) · 'online' · 'offline'. */
+  /** 'typing' (typing) · 'recording' (recording audio) · 'online' · 'offline'. */
   status: 'typing' | 'recording' | 'online' | 'offline';
-  /** "Visto por último" em ms epoch, quando conhecido; senão null. */
+  /** "Last seen" in epoch ms, when known; otherwise null. */
   lastSeen: number | null;
-  /** Número de quem está digitando/online (no grupo, o participante); null se o coletor não disse. */
+  /** Number of whoever is typing/online (in the group, the participant); null if the collector did not say. */
   participante: string | null;
 }
 
 /**
- * Lê o sidecar de presença e resolve a presença ATUAL de uma conversa (slug).
- * Tolera ausência do arquivo (coletor antigo/offline) e aplica TTL para não
- * mostrar "digitando…" preso. Retorna null quando não há nada útil a mostrar.
+ * Reads the presence sidecar and resolves the CURRENT presence of a conversation (slug).
+ * Tolerates a missing file (old/offline collector) and applies a TTL so as not to
+ * show a stuck "typing…". Returns null when there is nothing useful to show.
  */
 export async function readPresence(slug: string): Promise<PresenceView | null> {
   let entry: PresenceEntry | undefined;
@@ -49,7 +49,7 @@ export async function readPresence(slug: string): Promise<PresenceView | null> {
     const data = JSON.parse(raw) as PresenceSidecar;
     entry = data?.presences?.[slug];
   } catch {
-    return null; // sem sidecar ou JSON inválido → sem presença
+    return null; // no sidecar or invalid JSON → no presence
   }
   if (!entry) return null;
 
@@ -63,7 +63,7 @@ export async function readPresence(slug: string): Promise<PresenceView | null> {
   if (entry.state === 'available' && age < ONLINE_TTL_MS) {
     return { status: 'online', lastSeen, participante };
   }
-  // Offline / paused / estados expirados: só vale a pena se soubermos o lastSeen.
+  // Offline / paused / expired states: only worth it if we know the lastSeen.
   if (lastSeen) return { status: 'offline', lastSeen, participante };
   return null;
 }

@@ -1,6 +1,6 @@
 /**
- * Pede ao servidor para desconectar o Google Agenda. Devolve true só quando o
- * servidor respondeu ok: a tela só pode mostrar "desconectado" depois disso.
+ * Asks the server to disconnect Google Agenda. Returns true only when the
+ * server answered ok: the screen may only show "disconnected" after that.
  */
 export async function pedirDesconexao(fazer: typeof fetch = fetch): Promise<boolean> {
   try {

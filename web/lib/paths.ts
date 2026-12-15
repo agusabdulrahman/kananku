@@ -2,56 +2,56 @@ import { homedir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
 
 /**
- * Raiz dos dados coletados. O painel roda em `web/`, então por padrão aponta
- * para `../data` (a pasta que o coletor escreve). Override via WAC_DATA_DIR.
+ * Root of the collected data. The panel runs in `web/`, so by default it points
+ * to `../data` (the folder the collector writes). Override via WAC_DATA_DIR.
  */
 export const DATA_DIR = process.env.WAC_DATA_DIR
   ? resolve(process.env.WAC_DATA_DIR)
   : resolve(process.cwd(), '..', 'data');
 
-/** Arquivo de grupos do coletor (o mesmo que o coletor lê/escreve). */
+/** Groups file of the collector (the same one the collector reads/writes). */
 export const GROUPS_CONFIG = process.env.WAC_GROUPS_CONFIG
   ? resolve(process.env.WAC_GROUPS_CONFIG)
   : resolve(process.cwd(), '..', 'groups.config.json');
 
-/** Estado publicado pelo coletor (conexão + QR). */
+/** State published by the collector (connection + QR). */
 export const STATUS_FILE = join(DATA_DIR, '.collector-status.json');
 
-/** Preferências do painel (modelo/idioma de transcrição). */
+/** Panel preferences (transcription model/language). */
 export const SETTINGS_FILE = join(DATA_DIR, '.panel-settings.json');
 
 /**
- * Sidecar volátil de presença escrito pelo coletor (estado ATUAL por conversa:
- * digitando/online/visto por último). Opcional: se não existir, o painel não
- * mostra presença. O coletor sobrescreve; o painel só lê.
+ * Volatile presence sidecar written by the collector (CURRENT state per conversation:
+ * typing/online/last seen). Optional: if it does not exist, the panel does not
+ * show presence. The collector overwrites; the panel only reads.
  */
 export const PRESENCE_FILE = join(DATA_DIR, '.presence.json');
 
-/** Tags por grupo (jid -> string[]). Arquivo do painel; o coletor não toca. */
+/** Tags per group (jid -> string[]). Panel file; the collector does not touch it. */
 export const TAGS_FILE = join(DATA_DIR, '.group-tags.json');
 
-/** API de controle do coletor (envio de mensagens), em 127.0.0.1. */
+/** Control API of the collector (message sending), on 127.0.0.1. */
 export const CONTROL_URL = `http://127.0.0.1:${process.env.WAC_CONTROL_PORT ?? '4310'}`;
 
-/** Ids (LID/número) marcados como "meu time". Arquivo do painel. */
+/** Ids (LID/number) marked as "my team". Panel file. */
 export const TEAM_FILE = join(DATA_DIR, '.team.json');
 
 /**
- * Mapa de contatos LID↔telefone↔nome escrito pelo coletor. Opcional: se não
- * existir (coletor antigo), o painel cai no comportamento anterior.
+ * LID↔phone↔name contacts map written by the collector. Optional: if it does not
+ * exist (old collector), the panel falls back to the previous behavior.
  */
 export const CONTACTS_FILE = join(DATA_DIR, '.contacts.json');
 
 /**
- * Estado de chats (pinned/muted/archived/markedAsUnread) escrito pelo coletor.
- * Opcional: se não existir (coletor antigo ou nunca recebeu chats.upsert), o
- * painel trata todas as conversas como ativas/não-fixadas.
+ * Chat state (pinned/muted/archived/markedAsUnread) written by the collector.
+ * Optional: if it does not exist (old collector or never received chats.upsert), the
+ * panel treats all conversations as active/not pinned.
  */
 export const CHATS_FILE = join(DATA_DIR, '.chats.json');
 
 /**
- * Junta caminhos dentro de DATA_DIR bloqueando path traversal (../).
- * Toda leitura/escrita de arquivo do painel passa por aqui.
+ * Joins paths inside DATA_DIR blocking path traversal (../).
+ * Every panel file read/write goes through here.
  */
 export function safeDataPath(...parts: string[]): string {
   const full = resolve(DATA_DIR, ...parts);
@@ -61,7 +61,7 @@ export function safeDataPath(...parts: string[]): string {
   return full;
 }
 
-/** PATH aumentado para o spawn encontrar o mlx_whisper (~/.local/bin, homebrew). */
+/** PATH extended so spawn finds mlx_whisper (~/.local/bin, homebrew). */
 export function binPath(): string {
   const extra = [`${homedir()}/.local/bin`, '/opt/homebrew/bin', '/usr/local/bin'];
   return [...extra, process.env.PATH ?? ''].join(sep === '\\' ? ';' : ':');

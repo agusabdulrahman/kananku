@@ -4,7 +4,7 @@ import { writeJsonAtomic } from './json-store';
 import { estadoInicial, type KanbanState } from './kanban';
 import { DATA_DIR } from './paths';
 
-/** Persistência do board (server-only — o módulo kanban.ts é puro/client-safe). */
+/** Board persistence (server-only — the kanban.ts module is pure/client-safe). */
 
 const FILE = () => join(DATA_DIR, '.kanban.json');
 

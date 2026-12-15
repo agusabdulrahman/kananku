@@ -1,7 +1,7 @@
 /**
- * Ponte entre as mensagens do chat e os módulos puros do guard: separa as
- * últimas mensagens da conta e do cliente, calcula o estado e resolve o
- * baseline (do próprio chat quando ele tem histórico do operador suficiente).
+ * Bridge between the chat messages and the guard pure modules: separates the
+ * latest messages of the account and of the client, computes the state and resolves the
+ * baseline (the chat own one when it has enough operator history).
  */
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -15,7 +15,7 @@ import { nomeDoOperador } from "./identidade";
 
 export interface ContextoEscrita {
   ultimasMinhas: string[];
-  /** Tudo que a conta mandou nos últimos 30 min: balão igual a um destes não sai de novo. */
+  /** Everything the account sent in the last 30 min: a bubble equal to one of these does not go out again. */
   minhasRecentes: string[];
   ultimasDoCliente: string[];
   estado: EstadoConversa;
@@ -67,7 +67,7 @@ export async function carregarBaselinePadrao(dataDir: string): Promise<Baseline>
     const raw = JSON.parse(await readFile(join(dataDir, ".estilo-baseline.json"), "utf8")) as Partial<Baseline>;
     if (raw && typeof raw.n === "number" && raw.p && typeof raw.p.dois_pontos_intro === "number") return { ...BASELINE_PADRAO, ...raw, origem: "padrao" };
   } catch {
-    /* sem arquivo: constantes medidas */
+    /* no file: measured constants */
   }
   return BASELINE_PADRAO;
 }

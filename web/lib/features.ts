@@ -4,10 +4,10 @@ import { DATA_DIR } from './paths';
 import { slugify } from './slug';
 
 /**
- * Entregas por cliente: cada funcionalidade concluída vira uma linha append-only.
- * A referência (URL do PR) deduplica DENTRO do chat, para o registro automático
- * poder repetir sem gravar duas vezes. É por chat porque a `ref` é texto livre
- * no MCP: "issue 12" em dois clientes são entregas diferentes.
+ * Deliveries per client: each completed feature becomes an append-only line.
+ * The reference (PR URL) deduplicates WITHIN the chat, so the automatic record
+ * can repeat without writing twice. It is per chat because `ref` is free text
+ * in the MCP: "issue 12" in two clients are different deliveries.
  */
 export interface Feature {
   id: string;
@@ -54,16 +54,16 @@ async function lerTodas(): Promise<Feature[]> {
   return raw.split('\n').filter(Boolean).map(parseLinha).filter((f): f is Feature => f !== null);
 }
 
-/** Lista entregas, opcionalmente por chat e a partir de um instante ISO. */
+/** Lists deliveries, optionally by chat and from an ISO instant. */
 export async function listarFeatures(filtro: { slug?: string; desde?: string } = {}): Promise<Feature[]> {
   const key = filtro.slug ? slugify(filtro.slug) : null;
   return (await lerTodas()).filter((f) => (!key || f.slug === key) && (!filtro.desde || f.em >= filtro.desde));
 }
 
-/** Registra uma entrega. Mesma `ref` (não nula) já gravada NO MESMO chat → devolve a existente com `duplicada: true`. */
+/** Records a delivery. The same (non-null) `ref` already written IN THE SAME chat → returns the existing one with `duplicada: true`. */
 export async function registrarFeature(entrada: EntradaFeature): Promise<{ feature: Feature; duplicada: boolean }> {
-  // slugify tem fallback para "sem-nome" (útil pra nome de grupo ausente), então
-  // a checagem de vazio precisa vir ANTES dele — senão slug="" nunca é rejeitado.
+  // slugify has a fallback to "sem-nome" (useful for a missing group name), so
+  // the empty check must come BEFORE it — otherwise slug="" is never rejected.
   if (!(entrada.slug ?? '').trim()) throw new Error('slug obrigatório');
   const slug = slugify(entrada.slug);
   const nome = (entrada.nome ?? '').trim();

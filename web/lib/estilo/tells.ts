@@ -1,7 +1,7 @@
 /**
- * Tells de texto gerado por IA detectáveis sem contexto, em pt-BR de chat.
- * Cada tell vem com uma sugestão POSITIVA (o que fazer no lugar): nomear a
- * forma proibida ao modelo aumenta a chance de ela sair de novo.
+ * Tells of AI-generated text detectable without context, in chat pt-BR.
+ * Each tell comes with a POSITIVE suggestion (what to do instead): naming the
+ * forbidden form to the model increases the chance of it coming out again.
  */
 
 export type TellId =
@@ -48,15 +48,15 @@ export const SUGESTAO_TELL: Record<TellId, string> = {
 const ROTULO_TECNICO = /(^|\s)(ex|obs|link|email|e-mail|cnpj|cpf|senha|user|usuário|usuario|login|token|url|id|ref|nota)\s*:/i;
 const DOIS_PONTOS_RE = /(?<!\d)(?<!https?)(?<!http):(?!\d|\/\/)\s*(\n|\p{L})/u;
 const EMOJI_INICIO_RE = /^\s*\p{Extended_Pictographic}/mu;
-// Recibo de leitura abrindo a resposta, repetindo o assunto ou antes do conteúdo.
-// O recibo curto sozinho, ou explicando a demora, é uso legítimo do operador.
+// A read receipt opening the reply, repeating the subject or before the content.
+// The short receipt alone, or explaining the delay, is a legitimate use by the operator.
 const RECIBO_ABERTURA_RE =
   /^\s*(?:(?:opa|oi|olá|ola|fala|e a[ií]|bom dia|boa tarde|boa noite)(?![\p{L}])[^\n]{0,30}?[,!.]?\s+)?(?:vi|recebi|li)\s+(?:a |sua |tua |seu |teu |o seu |o teu )?(?:mensagem|msg|áudio|audio|recado|pedido|pergunta|e-?mail)(?![\p{L}])(?:\s+(?:d[oae]s?|sobre)\s[^\n]*|[!.,]?\s*\n\s*\S)/iu;
 
 const TESTES: Record<TellId, (t: string) => RegExpMatchArray | null | boolean> = {
   dois_pontos_intro: (t) => {
     if (!DOIS_PONTOS_RE.test(t)) return null;
-    // Rótulo técnico de uma palavra ("ex:", "obs:") é uso legítimo do operador.
+    // A one-word technical label ("ex:", "obs:") is a legitimate use by the operator.
     const semRotulos = t.replace(new RegExp(ROTULO_TECNICO.source, "gi"), "$1");
     return DOIS_PONTOS_RE.exec(semRotulos);
   },

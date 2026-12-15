@@ -202,10 +202,10 @@ export interface OpcoesNotificacoes {
 }
 
 /**
- * Monta a lista inicial de notificações recentes (últimas 24h por padrão, até
- * 30 itens do mais novo para o mais antigo) combinando mensagens recebidas
- * (`fromMe: false`) e transições de `.entregas.jsonl` das conversas ativas
- * (não silenciadas em `triage.muted`).
+ * Builds the initial list of recent notifications (last 24h by default, up to
+ * 30 items from newest to oldest) combining received messages
+ * (`fromMe: false`) and `.entregas.jsonl` transitions of active conversations
+ * (not muted in `triage.muted`).
  */
 export async function listarNotificacoes(opts: OpcoesNotificacoes = {}): Promise<NotificacaoItem[]> {
   const dataDir = opts.dataDir ?? DATA_DIR;
@@ -227,7 +227,7 @@ export async function listarNotificacoes(opts: OpcoesNotificacoes = {}): Promise
           safeDataPath(g.slug, 'messages.jsonl');
           slugsAtivos.push(g.slug);
         } catch {
-          // ignora slug inválido
+          // ignores an invalid slug
         }
       }
     }

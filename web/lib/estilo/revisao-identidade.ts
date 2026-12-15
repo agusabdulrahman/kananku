@@ -41,7 +41,7 @@ function contextoDaMencao(ordem: MessageView[], indice: number) {
   };
 }
 
-/** Só uma conclusão explícita de outro assunto libera a menção avaliada. */
+/** Only an explicit conclusion of another topic releases the evaluated mention. */
 export function revisarMencoesIa(
   ordem: MessageView[],
   indices: number[],

@@ -26,8 +26,8 @@ export function configOAuth(env: Partial<NodeJS.ProcessEnv> = process.env): Conf
 }
 
 /**
- * Origem pública do painel. Atrás do proxy da hospedagem o `req.url` é interno;
- * vale `PUBLIC_URL` se definida, senão os cabeçalhos encaminhados.
+ * Public origin of the panel. Behind the hosting proxy `req.url` is internal;
+ * `PUBLIC_URL` applies if set, otherwise the forwarded headers.
  */
 export function origemPublica(headers: Headers, env: Partial<NodeJS.ProcessEnv> = process.env): string {
   if (env.PUBLIC_URL) return env.PUBLIC_URL.replace(/\/+$/, '');
@@ -39,7 +39,7 @@ export function origemPublica(headers: Headers, env: Partial<NodeJS.ProcessEnv> 
 
 let chaveLocal: string | null = null;
 
-/** Chave do `state`: a mesma das sessões do painel; sem senha (dev local), uma aleatória por processo. */
+/** Key of the `state`: the same as the panel sessions; with no password (local dev), a random one per process. */
 function chaveDoState(): string {
   const chave = chaveDeSessao();
   if (chave) return chave;
@@ -57,13 +57,13 @@ function iguais(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-/** `nonce.validade.assinatura`; vai na URL do Google e num cookie curto. */
+/** `nonce.expiry.signature`; goes in the Google URL and in a short cookie. */
 export function novoState(agoraS = Math.floor(Date.now() / 1000), chave = chaveDoState()): string {
   const corpo = `${randomBytes(16).toString('base64url')}.${agoraS + STATE_VALIDADE_S}`;
   return `${corpo}.${assinar(corpo, chave)}`;
 }
 
-/** O `state` que voltou do Google tem que ser o do cookie, assinado e dentro da validade. */
+/** The `state` that came back from Google must be the cookie one, signed and within its validity. */
 export function stateValido(
   state: string | null,
   cookie: string | undefined,
@@ -154,11 +154,11 @@ export async function revogar(token: string): Promise<void> {
       signal: AbortSignal.timeout(10_000),
     });
   } catch {
-    // Desconectar no painel vale mesmo se o Google não responder.
+    // Disconnecting in the panel counts even if Google does not respond.
   }
 }
 
-/** E-mail da conta, lido do `id_token` que veio direto do Google por TLS. */
+/** Account email, read from the `id_token` that came directly from Google over TLS. */
 export function emailDoIdToken(idToken?: string): string | null {
   if (!idToken) return null;
   try {
@@ -169,7 +169,7 @@ export function emailDoIdToken(idToken?: string): string | null {
   }
 }
 
-/** A tela do Google deixa desmarcar permissões: sem as duas da agenda, a conexão não serve. */
+/** The Google screen lets permissions be unchecked: without the two agenda ones, the connection is useless. */
 export function escoposSuficientes(scope?: string): boolean {
   const lista = (scope ?? '').split(' ');
   return lista.includes(ESCOPO_AGENDAS) && lista.includes(ESCOPO_EVENTOS);

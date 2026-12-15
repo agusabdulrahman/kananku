@@ -1,19 +1,19 @@
 /**
- * Postura diante do cliente: o que regex não pega porque depende do histórico.
- * Um modelo barato lê a conversa e o rascunho e responde três perguntas:
+ * Posture toward the client: what a regex does not catch because it depends on the history.
+ * A cheap model reads the conversation and the draft and answers three questions:
  *
- * - entendimento: o cliente disse algo ambíguo ou cobrou "entendeu?" e o
- *   rascunho age ou confirma sem dizer o que entendeu;
- * - concordância: o rascunho só concede a uma ideia nova do cliente, sem
- *   custo, impacto nem pergunta;
- * - conserto: o rascunho dá como resolvido um problema que já foi dado como
- *   resolvido antes no chat e voltou, sem prova;
- * - cobrança: o cliente cobra ou acusa e o rascunho concede o que o histórico
- *   desmente, só se desculpa sem fato, não se posiciona, ou fala do
- *   comportamento dele em vez do fato e do processo.
+ * - entendimento: the client said something ambiguous or asked "entendeu?" and the
+ *   draft acts or confirms without saying what was understood;
+ * - concordância: the draft only concedes to a new idea from the client, without
+ *   cost, impact or question;
+ * - conserto: the draft treats as resolved a problem that was already treated as
+ *   resolved earlier in the chat and came back, without proof;
+ * - cobrança: the client demands or accuses and the draft concedes what the history
+ *   contradicts, only apologizes without a fact, takes no position, or talks about
+ *   their behavior instead of the fact and the process.
  *
- * Sem rascunho (preparar_resposta), devolve o que a próxima resposta precisa
- * fazer. Falha da chamada nunca segura o envio: volta sem hits e com `erro`.
+ * Without a draft (preparar_resposta), it returns what the next reply needs to
+ * do. A failed call never holds the send: it returns with no hits and with `erro`.
  */
 import type { Contacts } from "../contacts";
 import { numberFromJid, roleOf } from "../contacts";
@@ -32,7 +32,7 @@ export interface LinhaHistorico {
 
 export interface ResultadoPostura {
   hits: Hit[];
-  /** Sem rascunho: o que a próxima resposta precisa fazer. */
+  /** Without a draft: what the next reply needs to do. */
   alertas: string[];
   avaliado: boolean;
   erro?: string;
@@ -78,8 +78,8 @@ const ANUNCIA_CONSERTO = /corrigid|corrigi\b|arrumad|arrumei|já tá no ar|ta no
 const CONCEDE = /\b(concordo|faz sentido|tem razão|boa ideia|gostei da ideia|isso mesmo|exato|entendi sim|perfeito|verdade|passou sim|desculp\p{L}*|foi mal)(?![\p{L}])/iu;
 
 /**
- * Só gasta chamada quando há o que julgar: fala do cliente ainda sem resposta,
- * ou rascunho que concede ou anuncia conserto.
+ * Only spends a call when there is something to judge: a client utterance still unanswered,
+ * or a draft that concedes or announces a fix.
  */
 export function precisaAvaliar(historico: LinhaHistorico[], baloes?: string[]): boolean {
   const ultimaMinha = historico.map((l) => l.quem).lastIndexOf("eu");

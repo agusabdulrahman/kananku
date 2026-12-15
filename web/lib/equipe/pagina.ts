@@ -6,18 +6,18 @@ import { lerVisto } from './visto';
 
 export interface PaginaDoAtendente {
   a: Atendente;
-  /** Slug canônico de cada chat liberado (DM partida vira um só). */
+  /** Canonical slug of each released chat (a split DM becomes one). */
   canonicoDe: (slug: string) => string;
 }
 
-/** Sessão e agrupamento da área, uma vez por renderização (layout e página dividem). */
+/** Session and grouping of the area, once per render (layout and page share it). */
 export const paginaDoAtendente = cache(async (): Promise<PaginaDoAtendente | null> => {
   const a = await atendenteDaPagina();
   if (!a) return null;
   return { a, canonicoDe: await canonicoDoAtendente(a) };
 });
 
-/** Lista da sidebar, com o não lido do atendente; a conversa tira o nome daqui. */
+/** Sidebar list, with the agent unread count; the conversation takes its name from here. */
 export const listaDaPagina = cache(async (): Promise<GroupSummary[] | null> => {
   const p = await paginaDoAtendente();
   if (!p) return null;

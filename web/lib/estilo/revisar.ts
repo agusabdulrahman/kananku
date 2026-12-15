@@ -1,7 +1,7 @@
 /**
- * Veredito sobre um rascunho antes do envio. Código não escreve: veta e diz
- * o que trocar. Bloqueio (tratamento errado, confissão de culpa) nunca passa;
- * o resto soma num score explicável comparado ao jeito real do operador.
+ * Verdict on a draft before sending. Code does not write: it vetoes and says
+ * what to swap. A block (wrong form of address, confession of guilt) never passes;
+ * the rest adds up to an explainable score compared to the operator real manner.
  */
 import { avisoDeTratamento, tratamentoErrado } from "../voz-guard";
 import { type Culpa, contarDesculpas, detectarCulpa } from "./culpa";
@@ -13,15 +13,15 @@ import { detectarTells, type TellId } from "./tells";
 
 export interface EntradaRevisao extends EntradaRepeticao {
   ignorarScore?: boolean;
-  /** Mensagens da conta nos últimos minutos: balão idêntico a uma delas é bloqueio. */
+  /** Messages from the account in the last minutes: a bubble identical to one of them is a block. */
   minhasRecentes?: string[];
-  /** Nome do operador: citá-lo na terceira pessoa entrega a automação. */
+  /** Operator name: citing them in the third person gives the automation away. */
   nomeOperador?: string;
-  /** Hora em que o texto é escrito. Ausente (edição de mensagem antiga) = não confere a saudação do horário. */
+  /** Time at which the text is written. Absent (edit of an old message) = does not check the time-of-day greeting. */
   agora?: Date;
 }
 
-/** Compara balões ignorando caixa, espaços e pontuação final (mesma regra do coletor). */
+/** Compares bubbles ignoring case, spaces and trailing punctuation (same rule as the collector). */
 export function normalizarBalao(t: string): string {
   return t
     .toLowerCase()
@@ -40,18 +40,18 @@ export interface Revisao {
 }
 
 export const LIMIAR = 4;
-/** Limiar efetivo; a calibração (scripts/estilo-baseline.ts) pode ajustar em tempo de execução. */
+/** Effective threshold; the calibration (scripts/estilo-baseline.ts) may adjust it at run time. */
 export const CONFIG_REVISAO = { limiar: LIMIAR };
 
 const PESO_TELL: Partial<Record<TellId, number>> = { dois_pontos_intro: 2, travessao: 2, nao_so_mas: 2, markdown: 2, bullets: 2, recibo_abertura: 3 };
 const TETO_MINIMIZADOR = 3;
 
 /**
- * Só o que nunca passa: balão repetido, tratamento errado, confissão de culpa e
- * texto que revela a automação (o agente dizendo que é IA, ou o operador na
- * terceira pessoa; `nomeOperador` só vem do MCP, a equipe é outra pessoa).
- * `culpas` é a detecção do texto já feita por quem chama (o `revisar` usa a
- * mesma lista para os hits); sem ela, detecta aqui.
+ * Only what never passes: a repeated bubble, wrong form of address, confession of guilt and
+ * text that reveals the automation (the agent saying it is an AI, or the operator in the
+ * third person; `nomeOperador` only comes from the MCP, the team is another person).
+ * `culpas` is the text detection already done by the caller (`revisar` uses the
+ * same list for the hits); without it, it detects here.
  */
 export function bloqueiosDe(
   baloes: string[],

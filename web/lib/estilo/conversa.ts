@@ -1,7 +1,7 @@
 /**
- * Estado da conversa a partir das mensagens: ativa ou fria, o que o cliente
- * deixou em aberto, se o operador já respondeu na mão. Serve para o agente
- * decidir forma e timing antes de escrever, e para o motor no futuro.
+ * Conversation state from the messages: active or cold, what the client
+ * left open, whether the operator has already replied by hand. Serves the agent
+ * to decide form and timing before writing, and the engine in the future.
  */
 import type { Contacts } from "../contacts";
 import { numberFromJid, roleOf } from "../contacts";

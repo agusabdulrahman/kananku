@@ -8,20 +8,20 @@ import { lerUsuarios } from './equipe/usuarios';
 import { listarFeatures } from './features';
 import type { TriageState } from './triage';
 
-/** O mapa de contatos relê todos os chats: uma vez por renderização. */
+/** The contacts map re-reads all chats: once per render. */
 const contatosDaRequisicao = cache(() => buildContacts());
 
 interface Base {
   slug: string;
   nome: string;
   avatarPath: string | null;
-  /** Todos os registros da conversa (não só a janela da tela). */
+  /** All the records of the conversation (not just the screen window). */
   registros: MessageRecord[];
 }
 
 /**
- * Painel do cliente da conversa. Sem `triage`, é a versão da equipe: só
- * quem fala e a mídia, nada de etiqueta, contrato, sinal ou modo da IA.
+ * Client panel of the conversation. Without `triage`, it is the team version: only
+ * who speaks and the media, no tag, contract, signal or AI mode.
  */
 export async function dadosDoPainel(b: Base, triage: TriageState | null): Promise<PainelCliente> {
   const contatos = await contatosDaRequisicao();
@@ -49,7 +49,7 @@ export async function dadosDoPainel(b: Base, triage: TriageState | null): Promis
     features,
     agora,
   ).linhas[0];
-  // Como no painel: conversa direta só tem sinal quando há negócio registrado (contrato ou entrega).
+  // As in the panel: a direct conversation only has a signal when there is registered business (contract or delivery).
   const comNegocio = base.tipo === 'grupo' || contrato !== null || features.length > 0;
   return {
     ...base,

@@ -1,13 +1,13 @@
 /**
- * Saudação de período ("bom dia", "boa tarde", "boa noite") no horário de
- * Brasília. A entrega sai com latência humana, às vezes horas depois (ou só na
- * abertura do expediente), então a conferência vale para quando o texto é
- * escrito e de novo para quando ele vai sair.
+ * Period greeting ("bom dia", "boa tarde", "boa noite") in
+ * Brasília time. Delivery goes out with human latency, sometimes hours later (or only at
+ * business opening), so the check applies to when the text is
+ * written and again to when it will go out.
  */
 export type Saudacao = "bom dia" | "boa tarde" | "boa noite";
 
 const FUSO = "America/Sao_Paulo";
-/** Minutos em volta de cada virada (5h, 12h, 18h) em que as duas saudações cabem. */
+/** Minutes around each turn (5h, 12h, 18h) in which both greetings fit. */
 const FOLGA_MIN = 30;
 const VIRADAS: Array<{ minuto: number; antes: Saudacao; depois: Saudacao }> = [
   { minuto: 5 * 60, antes: "boa noite", depois: "bom dia" },
@@ -17,7 +17,7 @@ const VIRADAS: Array<{ minuto: number; antes: Saudacao; depois: Saudacao }> = [
 
 const relogio = new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
-/** "14:32" no horário de Brasília. */
+/** "14:32" in Brasília time. */
 export function horaBrt(d: Date): string {
   return relogio.format(d);
 }
@@ -27,7 +27,7 @@ function minutoDoDia(d: Date): number {
   return h * 60 + m;
 }
 
-/** Bom dia das 5h ao meio-dia, boa tarde até as 18h, boa noite no resto. */
+/** Bom dia from 5h to noon, boa tarde until 18h, boa noite for the rest. */
 export function saudacaoDoHorario(d: Date): Saudacao {
   const m = minutoDoDia(d);
   if (m >= 5 * 60 && m < 12 * 60) return "bom dia";
@@ -35,7 +35,7 @@ export function saudacaoDoHorario(d: Date): Saudacao {
   return "boa noite";
 }
 
-/** A saudação do horário e, perto de uma virada, a do outro lado dela também. */
+/** The greeting of the time and, near a turn, the one on the other side of it too. */
 export function saudacoesAceitas(d: Date): Saudacao[] {
   const m = minutoDoDia(d);
   const aceitas = new Set<Saudacao>([saudacaoDoHorario(d)]);
@@ -50,7 +50,7 @@ export function saudacoesAceitas(d: Date): Saudacao[] {
 
 const SAUDACAO_PERIODO = /(?<![\p{L}\d])(?:(bom\s*dia+)|(boa\s*tarde+(?:zinha)?)|(boa\s*noit(?:e+|inha)))(?![\p{L}\d])/iu;
 
-/** A saudação de período que aparece no texto, em qualquer grafia ("bom diaa", "boa noitinha"). */
+/** The period greeting that appears in the text, in any spelling ("bom diaa", "boa noitinha"). */
 export function saudacaoDoTexto(texto: string): Saudacao | null {
   const m = texto.match(SAUDACAO_PERIODO);
   if (!m) return null;
@@ -58,21 +58,21 @@ export function saudacaoDoTexto(texto: string): Saudacao | null {
   return m[2] ? "boa tarde" : "boa noite";
 }
 
-/** A saudação usada no texto, se ela não cabe no horário, e a que caberia. */
+/** The greeting used in the text, if it does not fit the time, and the one that would. */
 export function saudacaoForaDoHorario(texto: string, d: Date): { usada: Saudacao; cabe: Saudacao } | null {
   const usada = saudacaoDoTexto(texto);
   if (!usada || saudacoesAceitas(d).includes(usada)) return null;
   return { usada, cabe: saudacaoDoHorario(d) };
 }
 
-/** Linha do `preparar_resposta` para quando a saudação cabe. */
+/** `preparar_resposta` line for when the greeting fits. */
 export function instrucaoDeSaudacao(d: Date): string {
   return `saudação do horário: '${saudacaoDoHorario(d)}' (são ${horaBrt(d)} em Brasília)`;
 }
 
 /**
- * Aviso para quando a entrega agendada cai em outro período ("bom dia" que só
- * sairia às 12h40); null quando a saudação ainda cabe na hora da entrega.
+ * Warning for when the scheduled delivery falls in another period ("bom dia" that would only
+ * go out at 12h40); null when the greeting still fits at delivery time.
  */
 export function saudacaoNaEntrega(texto: string, entregarEm: string | undefined): string | null {
   if (!entregarEm) return null;

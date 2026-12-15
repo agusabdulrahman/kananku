@@ -22,9 +22,9 @@ import { conversasDoAtendimento } from './painel-atual';
 import { DATA_DIR } from './paths';
 import { readTriage } from './triage';
 
-/** Quantas linhas cada card do Hoje mostra (cabem na altura padrão do card). */
+/** How many rows each Hoje card shows (they fit the standard card height). */
 const LINHAS_POR_CARD = 5;
-/** Um dia de transições da fila cabe com folga no fim do registro de entregas. */
+/** A day of queue transitions fits comfortably at the end of the deliveries record. */
 const FIM_DO_REGISTRO = 256 * 1024;
 
 export interface ChatHoje {
@@ -55,11 +55,11 @@ export interface DadosHoje {
   ia: { enviadasHoje: number; interrompidasHoje: number; autonomo: number };
   sinais: { total: number; itens: Array<SinalDoDia & ChatHoje> };
   limites: { total: number; itens: Array<ContratoNoLimite & ChatHoje> };
-  /** Nome e foto por slug, para a fila da IA (que só traz o slug) achar o chat. */
+  /** Name and photo by slug, for the AI queue (which only brings the slug) to find the chat. */
   chats: Record<string, ChatHoje>;
 }
 
-/** O fim de um arquivo grande (sem a primeira linha, que pode vir cortada). */
+/** The end of a large file (without the first line, which may come cut). */
 async function fimDoArquivo(caminho: string, bytes: number): Promise<string> {
   let arquivo: Awaited<ReturnType<typeof open>>;
   try {
@@ -79,7 +79,7 @@ async function fimDoArquivo(caminho: string, bytes: number): Promise<string> {
   }
 }
 
-/** Transições recentes da fila de envio que o coletor registra (só existe onde ele roda). */
+/** Recent send-queue transitions that the collector records (only exists where it runs). */
 async function transicoesRecentes(): Promise<Array<{ ts: string; ticket: string; estado: string }>> {
   const linhas: Array<{ ts: string; ticket: string; estado: string }> = [];
   for (const linha of (await fimDoArquivo(join(DATA_DIR, '.entregas.jsonl'), FIM_DO_REGISTRO)).split('\n')) {
@@ -89,16 +89,16 @@ async function transicoesRecentes(): Promise<Array<{ ts: string; ticket: string;
         linhas.push({ ts: l.ts, ticket: l.ticket, estado: l.estado });
       }
     } catch {
-      // linha vazia ou cortada
+      // empty or cut line
     }
   }
   return linhas;
 }
 
-/** Tudo o que a tela Hoje mostra e mora no disco do painel (agenda e fila vêm do navegador). */
+/** Everything the Hoje screen shows that lives on the panel disk (agenda and queue come from the browser). */
 export async function montarHojeAtual(): Promise<DadosHoje> {
   const agoraMs = Date.now();
-  // Uma leitura da lista de conversas por requisição: a casca, a caixa e as contas dividem a mesma.
+  // One read of the conversation list per request: the shell, the inbox and the computations share the same one.
   const grupos = await conversasDaRequisicao();
   const [inbox, status, dashboard, features, triagem, conversas, transicoes] = await Promise.all([
     buildInbox({ grupos }),

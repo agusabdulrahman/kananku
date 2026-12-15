@@ -1,13 +1,13 @@
-/** Nome de arquivo vindo do cliente, reduzido a um basename inofensivo (só metadado, nunca caminho). */
+/** File name coming from the client, reduced to a harmless basename (metadata only, never a path). */
 export function nomeSeguro(raw: unknown, fallback: string): string {
   if (typeof raw !== 'string') return fallback;
   const base = raw.split(/[\\/]/).pop() ?? '';
-  // biome-ignore lint/suspicious/noControlCharactersInRegex: remover controle é o objetivo
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: removing control characters is the goal
   const limpo = base.replace(/[\u0000-\u001f\u007f]/g, '').replace(/^\.+/, '').slice(0, 120);
   return limpo.trim() ? limpo : fallback;
 }
 
-/** Cobre ao menos as extensões de documento do coletor (src/whatsapp/mime.ts, conferido em teste). */
+/** Covers at least the collector document extensions (src/whatsapp/mime.ts, checked in a test). */
 const MIME_POR_EXTENSAO: Record<string, string> = {
   pdf: 'application/pdf',
   doc: 'application/msword',
@@ -28,7 +28,7 @@ const MIME_POR_EXTENSAO: Record<string, string> = {
   m4a: 'audio/mp4',
 };
 
-/** Mimetype pela extensão do nome, pra quando o navegador manda o arquivo sem tipo. */
+/** Mimetype by the name extension, for when the browser sends the file without a type. */
 export function mimeDoNome(nome: string): string | undefined {
   const m = /\.([A-Za-z0-9]+)$/.exec(nome);
   return m?.[1] ? MIME_POR_EXTENSAO[m[1].toLowerCase()] : undefined;

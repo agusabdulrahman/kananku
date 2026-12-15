@@ -1,16 +1,16 @@
 /**
- * Tipos e conversões puras da agenda (Google Agenda ↔ painel). Sem rede e sem
- * módulos do Node: roda no servidor, no navegador e no MCP.
+ * Pure types and conversions of the agenda (Google Agenda ↔ panel). No network and no
+ * Node modules: runs on the server, in the browser and in the MCP.
  */
 
-/** Fuso da agenda. O Brasil não tem horário de verão desde 2019: offset fixo. */
+/** Agenda timezone. Brazil has had no daylight saving time since 2019: fixed offset. */
 export const FUSO = 'America/Sao_Paulo';
 export const OFFSET_BRT = '-03:00';
 
 const MIN_MS = 60_000;
 const DIA_MS = 86_400_000;
 const OFFSET_MS = 3 * 3_600_000;
-/** Título mostrado para evento sem título no Google; nunca é gravado de volta. */
+/** Title shown for an event with no title on Google; never written back. */
 export const SEM_TITULO = '(sem título)';
 const DIA = /^\d{4}-\d{2}-\d{2}$/;
 const DATA_HORA = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})(:\d{2}(?:\.\d+)?)?$/;
@@ -34,7 +34,7 @@ const MENSAGENS: Record<CodigoErroAgenda, string> = {
   google_indisponivel: 'Google Agenda indisponível agora, tente de novo em instantes',
 };
 
-/** Erro com código estável: rotas mapeiam para status, o MCP repassa a mensagem. */
+/** Error with a stable code: routes map it to a status, the MCP passes the message on. */
 export class ErroAgenda extends Error {
   readonly codigo: CodigoErroAgenda;
   constructor(codigo: CodigoErroAgenda, mensagem?: string) {
@@ -56,9 +56,9 @@ export interface Evento {
   id: string;
   agenda: string;
   titulo: string;
-  /** ISO com fuso, ou `YYYY-MM-DD` em dia inteiro. */
+  /** ISO with timezone, or `YYYY-MM-DD` for an all-day event. */
   inicio: string;
-  /** Exclusivo em dia inteiro, como no Google. */
+  /** Exclusive for an all-day event, as in Google. */
   fim: string;
   diaInteiro: boolean;
   local?: string;
@@ -67,7 +67,7 @@ export interface Evento {
   meet?: string;
   recorrente: boolean;
   editavel: boolean;
-  /** E-mail de quem organizou, quando foi outra pessoa (aí só ela altera o evento). */
+  /** Email of whoever organized it, when it was someone else (then only they can change the event). */
   organizador?: string;
   cor: string;
   link?: string;
@@ -146,7 +146,7 @@ export interface GoogleEvento {
   guestsCanModify?: boolean;
 }
 
-/** Data-hora com fuso explícito; sem fuso, vale o horário de Brasília. */
+/** Date-time with an explicit timezone; without one, Brasília time applies. */
 export function comFuso(valor: string): string {
   const v = valor.trim();
   if (COM_FUSO.test(v) && !Number.isNaN(Date.parse(v))) return v;
@@ -158,7 +158,7 @@ export function comFuso(valor: string): string {
   throw new ErroAgenda('entrada_invalida', `data-hora inválida: ${valor}`);
 }
 
-/** Instante → ISO no horário de Brasília (`2026-10-08T14:00:00-03:00`). */
+/** Instant → ISO in Brasília time (`2026-10-08T14:00:00-03:00`). */
 export function isoBrt(ms: number): string {
   return `${new Date(ms - OFFSET_MS).toISOString().slice(0, 19)}${OFFSET_BRT}`;
 }
@@ -167,7 +167,7 @@ export function somarDias(dia: string, n: number): string {
   return new Date(Date.parse(`${dia}T00:00:00Z`) + n * DIA_MS).toISOString().slice(0, 10);
 }
 
-/** Instante de um início/fim; dia inteiro conta da meia-noite de Brasília. */
+/** Instant of a start/end; an all-day event counts from Brasília midnight. */
 export function instanteDe(valor: string): number {
   return DIA.test(valor) ? Date.parse(`${valor}T00:00:00${OFFSET_BRT}`) : Date.parse(valor);
 }
@@ -188,14 +188,14 @@ export function agendaDoGoogle(g: GoogleAgenda): Agenda {
   };
 }
 
-/** Evento do Google no formato do painel; cancelado ou sem horário vira null. */
+/** Google event in the panel format; cancelled or with no time becomes null. */
 export function eventoDoGoogle(g: GoogleEvento, agenda: Agenda): Evento | null {
   if (g.status === 'cancelled' || !g.start || !g.end) return null;
   const inicio = g.start.dateTime ?? g.start.date;
   const fim = g.end.dateTime ?? g.end.date;
   if (!inicio || !fim) return null;
   const meet = g.hangoutLink ?? g.conferenceData?.entryPoints?.find((p) => p.entryPointType === 'video')?.uri;
-  // Reunião organizada por outra pessoa: só ela altera, a menos que libere os convidados.
+  // Meeting organized by someone else: only they can change it, unless it releases the guests.
   const deOutro = g.organizer && !g.organizer.self && g.guestsCanModify !== true ? g.organizer.email : undefined;
   return {
     id: g.id,
@@ -270,7 +270,7 @@ function horario(valor: string, diaInteiro: boolean): GoogleHorario {
   return diaInteiro ? { date: valor } : { dateTime: valor, timeZone: FUSO };
 }
 
-/** Corpo de criação na Calendar API. `requestId` identifica o pedido de Meet. */
+/** Create body in the Calendar API. `requestId` identifies the Meet request. */
 export function corpoDoGoogle(v: EntradaValida, requestId: string): Record<string, unknown> {
   return {
     summary: v.titulo,
@@ -286,9 +286,9 @@ export function corpoDoGoogle(v: EntradaValida, requestId: string): Record<strin
 }
 
 /**
- * Junta a edição com o evento atual. Início sem fim mantém a duração; convidados
- * só mudam se vierem na edição; Meet só é criado se ainda não existir.
- * `avisar` diz se o Google deve mandar e-mail (há ou haverá convidados).
+ * Merges the edit with the current event. A start without an end keeps the duration; guests
+ * only change if they come in the edit; Meet is only created if it does not exist yet.
+ * `avisar` says whether Google should send an email (there are or will be guests).
  */
 export function corpoDaEdicao(
   atual: Evento,
@@ -311,7 +311,7 @@ export function corpoDaEdicao(
       fim = isoBrt(Date.parse(comFuso(inicio)) + (Date.parse(atual.fim) - Date.parse(atual.inicio)));
     }
   }
-  // Evento sem título segue sem título: o rótulo da tela não volta para o Google.
+  // An event with no title stays untitled: the screen label does not go back to Google.
   const tituloNovo = patch.titulo !== undefined && patch.titulo.trim() !== SEM_TITULO ? patch.titulo : undefined;
   const manterSemTitulo = tituloNovo === undefined && atual.titulo === SEM_TITULO;
   const v = validarEntrada({
@@ -327,31 +327,31 @@ export function corpoDaEdicao(
   });
   const corpo: Record<string, unknown> = {
     ...corpoDoGoogle(v, requestId),
-    // Campo vazio na edição precisa ir como '' para o Google apagar o valor antigo.
+    // An empty field in the edit must go as '' for Google to erase the old value.
     location: v.local ?? '',
     description: v.descricao ?? '',
   };
   if (manterSemTitulo) delete corpo.summary;
   if (mudouTipo) {
-    // PATCH mescla objetos aninhados: o formato antigo (date ou dateTime) precisa ir nulo.
+    // PATCH merges nested objects: the old format (date or dateTime) must go as null.
     const apagar = diaInteiro ? { dateTime: null, timeZone: null } : { date: null };
     corpo.start = { ...(corpo.start as object), ...apagar };
     corpo.end = { ...(corpo.end as object), ...apagar };
   }
-  // Lista igual à atual não é mudança: regravar attendees derrubaria sala e respostas.
+  // A list equal to the current one is not a change: rewriting attendees would drop the room and responses.
   const anteriores = new Set(atual.convidados.map((c) => c.toLowerCase()));
   const mudouConvidados =
     patch.convidados !== undefined &&
     (v.convidados.length !== anteriores.size || v.convidados.some((c) => !anteriores.has(c)));
   if (mudouConvidados) corpo.attendees = v.convidados.map((email) => ({ email }));
   else delete corpo.attendees;
-  // Quem saiu da lista também recebe o aviso do Google.
+  // Whoever left the list also receives the Google notice.
   return { corpo, avisar: atual.convidados.length > 0 || v.convidados.length > 0 };
 }
 
 /**
- * Lista nova de convidados sobre a atual do Google: a própria conta e salas ficam,
- * quem continua mantém a resposta, quem saiu sai, quem chegou entra.
+ * New guest list over the current one from Google: the account itself and rooms stay,
+ * whoever remains keeps their response, whoever left goes, whoever arrived enters.
  */
 export function mesclarConvidados(atuais: GoogleConvidado[] | undefined, novos: string[]): GoogleConvidado[] {
   const fixos = (atuais ?? []).filter((a) => a.self || a.resource);
@@ -364,7 +364,7 @@ export function mesclarConvidados(atuais: GoogleConvidado[] | undefined, novos: 
 const CAMPOS_TEXTO = ['agenda', 'titulo', 'inicio', 'fim', 'local', 'descricao'] as const;
 const CAMPOS_BOOL = ['diaInteiro', 'meet'] as const;
 
-/** Corpo JSON de uma rota → campos de evento com tipo conferido; o resto é ignorado. */
+/** JSON body of a route → event fields with a checked type; the rest is ignored. */
 export function entradaDeJson(x: unknown): PatchEvento & { agenda?: string } {
   if (!x || typeof x !== 'object' || Array.isArray(x)) throw invalida('corpo precisa ser um objeto');
   const o = x as Record<string, unknown>;

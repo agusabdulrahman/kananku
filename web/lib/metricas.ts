@@ -1,6 +1,6 @@
 /**
- * Métricas de atividade dos chats pra tela inicial: quem mais manda mensagem,
- * quem está mais e menos ativo, quem adormeceu. Puro — recebe registros e relógio.
+ * Chat activity metrics for the home screen: who sends the most messages,
+ * who is most and least active, who fell asleep. Pure — receives records and a clock.
  */
 import type { Role } from './contacts';
 
@@ -9,15 +9,15 @@ export type Janela = '24h' | '7d' | '30d';
 const H_MS = 60 * 60_000;
 const D_MS = 24 * H_MS;
 export const JANELAS_MS: Record<Janela, number> = { '24h': D_MS, '7d': 7 * D_MS, '30d': 30 * D_MS };
-/** Chat "vivo" pra disputa de menos ativo: alguma mensagem nos últimos 90 dias. */
+/** A "live" chat for the least-active contest: some message in the last 90 days. */
 const VIVO_MS = 90 * D_MS;
-/** Adormecido: nada há mais de 14 dias (mas já teve mensagem alguma vez). */
+/** Dormant: nothing for more than 14 days (but it has had a message at some point). */
 const ADORMECIDO_MS = 14 * D_MS;
 
 export interface EntradaMetrica {
   slug: string;
   nome: string;
-  /** `papel` separa o cliente de quem é do time; sem ele, o que não é meu conta como cliente. */
+  /** `papel` separates the client from whoever is on the team; without it, what is not mine counts as a client. */
   mensagens: Array<{ timestamp: string; fromMe: boolean; papel?: Role }>;
 }
 
@@ -56,7 +56,7 @@ export function calcularMetricas(entradas: EntradaMetrica[], agoraMs: number, ja
     return { slug: e.slug, nome: e.nome, total, cliente, operador: total - cliente, ultimaMs };
   });
 
-  // ranking: quem tem mensagem na janela OU esteve vivo nos últimos 90 dias
+  // ranking: whoever has a message in the window OR was live in the last 90 days
   const ranking = grupos
     .filter((g) => g.ultimaMs !== null && agoraMs - g.ultimaMs <= VIVO_MS)
     .sort((a, b) => b.total - a.total || (b.ultimaMs ?? 0) - (a.ultimaMs ?? 0) || a.slug.localeCompare(b.slug));

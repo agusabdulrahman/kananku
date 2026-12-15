@@ -6,26 +6,26 @@ import { ehCaminhoDeMidia } from "./caminho-midia";
 import { DATA_DIR, safeDataPath } from "./paths";
 
 export interface OutboundMediaInput {
-  /** Caminho de um arquivo já residente no DATA_DIR do container (reenvio de mídia da nuvem). */
+  /** Path of a file already resident in the container DATA_DIR (resend of cloud media). */
   path?: string;
-  /** Bytes do arquivo — usado quando o operador manda um arquivo novo do disco dele (via multipart). */
+  /** File bytes — used when the operator sends a new file from their disk (via multipart). */
   bytes?: Uint8Array;
 }
 
 export interface ResolvedOutbound {
-  /** Caminho absoluto que o control server consegue ler pra enviar. */
+  /** Absolute path the control server can read to send. */
   abs: string;
-  /** Arquivo temporário a apagar depois do envio; null se reusou um path existente. */
+  /** Temporary file to delete after sending; null if an existing path was reused. */
   tmp: string | null;
 }
 
 /**
- * Resolve os bytes de saída para um arquivo absoluto que o control server leia.
+ * Resolves the outbound bytes into an absolute file the control server can read.
  *
- * - `bytes` presente → grava num temp dentro do DATA_DIR (sob `.tmp-outbound/`)
- *   e devolve esse path como descartável. É o caso do arquivo NOVO do operador em
- *   modo remoto: a nuvem não enxerga o disco local dele, então os bytes viajam no corpo.
- * - só `path` → exige mídia de chat dentro do DATA_DIR, valida existência e reusa (reenvio de mídia já sincronizada na nuvem).
+ * - `bytes` present → writes to a temp inside DATA_DIR (under `.tmp-outbound/`)
+ *   and returns that path as disposable. It is the case of the operator NEW file in
+ *   remote mode: the cloud does not see their local disk, so the bytes travel in the body.
+ * - only `path` → requires chat media inside DATA_DIR, validates existence and reuses it (resend of media already synced to the cloud).
  */
 export async function resolveOutboundMedia(input: OutboundMediaInput): Promise<ResolvedOutbound> {
   if (input.bytes) {
@@ -37,7 +37,7 @@ export async function resolveOutboundMedia(input: OutboundMediaInput): Promise<R
   if (!input.path) {
     throw new Error("path ou bytes é obrigatório");
   }
-  // Só mídia de chat já residente no DATA_DIR pode ser reenviada por caminho.
+  // Only chat media already resident in DATA_DIR can be resent by path.
   const rel = isAbsolute(input.path) ? relative(DATA_DIR, input.path).split(sep).join("/") : input.path;
   if (rel.startsWith("..") || !ehCaminhoDeMidia(rel)) {
     throw new Error(`caminho não é mídia de um chat: ${input.path}`);

@@ -3,14 +3,14 @@ import { dirname, isAbsolute, join } from 'node:path';
 import { DATA_DIR } from './paths';
 
 /**
- * Liga um repositório de cliente a um grupo/DM de WhatsApp (bidirecional).
+ * Links a client repository to a WhatsApp group/DM (bidirectional).
  *
- * Dois lados:
- *  - `data/links.json` (aqui) — índice central WhatsApp→repo que o painel usa.
- *  - `<repoPath>/.claude/whatsapp.json` + uma linha no `<repoPath>/CLAUDE.md` —
- *    o lado repo→WhatsApp, que o Claude lê sozinho ao abrir o repo do cliente.
+ * Two sides:
+ *  - `data/links.json` (here) — central WhatsApp→repo index that the panel uses.
+ *  - `<repoPath>/.claude/whatsapp.json` + a line in `<repoPath>/CLAUDE.md` —
+ *    the repo→WhatsApp side, which Claude reads on its own when opening the client repo.
  *
- * O arquivo central vive em DATA_DIR (gitignored), chaveado pelo slug do chat.
+ * The central file lives in DATA_DIR (gitignored), keyed by the chat slug.
  */
 const LINKS_FILE = join(DATA_DIR, 'links.json');
 
@@ -21,9 +21,9 @@ export interface LinkEntry {
   cliente: string;
   tipo: LinkTipo;
   notas: string;
-  /** Repositório no GitHub, `owner/repo` — onde o agente de triagem abre issues. */
+  /** GitHub repository, `owner/repo` — where the triage agent opens issues. */
   github?: string;
-  /** Nome do diretório de memória do Claude Code pra este repo (ver brainDirDe). */
+  /** Name of the Claude Code memory directory for this repo (see brainDirDe). */
   brainDir?: string;
 }
 
@@ -31,25 +31,25 @@ export type LinksMap = Record<string, LinkEntry>;
 
 const GITHUB_RE = /^[\w.-]+\/[\w.-]+$/;
 
-/** `owner/repo`, sem URL nem caminho extra. */
+/** `owner/repo`, with no URL or extra path. */
 export function githubValido(s: string): boolean {
   return GITHUB_RE.test(s);
 }
 
 /**
- * O Claude Code guarda a memória de um projeto em `~/.claude/projects/<dir>/memory`,
- * onde `<dir>` é o caminho absoluto com todo caractere fora de [A-Za-z0-9] trocado
- * por hífen. Reproduzimos o encoding pra localizar a memória no brain.
+ * Claude Code stores a project memory in `~/.claude/projects/<dir>/memory`,
+ * where `<dir>` is the absolute path with every character outside [A-Za-z0-9] replaced
+ * by a hyphen. We reproduce the encoding to locate the memory in the brain.
  */
 export function brainDirDe(repoPath: string): string {
   return repoPath.replace(/[^A-Za-z0-9]/g, '-');
 }
 
 /**
- * Combina o corpo parcial de um POST em `/api/links` com a entrada já existente,
- * sem apagar campo nenhum por omissão: `github` ausente do corpo mantém o
- * github atual (apagá-lo desliga o agente de triagem do chat), e `brainDir`
- * só é recalculado quando o `repoPath` muda ou ainda não existe brainDir.
+ * Combines the partial body of a POST to `/api/links` with the existing entry,
+ * without erasing any field by omission: a `github` absent from the body keeps the
+ * current github (erasing it turns off the chat triage agent), and `brainDir`
+ * is only recomputed when `repoPath` changes or no brainDir exists yet.
  */
 export function mesclarLink(existente: LinkEntry | undefined, novo: LinkEntry, githubInformado: boolean): LinkEntry {
   const mesclado: LinkEntry = { ...novo };
@@ -68,7 +68,7 @@ function isLinkEntry(v: unknown): v is LinkEntry {
   );
 }
 
-/** Lê o índice central (default {} se não existir ou estiver corrompido). */
+/** Reads the central index (default {} if it does not exist or is corrupted). */
 export async function readLinks(): Promise<LinksMap> {
   try {
     const parsed = JSON.parse(await readFile(LINKS_FILE, 'utf8')) as Record<string, unknown>;
@@ -94,14 +94,14 @@ export async function readLinks(): Promise<LinksMap> {
   }
 }
 
-/** Cria/atualiza a entrada do slug no índice central (escrita atômica). */
+/** Creates/updates the slug entry in the central index (atomic write). */
 export async function writeLink(slug: string, entry: LinkEntry): Promise<void> {
   const links = await readLinks();
   links[slug] = entry;
   await writeJsonAtomic(LINKS_FILE, links);
 }
 
-/** Remove o slug do índice central. Não toca nos arquivos do repo do cliente. */
+/** Removes the slug from the central index. Does not touch the client repo files. */
 export async function removeLink(slug: string): Promise<void> {
   const links = await readLinks();
   if (!(slug in links)) return;
@@ -112,7 +112,7 @@ export async function removeLink(slug: string): Promise<void> {
 const MARK_START = '<!-- wa-link:start -->';
 const MARK_END = '<!-- wa-link:end -->';
 
-/** Bloco que vai no CLAUDE.md do cliente — o que dispara a descoberta automática. */
+/** Block that goes in the client CLAUDE.md — what triggers automatic discovery. */
 function claudeMdBlock(slug: string, entry: LinkEntry): string {
   const quem = entry.cliente ? ` (${entry.cliente})` : '';
   return [
@@ -125,7 +125,7 @@ function claudeMdBlock(slug: string, entry: LinkEntry): string {
   ].join('\n');
 }
 
-/** Substitui o bloco wa-link existente, ou anexa um novo no fim. Idempotente. */
+/** Replaces the existing wa-link block, or appends a new one at the end. Idempotent. */
 function upsertBlock(existing: string, block: string): string {
   const start = existing.indexOf(MARK_START);
   const end = existing.indexOf(MARK_END);
@@ -139,9 +139,9 @@ function upsertBlock(existing: string, block: string): string {
 }
 
 /**
- * Escreve o lado do repo do cliente: `.claude/whatsapp.json` + linha no `CLAUDE.md`.
- * Valida que repoPath é absoluto e um diretório existente (o painel é localhost-only,
- * mas não queremos escrever em path arbitrário/inválido).
+ * Writes the client repo side: `.claude/whatsapp.json` + a line in `CLAUDE.md`.
+ * Validates that repoPath is absolute and an existing directory (the panel is localhost-only,
+ * but we do not want to write to an arbitrary/invalid path).
  */
 export async function writeClientFiles(slug: string, entry: LinkEntry): Promise<void> {
   if (!isAbsolute(entry.repoPath)) {
@@ -166,7 +166,7 @@ export async function writeClientFiles(slug: string, entry: LinkEntry): Promise<
   };
   await writeJsonAtomic(join(dotClaude, 'whatsapp.json'), clientFile);
 
-  // CLAUDE.md (cria ou faz upsert do bloco marcado)
+  // CLAUDE.md (creates or upserts the marked block)
   const claudeMd = join(entry.repoPath, 'CLAUDE.md');
   let current = '';
   try {

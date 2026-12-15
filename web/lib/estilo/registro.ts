@@ -1,6 +1,6 @@
 /**
- * Registro das revisões (score, hits, se foi enviado) para recalibrar os
- * limiares com dados reais. Best-effort: nunca atrasa nem derruba um envio.
+ * Log of the reviews (score, hits, whether it was sent) to recalibrate the
+ * thresholds with real data. Best-effort: never delays or brings down a send.
  */
 import { appendFile } from "node:fs/promises";
 import { join } from "node:path";

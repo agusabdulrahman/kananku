@@ -6,7 +6,7 @@ export type Decisao =
   | { tipo: 'negar'; status: 401 | 403 }
   | { tipo: 'redirecionar'; para: string };
 
-/** Únicos caminhos que um atendente alcança. Todo o resto nasce fechado pra ele. */
+/** The only paths a support agent reaches. Everything else is born closed to them. */
 export function areaDoAtendente(pathname: string): boolean {
   if (pathname.split('/').some((s) => s === '..' || s === '.')) return false;
   return (
@@ -18,9 +18,9 @@ export function areaDoAtendente(pathname: string): boolean {
 }
 
 /**
- * Pedido de página (vai pro login/redirecionamento) ou de dado (leva status).
- * Navegador sem Sec-Fetch-Dest (antigo, ou fora de contexto seguro) cai na
- * heurística de sempre: GET que aceita HTML.
+ * Page request (goes to login/redirect) or data request (carries a status).
+ * A browser without Sec-Fetch-Dest (old, or outside a secure context) falls back to the
+ * usual heuristic: a GET that accepts HTML.
  */
 export function ehNavegacao(headers: Headers, metodo: string): boolean {
   const dest = headers.get('sec-fetch-dest');

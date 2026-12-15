@@ -5,9 +5,9 @@ import type { Evento } from './google/evento';
 import { MESES } from './painel';
 
 /**
- * Contas da tela Hoje: a frase do dia, a faixa de situação, os sinais, os
- * contratos perto do fim, a fila da IA e a agenda do dia. Puro: dados e relógio
- * vêm do chamador. Datas e horas em Brasília.
+ * Computations for the Hoje screen: the sentence of the day, the status strip, the signals, the
+ * contracts near their end, the AI queue and the agenda of the day. Pure: data and clock
+ * come from the caller. Dates and times in Brasília.
  */
 
 const MIN_MS = 60_000;
@@ -28,15 +28,15 @@ function contagem(n: number, um: string, varios: string): string {
   return `${n} ${n === 1 ? um : varios}`;
 }
 
-/** Junta partes com vírgula e "e" antes da última. */
+/** Joins parts with commas and "e" before the last one. */
 function juntar(partes: string[]): string {
   if (partes.length <= 1) return partes[0] ?? '';
   return `${partes.slice(0, -1).join(', ')} and ${partes[partes.length - 1]}`;
 }
 
 /**
- * A frase do cabeçalho. A fila da IA e a agenda vêm da nuvem e podem não
- * responder: a parte desconhecida (null) fica de fora em vez de virar zero.
+ * The header sentence. The AI queue and the agenda come from the cloud and may not
+ * respond: the unknown part (null) is left out instead of turning into zero.
  */
 export function fraseDoDia(p: { esperando: number; comIa: number | null; compromissos: number | null }): string {
   const partes = [
@@ -55,10 +55,10 @@ export function fraseDoDia(p: { esperando: number; comIa: number | null; comprom
   return `${juntar(partes)}.`;
 }
 
-/** Espera sem resposta há mais que isso não conta como "esperando": é a mesma régua da Caixa. */
+/** A wait without a reply for longer than this does not count as "waiting": it is the same ruler as the Inbox. */
 export const ESPERA_PARADA_MS = 7 * 24 * H_MS;
 
-/** Esperando (só o que ainda dá para salvar), quantos passaram de 4 h e quantos estão parados. */
+/** Waiting (only what can still be saved), how many passed 4 h and how many are idle. */
 export function resumoEsperando(itens: Array<{ waitingMs: number }>): { total: number; acimaDe4h: number; paradas: number } {
   const vivas = itens.filter((i) => i.waitingMs <= ESPERA_PARADA_MS);
   return {
@@ -70,7 +70,7 @@ export function resumoEsperando(itens: Array<{ waitingMs: number }>): { total: n
 
 export type EstadoColetor = 'conectado' | 'pareando' | 'desconectado';
 
-/** Mesma leitura do ponto de conexão do trilho. */
+/** Same reading as the rail connection dot. */
 export function estadoDoColetor(s: { connection?: string; qr?: string | null } | null): EstadoColetor {
   if (s?.connection === 'open') return 'conectado';
   if (s?.qr || s?.connection === 'connecting' || s?.connection === 'qr') return 'pareando';
@@ -87,9 +87,9 @@ export interface SinalDoDia {
   chave: string;
   slug: string;
   nome: string;
-  /** Curto, para o chip. */
+  /** Short, for the chip. */
   texto: string;
-  /** O que o sinal pede, por extenso. */
+  /** What the signal asks for, spelled out. */
   explicacao: string;
   tom: TomSinal;
 }
@@ -149,8 +149,8 @@ function explicacaoEspera(e: { groupName: string; who?: string; preview?: string
 }
 
 /**
- * Sinais do dia: quem está sem resposta há mais de 24 h (da caixa de entrada) e
- * os sinais de contrato do dashboard, num texto curto. O mais grave primeiro.
+ * Signals of the day: who has been without a reply for more than 24 h (from the inbox) and
+ * the dashboard contract signals, in short text. The most serious first.
  */
 export function sinaisDoDia(
   linhas: Array<Pick<LinhaDashboard, 'slug' | 'nome' | 'contrato' | 'sinais'>>,
@@ -182,21 +182,21 @@ export function sinaisDoDia(
   return out.map((s, i) => ({ s, i })).sort((a, b) => ORDEM_TOM[a.s.tom] - ORDEM_TOM[b.s.tom] || a.i - b.i).map(({ s }) => s);
 }
 
-// ── Contratos no limite ────────────────────────────────────────────────────
+// ── Contracts at the limit ─────────────────────────────────────────────────
 
 export interface ContratoNoLimite {
   slug: string;
   nome: string;
-  /** Mensagens do cliente em 30 dias (a mesma conta do sinal "acima do contrato"). */
+  /** Client messages in 30 days (the same count as the "above contract" signal). */
   valor: number;
-  /** Mensagens em 30 dias que o plano comporta. */
+  /** Messages in 30 days that the plan allows. */
   limite: number;
 }
 
 /**
- * Uso dos contratos ativos que têm limite de mensagens, do mais acima do limite
- * para o mais folgado (empate: quem mandou mais). Contrato com fim vencido não
- * está mais ativo, a mesma leitura dos totais do dashboard.
+ * Usage of the active contracts that have a message limit, from the furthest above the limit
+ * to the most comfortable (tie: whoever sent more). A contract with an expired end is no
+ * longer active, the same reading as the dashboard totals.
  */
 export function contratosNoLimite(
   linhas: Array<Pick<LinhaDashboard, 'slug' | 'nome' | 'contrato' | 'msgsCliente30d'>>,
@@ -212,9 +212,9 @@ export function contratosNoLimite(
   return out.sort((x, y) => y.valor / y.limite - x.valor / x.limite || y.valor - x.valor || x.slug.localeCompare(y.slug));
 }
 
-// ── Fila da IA ─────────────────────────────────────────────────────────────
+// ── AI queue ───────────────────────────────────────────────────────────────
 
-/** O pedaço do resumo de ticket do coletor (`GET /entregas`) que a tela usa. */
+/** The piece of the collector ticket summary (`GET /entregas`) that the screen uses. */
 export interface TicketResumo {
   ticket: string;
   slug: string;
@@ -229,7 +229,7 @@ export interface ResumoFila {
   total: number;
   entregando: number;
   agendados: number;
-  /** Quando começa a próxima entrega agendada. */
+  /** When the next scheduled delivery starts. */
   proximaMs: number | null;
 }
 
@@ -247,7 +247,7 @@ export function resumoDaFila(tickets: TicketResumo[]): ResumoFila {
   };
 }
 
-/** Entregando primeiro (quem começou antes no topo), depois agendado pelo horário. */
+/** Delivering first (whoever started earlier on top), then scheduled by time. */
 export function ordenarTickets<T extends TicketResumo>(tickets: T[]): T[] {
   const chave = (t: T) => Date.parse((t.estado === 'entregando' ? t.iniciadoEm : null) ?? t.entregarEm) || 0;
   return tickets
@@ -255,7 +255,7 @@ export function ordenarTickets<T extends TicketResumo>(tickets: T[]): T[] {
     .sort((a, b) => (a.estado === b.estado ? 0 : a.estado === 'entregando' ? -1 : 1) || chave(a) - chave(b));
 }
 
-/** Texto curto da célula "Com a IA"; null é a fila fora do alcance. */
+/** Short text of the "Com a IA" cell; null is the queue out of reach. */
 export function textoDaFila(r: ResumoFila | null): string {
   if (!r) return 'queue unavailable';
   if (r.entregando > 0) return `${r.entregando} delivering now`;
@@ -263,7 +263,7 @@ export function textoDaFila(r: ResumoFila | null): string {
   return 'queue is empty';
 }
 
-/** Tickets distintos que a fila registrou como interrompidos hoje (`.entregas.jsonl`). */
+/** Distinct tickets that the queue recorded as interrupted today (`.entregas.jsonl`). */
 export function interrompidasHoje(linhas: Array<{ ts: string; ticket: string; estado: string }>, agoraMs: number): number {
   const hoje = diaBrt(agoraMs);
   const tickets = new Set<string>();
@@ -274,7 +274,7 @@ export function interrompidasHoje(linhas: Array<{ ts: string; ticket: string; es
   return tickets.size;
 }
 
-// ── Agenda do dia ──────────────────────────────────────────────────────────
+// ── Agenda of the day ──────────────────────────────────────────────────────
 
 export type EstadoItemAgenda = 'passado' | 'agora' | 'proximo' | 'normal';
 
@@ -282,23 +282,23 @@ export interface ItemAgenda {
   chave: string;
   titulo: string;
   cor: string;
-  /** "09:00" ou "dia todo". */
+  /** "09:00" or "dia todo". */
   quando: string;
   detalhe: string;
   estado: EstadoItemAgenda;
 }
 
 export interface AgendaDoDia {
-  /** Faixa do dia em horas: 8 às 20, esticada para caber eventos fora dela. */
+  /** Day band in hours: 8 to 20, stretched to fit events outside it. */
   inicioH: number;
   fimH: number;
   marcas: number[];
-  /** Posição em % da faixa. */
+  /** Position in % of the band. */
   blocos: Array<{ chave: string; cor: string; esquerda: number; largura: number; passado: boolean }>;
-  /** Linha do agora em % da faixa; null fora dela. */
+  /** Now line in % of the band; null outside it. */
   agora: number | null;
   itens: ItemAgenda[];
-  /** Itens que não couberam na lista. */
+  /** Items that did not fit in the list. */
   restantes: number;
 }
 
@@ -324,7 +324,7 @@ interface Intervalo {
   e: number;
 }
 
-/** Eventos com horário que tocam o dia de hoje, cortados à meia-noite. */
+/** Timed events that touch today, cut at midnight. */
 function comHorarioDeHoje(eventos: Evento[], agoraMs: number): Intervalo[] {
   const ini = Date.parse(`${diaBrt(agoraMs)}T00:00:00-03:00`);
   const fim = ini + DIA_MS;
@@ -344,7 +344,7 @@ export function agendaDoDia(eventos: Evento[], agoraMs: number, maxItens = 4): A
 
   let inicioH = Math.max(0, Math.min(8, ...doDia.map((x) => Math.floor(minutos(x.s) / 60))));
   let fimH = Math.min(24, Math.max(20, ...doDia.map((x) => Math.ceil(minutos(x.e) / 60))));
-  // As cinco marcas ficam distribuídas por igual: a faixa fecha em múltiplo de 4 h.
+  // The five marks are evenly distributed: the band closes at a multiple of 4 h.
   while ((fimH - inicioH) % 4 !== 0) {
     if (fimH < 24) fimH++;
     else inicioH--;
@@ -380,7 +380,7 @@ export function agendaDoDia(eventos: Evento[], agoraMs: number, maxItens = 4): A
   let itens = [...diaTodo, ...comHorario];
   const sobra = itens.length - maxItens;
   if (sobra > 0) {
-    // Sem espaço, saem primeiro os que já passaram (do mais antigo), depois o fim da lista.
+    // With no room, the ones that have already passed go first (oldest first), then the end of the list.
     const passados = itens.filter((i) => i.estado === 'passado').slice(0, sobra);
     itens = itens.filter((i) => !passados.includes(i)).slice(0, maxItens);
   }
@@ -396,7 +396,7 @@ export function agendaDoDia(eventos: Evento[], agoraMs: number, maxItens = 4): A
   };
 }
 
-/** Compromissos com horário que ainda não terminaram hoje (a frase do cabeçalho). */
+/** Timed appointments that have not finished yet today (the header sentence). */
 export function compromissosRestantes(eventos: Evento[], agoraMs: number): number {
   return comHorarioDeHoje(eventos, agoraMs).filter((x) => x.e > agoraMs).length;
 }

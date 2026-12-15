@@ -1,28 +1,28 @@
 /**
- * Parte pura do terminal Orca na web: comparação de telas, montagem do frame
- * para o xterm.js e tradução das teclas digitadas no navegador para chamadas
- * da CLI do Orca (`orca terminal send`). Sem I/O, para ser testável.
+ * Pure part of the Orca terminal on the web: screen comparison, building the frame
+ * for xterm.js and translating keys typed in the browser into calls to the
+ * Orca CLI (`orca terminal send`). No I/O, to be testable.
  *
- * O que a CLI oferece (medido): `terminal read --screen` devolve a tela
- * renderizada já sem escapes ANSI (não há saída com cor); `--cursor` só existe
- * no modo stream, que empilha fragmentos de TUI e não serve aqui. `terminal
- * send --text` sem `--enter` escreve os bytes crus no PTY (setas, Esc, DEL,
- * Ctrl+C passam), e `--interrupt` é o Ctrl+C "entendido" pelo agente.
+ * What the CLI offers (measured): `terminal read --screen` returns the screen
+ * already rendered without ANSI escapes (there is no colored output); `--cursor` only exists
+ * in stream mode, which stacks TUI fragments and does not fit here. `terminal
+ * send --text` without `--enter` writes the raw bytes to the PTY (arrows, Esc, DEL,
+ * Ctrl+C go through), and `--interrupt` is the Ctrl+C "understood" by the agent.
  */
 
 export interface TelaTerminal {
   tail: string[];
   status?: string | null;
-  /** Rascunho do compositor (o que está sendo digitado), fora do `tail`. */
+  /** Composer draft (what is being typed), outside the `tail`. */
   draft?: string | null;
 }
 
 /**
- * Hash FNV-1a (32 bits) da tela: barato e estável para detectar mudança entre
- * leituras. Entram tail, status e draft: rascunho mudando também é frame novo.
+ * FNV-1a hash (32 bits) of the screen: cheap and stable to detect change between
+ * reads. tail, status and draft go in: a changing draft is also a new frame.
  */
 export function hashTela(tela: TelaTerminal): string {
-  // Separador fora do alfabeto de uma tela de terminal: "a\nb" ≠ ["a", "b"].
+  // Separator outside the alphabet of a terminal screen: "a\nb" ≠ ["a", "b"].
   const texto = `${tela.status ?? ''}\u0000${tela.draft ?? ''}\u0000${tela.tail.join('\u0001')}`;
   let h = 0x811c9dc5;
   for (let i = 0; i < texto.length; i++) {
@@ -32,26 +32,26 @@ export function hashTela(tela: TelaTerminal): string {
   return h.toString(16).padStart(8, '0');
 }
 
-/** Sequência que leva o cursor ao canto e limpa tela e scrollback antes de repintar. */
+/** Sequence that takes the cursor to the corner and clears screen and scrollback before repainting. */
 export const LIMPAR_TELA_XTERM = '\x1b[H\x1b[2J\x1b[3J';
 
 /**
- * Monta o frame que repinta o xterm com a tela inteira num único `write`,
- * para o navegador trocar o quadro de uma vez, sem piscar. A tela do Orca é
- * sempre "as últimas N linhas renderizadas", então repintar é a estratégia
- * certa: não há histórico incremental para preservar.
+ * Builds the frame that repaints xterm with the whole screen in a single `write`,
+ * so the browser swaps the picture at once, without flicker. The Orca screen is
+ * always "the last N rendered lines", so repainting is the right
+ * strategy: there is no incremental history to preserve.
  */
 export function montarFrameXterm(tail: string[]): string {
   const linhas = tail.map((l) => l.replace(/\r?\n/g, ' '));
   return `${LIMPAR_TELA_XTERM}${linhas.join('\r\n')}`;
 }
 
-// Faixas que ocupam duas células no terminal (CJK, emoji, símbolos largos) e
-// marcas combinantes/seletores de variação, que não ocupam nenhuma.
+// Ranges that take up two cells in the terminal (CJK, emoji, wide symbols) and
+// combining marks/variation selectors, which take up none.
 const LARGO = /[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦\u{1f300}-\u{1faff}\u{20000}-\u{3fffd}]/u;
 const INVISIVEL = /[̀-ͯ​-‍︀-️]/u;
 
-/** Largura em células de uma linha, como o terminal a renderiza. */
+/** Width in cells of a line, as the terminal renders it. */
 export function larguraVisual(linha: string): number {
   let n = 0;
   for (const ch of linha) {
@@ -62,9 +62,9 @@ export function larguraVisual(linha: string): number {
 }
 
 /**
- * Colunas que o xterm precisa ter para nenhuma linha da tela quebrar: a tela
- * do Orca vem de um terminal largo e quebrá-la na gaveta estreita embaralha a
- * TUI; melhor manter a largura real e rolar na horizontal.
+ * Columns xterm needs to have so that no screen line wraps: the Orca screen
+ * comes from a wide terminal and wrapping it in the narrow drawer scrambles the
+ * TUI; better to keep the real width and scroll horizontally.
  */
 export function colunasParaTela(tail: string[], colunasDisponiveis: number): number {
   const maior = tail.reduce((m, l) => Math.max(m, larguraVisual(l)), 0);
@@ -73,19 +73,19 @@ export function colunasParaTela(tail: string[], colunasDisponiveis: number): num
 
 export interface PlanoEnvioTecla {
   tipo: 'texto' | 'interrupt';
-  /** Argumentos para `orca terminal send --terminal <handle> ...` (sem o handle). */
+  /** Arguments for `orca terminal send --terminal <handle> ...` (without the handle). */
   args: string[];
 }
 
 const CTRL_C = '\x03';
 
 /**
- * Traduz um lote de teclas vindas do `term.onData` do xterm em chamadas da
- * CLI. Tudo vai cru (`--text` sem `--enter`), inclusive Enter (`\r`) e
- * sequências de escape, porque é exatamente o que um terminal mandaria ao PTY.
- * Ctrl+C vira `--interrupt`, que o Orca entrega do jeito que o agente entende.
- * Um valor começando com `--` seria lido pela CLI como flag, então ele sai em
- * duas escritas (`-` e o resto).
+ * Translates a batch of keys coming from xterm `term.onData` into calls to the
+ * CLI. Everything goes raw (`--text` without `--enter`), including Enter (`\r`) and
+ * escape sequences, because that is exactly what a terminal would send to the PTY.
+ * Ctrl+C becomes `--interrupt`, which Orca delivers the way the agent understands it.
+ * A value starting with `--` would be read by the CLI as a flag, so it goes out in
+ * two writes (`-` and the rest).
  */
 export function mapearTeclasParaCli(data: string): PlanoEnvioTecla[] {
   const planos: PlanoEnvioTecla[] = [];
@@ -114,10 +114,10 @@ export function mapearTeclasParaCli(data: string): PlanoEnvioTecla[] {
   return planos;
 }
 
-/** Registro de terminais assistidos pelo stream: handle → instante (ms) até o qual vale. */
+/** Registry of terminals watched by the stream: handle → instant (ms) until which it holds. */
 export type WatchTerminais = Record<string, number>;
 
-/** Devolve só os handles cujo prazo ainda não venceu. */
+/** Returns only the handles whose deadline has not yet expired. */
 export function filtrarWatchValido(watch: WatchTerminais | null | undefined, agora: number): string[] {
   if (!watch || typeof watch !== 'object') return [];
   return Object.entries(watch)
@@ -125,7 +125,7 @@ export function filtrarWatchValido(watch: WatchTerminais | null | undefined, ago
     .map(([handle]) => handle);
 }
 
-/** Intervalo do relay: curto enquanto alguém assiste um terminal, normal caso contrário. */
+/** Relay interval: short while someone watches a terminal, normal otherwise. */
 export function intervaloRelay(assistidos: number, normalMs: number, assistidoMs = 1500): number {
   return assistidos > 0 ? Math.min(assistidoMs, normalMs) : normalMs;
 }

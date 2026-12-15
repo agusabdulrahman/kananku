@@ -3,15 +3,15 @@ import { writeJsonAtomic } from './json-store';
 import { safeDataPath } from './paths';
 
 /**
- * Mapa slug do chat -> nomes de pasta (basename do worktree ou nome do repo no Orca).
- * Vive em `DATA_DIR/orca-repos.json` e é editável pela UI do escritório; a fonte da
- * verdade é a máquina que roda o Orca (o relay leva o mapa no snapshot para a nuvem).
+ * Chat slug map -> folder names (worktree basename or repo name in Orca).
+ * Lives in `DATA_DIR/orca-repos.json` and is editable through the office UI; the source of
+ * truth is the machine that runs Orca (the relay carries the map in the snapshot to the cloud).
  */
 export type OrcaReposMap = Record<string, string[]>;
 
 export const ORCA_REPOS_FILE = () => safeDataPath('orca-repos.json');
 
-/** Semente usada quando o arquivo ainda não existe: vazia, cada instalação vincula os seus. */
+/** Seed used when the file does not exist yet: empty, each installation links its own. */
 export const ORCA_REPOS_PADRAO: OrcaReposMap = {};
 
 function normalizarMapa(raw: unknown): OrcaReposMap | null {
@@ -28,14 +28,14 @@ function normalizarMapa(raw: unknown): OrcaReposMap | null {
   return out;
 }
 
-/** Lê o mapa; sem arquivo (ou arquivo inválido) devolve uma cópia da semente. */
+/** Reads the map; with no file (or an invalid one) returns a copy of the seed. */
 export async function readOrcaRepos(): Promise<OrcaReposMap> {
   try {
     const raw = await readFile(ORCA_REPOS_FILE(), 'utf8');
     const parsed = normalizarMapa(JSON.parse(raw));
     if (parsed) return parsed;
   } catch {
-    // arquivo ainda não existe ou está corrompido: semente
+    // file does not exist yet or is corrupted: seed
   }
   return structuredClone(ORCA_REPOS_PADRAO);
 }
@@ -44,7 +44,7 @@ export async function saveOrcaRepos(mapa: OrcaReposMap): Promise<void> {
   await writeJsonAtomic(ORCA_REPOS_FILE(), normalizarMapa(mapa) ?? {});
 }
 
-/** Substitui o mapa local pelo que veio do snapshot, só quando o conteúdo mudou. */
+/** Replaces the local map with the one from the snapshot, only when the content changed. */
 export async function syncOrcaReposFromSnapshot(mapa: unknown): Promise<boolean> {
   const novo = normalizarMapa(mapa);
   if (!novo) return false;
@@ -54,7 +54,7 @@ export async function syncOrcaReposFromSnapshot(mapa: unknown): Promise<boolean>
   return true;
 }
 
-/** Adiciona `folder` ao slug (idempotente; a pasta nova vira a primeira candidata). */
+/** Adds `folder` to the slug (idempotent; the new folder becomes the first candidate). */
 export async function vincularRepoOrca(slug: string, folder: string): Promise<OrcaReposMap> {
   const s = slug.trim();
   const f = folder.trim();
@@ -67,7 +67,7 @@ export async function vincularRepoOrca(slug: string, folder: string): Promise<Or
   return mapa;
 }
 
-/** Remove `folder` do slug; sem `folder`, apaga o vínculo inteiro. Slug sem pastas some do mapa. */
+/** Removes `folder` from the slug; without `folder`, deletes the whole link. A slug with no folders disappears from the map. */
 export async function desvincularRepoOrca(slug: string, folder?: string): Promise<OrcaReposMap> {
   const s = slug.trim();
   if (!s) throw new Error('slug obrigatório');

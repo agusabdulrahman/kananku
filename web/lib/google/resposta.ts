@@ -9,7 +9,7 @@ const STATUS: Record<CodigoErroAgenda, number> = {
   google_indisponivel: 502,
 };
 
-/** Erro de rota da agenda: código estável e mensagem curta; erro inesperado não vaza detalhe. */
+/** Agenda route error: stable code and short message; an unexpected error does not leak detail. */
 export function respostaDeErroAgenda(e: unknown): {
   status: number;
   corpo: { error: string; codigo: CodigoErroAgenda | 'erro_interno' };

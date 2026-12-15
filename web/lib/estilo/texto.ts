@@ -1,7 +1,7 @@
 /**
- * Utilitários de texto para os guards de envio: tokenização pt-BR, stopwords,
- * um stemmer leve (só o bastante para juntar "ajustei/ajustar/ajustado") e
- * corte de frases que respeita versão e decimal.
+ * Text utilities for the send guards: pt-BR tokenization, stopwords,
+ * a light stemmer (just enough to join "ajustei/ajustar/ajustado") and
+ * sentence splitting that respects versions and decimals.
  */
 
 export const STOPWORDS = new Set(
@@ -35,26 +35,26 @@ export function primeiraPalavra(t: string): string {
   return tokenizar(t)[0] ?? "";
 }
 
-// Fim de frase = pontuação seguida de espaço ou fim; ponto colado (2.1.0, 3.75, URL) não é fronteira.
+// End of sentence = punctuation followed by a space or the end; a glued period (2.1.0, 3.75, URL) is not a boundary.
 export function frases(t: string): string[] {
   const out: string[] = [];
   let current = "";
   let i = 0;
   while (i < t.length) {
     current += t[i];
-    // Verifica se chegou em ponto, interrogação ou exclamação
+    // Checks whether it reached a period, question mark or exclamation mark
     if (t[i] === "." || t[i] === "!" || t[i] === "?") {
-      // Se for ponto, verifica se é decimal (número antes e depois)
+      // If it is a period, checks whether it is a decimal (number before and after)
       if (t[i] === ".") {
         const before = i > 0 && /\d/.test(t[i - 1]);
         const after = i + 1 < t.length && /\d/.test(t[i + 1]);
         if (before && after) {
-          // É decimal, não é fim de frase
+          // It is a decimal, not the end of a sentence
           i++;
           continue;
         }
       }
-      // Verifica se tem espaço ou fim depois
+      // Checks whether there is a space or the end afterwards
       if (i + 1 >= t.length || t[i + 1] === " ") {
         out.push(current.trim());
         current = "";

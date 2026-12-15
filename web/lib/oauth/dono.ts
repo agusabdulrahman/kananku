@@ -2,8 +2,8 @@ import { cookies, headers } from "next/headers";
 import { credenciaisDoDono, quemDoPedido, SESSION_COOKIE } from "../equipe/autenticar";
 
 /**
- * Só o dono autoriza um cliente MCP. Sem credenciais configuradas (dev local)
- * o painel inteiro é aberto, e esta checagem acompanha.
+ * Only the owner authorizes an MCP client. With no credentials configured (local dev)
+ * the whole panel is open, and this check follows.
  */
 export async function ehDono(): Promise<boolean> {
   const cred = credenciaisDoDono();

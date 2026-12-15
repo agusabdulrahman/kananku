@@ -1,16 +1,16 @@
 import { slugify } from './slug';
 
 /**
- * Pasta do histórico pra `reagir`: usa o slug canônico devolvido por
- * `resolveDestino` (jid/nome/dm → pasta real). `slugify(grupo)` sozinho
- * transforma jid em `120363...-g-us` / `5511...-s-whatsapp-net` e perde
- * grupos renomeados — a pasta não existe e fromMe/participant ficam vazios.
+ * History folder for `reagir`: uses the canonical slug returned by
+ * `resolveDestino` (jid/name/dm → real folder). `slugify(grupo)` alone
+ * turns a jid into `120363...-g-us` / `5511...-s-whatsapp-net` and loses
+ * renamed groups — the folder does not exist and fromMe/participant stay empty.
  */
 export function pastaDoChat(destino: { slug?: string }, grupo: string): string {
   return destino.slug ?? slugify(grupo);
 }
 
-/** Campos mínimos da mensagem alvo pra montar a key da reação. */
+/** Minimal fields of the target message to build the reaction key. */
 export type MsgAlvoReacao = {
   id: string;
   fromMe?: boolean;
@@ -22,9 +22,9 @@ export type AlvoReacao =
   | { found: false };
 
 /**
- * Resolve fromMe/participant da reação a partir do histórico.
- * Retorna `found: false` quando o msgId não está na pasta — o chamador
- * deve falhar em vez de mandar a reação com key incompleta.
+ * Resolves fromMe/participant of the reaction from the history.
+ * Returns `found: false` when the msgId is not in the folder — the caller
+ * must fail instead of sending the reaction with an incomplete key.
  */
 export function alvoDaReacao(msgs: MsgAlvoReacao[], msgId: string): AlvoReacao {
   const alvo = msgs.find((m) => m.id === msgId);

@@ -1,9 +1,9 @@
 /**
- * Contas dos gráficos do Painel (SVG próprio, sem biblioteca): escala do eixo,
- * rótulos de data, fatias da rosca e níveis do mapa de calor. Puras.
+ * Computations for the Painel charts (own SVG, no library): axis scale,
+ * date labels, donut slices and heatmap levels. Pure.
  */
 
-/** Escala de contagens: passo redondo (1, 2 ou 5 × 10ⁿ, nunca fração) e topo múltiplo dele. */
+/** Count scale: a round step (1, 2 or 5 × 10ⁿ, never a fraction) and a top that is a multiple of it. */
 export function escalaDoEixo(maximo: number): { passo: number; topo: number } {
   if (!(maximo > 0)) return { passo: 1, topo: 4 };
   const bruto = maximo / 5;
@@ -16,13 +16,13 @@ export function escalaDoEixo(maximo: number): { passo: number; topo: number } {
 const MESES_CURTOS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DIAS_CURTOS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-/** `2026-09-08` → "8 set" (com o dia da semana: "ter, 8 set"). */
+/** `2026-09-08` → "8 set" (with the weekday: "ter, 8 set"). */
 export function rotuloDoDia(dia: string, comSemana = false): string {
   const curto = `${MESES_CURTOS[Number(dia.slice(5, 7)) - 1]} ${Number(dia.slice(8, 10))}`;
   return comSemana ? `${DIAS_CURTOS[new Date(`${dia}T00:00:00Z`).getUTCDay()]}, ${curto}` : curto;
 }
 
-/** Rótulos do eixo das datas, contados para trás a partir de hoje: diário, semanal ou a cada 3 semanas. */
+/** Date axis labels, counted backwards from today: daily, weekly or every 3 weeks. */
 export function rotulosDoEixo(dias: string[]): Array<{ i: number; texto: string }> {
   const passo = dias.length <= 7 ? 1 : dias.length <= 31 ? 7 : 21;
   const out: Array<{ i: number; texto: string }> = [];
@@ -31,9 +31,9 @@ export function rotulosDoEixo(dias: string[]): Array<{ i: number; texto: string 
 }
 
 /**
- * Fatias da rosca como traço e deslocamento no contorno do círculo
- * (`stroke-dasharray`/`stroke-dashoffset`). Fatia vazia é null; com uma fatia
- * só, ela fecha o círculo sem folga.
+ * Donut slices as a stroke and offset along the circle outline
+ * (`stroke-dasharray`/`stroke-dashoffset`). An empty slice is null; with a single
+ * slice, it closes the circle with no gap.
  */
 export function arcosDaRosca(valores: number[], raio: number, folga: number): Array<{ traco: number; deslocamento: number } | null> {
   const total = valores.reduce((s, v) => s + Math.max(0, v), 0);
@@ -49,7 +49,7 @@ export function arcosDaRosca(valores: number[], raio: number, folga: number): Ar
   });
 }
 
-/** Nível de 0 (vazio) a 5 no mapa de calor; qualquer mensagem já aparece. */
+/** Level from 0 (empty) to 5 on the heatmap; any message already shows up. */
 export function nivelDoCalor(n: number, maximo: number): number {
   if (!(n > 0) || !(maximo > 0)) return 0;
   return Math.min(5, Math.floor((n / maximo) * 5) + 1);

@@ -3,10 +3,10 @@ import { formatarEspera } from './aparencia';
 import type { Origem } from './data';
 
 /**
- * Contas do Painel e da faixa de situação do Hoje: volume recebido, primeira
- * resposta (quanto o cliente esperou e quem respondeu), clientes mais ativos,
- * horário em que os clientes escrevem e entregas por mês. Puro: as mensagens já
- * chegam classificadas e o relógio vem do chamador. Dias e horas em Brasília.
+ * Computations for the Painel and for the Hoje status strip: volume received, first
+ * reply (how long the client waited and who replied), most active clients,
+ * the time of day clients write and deliveries per month. Pure: the messages already
+ * arrive classified and the clock comes from the caller. Days and hours in Brasília.
  */
 
 const MIN_MS = 60_000;
@@ -17,31 +17,31 @@ const OFFSET_MS = 3 * H_MS;
 export type Periodo = 7 | 30 | 90;
 export const PERIODOS: readonly Periodo[] = [7, 30, 90];
 
-/** Período vindo da URL (`?periodo=7`); qualquer outra coisa é 30 dias. */
+/** Period coming from the URL (`?periodo=7`); anything else is 30 days. */
 export function periodoDe(bruto: unknown): Periodo {
   const v = Number(Array.isArray(bruto) ? bruto[0] : bruto);
   return (PERIODOS as readonly number[]).includes(v) ? (v as Periodo) : 30;
 }
 
 /**
- * Quem escreveu uma mensagem. A própria conta se divide pela origem gravada na
- * captura: celular ou WhatsApp Web é o operador na mão; o painel carimba quem
- * estava logado (o dono ou alguém da equipe). O coletor sem carimbo só é a IA
- * quando a mensagem saiu numa entrega da fila: antes do carimbo, a resposta do
- * operador pelo painel saía igual. O resto (e o que é de antes do registro de
- * origem) fica sem registro.
+ * Who wrote a message. The account itself is split by the origin recorded at
+ * capture: phone or WhatsApp Web is the operator by hand; the panel stamps who
+ * was logged in (the owner or someone on the team). The unstamped collector is only the AI
+ * when the message went out in a queue delivery: before the stamp, the operator
+ * reply through the panel came out the same. The rest (and what predates the origin
+ * record) stays unrecorded.
  */
 export type Autor = 'cliente' | 'celular' | 'painel' | 'equipe' | 'ia' | 'sem-registro';
 export type QuemRespondeu = Exclude<Autor, 'cliente'>;
 
 export interface MensagemParaClassificar {
   fromMe?: boolean;
-  /** Papel de quem enviou (contatos): a própria conta, alguém do time ou cliente. */
+  /** Role of the sender (contacts): the account itself, someone on the team or a client. */
   papel: 'me' | 'team' | 'client';
   origem?: Origem;
   ator?: 'painel';
   usuario?: string;
-  /** A mensagem saiu numa entrega da fila da IA (ver `janelasDaFila`). */
+  /** The message went out in an AI queue delivery (see `janelasDaFila`). */
   daFila?: boolean;
 }
 
@@ -57,7 +57,7 @@ export function autorDaMensagem(m: MensagemParaClassificar, dono: string | null)
   return 'sem-registro';
 }
 
-/** Uma linha do registro de entregas da fila (`.entregas.jsonl`): o ticket numa transição. */
+/** One line of the queue deliveries record (`.entregas.jsonl`): the ticket in a transition. */
 export interface TransicaoDaFila {
   ts: string;
   ticket: string;
@@ -68,16 +68,16 @@ export interface TransicaoDaFila {
   duracao_s?: number;
 }
 
-/** O horário da mensagem vem do WhatsApp em segundos; o da transição, do relógio do coletor. */
+/** The message time comes from WhatsApp in seconds; the transition one, from the collector clock. */
 const FOLGA_FILA_MS = 5_000;
-/** Entrega sem transição final registrada vale pela duração prevista mais esta sobra. */
+/** A delivery with no final transition recorded counts for its planned duration plus this slack. */
 const SOBRA_ENTREGA_ABERTA_MS = 120_000;
 const FINAIS = new Set(['entregue', 'cancelado', 'interrompido']);
 
 /**
- * Janelas em que a fila da IA estava entregando em cada conversa: da digitação
- * (`iniciadoEm`) à última transição do ticket. Devolve o teste "esta mensagem,
- * neste chat e neste instante, saiu numa entrega?", pelo slug ou pelo jid.
+ * Windows in which the AI queue was delivering in each conversation: from typing
+ * (`iniciadoEm`) to the ticket last transition. Returns the test "did this message,
+ * in this chat and at this instant, go out in a delivery?", by slug or jid.
  */
 export function janelasDaFila(linhas: TransicaoDaFila[]): (slug: string, jid: string | undefined, ms: number) => boolean {
   const tickets = new Map<
@@ -107,7 +107,7 @@ export function janelasDaFila(linhas: TransicaoDaFila[]): (slug: string, jid: st
     else janelas.set(chave, [janela]);
   };
   for (const t of tickets.values()) {
-    // Agendado que nunca começou a digitar não mandou nada.
+    // A scheduled one that never started typing sent nothing.
     if (t.inicio === null) continue;
     const fim = t.final ? t.ultimo : t.ultimo + t.duracaoMs + SOBRA_ENTREGA_ABERTA_MS;
     const janela: [number, number] = [t.inicio - FOLGA_FILA_MS, fim + FOLGA_FILA_MS];
@@ -127,23 +127,23 @@ export interface ConversaPainel {
   slug: string;
   nome: string;
   avatarPath: string | null;
-  /** Em ordem cronológica. */
+  /** In chronological order. */
   msgs: MsgAtendimento[];
 }
 
 export interface Resposta {
-  /** Quando a resposta saiu. */
+  /** When the reply went out. */
   ms: number;
-  /** Da primeira mensagem do cliente ainda sem resposta até a resposta. */
+  /** From the first client message still unanswered to the reply. */
   esperaMs: number;
   quem: QuemRespondeu;
 }
 
 /**
- * Primeiras respostas de uma conversa: a espera começa na primeira mensagem do
- * cliente sem resposta (a mesma régua da caixa de entrada) e termina na primeira
- * mensagem que não é dele. Mensagem nossa sem cliente esperando não conta, e a
- * espera ainda em aberto também não.
+ * First replies of a conversation: the wait starts at the first client
+ * message without a reply (the same ruler as the inbox) and ends at the first
+ * message that is not theirs. Our message with no client waiting does not count, and a
+ * wait still open does not count either.
  */
 export function respostasDaConversa(msgs: MsgAtendimento[]): Resposta[] {
   const out: Resposta[] = [];
@@ -166,18 +166,18 @@ export function mediana(valores: number[]): number | null {
   return v.length % 2 ? (v[meio] as number) : ((v[meio - 1] as number) + (v[meio] as number)) / 2;
 }
 
-/** Tempo de resposta em número e unidade ("18 min", "1h 05m"); abaixo de um minuto, "<1 min". */
+/** Reply time as a number and unit ("18 min", "1h 05m"); under a minute, "<1 min". */
 export function partesDoTempo(ms: number): { valor: string; unidade: string }[] {
   return ms < MIN_MS ? [{ valor: '<1', unidade: 'min' }] : formatarEspera(ms);
 }
 
-/** Variação em fração do anterior (0,2 = +20%); sem base, não há variação. */
+/** Variation as a fraction of the previous (0.2 = +20%); with no base, there is no variation. */
 export function variacao(atual: number | null, anterior: number | null): number | null {
   if (atual === null || anterior === null || anterior === 0) return null;
   return (atual - anterior) / anterior;
 }
 
-/** Percentuais inteiros que somam 100: o que sobra vai para os maiores restos. */
+/** Whole percentages that sum to 100: the remainder goes to the largest remainders. */
 function percentuais(contagens: number[]): number[] {
   const total = contagens.reduce((s, n) => s + n, 0);
   if (total === 0) return contagens.map(() => 0);
@@ -193,7 +193,7 @@ function percentuais(contagens: number[]): number[] {
   return pct;
 }
 
-/** Faixas da primeira resposta, na régua da espera: verde é rápido, vermelho passou de 4 h. */
+/** First-reply bands, on the wait ruler: green is fast, red went past 4 h. */
 export const FAIXAS_RESPOSTA = [
   { id: 'ate5min', rotulo: 'up to 5 min', ateMs: 5 * MIN_MS },
   { id: 'ate30min', rotulo: '5 to 30 min', ateMs: 30 * MIN_MS },
@@ -223,13 +223,13 @@ function somarDiasYmd(dia: string, n: number): string {
   return new Date(Date.parse(`${dia}T00:00:00Z`) + n * DIA_MS).toISOString().slice(0, 10);
 }
 
-/** Os `n` dias (Brasília) que terminam hoje, do mais antigo ao mais novo. */
+/** The `n` days (Brasília) that end today, from oldest to newest. */
 export function diasDoPeriodo(agoraMs: number, n: number): string[] {
   const hoje = diaBrt(agoraMs);
   return Array.from({ length: n }, (_, i) => somarDiasYmd(hoje, i - n + 1));
 }
 
-/** Quantos instantes caem em cada dia (Brasília); o que cai fora dos dias some. */
+/** How many instants fall on each day (Brasília); whatever falls outside the days disappears. */
 export function serieDiaria(instantes: number[], dias: string[]): number[] {
   const indice = new Map(dias.map((d, i) => [d, i]));
   const serie = dias.map(() => 0);
@@ -256,7 +256,7 @@ export const MESES = [
   'December',
 ];
 
-/** `YYYY-MM` do mês `delta` meses depois de `mes`. */
+/** `YYYY-MM` of the month `delta` months after `mes`. */
 function somarMeses(mes: string, delta: number): string {
   const [a, m] = mes.split('-').map(Number) as [number, number];
   const total = a * 12 + (m - 1) + delta;
@@ -270,8 +270,8 @@ function nomeDoMes(mes: string): string {
 export interface EntregasPorMes {
   meses: Array<{ mes: string; rotulo: string; n: number }>;
   /**
-   * Média dos meses fechados desde o primeiro com entrega registrada: é a
-   * referência da linha tracejada (o sistema não guarda meta de entregas).
+   * Average of the closed months since the first with a recorded delivery: it is
+   * the reference of the dashed line (the system keeps no delivery goal).
    */
   media: number | null;
   atual: number;
@@ -316,7 +316,7 @@ export const ROTULO_QUEM: Record<QuemRespondeu, string> = {
 export interface Painel {
   periodo: Periodo;
   geradoEm: string;
-  /** Dias do período (Brasília), do mais antigo ao mais novo. */
+  /** Days of the period (Brasília), from oldest to newest. */
   dias: string[];
   recebidas: { total: number; anterior: number; variacao: number | null; serie: number[]; serieAnterior: number[] };
   primeiraResposta: {
@@ -324,18 +324,18 @@ export interface Painel {
     medianaMs: number | null;
     anteriorMs: number | null;
     variacao: number | null;
-    /** Mediana de cada dia do período; null no dia sem resposta. */
+    /** Median of each day of the period; null on a day with no reply. */
     serieMediana: Array<number | null>;
   };
   faixas: Faixa[];
   quem: Array<{ id: QuemRespondeu; rotulo: string; n: number; pct: number }>;
   maisAtivos: Array<{ slug: string; nome: string; avatarPath: string | null; n: number }>;
-  /** Mensagens de cliente por dia da semana (segunda a domingo) e hora. */
+  /** Client messages per weekday (Monday to Sunday) and hour. */
   calor: number[][];
   entregas: EntregasPorMes;
 }
 
-/** Instante em que começa o dia `ymd` em Brasília. */
+/** Instant at which day `ymd` starts in Brasília. */
 function inicioDoDia(ymd: string): number {
   return Date.parse(`${ymd}T00:00:00Z`) + OFFSET_MS;
 }
@@ -394,7 +394,7 @@ export function montarPainel(
 
   const contagemQuem = new Map<QuemRespondeu, number>(ORDEM_QUEM.map((q) => [q, 0]));
   for (const r of respostas) contagemQuem.set(r.quem, (contagemQuem.get(r.quem) as number) + 1);
-  // "Sem registro" só aparece quando existe: no dia a dia toda resposta tem origem.
+  // "Sem registro" only appears when it exists: day to day every reply has an origin.
   const ids = ORDEM_QUEM.filter((q) => q !== 'sem-registro' || (contagemQuem.get(q) as number) > 0);
   const pctQuem = percentuais(ids.map((q) => contagemQuem.get(q) as number));
 
@@ -425,9 +425,9 @@ export function montarPainel(
 }
 
 /**
- * Conversas que entram nas contas: fica de fora o que o painel silenciou, o que
- * só tem a etiqueta "Pessoal" e a conversa da conta consigo mesma (resumos e
- * avisos do sistema, não atendimento).
+ * Conversations that enter the computations: left out is what the panel muted, what
+ * only has the "Pessoal" tag and the account conversation with itself (summaries and
+ * system notices, not support).
  */
 export function conversaDeTrabalho(
   g: { slug: string; etiquetas?: string[] },
@@ -456,8 +456,8 @@ function porcentagem(fracao: number): string {
 }
 
 /**
- * A linha de baixo de cada indicador: a variação num chip e o que ela compara.
- * Mais mensagens e mais entregas ficam verdes; na primeira resposta, verde é cair.
+ * The bottom line of each indicator: the variation in a chip and what it compares.
+ * More messages and more deliveries go green; for first reply, green is going down.
  */
 export function rodapesDosIndicadores(p: Painel): { recebidas: Rodape; resposta: Rodape; entregas: Rodape } {
   const dias = `previous ${p.periodo} days`;
@@ -491,7 +491,7 @@ export function rodapesDosIndicadores(p: Painel): { recebidas: Rodape; resposta:
   return { recebidas, resposta, entregas };
 }
 
-/** O dia de hoje para a faixa de situação e a IA: primeira resposta e o que a IA enviou. */
+/** Today for the status strip and the AI: first reply and what the AI sent. */
 export function resumoDeHoje(
   conversas: ConversaPainel[],
   agoraMs: number,

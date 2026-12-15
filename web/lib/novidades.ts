@@ -2,7 +2,7 @@ import { type Contacts, numberFromJid, roleOf } from './contacts';
 import { horaBRT } from './context';
 import type { MessageView } from './data';
 
-/** Rótulo curto pra mensagem sem texto (mídia, enquete, etc.). */
+/** Short label for a message with no text (media, poll, etc.). */
 const TYPE_LABEL: Record<string, string> = {
   audio: 'áudio',
   image: 'imagem',
@@ -20,35 +20,35 @@ const TYPE_LABEL: Record<string, string> = {
 export interface Novidade {
   quem: string;
   quando: string; // UTC ISO
-  hora_brt: string; // hora de Brasília já formatada (o `quando` é UTC; ver horaBRT)
+  hora_brt: string; // Brasília time already formatted (`quando` is UTC; see horaBRT)
   texto: string;
   type: string;
-  /** Se a mensagem é uma RESPOSTA citando outra (reply): o texto citado e quem
-   * o mandou. Sem isso, um "pode sim" solto fica ambíguo; com o reply, a IA sabe
-   * a que o cliente respondeu. Ausentes quando não é reply. */
+  /** Whether the message is a REPLY quoting another (reply): the quoted text and who
+   * sent it. Without this, a loose "pode sim" is ambiguous; with the reply, the AI knows
+   * what the client replied to. Absent when it is not a reply. */
   citacao?: string;
   citacao_de?: string;
 }
 
 export interface SelectNewResult {
-  /** Mensagens novas de CLIENTE (não suas, não do time), em ordem cronológica. */
+  /** New CLIENT messages (not yours, not the team), in chronological order. */
   mensagens: Novidade[];
   /**
-   * Maior timestamp entre TODAS as mensagens após `since` (inclusive as filtradas),
-   * pra avançar o checkpoint sem re-escanear. null se nada novo.
+   * Largest timestamp among ALL messages after `since` (including filtered ones),
+   * to advance the checkpoint without re-scanning. null if nothing new.
    */
   latest: string | null;
   /**
-   * Quantas mensagens novas (após `since`) foram DESCARTADAS por não serem de
-   * cliente — de "team" ou de outro papel (NÃO conta as próprias `fromMe`).
-   * Serve pra distinguir "nada novo" de "tinha coisa nova, mas filtrei tudo por
-   * papel" — caso comum em grupo interno onde todos são team. Ver handler de
+   * How many new messages (after `since`) were DISCARDED for not being from a
+   * client — from "team" or another role (does NOT count own `fromMe` ones).
+   * Serves to tell "nothing new" from "there was something new, but I filtered it all by
+   * role" — a common case in an internal group where everyone is team. See the handler of
    * `novidades`.
    */
   ignoradasNaoCliente: number;
 }
 
-/** Texto legível de uma mensagem (cai no rótulo do tipo quando não há texto). */
+/** Readable text of a message (falls back to the type label when there is no text). */
 function bodyOf(m: MessageView): string {
   const t = m.text?.trim();
   if (t) return t;
@@ -56,8 +56,8 @@ function bodyOf(m: MessageView): string {
 }
 
 /**
- * Seleciona as mensagens novas (timestamp > since, estrito) que vieram de CLIENTE
- * — descarta as próprias (`fromMe`) e as do "meu time". Puro e testável: não toca IO.
+ * Selects the new messages (timestamp > since, strict) that came from a CLIENT
+ * — discards the own ones (`fromMe`) and those of "my team". Pure and testable: does not touch IO.
  */
 export function selectNew(
   msgs: MessageView[],
@@ -70,7 +70,7 @@ export function selectNew(
 
   for (const m of msgs) {
     if (since && !(m.timestamp > since)) continue;
-    // Avança o checkpoint até o fim do que foi lido, mesmo descartando a msg.
+    // Advances the checkpoint to the end of what was read, even when discarding the msg.
     if (!latest || m.timestamp > latest) latest = m.timestamp;
     if (m.fromMe === true) continue;
     if (roleOf(contacts, numberFromJid(m.sender)) !== 'client') {
