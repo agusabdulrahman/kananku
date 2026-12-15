@@ -12,14 +12,14 @@ export const dynamic = 'force-dynamic';
 
 /**
  * GET /api/events?slug=a,b[&alertar=1][&todos=1][&fromMe=0|1][&ocultar=coletor][&papel=client]
- * Stream SSE das mensagens NOVAS das conversas (linha do messages.jsonl + `slug`),
- * a partir do momento da conexão. Cada evento leva `id:` (cursor por conversa);
- * reenviar em `Last-Event-ID` retoma do buraco. `alertar=1` inclui todas as
- * conversas com `alertar` ligado na triagem; `todos=1` inclui todas as conversas
- * ativas (não silenciadas). É o canal de "plantão" do Monitor e do sino de
- * notificações do painel. Também emite `event: entrega` (transição de uma entrega
- * humanizada dessas conversas: interrompida, entregue…). Atrás do mesmo Basic
- * Auth do painel (proxy.ts cobre /api).
+ * SSE stream of NEW messages of the conversations (messages.jsonl line + `slug`),
+ * from the moment of connection. Each event carries `id:` (cursor per conversation);
+ * resending in `Last-Event-ID` resumes from the gap. `alertar=1` includes all
+ * conversations with `alertar` on in triage; `todos=1` includes all active
+ * (non-muted) conversations. It is the "on-call" channel of the Monitor and of the panel
+ * notification bell. It also emits `event: entrega` (transition of a humanized
+ * delivery of those conversations: interrupted, delivered…). Behind the same Basic
+ * Auth as the panel (proxy.ts covers /api).
  */
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -55,7 +55,7 @@ export async function GET(req: Request) {
           safeDataPath(g.slug, 'messages.jsonl');
           slugs.push(g.slug);
         } catch {
-          // Ignora silenciosamente qualquer slug inválido quando vier de todos=1
+          // Silently ignores any invalid slug when it comes from todos=1
         }
       }
     }
@@ -84,7 +84,7 @@ export async function GET(req: Request) {
         try {
           controller.close();
         } catch {
-          /* já fechado pelo runtime */
+          /* already closed by the runtime */
         }
       };
       handle = abrirStreamEventos({ dataDir: DATA_DIR, slugs, cursor, filtro, papelDe, entregas: true }, (frame) => {

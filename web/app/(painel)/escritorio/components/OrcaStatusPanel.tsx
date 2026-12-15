@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { OrcaSnapshot } from '@/lib/orca-bridge';
 
-/** Saúde do snapshot como a rota devolve em `?info=1`, mais o instante em que chegou. */
+/** Snapshot health as the route returns it in `?info=1`, plus the instant it arrived. */
 export interface OrcaStatusInfo {
   ageMs: number;
   relayOk: boolean;
@@ -15,13 +15,13 @@ export type OrcaStatusTone = 'ok' | 'warn' | 'off';
 const IDADE_AVISO_MS = 60_000;
 const IDADE_CRITICA_MS = 5 * 60_000;
 
-/** Idade real do snapshot agora: o que a rota mediu + o tempo desde a resposta. */
+/** Real age of the snapshot now: what the route measured + the time since the response. */
 export function idadeSnapshotMs(info: OrcaStatusInfo | null, agora = Date.now()): number | null {
   if (!info) return null;
   return info.ageMs + Math.max(0, agora - info.recebidoEm);
 }
 
-/** Cor do pill da barra: verde (local ou remoto fresco), amarelo (remoto velho), cinza (sem dado). */
+/** Bar pill color: green (local or fresh remote), yellow (old remote), gray (no data). */
 export function tomStatusOrca(snapshot: OrcaSnapshot | null, idadeMs: number | null): OrcaStatusTone {
   if (!snapshot?.available) return 'off';
   if (snapshot.source === 'local-cli') return 'ok';
@@ -80,11 +80,11 @@ export function OrcaStatusPanel({ snapshot, info, onClose, onRefresh }: OrcaStat
   const [feedback, setFeedback] = useState<string | null>(null);
   const [confirmandoRemocao, setConfirmandoRemocao] = useState<string | null>(null);
 
-  // Foco inicial no título; Esc e clique fora fecham.
+  // Initial focus on the title; Esc and an outside click close.
   useEffect(() => {
     tituloRef.current?.focus();
-    // Captura: o Esc fecha só o popover e não chega ao atalho global da tela
-    // (que fecharia a gaveta junto).
+    // Capture: Esc closes only the popover and does not reach the screen global shortcut
+    // (which would close the drawer too).
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopImmediatePropagation();
@@ -95,7 +95,7 @@ export function OrcaStatusPanel({ snapshot, info, onClose, onRefresh }: OrcaStat
     const onPointer = (e: MouseEvent) => {
       const alvo = e.target as Node | null;
       if (painelRef.current && alvo && !painelRef.current.contains(alvo)) {
-        // O botão que abre o painel cuida do próprio toggle.
+        // The button that opens the panel handles its own toggle.
         if ((alvo as HTMLElement).closest?.('[data-orca-status-trigger]')) return;
         onClose();
       }
@@ -108,7 +108,7 @@ export function OrcaStatusPanel({ snapshot, info, onClose, onRefresh }: OrcaStat
     };
   }, [onClose]);
 
-  // A idade exibida anda sozinha entre um refresh e outro.
+  // The displayed age advances on its own between one refresh and another.
   useEffect(() => {
     const t = setInterval(() => setAgora(Date.now()), 1000);
     return () => clearInterval(t);

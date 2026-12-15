@@ -5,9 +5,9 @@ import { Button } from "./Button";
 import { cn } from "./cn";
 
 /**
- * Ação que pede confirmação no próprio lugar ("Apagar…" vira "Apagar a conta de Ana?
- * [Apagar conta] [Cancelar]"), sem caixa de diálogo do navegador. O foco vai para o
- * botão que confirma; Esc ou Cancelar desistem.
+ * An action that asks for confirmation in place ("Apagar…" becomes "Apagar a conta de Ana?
+ * [Apagar conta] [Cancelar]"), without a browser dialog. Focus goes to the
+ * confirming button; Esc or Cancelar give up.
  */
 export function BotaoConfirmar({
   children,
@@ -20,15 +20,15 @@ export function BotaoConfirmar({
   disabled,
   className,
 }: {
-  /** Rótulo do botão antes de confirmar ("Apagar…"). */
+  /** Button label before confirming ("Apagar…"). */
   children: ReactNode;
-  /** Pergunta curta mostrada na confirmação. */
+  /** Short question shown in the confirmation. */
   pergunta: ReactNode;
-  /** Rótulo do botão que confirma ("Apagar conta"). */
+  /** Label of the confirming button ("Apagar conta"). */
   confirmar: string;
   aoConfirmar: () => void | Promise<void>;
   variante?: "subtle" | "ghost" | "danger";
-  /** O botão que confirma é vermelho (ação destrutiva). */
+  /** The confirming button is red (destructive action). */
   perigo?: boolean;
   size?: "sm" | "md";
   disabled?: boolean;
@@ -72,7 +72,7 @@ export function BotaoConfirmar({
   }
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: Esc desiste da confirmação
+    // biome-ignore lint/a11y/noStaticElementInteractions: Esc gives up the confirmation
     <span
       role="group"
       className={cn("inline-flex flex-wrap items-center gap-x-2 gap-y-1.5", className)}

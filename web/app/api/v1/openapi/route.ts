@@ -45,7 +45,7 @@ const ERRO = {
 
 const respostaErroRef = { description: "erro", content: { "application/json": { schema: ERRO } } };
 
-/** Especificação da API, para gerar cliente ou abrir num visualizador. */
+/** API specification, to generate a client or open in a viewer. */
 export const GET = rota("read", async ({ req }) => {
   const base = new URL(req.url).origin;
   return NextResponse.json({

@@ -12,7 +12,7 @@ import {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Começa o login no Google: grava o `state` num cookie curto e redireciona. */
+/** Starts the Google login: writes the `state` in a short cookie and redirects. */
 export async function GET(req: Request) {
   const origem = origemPublica(req.headers);
   const cfg = configOAuth();

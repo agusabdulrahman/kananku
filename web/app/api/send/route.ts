@@ -13,11 +13,11 @@ interface Body {
   slug?: string;
   typos?: boolean;
   umBalao?: boolean;
-  /** Balões explícitos (um item = um balão); `text` vira opcional. */
+  /** Explicit bubbles (one item = one bubble); `text` becomes optional. */
   baloes?: string[];
   urgencia?: "agora" | "normal" | "calma";
   citar?: string;
-  /** true = segura até a entrega terminar (formato v1); default = 202 com ticket. */
+  /** true = holds until delivery finishes (v1 format); default = 202 with a ticket. */
   aguardar?: boolean;
   decorrido_s?: number;
   latenciaMaxima_s?: number;
@@ -40,8 +40,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "jid e text (ou baloes) são obrigatórios" }, { status: 400 });
   }
 
-  // Envio direto do dono pelo painel (cookie, sem Basic) sai carimbado: o
-  // plantão mostra e a fila do agente se interrompe, como resposta manual.
+  // A direct send by the owner through the panel (cookie, no Basic) goes out stamped: the
+  // on-call shows it and the agent queue is interrupted, as with a manual reply.
   const meta =
     body.humano === true
       ? undefined
@@ -72,8 +72,8 @@ export async function POST(req: Request) {
         ...(typeof body.tempoHumano_s === "number" ? { tempoHumano_s: body.tempoHumano_s } : {}),
         ...(meta ?? {}),
       }),
-      // Cliente que desconecta (Esc no agente) derruba esta chamada, e o control
-      // server cancela a entrega entre passos.
+      // A client that disconnects (Esc in the agent) brings this call down, and the control
+      // server cancels the delivery between steps.
       signal: req.signal,
     });
     const data = (await res.json()) as Record<string, unknown> & { ok?: boolean; error?: string };
@@ -86,7 +86,7 @@ export async function POST(req: Request) {
         { status: res.status || 502 },
       );
     }
-    // 202 = ticket agendado (entrega humanizada assíncrona); 200 = síncrono/aguardar.
+    // 202 = ticket scheduled (asynchronous humanized delivery); 200 = synchronous/aguardar.
     return NextResponse.json(data, { status: res.status });
   } catch (err) {
     if (req.signal.aborted || (err instanceof Error && err.name === "AbortError")) {

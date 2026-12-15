@@ -6,10 +6,10 @@ import { useTamanho } from "./useTamanho";
 
 const numero = new Intl.NumberFormat("en-US");
 const TEXTO = "fill-fg-faint font-mono text-[11px]";
-/** Frase dentro do gráfico vazio: um halo da cor do card a separa das linhas da grade. */
+/** Sentence inside the empty chart: a halo of the card color separates it from the grid lines. */
 const AVISO = "fill-fg-faint stroke-surface font-sans text-[12.5px] [paint-order:stroke] [stroke-width:6px]";
 
-/** Volume por dia: o período em linha cheia sobre área, o período anterior tracejado; passar o mouse mostra o dia. */
+/** Volume per day: the period as a solid line over an area, the previous period dashed; hovering shows the day. */
 export function GraficoLinha({
   atual,
   anterior,
@@ -145,7 +145,7 @@ export function GraficoLinha({
   );
 }
 
-/** Entregas por mês: colunas, o mês atual em acento e a média dos meses anteriores tracejada. */
+/** Deliveries per month: columns, the current month in accent and the average of the previous months dashed. */
 export function GraficoColunas({ meses, media }: { meses: Array<{ mes: string; rotulo: string; n: number }>; media: number | null }) {
   const [ref, t] = useTamanho<HTMLDivElement>();
   const vals = meses.map((m) => m.n);

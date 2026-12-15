@@ -9,7 +9,7 @@ import { configOAuth, novoState, origemPublica, STATE_VALIDADE_S } from "@/lib/g
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Começa o "Entrar com Google": guarda o state e o destino em cookies curtos e vai pro Google. */
+/** Starts "Sign in with Google": stores the state and the destination in short cookies and goes to Google. */
 export async function GET(req: Request) {
   const origem = origemPublica(req.headers);
   const cfg = configOAuth();

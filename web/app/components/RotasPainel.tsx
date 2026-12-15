@@ -5,7 +5,7 @@ import { destinoSemSessao, type ModoPainel, type RotasPainel, rotasPainel } from
 
 const Ctx = createContext<RotasPainel>(rotasPainel("dono"));
 
-/** Sem provider, os componentes usam as rotas do painel do dono (comportamento de sempre). */
+/** Without a provider, the components use the owner panel routes (the usual behavior). */
 export function RotasPainelProvider({ modo, children }: { modo: ModoPainel; children: ReactNode }) {
   return <Ctx.Provider value={rotasPainel(modo)}>{children}</Ctx.Provider>;
 }
@@ -17,9 +17,9 @@ export function useRotas(): RotasPainel {
 let saindo = false;
 
 /**
- * Passa toda resposta das rotas da conversa por aqui: na área de atendimento,
- * 401 (sessão vencida, conta desativada ou senha trocada) leva ao login. No
- * painel do dono não muda nada. Devolve a própria resposta pra encadear.
+ * Passes every conversation route response through here: in the support area,
+ * a 401 (expired session, deactivated account or changed password) leads to login. In the
+ * owner panel nothing changes. Returns the response itself so it can be chained.
  */
 export function checarSessao(res: Response, rotas: RotasPainel): Response {
   if (saindo || typeof window === "undefined") return res;

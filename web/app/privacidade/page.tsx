@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 export const metadata: Metadata = { title: "Política de privacidade" };
 
 /**
- * Política pública da integração com o Google Agenda. Fica fora do login porque
- * a tela de consentimento do Google exige um link aberto para ela.
+ * Public policy of the Google Agenda integration. It sits outside the login because
+ * the Google consent screen requires an open link to it.
  */
 export default function PrivacidadePage() {
   return (

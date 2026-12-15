@@ -23,12 +23,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
   }
 
-  // Tags de um grupo
+  // Tags of a group
   if (typeof body.id === "string" && Array.isArray(body.tags)) {
     return NextResponse.json(await setGroupTags(body.id, body.tags));
   }
 
-  // Watch em lote ou individual
+  // Watch in batch or individual
   if (typeof body.watch === "boolean") {
     const ids = body.ids ?? (body.id ? [body.id] : []);
     if (ids.length === 0) {

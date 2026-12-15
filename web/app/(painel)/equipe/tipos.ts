@@ -12,7 +12,7 @@ export interface DadosEquipe {
   chats: ChatLiberavel[];
 }
 
-/** Roda um comando da tela de equipe; devolve a resposta ou null se falhou (o erro já foi avisado). */
+/** Runs a command of the team screen; returns the response or null if it failed (the error was already announced). */
 export type RodarComando = (c: Comando) => Promise<{ senhaGerada?: string } | null>;
 
 export type { Comando, UsuarioPublico };

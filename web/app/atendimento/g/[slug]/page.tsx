@@ -9,13 +9,13 @@ import { dadosDoPainel } from "@/lib/painel-cliente";
 
 export const dynamic = "force-dynamic";
 
-/** Conversa da equipe: o painel do cliente mostra só pessoas e mídia (sem notas, contrato nem copiloto). */
+/** Team conversation: the client panel shows only people and media (no notes, contract or copilot). */
 export default async function AtendimentoChat({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const p = await paginaDoAtendente();
   if (!p || !p.a.chats.has(slug)) notFound();
   const irmaos = await irmaosLiberados(p.a, slug);
-  // A lista vem do mesmo cache da renderização do layout: nada de listGroups de novo.
+  // The list comes from the same cache as the layout render: no listGroups again.
   const [messages, total, lista, listas] = await Promise.all([
     janelaDaConversa(irmaos, { limit: 150 }),
     totalDaConversa(irmaos),

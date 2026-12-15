@@ -7,7 +7,7 @@ interface PromptInstalacao extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
-/** Só pode instalar quando o navegador ofereceu (beforeinstallprompt); some depois de instalado. */
+/** Can only install when the browser offered it (beforeinstallprompt); disappears once installed. */
 export function usePromptInstalacao(): { podeInstalar: boolean; instalar: () => void } {
   const [prompt, setPrompt] = useState<PromptInstalacao | null>(null);
 

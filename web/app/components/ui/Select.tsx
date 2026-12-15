@@ -4,12 +4,12 @@ import type { Ref, SelectHTMLAttributes } from "react";
 import { cn } from "./cn";
 
 export type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & {
-  /** "sm": 28 px e texto de 12,5 px, para seletores dentro de linhas de lista. */
+  /** "sm": 28 px and 12.5 px text, for selectors inside list rows. */
   tamanho?: "sm" | "md";
   ref?: Ref<HTMLSelectElement>;
 };
 
-/** A largura vem com o tamanho: md ocupa o campo; sm se ajusta ao texto, para caber na linha. */
+/** The width comes with the size: md fills the field; sm fits the text, to fit in the row. */
 const TAMANHOS = {
   sm: "h-7 w-auto px-2 py-0 text-[12.5px]",
   md: "w-full px-2.5 py-1.5 text-sm",

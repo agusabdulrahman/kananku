@@ -15,9 +15,9 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Links indexados + todos os chats coletados (grupos E DMs) pro dropdown da tela.
- * Usa listGroups() — readGroupsWithTags() só traria grupos, e um link pode ser
- * pra um DM (ex: o contato do cliente).
+ * Indexed links + all the collected chats (groups AND DMs) for the screen dropdown.
+ * Uses listGroups() — readGroupsWithTags() would only bring groups, and a link may be
+ * for a DM (e.g.: the client contact).
  */
 export async function GET() {
   const [links, chats] = await Promise.all([readLinks(), listGroups()]);
@@ -37,11 +37,11 @@ interface PostBody {
   tipo?: string;
   notas?: string;
   /**
-   * Indexa o link sem tocar no repo do cliente. Necessário quando o painel roda
-   * em outra máquina (nuvem): o repo do operador não existe no filesystem do
-   * servidor, e exigir que exista impedia até de gravar o índice, que é local
-   * ao painel. Quem manda isto já escreveu `.claude/whatsapp.json` e o bloco do
-   * CLAUDE.md do seu lado.
+   * Indexes the link without touching the client repo. Needed when the panel runs
+   * on another machine (cloud): the operator repo does not exist on the server
+   * filesystem, and requiring it to exist even prevented writing the index, which is local
+   * to the panel. Whoever sends this has already written `.claude/whatsapp.json` and the CLAUDE.md
+   * block on their side.
    */
   indexOnly?: boolean;
   github?: string;
@@ -78,21 +78,21 @@ export async function POST(req: Request) {
     novo.github = github;
   }
 
-  // Corpo parcial: um POST que só troca as notas, por exemplo, não pode apagar
-  // o github/brainDir já indexados — mesclarLink preserva o que não veio.
+  // Partial body: a POST that only changes the notes, for example, must not erase
+  // the already-indexed github/brainDir — mesclarLink preserves what did not come.
   const existente = (await readLinks())[slug];
   const entry = mesclarLink(existente, novo, githubInformado);
 
   try {
-    // Sem indexOnly, escreve o lado do repo primeiro: se o repoPath for
-    // inválido, falha ANTES de sujar o índice central.
+    // Without indexOnly, writes the repo side first: if the repoPath is
+    // invalid, fails BEFORE dirtying the central index.
     if (body.indexOnly !== true) await writeClientFiles(slug, entry);
     await writeLink(slug, entry);
   } catch (e) {
     const message = e instanceof Error ? e.message : "falha ao gravar o link";
-    // O caso comum desta falha é o painel estar em outra máquina que o repo.
-    // Dizer só "não existe" manda o cliente concluir que o painel está fora e
-    // desistir do índice; a saída é indexOnly, então ela vai junto do erro.
+    // The common case of this failure is the panel being on another machine than the repo.
+    // Saying only "does not exist" makes the client conclude the panel is out and
+    // give up on the index; the way out is indexOnly, so it goes along with the error.
     const dica = message.includes("não existe")
       ? " — se o painel roda em outra máquina, escreva os arquivos do repo do seu lado e repita com \"indexOnly\": true"
       : "";

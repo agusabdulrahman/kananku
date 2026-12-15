@@ -14,9 +14,9 @@ export const metadata: Metadata = { title: "Sign in to WACrew" };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
   const { erro } = await searchParams;
-  // No servidor e pela hora de Brasília: a saudação não muda na hidratação.
+  // On the server and by Brasília time: the greeting does not change on hydration.
   const saudacao = saudacaoDoMomento(new Date());
-  // Google e código só aparecem configurados (e-mail do dono e o serviço de cada um).
+  // Google and code only appear when configured (the owner email and each one service).
   const temDono = emailsDoDono().length > 0;
   const googleAtivo = temDono && configOAuth() !== null;
   const codigoAtivo = temDono && configDoEnvio() !== null;

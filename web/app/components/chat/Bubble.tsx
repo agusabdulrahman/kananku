@@ -13,12 +13,12 @@ import { checarSessao, useRotas } from "../RotasPainel";
 import { Avatar, Button, cn, ScanShimmer, Icone } from "../ui";
 import { baseName, type Contacts, numberFromJid, renderMentions, senderLabel } from "./format";
 
-/* Balão de mensagem e satélites (ações, recibos, enquete, mídia, transcrição).
-   Este arquivo é dono de tudo que desenha UMA mensagem da conversa. */
+/* Message bubble and satellites (actions, receipts, poll, media, transcription).
+   This file owns everything that draws ONE message of the conversation. */
 
 const QUICK_REACTIONS = ["👍", "❤️", "😂", "🙏", "✅"];
 
-/** Cor de identidade de quem mandou (borda e fundo do balão próprio, ícone e nome). */
+/** Identity color of the sender (border and background of the own bubble, icon and name). */
 const EDGE: Record<Autoria["id"], string> = {
   celular: "var(--color-id-celular)",
   web: "var(--color-id-celular)",
@@ -37,7 +37,7 @@ const ICONE_AUTORIA: Partial<Record<Autoria["id"], "phone" | "monitor" | "spark"
   meta: "spark",
 };
 
-/** Barra que aparece no hover do balão: reagir rápido e copiar. */
+/** Bar that appears on bubble hover: quick react and copy. */
 function MessageActions({ slug, m, mine }: { slug: string; m: MessageView; mine: boolean }) {
   const rotas = useRotas();
   const [copia, setCopia] = useState<ResultadoCopia | null>(null);
@@ -72,9 +72,9 @@ function MessageActions({ slug, m, mine }: { slug: string; m: MessageView; mine:
     <div
       className={cn(
         "absolute -top-3.5 z-10 flex items-center gap-0.5 rounded-full border border-line bg-surface px-1 py-0.5 opacity-0 [box-shadow:var(--shadow-pop)] transition-opacity group-hover:opacity-100 focus-within:opacity-100",
-        // Do lado oposto ao nome de quem escreveu, para não cobri-lo.
+        // On the side opposite the writer name, so as not to cover it.
         mine ? "left-2" : "right-2",
-        // Com feedback de cópia, a barra fica visível até o aviso sumir, mesmo com o ponteiro fora.
+        // With copy feedback, the bar stays visible until the notice disappears, even with the pointer outside.
         copia && "opacity-100",
       )}
     >
@@ -113,7 +113,7 @@ function MessageActions({ slug, m, mine }: { slug: string; m: MessageView; mine:
   );
 }
 
-/** ✓ enviado · ✓✓ entregue · ✓✓ em acento = lido (em grupo, o popover diz por quem). */
+/** ✓ sent · ✓✓ delivered · ✓✓ in accent = read (in a group, the popover says by whom). */
 function ReceiptMark({
   r,
 }: {
@@ -197,7 +197,7 @@ function ReceiptMark({
   );
 }
 
-/** Enquete: pergunta, uma barra por opção com a contagem e o total embaixo. */
+/** Poll: question, one bar per option with the count and the total below. */
 function PollCard({ poll }: { poll: PollView }) {
   const max = Math.max(1, ...poll.options.map((o) => o.votes));
   const leadIdx = poll.options.reduce((best, o, i) => (o.votes > (poll.options[best]?.votes ?? -1) ? i : best), 0);
@@ -246,7 +246,7 @@ function PollCard({ poll }: { poll: PollView }) {
   );
 }
 
-/** Linha de quem escreveu, acima do balão. */
+/** Line of who wrote it, above the bubble. */
 function QuemEscreveu({
   m,
   mine,
@@ -304,13 +304,13 @@ export function Bubble({
   slug: string;
   m: MessageView;
   contacts: Contacts;
-  /** Quem escreveu, quando a mensagem é da própria conta. */
+  /** Who wrote it, when the message is from the account itself. */
   autoria: Autoria | null;
-  /** Bloco de balões de uma entrega da IA ("1–3 de 3 balões"), no começo do bloco. */
+  /** Block of bubbles of an AI delivery ("1–3 de 3 balões"), at the start of the block. */
   entrega?: { texto: string; ticket: string };
-  /** Mesmo autor da anterior há pouco: sem avatar nem nome, colado nela. */
+  /** Same author as the previous one a moment ago: no avatar or name, tucked against it. */
   continua?: boolean;
-  /** Conversa direta: quem escreve do outro lado é sempre a mesma pessoa, sem avatar nem nome. */
+  /** Direct conversation: whoever writes on the other side is always the same person, no avatar or name. */
   direta?: boolean;
   fresh?: boolean;
 }) {
@@ -411,7 +411,7 @@ export function Bubble({
   );
 }
 
-/** Imagem que não chegou a este painel vira um aviso no lugar do quadro quebrado. */
+/** An image that did not reach this panel becomes a notice in place of the broken frame. */
 function Imagem({ src, alt, className }: { src: string; alt: string; className: string }) {
   const [falhou, setFalhou] = useState(false);
   if (falhou) {
@@ -434,7 +434,7 @@ function Imagem({ src, alt, className }: { src: string; alt: string; className: 
         src={src}
         alt={alt}
         loading="lazy"
-        // O erro pode chegar antes da hidratação, quando o onError ainda não existe.
+        // The error may arrive before hydration, when onError does not exist yet.
         ref={(img) => {
           if (img?.complete && img.naturalWidth === 0 && img.currentSrc) setFalhou(true);
         }}
@@ -455,22 +455,22 @@ const MIDIA_SEM_ARQUIVO: Record<string, string> = {
 };
 
 /**
- * GIF em loop; com movimento reduzido não toca sozinho e mostra os controles.
- * Começa "reduzido" (mesmo HTML no servidor e no 1º render) e só libera o autoplay
- * depois do mount, quando a preferência já foi lida: quem não reduz vê o GIF tocar
- * logo após carregar; quem reduz nunca vê o GIF tocar.
+ * Looping GIF; with reduced motion it does not play on its own and shows the controls.
+ * Starts "reduced" (same HTML on the server and in the 1st render) and only releases autoplay
+ * after mount, when the preference has been read: whoever does not reduce sees the GIF play
+ * right after loading; whoever reduces never sees the GIF play.
  */
 function GifVideo({ src }: { src: string }) {
   const [reduzir, setReduzir] = useState(true);
   useEffect(() => setReduzir(reduzirMovimento()), []);
-  // biome-ignore lint/a11y/useMediaCaption: GIF não tem legenda nem áudio
+  // biome-ignore lint/a11y/useMediaCaption: a GIF has no caption or audio
   return <video src={src} controls={reduzir} autoPlay={!reduzir} loop={!reduzir} muted playsInline className="mb-2 w-[280px] max-w-full rounded-[8px] border border-line" />;
 }
 
 function Media({ slug, m }: { slug: string; m: MessageView }) {
   const rotas = useRotas();
   if (!m.mediaPath) {
-    // Mídia que não chegou a este painel e veio sem legenda: diz o que era, em vez de um balão vazio.
+    // Media that did not reach this panel and came without a caption: says what it was, instead of an empty bubble.
     const tipo = MIDIA_SEM_ARQUIVO[m.type];
     return tipo && !m.text ? <span className="italic text-fg-faint">{tipo} indisponível</span> : null;
   }
@@ -487,7 +487,7 @@ function Media({ slug, m }: { slug: string; m: MessageView }) {
     case "video":
       return (
         <div className="mb-2">
-          {/* biome-ignore lint/a11y/useMediaCaption: vídeo de cliente não tem legenda */}
+          {/* biome-ignore lint/a11y/useMediaCaption: a client video has no caption */}
           <video controls preload="none" src={src} className="w-[320px] max-w-full rounded-[8px] border border-line" />
           <Transcribe slug={slug} mediaPath={m.mediaPath} initial={m.transcript} />
         </div>

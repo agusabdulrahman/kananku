@@ -3,7 +3,7 @@ import { origemPublica } from "@/lib/oauth/store";
 
 export const dynamic = "force-dynamic";
 
-/** RFC 9728: o /mcp é protegido por este próprio painel como servidor de autorização. */
+/** RFC 9728: /mcp is protected by this very panel as the authorization server. */
 export function GET(req: Request) {
   const base = origemPublica(req);
   return jsonCors({

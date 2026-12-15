@@ -12,14 +12,14 @@ interface ProjectInfo {
   count: number;
 }
 
-/** Papéis de uma mensagem do chat do copiloto (sessão local, não persistida na v1). */
+/** Roles of a copilot chat message (local session, not persisted in v1). */
 type Role = "user" | "assistant";
 interface ChatMessage {
   role: Role;
   content: string;
 }
 
-/** Ações rápidas (chips) — só as 2 do MVP. */
+/** Quick actions (chips) — only the 2 of the MVP. */
 type CopilotAction = "resumir" | "rascunhar";
 
 type SaveStatus = "idle" | "saving" | "saved" | "error";
@@ -27,9 +27,9 @@ type SaveStatus = "idle" | "saving" | "saved" | "error";
 export interface CopilotPanelProps {
   slug: string;
   /**
-   * Entrega um rascunho ao composer (Fase 7 — elevação de estado feita pelo
-   * GroupWorkspace). Quando ausente, o botão "→ composer" não é mostrado.
-   * NUNCA envia: só preenche o composer pro operador editar/humanizar/confirmar.
+   * Delivers a draft to the composer (Phase 7 — state lifting done by
+   * GroupWorkspace). When absent, the "→ composer" button is not shown.
+   * NEVER sends: it only fills the composer for the operator to edit/humanize/confirm.
    */
   onDraft?: (text: string) => void;
 }
@@ -52,12 +52,12 @@ const ACTION_ICON: Record<CopilotAction, React.ReactNode> = {
 };
 
 /**
- * Copiloto de IA por grupo (opt-in). Chat livre + 2 ações rápidas (resumir /
- * rascunhar) sobre o contexto do grupo, mais a "memória do cliente" curada que
- * o copiloto usa. Consome as rotas /api/copilot/* (SSE no chat) e o opt-in vive
- * no /api/triage (action "copilot"). Espelha o padrão do NotesPanel.
+ * Per-group AI copilot (opt-in). Free chat + 2 quick actions (summarize /
+ * draft) over the group context, plus the curated "client memory" that
+ * the copilot uses. Consumes the /api/copilot/* routes (SSE in the chat) and the opt-in lives
+ * in /api/triage (action "copilot"). Mirrors the NotesPanel pattern.
  */
-/** Estado do provedor de IA (GET /api/copilot/status). */
+/** State of the AI provider (GET /api/copilot/status). */
 interface ProviderStatus {
   ready: boolean;
   label?: string;
@@ -66,12 +66,12 @@ interface ProviderStatus {
 }
 
 export function CopilotPanel({ slug, onDraft }: CopilotPanelProps) {
-  // Opt-in: undefined = ainda carregando o estado do grupo.
+  // Opt-in: undefined = the group state is still loading.
   const [enabled, setEnabled] = useState<boolean | undefined>(undefined);
   const [toggling, setToggling] = useState(false);
   const [provider, setProvider] = useState<ProviderStatus | null>(null);
 
-  // Carrega o opt-in do grupo ao montar (e ao trocar de grupo).
+  // Loads the group opt-in on mount (and when switching groups).
   useEffect(() => {
     let alive = true;
     setEnabled(undefined);
@@ -88,7 +88,7 @@ export function CopilotPanel({ slug, onDraft }: CopilotPanelProps) {
     };
   }, [slug]);
 
-  // Provedor de IA configurado (rótulo + modelos). Independe do grupo.
+  // Configured AI provider (label + models). Independent of the group.
   useEffect(() => {
     let alive = true;
     fetch("/api/copilot/status", { cache: "no-store" })
@@ -106,11 +106,11 @@ export function CopilotPanel({ slug, onDraft }: CopilotPanelProps) {
 
   const destino = provider?.label ?? "ao provedor de IA";
 
-  // Liga/desliga o copiloto no grupo (persiste no .triage.json).
+  // Turns the copilot on/off in the group (persists in .triage.json).
   const toggleCopilot = useCallback(
     async (next: boolean) => {
       setToggling(true);
-      // Atualização otimista — reverte em erro.
+      // Optimistic update — reverts on error.
       setEnabled(next);
       try {
         const res = await fetch("/api/triage", {
@@ -120,7 +120,7 @@ export function CopilotPanel({ slug, onDraft }: CopilotPanelProps) {
         });
         const data = (await res.json()) as { ok?: boolean };
         if (!res.ok || !data.ok) throw new Error("falha ao alternar copiloto");
-        // A conversa liga ou desliga o rascunho automático sem recarregar.
+        // The conversation turns the automatic draft on or off without reloading.
         window.dispatchEvent(new Event("copiloto:mudou"));
       } catch {
         setEnabled(!next);
@@ -133,7 +133,7 @@ export function CopilotPanel({ slug, onDraft }: CopilotPanelProps) {
 
   return (
     <div className="flex min-h-0 flex-col gap-3">
-      {/* ── Liga e desliga por conversa ───────────────────────────────── */}
+      {/* ── On/off per conversation ───────────────────────────────────── */}
       <section>
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-0.5">
@@ -143,7 +143,7 @@ export function CopilotPanel({ slug, onDraft }: CopilotPanelProps) {
             )}
           </div>
 
-          {/* Toggle: loading skeleton enquanto undefined, toggle real quando carregado */}
+          {/* Toggle: loading skeleton while undefined, real toggle once loaded */}
           {enabled === undefined ? (
             <div className="h-6 w-11 animate-pulse rounded-full bg-line-2 opacity-60" />
           ) : (
@@ -156,7 +156,7 @@ export function CopilotPanel({ slug, onDraft }: CopilotPanelProps) {
           )}
         </div>
 
-        {/* Estado desligado: explica o que acontece ao ligar */}
+        {/* Off state: explains what happens when turned on */}
         {enabled === false && (
           <p className="mt-2.5 text-[12.5px] leading-relaxed text-fg-faint">
             Ligue para resumir a conversa e rascunhar respostas com o contexto dela.{" "}
@@ -168,7 +168,7 @@ export function CopilotPanel({ slug, onDraft }: CopilotPanelProps) {
         )}
       </section>
 
-      {/* ── Chat + memória (só quando ligado) ─────────────────────────── */}
+      {/* ── Chat + memory (only when on) ──────────────────────────────── */}
       {enabled === true && (
         <>
           <CopilotChat slug={slug} onDraft={onDraft} provider={provider} />
@@ -180,7 +180,7 @@ export function CopilotPanel({ slug, onDraft }: CopilotPanelProps) {
   );
 }
 
-/* ── Chip discreto de provedor ──────────────────────────────────────── */
+/* ── Discreet provider chip ─────────────────────────────────────────── */
 
 function ProviderChip({ label, model }: { label: string; model?: string }) {
   return (
@@ -196,7 +196,7 @@ function ProviderChip({ label, model }: { label: string; model?: string }) {
   );
 }
 
-/* ── Chat + ações rápidas (SSE streaming) ───────────────────────────── */
+/* ── Chat + quick actions (SSE streaming) ───────────────────────────── */
 
 function CopilotChat({
   slug,
@@ -208,19 +208,19 @@ function CopilotChat({
   const [streaming, setStreaming] = useState(false);
   const [noApiKey, setNoApiKey] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Marca a última resposta como vinda da ação "rascunhar" (habilita "→ composer").
+  // Marks the last reply as coming from the "rascunhar" action (enables "→ composer").
   const [lastWasDraft, setLastWasDraft] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const composerRef = useRef<HTMLDivElement | null>(null);
 
-  // Mantém o fim da conversa visível enquanto streama.
+  // Keeps the end of the conversation visible while streaming.
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: comportamentoDeRolagem() });
   }, [messages]);
 
-  // Cancela um stream em andamento ao desmontar/trocar de grupo.
+  // Cancels an in-progress stream on unmount/group switch.
   useEffect(() => {
     return () => abortRef.current?.abort();
   }, []);
@@ -228,9 +228,9 @@ function CopilotChat({
   const busy = streaming;
 
   /**
-   * Dispara uma chamada ao copiloto. `userMessage` entra como turno do usuário
-   * no histórico; `action` (resumir/rascunhar) vai no corpo pra rota montar o
-   * prompt. Consome o SSE e vai escrevendo a resposta token a token.
+   * Fires a call to the copilot. `userMessage` enters as a user turn
+   * in the history; `action` (resumir/rascunhar) goes in the body for the route to build the
+   * prompt. Consumes the SSE and writes the response token by token.
    */
   const send = useCallback(
     async (userMessage: string, action?: CopilotAction) => {
@@ -266,7 +266,7 @@ function CopilotChat({
         const decoder = new TextDecoder();
         let buffer = "";
 
-        // Parser de text/event-stream: acumula até "\n\n", lê linhas "data:".
+        // text/event-stream parser: accumulates up to "\n\n", reads "data:" lines.
         const pump = async (): Promise<void> => {
           const { done, value } = await reader.read();
           if (done) return;
@@ -290,7 +290,7 @@ function CopilotChat({
             if (payload === "[DONE]") return;
 
             let delta = payload;
-            // A rota pode mandar JSON ({text} ou {error}) ou texto cru.
+            // The route may send JSON ({text} or {error}) or raw text.
             try {
               const parsed = JSON.parse(payload) as { text?: string; error?: string };
               if (parsed.error === "no_api_key") {
@@ -303,7 +303,7 @@ function CopilotChat({
                 return;
               }
             } catch {
-              // payload não-JSON → texto cru, usa como veio
+              // non-JSON payload → raw text, uses it as it came
             }
 
             setMessages((prev) => {
@@ -321,7 +321,7 @@ function CopilotChat({
       } catch (err) {
         if ((err as Error).name === "AbortError") return;
         setError("Não consegui falar com o copiloto. Tente de novo.");
-        // Remove o balão de resposta vazio que ficou pendurado.
+        // Removes the empty reply bubble left hanging.
         setMessages((prev) => {
           const last = prev[prev.length - 1];
           if (last?.role === "assistant" && last.content === "") return prev.slice(0, -1);
@@ -340,7 +340,7 @@ function CopilotChat({
     const text = input.trim();
     if (!text || busy) return;
     setInput("");
-    // Refoca o textarea após enviar
+    // Refocuses the textarea after sending
     setTimeout(() => {
       composerRef.current?.querySelector("textarea")?.focus();
     }, 0);
@@ -365,7 +365,7 @@ function CopilotChat({
 
   return (
     <section className="flex min-h-0 flex-col">
-      {/* ── Ações rápidas ─────────────────────────────────────────────── */}
+      {/* ── Quick actions ─────────────────────────────────────────────── */}
       <div>
         <div className="flex flex-wrap gap-1.5">
           {(Object.keys(ACTION_LABEL) as CopilotAction[]).map((action) => (
@@ -379,7 +379,7 @@ function CopilotChat({
         </div>
       </div>
 
-      {/* ── Banner: nenhuma chave de API ──────────────────────────────── */}
+      {/* ── Banner: no API key ────────────────────────────────────────── */}
       {noApiKey && (
         <div className="mt-3 rounded-control bg-danger-bg px-3 py-2.5">
           <p className="text-[12px] leading-relaxed text-danger">
@@ -402,14 +402,14 @@ function CopilotChat({
         )}
       >
         {!hasMessages && !streaming ? (
-          /* Empty state — só aparece quando sem mensagens E sem streaming */
+          /* Empty state — only appears with no messages AND no streaming */
           <p className="pt-2.5 text-[12.5px] leading-relaxed text-fg-faint">
             Peça um resumo, um rascunho ou pergunte o que quiser sobre esta conversa.
           </p>
         ) : (
           messages.map((m, i) => (
             <ChatBubble
-              // biome-ignore lint/suspicious/noArrayIndexKey: histórico append-only, sem reordenação
+              // biome-ignore lint/suspicious/noArrayIndexKey: append-only history, no reordering
               key={i}
               role={m.role}
               content={m.content}
@@ -424,10 +424,10 @@ function CopilotChat({
         )}
       </div>
 
-      {/* ── Feedback de erro inline ────────────────────────────────────── */}
+      {/* ── Inline error feedback ──────────────────────────────────────── */}
       {error && <p className="mt-1 text-[12px] text-danger">{error}</p>}
 
-      {/* ── Botão "→ composer" (após rascunho) ────────────────────────── */}
+      {/* ── "→ composer" button (after a draft) ───────────────────────── */}
       {showDraftToComposer && (
         <div className="flex justify-end pt-1">
           <Button variant="subtle" size="sm" onClick={() => onDraft?.(lastAssistant)}>
@@ -482,7 +482,7 @@ function CopilotChat({
   );
 }
 
-/* ── Chip de ação rápida ────────────────────────────────────────────── */
+/* ── Quick action chip ──────────────────────────────────────────────── */
 
 function ActionChip({
   action,
@@ -523,7 +523,7 @@ function ActionChip({
   );
 }
 
-/* ── Balão de mensagem ──────────────────────────────────────────────── */
+/* ── Message bubble ─────────────────────────────────────────────────── */
 
 function ChatBubble({
   role,
@@ -557,7 +557,7 @@ function ChatBubble({
   );
 }
 
-/* ── Memória do cliente (autosave debounced, igual NotesPanel) ──────── */
+/* ── Client memory (debounced autosave, same as NotesPanel) ─────────── */
 
 function MemoryCard({ slug }: { slug: string }) {
   const [open, setOpen] = useState(false);
@@ -577,21 +577,21 @@ function MemoryCard({ slug }: { slug: string }) {
         }
       })
       .catch(() => {
-        /* rota pode não existir ainda — deixa vazio */
+        /* the route may not exist yet — leaves it empty */
       });
     return () => {
       alive = false;
     };
   }, [slug]);
 
-  // Carrega a memória só na primeira vez que o expansível abre.
+  // Loads the memory only the first time the expandable opens.
   useEffect(() => {
     if (open && !loaded.current) load();
   }, [open, load]);
 
-  // Recarrega ao trocar de grupo (se já estava aberto). Só reage ao slug:
-  // `open`/`load` são lidos via ref/estado atual, não devem rearmar o efeito.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: rearmar só na troca de grupo
+  // Reloads when switching groups (if it was already open). Only reacts to the slug:
+  // `open`/`load` are read via ref/current state, must not re-arm the effect.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-arm only on group switch
   useEffect(() => {
     loaded.current = false;
     if (open) load();
@@ -632,7 +632,7 @@ function MemoryCard({ slug }: { slug: string }) {
 
   return (
     <section className="border-t border-line">
-      {/* Header clicável */}
+      {/* Clickable header */}
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -640,7 +640,7 @@ function MemoryCard({ slug }: { slug: string }) {
         className="flex w-full items-center justify-between gap-3 py-3 text-left focus-visible:outline-2 focus-visible:outline-accent"
       >
         <div className="flex items-center gap-2">
-          {/* Ícone de memória / banco */}
+          {/* Memory / database icon */}
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="12"
@@ -684,7 +684,7 @@ function MemoryCard({ slug }: { slug: string }) {
         </span>
       </button>
 
-      {/* Conteúdo expansível */}
+      {/* Expandable content */}
       {open && (
         <div className="pb-1">
           <Textarea
@@ -701,7 +701,7 @@ function MemoryCard({ slug }: { slug: string }) {
   );
 }
 
-/* ── Fonte de memória por grupo ─────────────────────────────────────── */
+/* ── Memory source per group ────────────────────────────────────────── */
 
 function MemorySourcesCard({ slug }: { slug: string }) {
   const [open, setOpen] = useState(false);
@@ -738,7 +738,7 @@ function MemorySourcesCard({ slug }: { slug: string }) {
     if (open && !loaded.current) load();
   }, [open, load]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: só recarrega ao trocar de grupo
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only reloads when switching groups
   useEffect(() => {
     loaded.current = false;
     if (open) load();
@@ -789,7 +789,7 @@ function MemorySourcesCard({ slug }: { slug: string }) {
     void save(next);
   }
 
-  // Dirs selecionados que não aparecem nos projetos detectados (custom paths)
+  // Selected dirs that do not appear among the detected projects (custom paths)
   const knownDirs = new Set(available.map((p) => p.dir));
   const customSelected = selected.filter((d) => !knownDirs.has(d));
 
@@ -916,7 +916,7 @@ function MemorySourcesCard({ slug }: { slug: string }) {
             </div>
           )}
 
-          {/* Paths customizados selecionados (fora do ~/.claude) */}
+          {/* Selected custom paths (outside ~/.claude) */}
           {!loading && customSelected.length > 0 && (
             <div className="flex flex-col gap-1">
               {customSelected.map((dir) => (
@@ -940,7 +940,7 @@ function MemorySourcesCard({ slug }: { slug: string }) {
             </div>
           )}
 
-          {/* Campo para adicionar path customizado */}
+          {/* Field to add a custom path */}
           <div className="flex gap-2">
             <Input
               value={customPath}
@@ -969,7 +969,7 @@ function MemorySourcesCard({ slug }: { slug: string }) {
   );
 }
 
-/** Indicador discreto do salvamento automático, como o das notas. */
+/** Discreet indicator of the autosave, like the notes one. */
 function StatusHint({ status }: { status: SaveStatus }) {
   if (status === "idle") return null;
   const text =

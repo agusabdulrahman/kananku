@@ -5,7 +5,7 @@ import { type EntradaFeature, listarFeatures, registrarFeature } from "@/lib/fea
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Entregas registradas, filtráveis por chat e por instante inicial. */
+/** Recorded deliveries, filterable by chat and by start instant. */
 export const GET = rota("read", async ({ req }) => {
   const u = new URL(req.url);
   return respostaOk(
@@ -14,9 +14,9 @@ export const GET = rota("read", async ({ req }) => {
 });
 
 /**
- * Registra uma entrega. Idempotente por `ref` dentro do mesmo chat: repetir a
- * mesma URL no mesmo `slug` devolve `duplicada: true`. `em` (ISO) define o
- * instante da entrega; sem ele vale agora.
+ * Records a delivery. Idempotent by `ref` within the same chat: repeating the
+ * same URL in the same `slug` returns `duplicada: true`. `em` (ISO) sets the
+ * delivery instant; without it, now applies.
  */
 export const POST = rota("write", async ({ req }) => {
   const corpo = await corpoJson<EntradaFeature>(req);

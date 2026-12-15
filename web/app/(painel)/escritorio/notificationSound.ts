@@ -54,7 +54,7 @@ export async function playDoneSound(): Promise<void> {
   }
 }
 
-/** Som suave de clique retrô de tecla mecânica ao selecionar NPC ou interagir */
+/** Soft retro mechanical-key click sound when selecting an NPC or interacting */
 export async function playKeyClickSound(): Promise<void> {
   if (!soundEnabled) return;
   try {
@@ -86,9 +86,9 @@ export async function playKeyClickSound(): Promise<void> {
 }
 
 /**
- * Mensagem nova de cliente: três notas curtas e baixas (G5 → C6 → E6, ~200 ms),
- * distinta do chime de transição (`playDoneSound`) pra tocar a cada mensagem
- * sem cansar.
+ * New client message: three short, low notes (G5 → C6 → E6, ~200 ms),
+ * distinct from the transition chime (`playDoneSound`) so it can play on every message
+ * without wearing on the listener.
  */
 export async function playIncomingMessageSound(): Promise<void> {
   if (!soundEnabled) return;
@@ -123,7 +123,7 @@ export async function playIncomingMessageSound(): Promise<void> {
   }
 }
 
-/** Alerta retrô 8-bit de prioridade alta (arpejo clássico) */
+/** High-priority retro 8-bit alert (classic arpeggio) */
 export async function playUrgentAlertSound(): Promise<void> {
   if (!soundEnabled) return;
   try {

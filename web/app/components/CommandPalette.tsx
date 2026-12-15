@@ -7,7 +7,7 @@ import { Kbd } from "./ui/Kbd";
 
 type Cmd = { id: string; label: string; hint?: string; section: string; run: () => void };
 
-/** Command palette estilo Raycast (⌘K) — pular de grupo / rodar ação, teclado-first. */
+/** Raycast-style command palette (⌘K) — jump between groups / run an action, keyboard-first. */
 export function CommandPalette({ groups }: { groups: GroupSummary[] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -18,7 +18,7 @@ export function CommandPalette({ groups }: { groups: GroupSummary[] }) {
   const uid = useId();
   const listboxId = `${uid}-lista`;
   const optionId = (cmdId: string) => `${uid}-op-${cmdId}`;
-  // false quando um comando navega: nesse caso o foco é de quem o comando levar, não do disparador.
+  // false when a command navigates: in that case focus belongs to wherever the command leads, not to the trigger.
   const devolverFoco = useRef(true);
 
   const commands = useMemo<Cmd[]>(() => {
@@ -64,8 +64,8 @@ export function CommandPalette({ groups }: { groups: GroupSummary[] }) {
         setOpen(false);
       }
     };
-    // Affordance visível (botão ⌘K na sidebar) abre via evento — sem prop drilling
-    // já que a paleta é montada no layout, separada da Sidebar.
+    // Visible affordance (⌘K button in the sidebar) opens via an event — no prop drilling
+    // since the palette is mounted in the layout, separate from the Sidebar.
     const onOpen = () => setOpen(true);
     window.addEventListener("keydown", onKey);
     window.addEventListener("cmdk:open", onOpen);
@@ -77,7 +77,7 @@ export function CommandPalette({ groups }: { groups: GroupSummary[] }) {
 
   useEffect(() => {
     if (open) {
-      // Guarda quem tinha o foco antes de abrir e devolve ao fechar (Esc, clique fora, comando).
+      // Saves who had focus before opening and returns it on close (Esc, outside click, command).
       const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       devolverFoco.current = true;
       setQuery("");
@@ -89,7 +89,7 @@ export function CommandPalette({ groups }: { groups: GroupSummary[] }) {
     }
   }, [open]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: re-clampa quando a lista muda
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-clamps when the list changes
   useEffect(() => {
     setActive((a) => Math.min(a, Math.max(0, filtered.length - 1)));
   }, [filtered.length]);

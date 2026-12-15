@@ -7,11 +7,11 @@ type Status = "typing" | "recording" | "online" | "offline";
 interface Presence {
   status: Status;
   lastSeen: number | null;
-  /** Número de quem está digitando (no grupo, o participante). */
+  /** Number of whoever is typing (in a group, the participant). */
   participante?: string | null;
 }
 
-/** "visto há X": granularidade humana e curta. */
+/** "visto há X": human, short granularity. */
 function lastSeenLabel(ms: number): string {
   const diff = Date.now() - ms;
   if (diff < 60_000) return "visto agora há pouco";
@@ -23,9 +23,9 @@ function lastSeenLabel(ms: number): string {
 }
 
 /**
- * Presença no cabeçalho da conversa ("Dr. Paulo digitando…", "online", "visto
- * há 3 min"). Consulta leve a cada 5 s, independente das mensagens. Sem sinal
- * útil, mostra o `fallback`. `nomeDe` traduz o número do participante.
+ * Presence in the conversation header ("Dr. Paulo digitando…", "online", "visto
+ * há 3 min"). Light query every 5 s, independent of the messages. With no useful
+ * signal, it shows the `fallback`. `nomeDe` translates the participant number.
  */
 export function PresenceLine({
   slug,
@@ -41,7 +41,7 @@ export function PresenceLine({
 
   useEffect(() => {
     let alive = true;
-    setPresence(null); // limpa ao trocar de conversa
+    setPresence(null); // clears when switching conversation
     async function poll() {
       try {
         const res = checarSessao(await fetch(rotas.presenca(slug), { cache: "no-store" }), rotas);
@@ -49,7 +49,7 @@ export function PresenceLine({
         const data = (await res.json()) as { presence: Presence | null };
         if (alive) setPresence(data.presence);
       } catch {
-        /* coletor ou painel reiniciando: mantém o último estado */
+        /* collector or panel restarting: keeps the last state */
       }
     }
     void poll();

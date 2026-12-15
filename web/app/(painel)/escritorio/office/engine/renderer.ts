@@ -461,7 +461,7 @@ export function renderRotateButton(
   return { cx, cy, radius };
 }
 
-// ── Iluminação Ambiente Dinâmica (Ciclo Dia/Tarde/Noite) ───────
+// ── Dynamic Ambient Lighting (Day/Afternoon/Night Cycle) ───────
 
 export function renderLighting(
   ctx: CanvasRenderingContext2D,
@@ -538,13 +538,13 @@ export function renderLighting(
     ctx.fill();
   }
 
-  // Focal ambient lights in the office: Recepção, Lounge / Café, Sala Reuniões e Alas
+  // Focal ambient lights in the office: Reception, Lounge / Coffee, Meeting Room and Wings
   const focalLights = [
-    { col: 24, row: 3.5, rad: 45, r: 254, g: 240, b: 138, a: 0.22 }, // Recepção Central
+    { col: 24, row: 3.5, rad: 45, r: 254, g: 240, b: 138, a: 0.22 }, // Central Reception
     { col: 40, row: 3.5, rad: 48, r: 253, g: 224, b: 71, a: 0.25 }, // Cafeteria / Lounge
-    { col: 7.5, row: 3.5, rad: 38, r: 254, g: 240, b: 138, a: 0.18 }, // Sala Reuniões
+    { col: 7.5, row: 3.5, rad: 38, r: 254, g: 240, b: 138, a: 0.18 }, // Meeting Room
     { col: 11, row: 17, rad: 55, r: 125, g: 211, b: 252, a: 0.10 }, // Ala Oeste (SaaS)
-    { col: 36, row: 17, rad: 55, r: 125, g: 211, b: 252, a: 0.10 }, // Ala Leste (Operações)
+    { col: 36, row: 17, rad: 55, r: 125, g: 211, b: 252, a: 0.10 }, // East Wing (Operations)
   ];
   for (const fl of focalLights) {
     const fx = Math.round(offsetX + fl.col * TILE_SIZE * zoom);
@@ -603,8 +603,8 @@ export function renderBubbles(
 }
 
 /**
- * Marcador "!" vermelho acima da cabeça enquanto a reação a mensagem nova
- * dura; acompanha o pulo e some com um fade curto no fim.
+ * Red "!" marker above the head while the new-message reaction
+ * lasts; it follows the jump and disappears with a short fade at the end.
  */
 function renderReacaoMensagem(
   ctx: CanvasRenderingContext2D,
@@ -624,7 +624,7 @@ function renderReacaoMensagem(
     const cx = Math.round(offsetX + ch.x * zoom);
     const baseY = Math.round(offsetY + topo * zoom);
 
-    // "!" em pixel-art: haste 2×5 e ponto 2×2, com contorno escuro de 1 px
+    // Pixel-art "!": 2×5 stem and 2×2 dot, with a 1 px dark outline
     const px = Math.max(1, Math.round(zoom));
     const haste = { x: cx - px, y: baseY - 9 * px, w: 2 * px, h: 5 * px };
     const ponto = { x: cx - px, y: baseY - 3 * px, w: 2 * px, h: 2 * px };
@@ -772,7 +772,7 @@ export function renderFrame(
     natalAtivo ?? true,
   );
 
-  // Iluminação ambiente dinâmica (dia / entardecer / noite)
+  // Dynamic ambient lighting (day / dusk / night)
   if (faseIluminacao && faseIluminacao !== 'dia') {
     renderLighting(
       ctx,

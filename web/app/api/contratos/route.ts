@@ -13,7 +13,7 @@ interface Corpo {
   patch?: Partial<Contrato>;
 }
 
-/** Atualiza (merge) o contrato de um chat. Validação e mensagens vêm da lib. */
+/** Updates (merges) a chat contract. Validation and messages come from the lib. */
 export async function POST(req: Request) {
   let corpo: Corpo;
   try {

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { mensagemDe } from "@/app/components/pedirJson";
 import { Aviso, Button, Icone, Input } from "@/app/components/ui";
 
-/** Campo numérico com a unidade "min" dentro, à direita. */
+/** Numeric field with the unit "min" inside, on the right. */
 export function CampoMinutos({
   id,
   valor,
@@ -35,7 +35,7 @@ export function CampoMinutos({
 
 type EstadoSalvar = "ocioso" | "salvando" | "salvo" | "erro";
 
-/** Ciclo de um "Salvar": salvando → salvo (some sozinho) ou erro com a mensagem do servidor. */
+/** Cycle of a "Salvar": saving → saved (disappears on its own) or an error with the server message. */
 export function useSalvar() {
   const [estado, setEstado] = useState<EstadoSalvar>("ocioso");
   const [erro, setErro] = useState<string | null>(null);
@@ -61,7 +61,7 @@ export function useSalvar() {
   return { estado, erro, rodar, salvando: estado === "salvando" };
 }
 
-/** Rodapé de card de formulário: informação à esquerda, retorno do salvar e o botão à direita. */
+/** Form card footer: information on the left, the save feedback and the button on the right. */
 export function RodapeSalvar({
   info,
   estado,
@@ -73,7 +73,7 @@ export function RodapeSalvar({
   info?: React.ReactNode;
   estado: EstadoSalvar;
   erro: string | null;
-  /** Há mudança não salva: o botão vira a ação principal. */
+  /** There is an unsaved change: the button becomes the primary action. */
   alterado: boolean;
   aoSalvar: () => void;
   rotulo?: string;
@@ -100,14 +100,14 @@ export function RodapeSalvar({
   );
 }
 
-/** Corpo de card enquanto os dados chegam: barras discretas no lugar do conteúdo. */
+/** Card body while the data arrives: discreet bars in place of the content. */
 export function Carregando({ linhas = 3, rotulo = "Carregando…" }: { linhas?: number; rotulo?: string }) {
   return (
     <div aria-busy="true" className="flex flex-col gap-2.5 py-1">
       <span className="sr-only">{rotulo}</span>
       {Array.from({ length: linhas }, (_, i) => (
         <span
-          // biome-ignore lint/suspicious/noArrayIndexKey: barras fixas, sem identidade
+          // biome-ignore lint/suspicious/noArrayIndexKey: fixed bars, no identity
           key={i}
           aria-hidden
           className="h-3 animate-pulse rounded-full bg-elevated motion-reduce:animate-none"
@@ -118,7 +118,7 @@ export function Carregando({ linhas = 3, rotulo = "Carregando…" }: { linhas?: 
   );
 }
 
-/** Falha ao carregar o card, com a mensagem e um "Tentar de novo". */
+/** Failure to load the card, with the message and a "Tentar de novo". */
 export function FalhaAoCarregar({ erro, aoTentar }: { erro: string; aoTentar: () => void }) {
   return (
     <Aviso

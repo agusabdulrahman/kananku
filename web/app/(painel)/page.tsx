@@ -11,7 +11,7 @@ import { FraseDoDia } from "./_hoje/Vivos";
 
 export const dynamic = "force-dynamic";
 
-/** A porta de entrada: quem espera, o que a IA faz, a agenda e o que pede decisão hoje. */
+/** The front door: who is waiting, what the AI is doing, the agenda and what asks for a decision today. */
 export default async function HojePage() {
   const d = await montarHojeAtual();
   return (

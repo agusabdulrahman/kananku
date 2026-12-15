@@ -4,9 +4,9 @@ import { CONTROL_URL } from "@/lib/paths";
 export const runtime = "nodejs";
 
 /**
- * GET /api/anti-flood — chats com envio automático bloqueado pelo anti-flood.
- * POST /api/anti-flood {alvo} — libera um chat (jid, slug, número ou "todos").
- * É o que a tool liberar_anti_flood do MCP usa.
+ * GET /api/anti-flood — chats with automatic sending blocked by anti-flood.
+ * POST /api/anti-flood {alvo} — releases a chat (jid, slug, number or "todos").
+ * It is what the MCP liberar_anti_flood tool uses.
  */
 export async function GET() {
   try {

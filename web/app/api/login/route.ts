@@ -10,15 +10,15 @@ import { comCookieDeSessao } from "./sessao";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Pausa fixa em falha — desanima força bruta sem precisar de estado. */
+/** Fixed pause on failure — discourages brute force without needing state. */
 const FAIL_DELAY_MS = 800;
-/** Senha maior que isso é falha direta, sem gastar scrypt. */
+/** A password longer than this is a direct failure, without spending scrypt. */
 const SENHA_MAX = 256;
 
-/** Hash fixo pra gastar o mesmo tempo quando o login não existe. */
+/** Fixed hash to spend the same time when the login does not exist. */
 let hashFalso: Promise<string> | null = null;
 
-/** Destino depois de entrar: atendente só vai pra dentro da própria área. */
+/** Destination after signing in: a support agent only goes into their own area. */
 function destino(papel: Papel, next: unknown): string {
   const n = caminhoInterno(next);
   if (papel === "dono") return n;
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
   if (!pedidoDoProprioSite(req.headers)) return NextResponse.json({ ok: false, error: "request refused" }, { status: 403 });
   const cred = credenciaisDoDono();
   const chave = chaveDeSessao();
-  // Sem credenciais configuradas (dev local) o painel já é aberto — nada a fazer.
+  // With no credentials configured (local dev) the panel is already open — nothing to do.
   if (!cred || !chave) return NextResponse.json({ ok: true, destino: "/" });
 
   let given: { user?: unknown; pass?: unknown; next?: unknown } | null;
@@ -65,7 +65,7 @@ export async function POST(req: Request) {
               if (alvo) alvo.ultimoAcesso = agora;
             });
           } catch {
-            // Registrar o último acesso nunca bloqueia um login válido.
+            // Recording the last access never blocks a valid login.
           }
         }
       } catch {

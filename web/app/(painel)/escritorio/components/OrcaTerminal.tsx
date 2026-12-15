@@ -12,7 +12,7 @@ interface OrcaTerminalProps {
   titulo?: string | null;
   agente?: string | null;
   estadoAgente?: string | null;
-  /** Tela já conhecida (snapshot) para pintar antes do primeiro frame do stream. */
+  /** Screen already known (snapshot) to paint before the first frame of the stream. */
   telaInicial?: string[] | null;
   onAbrirNoOrca?: () => void;
 }
@@ -26,10 +26,10 @@ interface FrameScreen {
   fonte?: 'local' | 'remoto';
 }
 
-// Junta as teclas digitadas num lote curto: uma chamada da CLI por rajada, não por tecla.
+// Joins the typed keys into a short batch: one CLI call per burst, not per key.
 const LOTE_TECLAS_MS = 40;
 
-// Sempre escuro, independente do tema do painel: é a convenção de terminal.
+// Always dark, regardless of the panel theme: it is the terminal convention.
 const TEMA = {
   background: '#0b0e14',
   foreground: '#d6dbe4',
@@ -41,10 +41,10 @@ const TEMA = {
 };
 
 /**
- * Terminal real do Orca na gaveta: xterm.js pintado pelo stream SSE da tela
- * (`/api/escritorio/orca/terminal`) e teclado devolvido cru pela ação
- * `enviar_teclas`. A tela do Orca vem sem cor (a CLI entrega texto renderizado),
- * então cada frame repinta o quadro inteiro num único write, sem piscar.
+ * Real Orca terminal in the drawer: xterm.js painted by the screen SSE stream
+ * (`/api/escritorio/orca/terminal`) and the keyboard sent back raw through the
+ * `enviar_teclas` action. The Orca screen comes without color (the CLI delivers rendered text),
+ * so each frame repaints the whole frame in a single write, without flicker.
  */
 export function OrcaTerminal({
   terminalHandle,
@@ -73,7 +73,7 @@ export function OrcaTerminal({
     ultimaTelaRef.current = tail;
     const term = termRef.current;
     if (!term) return;
-    // Colunas = largura real da tela do Orca (rolagem horizontal), nunca quebra de linha.
+    // Columns = real width of the Orca screen (horizontal scroll), never line wrapping.
     const cols = colunasParaTela(tail, colunasDisponiveisRef.current);
     if (cols !== term.cols) term.resize(cols, term.rows);
     term.write(montarFrameXterm(tail), () => term.scrollToBottom());
@@ -83,7 +83,7 @@ export function OrcaTerminal({
     const data = loteRef.current;
     loteRef.current = '';
     if (!data) return;
-    // Sequencial: um lote só sai depois do anterior, para a ordem das teclas valer.
+    // Sequential: a batch only goes out after the previous one, so the key order holds.
     cadeiaEnvioRef.current = cadeiaEnvioRef.current
       .then(async () => {
         const res = await fetch('/api/escritorio/orca', {
@@ -115,7 +115,7 @@ export function OrcaTerminal({
     }, LOTE_TECLAS_MS);
   };
 
-  // Monta o xterm uma vez por terminal e o encaixa no espaço disponível.
+  // Mounts xterm once per terminal and fits it into the available space.
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -126,7 +126,7 @@ export function OrcaTerminal({
       disableStdin: false,
       fontSize: 11.5,
       lineHeight: 1.25,
-      // Resolve a pilha de fontes já computada (next/font gera um nome próprio).
+      // Resolves the already-computed font stack (next/font generates its own name).
       fontFamily: getComputedStyle(el).fontFamily || 'ui-monospace, Menlo, monospace',
       scrollback: 400,
       theme: TEMA,
@@ -145,7 +145,7 @@ export function OrcaTerminal({
       colunasDisponiveisRef.current = dims.cols;
       const cols = colunasParaTela(ultimaTelaRef.current, dims.cols);
       if (cols !== term.cols || dims.rows !== term.rows) term.resize(cols, dims.rows);
-      // Medida nova pode mudar as linhas visíveis: repinta o último quadro limpo.
+      // A new measurement may change the visible lines: repaints the last clean frame.
       if (ultimaTelaRef.current.length) pintar(ultimaTelaRef.current);
     };
     ajustar();
@@ -166,7 +166,7 @@ export function OrcaTerminal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [terminalHandle]);
 
-  // Stream da tela com reconexão automática do EventSource.
+  // Screen stream with automatic EventSource reconnection.
   useEffect(() => {
     setConexao('conectando');
     const es = new EventSource(
@@ -182,7 +182,7 @@ export function OrcaTerminal({
         if (frame.fonte) setFonte(frame.fonte);
         setConexao('ao-vivo');
       } catch {
-        /* frame malformado: espera o próximo */
+        /* malformed frame: waits for the next one */
       }
     });
     return () => es.close();

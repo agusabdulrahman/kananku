@@ -13,7 +13,7 @@ import { SincronizacaoCard } from "./SincronizacaoCard";
 import { TimeCard } from "./TimeCard";
 import { TranscricaoCard } from "./TranscricaoCard";
 
-/** Configurações: navegação por seção à esquerda (faixa no topo no celular) e um card por seção. */
+/** Settings: section navigation on the left (strip on top on mobile) and one card per section. */
 export function ConfigView() {
   const rolagem = useRef<HTMLDivElement>(null);
   const [ativa, setAtiva] = useState<IdSecao>("conexao");
@@ -23,7 +23,7 @@ export function ConfigView() {
     setResumos((prev) => (prev[id]?.texto === r.texto && prev[id]?.tom === r.tom ? prev : { ...prev, [id]: r }));
   }, []);
 
-  // A seção marcada acompanha a rolagem (e a mudança de tamanho dos cards ao carregar).
+  // The marked section follows scrolling (and the size change of the cards as they load).
   useEffect(() => {
     const el = rolagem.current;
     if (!el) return;
@@ -51,7 +51,7 @@ export function ConfigView() {
     };
   }, []);
 
-  // Link direto para uma seção (/config#radar).
+  // Direct link to a section (/config#radar).
   useEffect(() => {
     const id = decodeURIComponent(window.location.hash.slice(1));
     if (SECOES.some((s) => s.id === id)) document.getElementById(id)?.scrollIntoView({ block: "start" });
@@ -62,7 +62,7 @@ export function ConfigView() {
     if (!alvo) return;
     const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     alvo.scrollIntoView({ behavior: reduzir ? "auto" : "smooth", block: "start" });
-    // O foco vai junto, como num link de âncora comum: o Tab seguinte continua dentro da seção.
+    // Focus goes along, like an ordinary anchor link: the next Tab continues inside the section.
     if (!alvo.hasAttribute("tabindex")) alvo.setAttribute("tabindex", "-1");
     alvo.focus({ preventScroll: true });
     window.history.replaceState(null, "", `#${id}`);

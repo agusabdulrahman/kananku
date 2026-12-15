@@ -5,7 +5,7 @@ import { cn } from "@/app/components/ui";
 import { blocosDaSemana, corDoTexto, hhmm, minutosBrt } from "@/lib/agenda-semana";
 import type { Evento } from "@/lib/google/evento";
 
-/** Uma hora mede 52 px, como no protótipo. */
+/** One hour measures 52 px, as in the prototype. */
 const PX_POR_HORA = 52;
 const PX_POR_MIN = PX_POR_HORA / 60;
 const ALTURA_DIA = 24 * PX_POR_HORA;
@@ -15,7 +15,7 @@ const DIAS_CURTOS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
 export const chaveDoEvento = (ev: Pick<Evento, "agenda" | "id">) => `${ev.agenda}|${ev.id}`;
 
-/** Fundo, borda e texto saem da cor da agenda misturada ao tema; selecionado ganha a cor cheia. */
+/** Background, border and text come from the agenda color mixed with the theme; selected gets the full color. */
 const EVENTO =
   "border text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent " +
   "border-[color-mix(in_srgb,var(--c)_34%,var(--color-surface))] bg-[color-mix(in_srgb,var(--c)_16%,var(--color-surface))] " +
@@ -26,7 +26,7 @@ function estiloDoEvento(ev: Evento, selecionado: boolean, extra: CSSProperties =
   return { "--c": ev.cor, ...(selecionado ? { color: corDoTexto(ev.cor) } : {}), ...extra } as CSSProperties;
 }
 
-/** Faixa horizontal de um bloco quando eventos se sobrepõem e dividem a coluna. */
+/** Horizontal strip of a block when events overlap and share the column. */
 function faixa(coluna: number, colunas: number): { left: string; width: string } {
   const folga = colunas === 1 ? 4 : 2;
   return {
@@ -44,10 +44,10 @@ interface Props {
   aoClicarEvento: (ev: Evento) => void;
 }
 
-/** Semana de segunda a domingo: abre rolada nas 7h, linha "dia todo" e a linha do agora no dia de hoje. */
+/** Monday-to-Sunday week: opens scrolled to 7h, an "all day" row and the now line on today. */
 export function SemanaGrade({ dias, eventos, hoje, selecionado, aoClicarHorario, aoClicarEvento }: Props) {
   const rolagem = useRef<HTMLDivElement>(null);
-  // A linha do agora só nasce no navegador: o minuto do servidor e o do navegador podem diferir.
+  // The now line is only born in the browser: the server minute and the browser one may differ.
   const [agoraMin, setAgoraMin] = useState<number | null>(null);
   useEffect(() => {
     rolagem.current?.scrollTo({ top: 7 * PX_POR_HORA });
@@ -122,8 +122,8 @@ export function SemanaGrade({ dias, eventos, hoje, selecionado, aoClicarHorario,
           ))}
         </div>
         {dias.map((d) => (
-          // biome-ignore lint/a11y/useKeyWithClickEvents: o teclado marca evento pelo botão "Evento" do cabeçalho
-          // biome-ignore lint/a11y/noStaticElementInteractions: clique no horário vazio é atalho de mouse
+          // biome-ignore lint/a11y/useKeyWithClickEvents: the keyboard marks an event through the header "Evento" button
+          // biome-ignore lint/a11y/noStaticElementInteractions: clicking an empty time slot is a mouse shortcut
           <div
             key={d}
             className={cn(

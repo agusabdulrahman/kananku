@@ -4,7 +4,7 @@ import { paginaDoAtendente } from "@/lib/equipe/pagina";
 
 export const dynamic = "force-dynamic";
 
-/** Caixa da equipe sem conversa aberta: a fila (no layout) e o centro orientando a escolher uma. */
+/** Team Inbox with no open conversation: the queue (in the layout) and the center prompting to pick one. */
 export default async function AtendimentoInicio() {
   const p = await paginaDoAtendente();
   if (!p) notFound();

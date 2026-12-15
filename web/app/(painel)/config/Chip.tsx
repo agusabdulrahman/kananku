@@ -5,16 +5,16 @@ import { cn } from "@/app/components/ui";
 import { corDoMatiz, matizDaEtiqueta } from "@/lib/aparencia";
 
 interface ChipProps {
-  /** Pílula clicável de filtro (tag). Ligada fica no acento. */
+  /** Clickable filter pill (tag). On, it takes the accent. */
   active?: boolean;
   onClick?: () => void;
-  /** Nome que dá a cor do ponto, como nas etiquetas. */
+  /** Name that gives the dot color, as in the tags. */
   matiz?: string;
   className?: string;
   children: ReactNode;
 }
 
-/** Filtro em pílula com ponto de cor, no desenho da etiqueta; ligado, ganha o fundo do acento. */
+/** Pill filter with a color dot, in the tag design; on, it gets the accent background. */
 export function Chip({ active = false, onClick, matiz, className = "", children }: ChipProps) {
   return (
     <button

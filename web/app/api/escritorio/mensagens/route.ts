@@ -17,7 +17,7 @@ async function fetchSlugMessages(slug: string, limit: number): Promise<MessageVi
       if (Array.isArray(data)) return data;
       if (data && Array.isArray(data.messages)) return data.messages;
     } catch {
-      // fallback para mensagens locais
+      // fallback to local messages
     }
   }
   return readGroupMessages(slug, { limit });
@@ -46,7 +46,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ messages });
   }
 
-  // Quando há múltiplos slugs irmãos (ex.: DM telefone + DM LID da mesma pessoa), unifica em ordem cronológica
+  // When there are multiple sibling slugs (e.g.: phone DM + LID DM of the same person), unifies in chronological order
   const listas = await Promise.all(slugs.map((s) => fetchSlugMessages(s, limit)));
   const seen = new Set<string>();
   const merged: MessageView[] = [];

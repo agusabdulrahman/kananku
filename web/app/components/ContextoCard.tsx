@@ -9,9 +9,9 @@ import { Avatar, Badge, Etiqueta, Icone } from "./ui";
 const VARIANTE: Record<Tom, "ok" | "neutral" | "warn" | "danger"> = { ok: "ok", neutro: "neutral", warn: "warn", danger: "danger" };
 
 /**
- * Topo do painel do cliente: quem é, desde quando, as etiquetas (editáveis) e
- * os sinais do painel que pedem decisão. Evita voltar à lista só para lembrar
- * com quem se está falando.
+ * Top of the client panel: who they are, since when, the tags (editable) and
+ * the panel signals that ask for a decision. Avoids going back to the list just to remember
+ * who one is talking to.
  */
 export function ContextoCard({ dados, onEtiquetas }: { dados: PainelCliente; onEtiquetas?: () => void }) {
   const rotas = useRotas();

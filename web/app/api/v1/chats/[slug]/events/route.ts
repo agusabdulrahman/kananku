@@ -6,10 +6,10 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Stream SSE das mensagens novas do chat, a partir do momento da conexão.
- * Autentica por Bearer e delega ao handler do painel — ele já resolve
- * heartbeat, fs.watch e o poll de segurança; duplicar isso aqui só criaria
- * uma segunda implementação para manter.
+ * SSE stream of the chat new messages, from the moment of connection.
+ * Authenticates by Bearer and delegates to the panel handler — it already resolves
+ * heartbeat, fs.watch and the safety poll; duplicating that here would only create
+ * a second implementation to maintain.
  */
 export const GET = rota("read", async ({ req }) => {
   const partes = new URL(req.url).pathname.split("/").filter(Boolean);

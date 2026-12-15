@@ -31,7 +31,7 @@ function slugDaUrl(req: Request): string {
   return slug;
 }
 
-/** Estado de triagem + vínculo GitHub do chat, na forma exposta pela API v1. */
+/** Triage state + GitHub link of the chat, in the form exposed by the v1 API. */
 async function triagemDoChat(slug: string) {
   const [triagem, links] = await Promise.all([dsTriage(), readLinks()]);
   return {
@@ -50,7 +50,7 @@ async function triagemDoChat(slug: string) {
   };
 }
 
-/** Detalhe do chat: identidade, contagem e o estado de triagem atual. */
+/** Chat detail: identity, count and the current triage state. */
 export const GET = rota("read", async ({ req }) => {
   const slug = slugDaUrl(req);
   const grupo = (await listGroups()).find((g) => g.slug === slug);
@@ -75,8 +75,8 @@ interface CorpoTriagem {
 }
 
 /**
- * Atualiza a triagem do chat. Campos ausentes ficam como estão — é PATCH,
- * não substituição.
+ * Updates the chat triage. Absent fields stay as they are — it is a PATCH,
+ * not a replacement.
  */
 export const PATCH = rota("write", async ({ req }) => {
   const slug = slugDaUrl(req);

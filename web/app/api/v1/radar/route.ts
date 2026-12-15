@@ -7,7 +7,7 @@ import { DATA_DIR } from "@/lib/paths";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Quem está aguardando resposta, segundo o radar de sem-resposta do coletor. */
+/** Who is awaiting a reply, according to the collector no-reply radar. */
 export const GET = rota("read", async () => {
   let status: Record<string, unknown> = {};
   try {

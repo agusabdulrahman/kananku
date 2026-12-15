@@ -6,7 +6,7 @@ import { type ChatOpcao, type FormLink, type LinkTipo, ROTULO_TIPO } from "./tip
 
 const TIPOS: LinkTipo[] = ["projeto", "grupo", "dm"];
 
-/** Formulário de link (novo ou edição). Escolher a conversa sugere o tipo e, se vazio, o cliente. */
+/** Link form (new or edit). Picking the conversation suggests the type and, if empty, the client. */
 export function LinkForm({
   form,
   chats,

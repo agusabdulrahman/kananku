@@ -6,11 +6,11 @@ import { comEstado, origemPublica } from "@/lib/oauth/store";
 export const dynamic = "force-dynamic";
 
 /**
- * Decisão da tela de autorização: permitir (com o escopo escolhido) ou negar.
- * Responde com redirect para o redirect_uri já registrado pelo cliente.
+ * Decision of the authorization screen: allow (with the chosen scope) or deny.
+ * Replies with a redirect to the redirect_uri already registered by the client.
  */
 export async function POST(req: Request) {
-  // Formulário só deste painel: barra POST forjado de outro site.
+  // Form from this panel only: blocks a forged POST from another site.
   const origem = req.headers.get("origin");
   if (origem && origem !== origemPublica(req) && origem !== new URL(req.url).origin) {
     return new NextResponse("Origem não permitida.", { status: 403 });
@@ -33,7 +33,7 @@ export async function POST(req: Request) {
     const volta = new URL(pedido.redirectUri);
     if (campo("decisao") !== "permitir") {
       await comEstado((e) => {
-        // Valida antes de devolver qualquer coisa para o redirect_uri.
+        // Validates before returning anything to the redirect_uri.
         if (!e.clientes[pedido.clientId]?.redirectUris.includes(pedido.redirectUri)) {
           throw new ErroOAuth("invalid_request", "redirect_uri não registrado.");
         }

@@ -15,7 +15,7 @@ interface Conexao {
   usadaEm: string | null;
 }
 
-/** Apps de IA conectados pelo MCP remoto (ex.: conector do claude.ai), com o link para conectar outro. */
+/** AI apps connected through the remote MCP (e.g.: the claude.ai connector), with the link to connect another. */
 export function AppsConectadosCard({ aoResumir }: { aoResumir: AoResumir }) {
   const { dados, erro, recarregar } = useCarregar<{ url: string; conexoes: Conexao[] }>("/api/oauth/conexoes");
   const [copiado, setCopiado] = useState(false);

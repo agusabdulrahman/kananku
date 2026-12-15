@@ -5,8 +5,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Estado do provedor de IA do copiloto (pra UI: rótulo certo + se está pronto).
- * Não expõe a key — só o rótulo do provedor e os modelos resolvidos.
+ * State of the copilot AI provider (for the UI: the right label + whether it is ready).
+ * It does not expose the key — only the provider label and the resolved models.
  */
 export async function GET() {
   const p = resolveProvider();

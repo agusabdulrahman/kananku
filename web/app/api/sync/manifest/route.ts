@@ -5,7 +5,7 @@ import { DATA_DIR } from '@/lib/paths';
 
 export const runtime = 'nodejs';
 
-/** Lista os .jsonl de cada grupo pro sync do Mac puxar e mergear. */
+/** Lists each group .jsonl for the Mac sync to pull and merge. */
 export async function GET() {
   const files: { path: string; size: number; mtime: number }[] = [];
   let groups: string[] = [];
@@ -23,7 +23,7 @@ export async function GET() {
       continue;
     }
     for (const f of inner) {
-      // .jsonl de verdade; ignora dotfiles e o lixo AppleDouble "._*.jsonl".
+      // real .jsonl; ignores dotfiles and AppleDouble "._*.jsonl" junk.
       if (!f.endsWith('.jsonl') || f.startsWith('.')) continue;
       const s = await stat(join(DATA_DIR, g, f));
       files.push({ path: `${g}/${f}`, size: s.size, mtime: s.mtimeMs });

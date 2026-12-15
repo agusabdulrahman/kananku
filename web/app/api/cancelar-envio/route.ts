@@ -4,9 +4,9 @@ import { CONTROL_URL } from "@/lib/paths";
 export const runtime = "nodejs";
 
 /**
- * POST /api/cancelar-envio {jid | ticket} — cancela a entrega humanizada
- * agendada ou em andamento (o que já saiu fica). É o caminho manual do
- * "cancela" e o que o MCP usa por ticket.
+ * POST /api/cancelar-envio {jid | ticket} — cancels the humanized delivery
+ * scheduled or in progress (what already went out stays). It is the manual path of
+ * "cancela" and what the MCP uses by ticket.
  */
 export async function POST(req: Request) {
   let body: { jid?: string; ticket?: string };

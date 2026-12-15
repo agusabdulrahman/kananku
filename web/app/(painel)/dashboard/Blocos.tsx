@@ -14,7 +14,7 @@ const numero = new Intl.NumberFormat("en-US");
 
 const TOM_CHIP = { ok: "ok", atencao: "warn", neutro: "neutral" } as const;
 
-/** Número grande, a variação embaixo e as barrinhas dos últimos dias à direita. */
+/** Big number, the variation below and the bars of the last days on the right. */
 export function Indicador({ grande, rodape, barras }: { grande: ReactNode; rodape: Rodape; barras: ReactNode }) {
   return (
     <div className="grid h-full grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
@@ -34,7 +34,7 @@ export function Indicador({ grande, rodape, barras }: { grande: ReactNode; rodap
   );
 }
 
-/** Unidade depois do número grande ("18min", "11 de 14"). */
+/** Unit after the big number ("18min", "11 de 14"). */
 export function UnidadeGrande({ children }: { children: ReactNode }) {
   return <span className="ml-0.5 text-[20px] font-medium tracking-[-0.01em] text-fg-dim">{children}</span>;
 }
@@ -54,7 +54,7 @@ export function TempoGrande({ ms }: { ms: number | null }) {
   );
 }
 
-/** Barrinhas do indicador: a última cheia, as outras esmaecidas. Decorativas (o número está ao lado). */
+/** Indicator bars: the last one full, the others faded. Decorative (the number is beside them). */
 export function Barrinhas({ valores, cor }: { valores: number[]; cor: string }) {
   const W = 112;
   const H = 44;
@@ -66,7 +66,7 @@ export function Barrinhas({ valores, cor }: { valores: number[]; cor: string }) 
         const h = Math.max(3, (v / maior) * H);
         return (
           <rect
-            // A posição é a identidade da barra: o dia não muda de lugar.
+            // The position is the identity of the bar: the day does not change place.
             key={i}
             x={i * bw + 1}
             y={H - h}
@@ -82,9 +82,9 @@ export function Barrinhas({ valores, cor }: { valores: number[]; cor: string }) 
   );
 }
 
-// ── Tempo da primeira resposta ─────────────────────────────────────────────
+// ── First reply time ───────────────────────────────────────────────────────
 
-/** A régua da espera: verde é rápido, âmbar depois de 30 min, vermelho passou de 4 h. */
+/** The wait ruler: green is fast, amber after 30 min, red went past 4 h. */
 const COR_FAIXA = [
   "var(--color-ok)",
   "color-mix(in srgb, var(--color-ok) 55%, var(--color-surface))",
@@ -198,7 +198,7 @@ export function QuemRespondeuRosca({ quem }: { quem: Painel["quem"] }) {
   );
 }
 
-// ── Clientes mais ativos ───────────────────────────────────────────────────
+// ── Most active clients ────────────────────────────────────────────────────
 
 export function MaisAtivos({ itens }: { itens: Painel["maisAtivos"] }) {
   if (itens.length === 0) return <p className="pt-16 text-center text-[12.5px] text-fg-faint">Nenhuma mensagem de cliente no período.</p>;
@@ -233,7 +233,7 @@ export function MaisAtivos({ itens }: { itens: Painel["maisAtivos"] }) {
   );
 }
 
-// ── Quando os clientes escrevem ────────────────────────────────────────────
+// ── When clients write ─────────────────────────────────────────────────────
 
 const DIAS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const TOM_CALOR = [8, 22, 42, 66, 100];
@@ -274,7 +274,7 @@ export function MapaCalor({ calor }: { calor: number[][] }) {
             <span className="text-[11.5px] text-fg-faint">{DIAS[d]}</span>
             {linha.map((n, h) => (
               <span
-                // A hora é a identidade da célula.
+                // The hour is the identity of the cell.
                 key={h}
                 title={`${DIAS[d]}, ${String(h).padStart(2, "0")}h: ${numero.format(n)} ${n === 1 ? "message" : "messages"}`}
                 className="aspect-[1.6] rounded-[4px]"

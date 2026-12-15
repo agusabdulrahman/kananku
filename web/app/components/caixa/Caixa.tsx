@@ -7,10 +7,10 @@ import { cn } from "../ui";
 import { type DadosCaixa, ListaConversas } from "./ListaConversas";
 
 /**
- * Mesa da Caixa: fila à esquerda e, ao lado, o que a rota abrir (o centro
- * vazio ou a conversa com o painel do cliente). A fila mora no layout, então
- * filtro, vista e rolagem sobrevivem à troca de conversa. No celular é uma
- * coisa de cada vez: a fila em tela cheia ou a conversa com o voltar.
+ * Inbox desk: queue on the left and, beside it, whatever the route opens (the empty
+ * center or the conversation with the client panel). The queue lives in the layout, so
+ * filter, view and scroll survive switching conversations. On mobile it is
+ * one thing at a time: the full-screen queue or the conversation with the back button.
  */
 export function Caixa({ dados, aviso, children }: { dados: DadosCaixa; aviso?: ReactNode; children: ReactNode }) {
   const rotas = useRotas();

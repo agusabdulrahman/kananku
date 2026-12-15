@@ -5,9 +5,9 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * GET /api/caixa/entrada: quem espera resposta e de qual projeto. Só lê.
- * `todos=1` inclui os chats que se mexeram desde `desde` (ISO, default 24 h);
- * `grupos=a,b` restringe; `dias=N` (default 7) separa a espera antiga.
+ * GET /api/caixa/entrada: who is waiting for a reply and for which project. Read-only.
+ * `todos=1` includes the chats that moved since `desde` (ISO, default 24 h);
+ * `grupos=a,b` restricts; `dias=N` (default 7) separates the old wait.
  */
 export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;

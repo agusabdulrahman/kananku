@@ -6,7 +6,7 @@ import { STATUS_FILE } from "@/lib/paths";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Estado da conexão com o WhatsApp. Serve de teste de credencial também. */
+/** State of the WhatsApp connection. Also serves as a credential test. */
 export const GET = rota("read", async () => {
   let status: Record<string, unknown> = {};
   try {

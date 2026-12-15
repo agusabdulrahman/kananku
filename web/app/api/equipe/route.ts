@@ -7,7 +7,7 @@ import { readTriage } from "@/lib/triage";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Contas (sem senha) + chats e etiquetas pra montar a tela de permissões. */
+/** Accounts (without passwords) + chats and tags to build the permissions screen. */
 export async function GET() {
   const [usuarios, grupos, triage] = await Promise.all([lerUsuarios(), listGroups(), readTriage()]);
   return NextResponse.json({

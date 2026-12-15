@@ -6,7 +6,7 @@ import { CONTROL_URL } from "@/lib/paths";
 
 export const runtime = "nodejs";
 
-/** A chave da reação sai do histórico da conversa (com o irmão de DM) — o atendente só manda o id. */
+/** The reaction key comes from the conversation history (with the DM sibling) — the support agent only sends the id. */
 export async function POST(req: Request) {
   try {
     const a = await atendenteDoPedido();

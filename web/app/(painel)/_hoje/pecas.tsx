@@ -2,10 +2,10 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/app/components/ui";
 
-/** Contorno de foco do WACrew para links que não são botões. */
+/** WACrew focus outline for links that are not buttons. */
 export const FOCO = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
-/** Linha de lista dos cards (52 px, borda entre as linhas); com href, a linha é um link. */
+/** Card list row (52 px, border between rows); with href, the row is a link. */
 export function Linha({ href, className, children }: { href?: string; className?: string; children: ReactNode }) {
   const cls = cn("flex min-h-[52px] items-center gap-3 border-b border-line text-fg last:border-b-0", className);
   return href ? (
@@ -17,7 +17,7 @@ export function Linha({ href, className, children }: { href?: string; className?
   );
 }
 
-/** Nome em negrito leve e o apoio embaixo, cortando com reticências. */
+/** Name in light bold and the support text below, truncating with an ellipsis. */
 export function Texto({ titulo, apoio, destaque }: { titulo: ReactNode; apoio?: ReactNode; destaque?: boolean }) {
   return (
     <span className="min-w-0 flex-1">
@@ -34,7 +34,7 @@ export function Texto({ titulo, apoio, destaque }: { titulo: ReactNode; apoio?: 
   );
 }
 
-/** Estado vazio dentro do corpo do card: o que está acontecendo e o próximo passo. */
+/** Empty state inside the card body: what is happening and the next step. */
 export function Vazio({ titulo, children }: { titulo: string; children?: ReactNode }) {
   return (
     <div className="flex h-full min-h-[120px] flex-col items-center justify-center gap-1.5 px-4 text-center">

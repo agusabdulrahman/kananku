@@ -3,7 +3,7 @@
 import { cn, Icone } from "@/app/components/ui";
 import { type IdSecao, type Resumo, SECOES } from "./secoes";
 
-/** Contagens ("21/201", "7") vão em mono; palavras ("desligado", "15 min") ficam na fonte de texto. */
+/** Counts ("21/201", "7") go in mono; words ("desligado", "15 min") stay in the text font. */
 const SO_NUMERO = /^[\d.,/ ]+$/;
 
 const TOM_RESUMO: Record<NonNullable<Resumo["tom"]>, string> = {
@@ -13,8 +13,8 @@ const TOM_RESUMO: Record<NonNullable<Resumo["tom"]>, string> = {
 };
 
 /**
- * Navegação das seções de Configurações. No computador, coluna parada à esquerda com o estado
- * curto de cada seção; no celular, faixa de pílulas presa no topo, que rola para o lado.
+ * Navigation of the Settings sections. On desktop, a fixed column on the left with the short
+ * state of each section; on mobile, a strip of pills pinned to the top, which scrolls sideways.
  */
 export function NavSecoes({
   ativa,
@@ -76,7 +76,7 @@ export function NavSecoes({
         ))}
       </div>
 
-      {/* Celular e janela estreita: pílulas que rolam para o lado. */}
+      {/* Mobile and narrow window: pills that scroll sideways. */}
       <div className="-mx-6 hidden gap-1.5 overflow-x-auto border-b border-line bg-bg px-6 py-2 [scrollbar-width:none] max-[1020px]:flex max-[860px]:-mx-4 max-[860px]:px-4">
         {SECOES.map((s) => {
           const atual = s.id === ativa;

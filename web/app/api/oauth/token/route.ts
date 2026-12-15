@@ -13,7 +13,7 @@ async function lerCorpo(req: Request): Promise<Record<string, string>> {
   return Object.fromEntries(new URLSearchParams(await req.text()));
 }
 
-/** Endpoint de token: troca o código (PKCE) ou renova o par. */
+/** Token endpoint: exchanges the code (PKCE) or renews the pair. */
 export async function POST(req: Request) {
   let p: Record<string, string>;
   try {

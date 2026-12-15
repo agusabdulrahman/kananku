@@ -7,10 +7,10 @@ import { listaDaPagina, paginaDoAtendente } from "@/lib/equipe/pagina";
 
 export const dynamic = "force-dynamic";
 
-/** A Caixa da equipe: a mesma fila e conversa, só com os chats liberados. */
+/** The team Inbox: the same queue and conversation, only with the released chats. */
 export default async function AtendimentoLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const p = await paginaDoAtendente();
-  // Dono (ou sessão inválida) não tem área de atendimento.
+  // The owner (or an invalid session) has no support area.
   if (!p) redirect("/");
   const dados = await filaDaEquipe(p.a.chats, p.canonicoDe, (await listaDaPagina()) ?? []);
   return (

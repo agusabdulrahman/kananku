@@ -17,7 +17,7 @@ const CHAVE_VISTA = "wac-caixa-vista";
 const CIRCUNFERENCIA = 2 * Math.PI * 6;
 const COR_NIVEL = { neutro: "text-fg-faint", atencao: "text-warn", urgente: "text-danger" } as const;
 
-/** Anel da seção "Esperando você": a cor e o preenchimento seguem a espera mais antiga. */
+/** Ring of the "Esperando você" section: the color and fill follow the oldest wait. */
 function AnelSecao({ ms }: { ms: number }) {
   const fracao = fracaoAnel(ms);
   return (
@@ -48,7 +48,7 @@ function CabecalhoSecao({
 }) {
   const desde = secao.linhas.map((l) => (l.esperaDesde ? Date.parse(l.esperaDesde) : Number.NaN)).filter(Number.isFinite);
   const maiorEspera = desde.length ? Math.max(0, agoraMs - Math.min(...desde)) : 0;
-  // A régua da espera por extenso, no title da seção: quantos em cada faixa.
+  // The wait ruler spelled out, in the section title: how many in each band.
   const faixas = { urgente: 0, atencao: 0, neutro: 0 };
   for (const d of desde) faixas[nivelEspera(agoraMs - d)] += 1;
   const regua =
@@ -99,10 +99,10 @@ function Vazio({ titulo, children }: { titulo: string; children?: ReactNode }) {
 }
 
 /**
- * A fila da Caixa: a lista de conversas que saiu da casca. Vistas Esperando,
- * Com a IA (só o dono) e Todas, filtro por nome ou etiqueta, seções e o
- * teclado (J/K/Enter/U). Os dados de espera chegam do servidor (atualizados a
- * cada 20 s); o que a IA está fazendo vem da fila de envio a cada 10 s.
+ * The Inbox queue: the conversation list that came out of the shell. Views Esperando,
+ * Com a IA (owner only) and Todas, filter by name or tag, sections and the
+ * keyboard (J/K/Enter/U). The wait data comes from the server (updated every
+ * 20 s); what the AI is doing comes from the send queue every 10 s.
  */
 export function ListaConversas({ dados, aviso, className }: { dados: DadosCaixa; aviso?: ReactNode; className?: string }) {
   const rotas = useRotas();
@@ -112,7 +112,7 @@ export function ListaConversas({ dados, aviso, className }: { dados: DadosCaixa;
   const [filtro, setFiltro] = useState("");
   const [arquivadasAbertas, setArquivadasAbertas] = useState(false);
   const [paradasAbertas, setParadasAbertas] = useState(false);
-  // Os dados chegam do servidor na montagem (e quando a página se refaz) e depois pela rota leve da fila.
+  // The data comes from the server on mount (and when the page redoes itself) and afterwards through the light queue route.
   const [atuais, setAtuais] = useState(dados);
   useEffect(() => setAtuais(dados), [dados]);
   const [ia, setIa] = useState({ entregas: dados.entregas, aguardandoOk: dados.aguardandoOk });
@@ -124,7 +124,7 @@ export function ListaConversas({ dados, aviso, className }: { dados: DadosCaixa;
       const salva = window.localStorage.getItem(CHAVE_VISTA);
       if (salva === "esperando" || salva === "todas" || (salva === "ia" && dono)) setVista(salva);
     } catch {
-      /* sem armazenamento: começa em Esperando */
+      /* no storage: starts on Esperando */
     }
   }, [dono]);
 
@@ -133,18 +133,18 @@ export function ListaConversas({ dados, aviso, className }: { dados: DadosCaixa;
     try {
       window.localStorage.setItem(CHAVE_VISTA, v);
     } catch {
-      /* vale só nesta aba */
+      /* holds only for this tab */
     }
   }, []);
 
-  // O anel de espera anda sozinho.
+  // The wait ring ticks on its own.
   useEffect(() => {
     setAgora(Date.now());
     const id = setInterval(() => setAgora(Date.now()), 30_000);
     return () => clearInterval(id);
   }, []);
 
-  // Quem espera e as não lidas: só os dados da fila, sem refazer a conversa aberta.
+  // Who is waiting and the unread: only the queue data, without redoing the open conversation.
   useEffect(() => {
     let vivo = true;
     const buscar = async () => {
@@ -157,7 +157,7 @@ export function ListaConversas({ dados, aviso, className }: { dados: DadosCaixa;
         setAtuais(d);
         if (dono) setIa({ entregas: d.entregas, aguardandoOk: d.aguardandoOk });
       } catch {
-        /* painel reiniciando: fica o último estado */
+        /* panel restarting: keeps the last state */
       }
     };
     const id = setInterval(buscar, 20_000);
@@ -167,7 +167,7 @@ export function ListaConversas({ dados, aviso, className }: { dados: DadosCaixa;
     };
   }, [rotas, dono]);
 
-  // O que a IA está fazendo muda em segundos (balão a balão): consulta própria.
+  // What the AI is doing changes in seconds (bubble by bubble): its own query.
   useEffect(() => {
     if (!dono) return;
     let vivo = true;
@@ -179,7 +179,7 @@ export function ListaConversas({ dados, aviso, className }: { dados: DadosCaixa;
         const d = (await res.json()) as { entregas?: EntregaViva[]; aguardandoOk?: AguardandoOk[] };
         if (vivo) setIa({ entregas: d.entregas ?? [], aguardandoOk: d.aguardandoOk ?? [] });
       } catch {
-        /* painel reiniciando: fica o último estado */
+        /* panel restarting: keeps the last state */
       }
     };
     void buscar();

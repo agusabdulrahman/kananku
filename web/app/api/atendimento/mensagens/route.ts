@@ -20,7 +20,7 @@ export async function GET(req: Request) {
     }
     const pedido = Number(url.searchParams.get("limit"));
     const limit = Number.isFinite(pedido) && pedido > 0 ? Math.min(pedido, LIMITE_MAX) : LIMITE_PADRAO;
-    // DM partida em telefone × LID: os irmãos liberados entram fundidos na mesma janela.
+    // A DM split into phone × LID: the released siblings enter merged in the same window.
     return NextResponse.json(await janelaDaConversa(await irmaosLiberados(a, slug), { limit, before }));
   } catch (e) {
     return respostaDeErro(e);

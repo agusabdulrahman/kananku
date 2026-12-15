@@ -2,22 +2,22 @@ import { barrasDaAtividade } from "@/lib/aparencia";
 import { cn } from "./cn";
 
 export interface MiniBarrasProps {
-  /** Um valor por dia, do mais antigo ao mais recente. */
+  /** One value per day, from oldest to most recent. */
   valores: number[];
-  /** Mensagens por dia que o contrato comporta; dia acima dele em 15% fica âmbar. */
+  /** Messages per day that the contract allows; a day 15% above it turns amber. */
   limiteDiario?: number;
-  /** Descrição para leitor de tela ("Atividade nos últimos 30 dias: 412 mensagens"). */
+  /** Description for the screen reader ("Atividade nos últimos 30 dias: 412 mensagens"). */
   rotulo: string;
   className?: string;
 }
 
-/** Atividade diária em barras de 3 px, para caber numa linha de tabela. */
+/** Daily activity in 3 px bars, to fit in a table row. */
 export function MiniBarras({ valores, limiteDiario, rotulo, className }: MiniBarrasProps) {
   return (
     <span role="img" aria-label={rotulo} className={cn("flex h-5 items-end gap-px", className)}>
       {barrasDaAtividade(valores, { altura: 20, limiteDiario }).map((b, i) => (
         <i
-          // A posição é a identidade da barra: o dia não muda de lugar.
+          // The position is the identity of the bar: the day does not change place.
           key={i}
           className={cn(
             "w-[3px] rounded-t-[1px]",

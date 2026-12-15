@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { corDoMatiz, matizDaEtiqueta } from "@/lib/aparencia";
 import { Etiqueta } from "./ui/Etiqueta";
 
-/** Cor do ponto da etiqueta como valor CSS (use em style={{ background }}). */
+/** Tag dot color as a CSS value (use in style={{ background }}). */
 export function corDoPonto(nome: string): string {
   return corDoMatiz(matizDaEtiqueta(nome));
 }
@@ -37,8 +37,8 @@ export function EditorEtiquetas({
   const fechar = useRef(onFechar);
   fechar.current = onFechar;
 
-  // Fecha com clique fora do bloco do editor (o pai, que também tem o botão que o abriu: esse
-  // botão continua alternando) e com Esc de qualquer lugar. Abrir o editor de outra linha fecha este.
+  // Closes on a click outside the editor block (the parent, which also has the button that opened it: that
+  // button keeps toggling) and on Esc from anywhere. Opening the editor of another row closes this one.
   useEffect(() => {
     const zona = ref.current?.parentElement ?? ref.current;
     const fora = (e: PointerEvent) => {
@@ -66,7 +66,7 @@ export function EditorEtiquetas({
   }
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: só impede o clique de chegar à linha
+    // biome-ignore lint/a11y/noStaticElementInteractions: only prevents the click from reaching the row
     <div
       ref={ref}
       className="absolute top-full left-0 z-20 mt-1 w-64 rounded-card border border-line bg-surface p-2 [box-shadow:var(--float)]"

@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 
-/* Helpers de formatação do chat — compartilhados entre Timeline e Bubble. */
+/* Chat formatting helpers — shared between Timeline and Bubble. */
 
 export function formatTime(iso: string): string {
   const d = new Date(iso);
@@ -13,7 +13,7 @@ export function formatTime(iso: string): string {
   });
 }
 
-/** Chave de dia (YYYY-MM-DD local) pra agrupar mensagens. */
+/** Day key (local YYYY-MM-DD) to group messages. */
 export function mediaUrl(mediaPath: string): string {
   return `/api/media/${mediaPath.split("/").map(encodeURIComponent).join("/")}`;
 }
@@ -22,14 +22,14 @@ export function baseName(p: string): string {
   return p.split("/").pop() ?? p;
 }
 
-/** Número (user-part) de um jid: 250...@lid -> 250..., 55..:12@s.. -> 55.. */
+/** Number (user-part) of a jid: 250...@lid -> 250..., 55..:12@s.. -> 55.. */
 export function numberFromJid(jid: string): string {
   return (jid.split("@")[0] ?? "").split(":")[0] ?? "";
 }
 
 export type Contacts = { names: Map<string, string>; mine: Set<string>; team: Set<string> };
 
-/** Resolve um jid para nome de exibição (você / nome / número). */
+/** Resolves a jid to a display name (you / name / number). */
 export function senderLabel(jid: string | null | undefined, contacts: Contacts): string | null {
   if (!jid) return null;
   const num = numberFromJid(jid);
@@ -37,8 +37,8 @@ export function senderLabel(jid: string | null | undefined, contacts: Contacts):
   return contacts.names.get(num) ?? num;
 }
 
-/* Cor de nome por remetente (estilo Telegram em grupo): o mesmo remetente tem
-   sempre a mesma cor. Matiz misturado ao texto, para ler bem nos dois temas. */
+/* Name color per sender (Telegram group style): the same sender always has
+   the same color. Hue mixed with the text, to read well on both themes. */
 const SENDER_COLORS = [
   "text-[color:color-mix(in_srgb,var(--color-hue-sky)_var(--ink-mix),var(--color-fg))]",
   "text-[color:color-mix(in_srgb,var(--color-hue-green)_var(--ink-mix),var(--color-fg))]",
@@ -55,7 +55,7 @@ export function senderColor(jid: string): string {
   return SENDER_COLORS[h % SENDER_COLORS.length] ?? "text-info";
 }
 
-// Formatação estilo WhatsApp: *negrito* _itálico_ ~tachado~ `mono` (e ** __ ~~ ``` ).
+// WhatsApp-style formatting: *bold* _italic_ ~strikethrough~ `mono` (and ** __ ~~ ``` ).
 export const FMT =
   /(\*\*[^\n]+?\*\*|__[^\n]+?__|~~[^\n]+?~~|```[\s\S]+?```|\*[^*\n]+?\*|_[^_\n]+?_|~[^~\n]+?~|`[^`\n]+?`)/g;
 
@@ -63,10 +63,10 @@ export const MONO_CLS = "mono rounded bg-bg/60 px-1 text-[0.92em]";
 
 const URL_RE = /(https?:\/\/[^\s<>]+)/g;
 
-/** Aplica formatação inline num trecho: URLs viram links ANTES (senão o
-    `_itálico_` do WhatsApp come os `utm_medium` de dentro da URL). */
+/** Applies inline formatting to a span: URLs become links BEFORE (otherwise WhatsApp
+    `_italic_` eats the `utm_medium` inside the URL). */
 export function formatInline(text: string, keyPrefix: string): React.ReactNode[] {
-  // split com grupo de captura: índices ímpares são as URLs capturadas
+  // split with a capture group: odd indices are the captured URLs
   return text.split(URL_RE).flatMap((part, i): React.ReactNode[] => {
     const key = `${keyPrefix}-u${i}`;
     if (i % 2 === 1) {
@@ -86,7 +86,7 @@ export function formatInline(text: string, keyPrefix: string): React.ReactNode[]
   });
 }
 
-/** Formatação WhatsApp pura: *negrito* _itálico_ ~tachado~ `mono`. */
+/** Pure WhatsApp formatting: *bold* _italic_ ~strikethrough~ `mono`. */
 function formatWa(text: string, keyPrefix: string): React.ReactNode[] {
   return text.split(FMT).map((part, i) => {
     const key = `${keyPrefix}-${i}`;
@@ -112,7 +112,7 @@ function formatWa(text: string, keyPrefix: string): React.ReactNode[] {
   });
 }
 
-/** Troca menções @<id> por @você/@nome e aplica formatação WhatsApp no resto. */
+/** Swaps @<id> mentions for @você/@nome and applies WhatsApp formatting to the rest. */
 export function renderMentions(text: string, contacts: Contacts): React.ReactNode[] {
   return text.split(/(@\d{6,})/g).map((part, i) => {
     const match = /^@(\d{6,})$/.exec(part);
@@ -122,7 +122,7 @@ export function renderMentions(text: string, contacts: Contacts): React.ReactNod
     const num = match[1] ?? "";
     if (contacts.mine.has(num)) {
       return (
-        // biome-ignore lint/suspicious/noArrayIndexKey: tokens estáticos de um texto
+        // biome-ignore lint/suspicious/noArrayIndexKey: static tokens of a text
         <span
           key={i}
           className="rounded border border-accent/25 bg-accent/15 px-1 font-medium text-accent"
@@ -133,7 +133,7 @@ export function renderMentions(text: string, contacts: Contacts): React.ReactNod
     }
     const name = contacts.names.get(num);
     return (
-      // biome-ignore lint/suspicious/noArrayIndexKey: tokens estáticos de um texto
+      // biome-ignore lint/suspicious/noArrayIndexKey: static tokens of a text
       <span key={i} className="font-medium text-info">
         @{name ?? num}
       </span>
@@ -141,4 +141,4 @@ export function renderMentions(text: string, contacts: Contacts): React.ReactNod
   });
 }
 
-/** Segmented control com indicador deslizante (efeito #9). Segmentos de largura igual. */
+/** Segmented control with a sliding indicator (effect #9). Segments of equal width. */

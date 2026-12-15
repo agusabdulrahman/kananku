@@ -23,10 +23,10 @@ export const dynamic = "force-dynamic";
 
 const numero = new Intl.NumberFormat("en-US");
 const umaCasa = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
-/** Barrinhas dos indicadores: as duas últimas semanas. */
+/** Indicator bars: the last two weeks. */
 const BARRINHAS = 14;
 
-/** Como o atendimento anda: volume, velocidade, quem responde e o que foi entregue; e os contratos. */
+/** How support is going: volume, speed, who replies and what was delivered; and the contracts. */
 export default async function PainelPage({
   searchParams,
 }: {

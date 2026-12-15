@@ -28,9 +28,9 @@ function slugDaUrl(req: Request): string {
 }
 
 /**
- * Histórico do chat, do mais antigo para o mais recente dentro da janela.
- * Pagina para trás: `page.next` traz o id a passar em `before` para buscar o
- * bloco anterior.
+ * Chat history, from oldest to newest within the window.
+ * Paginates backwards: `page.next` brings the id to pass in `before` to fetch the
+ * previous block.
  */
 export const GET = rota("read", async ({ req }) => {
   const slug = slugDaUrl(req);
@@ -68,17 +68,17 @@ export const GET = rota("read", async ({ req }) => {
 
 interface CorpoEnvio {
   text?: string;
-  /** true entrega o texto inteiro num balão só, em vez de fatiar. */
+  /** true delivers the whole text in a single bubble, instead of slicing. */
   oneBalloon?: boolean;
-  /** Entrega com ritmo humano (visto, digitando, pausas). Default true. */
+  /** Delivery with human pacing (seen, typing, pauses). Default true. */
   human?: boolean;
   media?: { url: string; kind: string; fileName?: string; caption?: string };
 }
 
 /**
- * Envia no chat: texto ou mídia por URL. A resposta devolve o `mode` do chat —
- * `confirm` significa que a convenção interna pede aprovação humana antes de
- * mandar; a API não bloqueia, mas informa para o integrador decidir.
+ * Sends in the chat: text or media by URL. The response returns the chat `mode` —
+ * `confirm` means the internal convention asks for human approval before
+ * sending; the API does not block, but informs so the integrator can decide.
  */
 export const POST = rota("write", async ({ req }) => {
   const slug = slugDaUrl(req);
@@ -125,8 +125,8 @@ export const POST = rota("write", async ({ req }) => {
     }
     throw e;
   }
-  // Envio humanizado devolve ticket (entrega agendada): o integrador precisa dele
-  // para acompanhar ou cancelar via status_envio/cancelar_envio.
+  // A humanized send returns a ticket (scheduled delivery): the integrator needs it
+  // to follow or cancel via status_envio/cancelar_envio.
   return respostaOk({
     slug,
     jid,

@@ -3,9 +3,9 @@
 import { ItemMenu, MenuSuspenso, SecaoMenu } from "./MenuSuspenso";
 import { IcColunas } from "./icones";
 
-// Menu "Mover para..." de um cartão do quadro: move o cartão para outra
-// coluna sem arrastar (teclado e celular). Reusa a mesma ação mover do
-// arrastar-e-soltar.
+// "Move to..." menu of a board card: moves the card to another
+// column without dragging (keyboard and mobile). Reuses the same move action of the
+// drag-and-drop.
 export function MenuMoverColuna({
   colunas,
   atualId,

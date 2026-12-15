@@ -12,7 +12,7 @@ const MODELOS = [
   { value: "mlx-community/whisper-large-v3-turbo", label: "large-v3-turbo (mais rápido)" },
 ];
 
-/** Modelo e idioma da transcrição de áudio no Mac (MLX). */
+/** Model and language of the audio transcription on the Mac (MLX). */
 export function TranscricaoCard({ aoResumir }: { aoResumir: AoResumir }) {
   const { dados, erro, recarregar } = useCarregar<PanelSettings>("/api/settings");
   const [salvos, setSalvos] = useState<PanelSettings | null>(null);
@@ -44,7 +44,7 @@ export function TranscricaoCard({ aoResumir }: { aoResumir: AoResumir }) {
     });
   }
 
-  // Modelo definido por variável de ambiente e fora da lista continua escolhível.
+  // A model defined by an environment variable and outside the list remains selectable.
   const modelos = campos && !MODELOS.some((m) => m.value === campos.model) ? [...MODELOS, { value: campos.model, label: campos.model }] : MODELOS;
   const alterado = Boolean(campos && salvos && (campos.model !== salvos.model || campos.language !== salvos.language));
 

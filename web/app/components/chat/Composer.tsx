@@ -5,8 +5,8 @@ import { ehPonteiroGrosso } from "@/lib/ponteiro-grosso";
 import { checarSessao, useRotas } from "../RotasPainel";
 import { Button, IconButton, Icone } from "../ui";
 
-/* Compositor da conversa: rascunho da IA (quando há), campo de resposta,
-   anexos (imagem/vídeo/áudio/doc, também colando imagem) e envio. */
+/* Conversation composer: AI draft (when there is one), reply field,
+   attachments (image/video/audio/doc, also pasting an image) and send. */
 
 function kindOf(file: File): "image" | "video" | "audio" | "document" {
   if (file.type.startsWith("image/")) return "image";
@@ -28,14 +28,14 @@ export function Composer({
 }: {
   slug: string;
   groupJid: string | null;
-  /** Nome da conversa, para o rótulo do campo. */
+  /** Name of the conversation, for the field label. */
   nome: string;
   onSent: () => void;
-  /** Texto vindo do copiloto do painel. `nonce` muda a cada pedido para reaplicar o mesmo texto. */
+  /** Text coming from the panel copilot. `nonce` changes on every request to reapply the same text. */
   draft?: { text: string; nonce: number } | null;
-  /** Card "Rascunho da IA" (recebe o "usar texto" que preenche o campo). */
+  /** "Rascunho da IA" card (receives the "use text" that fills the field). */
   rascunho?: (usar: (texto: string) => void) => ReactNode;
-  /** Botão da IA no compositor; ausente, o botão não aparece. */
+  /** AI button in the composer; when absent, the button does not appear. */
   onPedirRascunho?: () => void;
 }) {
   const rotas = useRotas();
@@ -47,8 +47,8 @@ export function Composer({
   const taRef = useRef<HTMLTextAreaElement>(null);
   const semDestino = !rotas.enviarTexto(slug, groupJid, "x");
 
-  // O campo cresce com o texto até um teto; passou disso, rola.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: mede de novo a cada texto
+  // The field grows with the text up to a cap; past that, it scrolls.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: measures again on every text
   useEffect(() => {
     const ta = taRef.current;
     if (!ta) return;
@@ -61,8 +61,8 @@ export function Composer({
     requestAnimationFrame(() => taRef.current?.focus());
   }
 
-  // Copiloto do painel manda um rascunho: preenche o campo (nunca envia) e foca para revisar.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reaplica só quando o nonce muda
+  // The panel copilot sends a draft: fills the field (never sends) and focuses it for review.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reapplies only when the nonce changes
   useEffect(() => {
     if (draft?.text) usar(draft.text);
   }, [draft?.nonce]);
@@ -85,14 +85,14 @@ export function Composer({
     });
   }
 
-  // Revoga o ObjectURL da imagem colada ao trocar ou desmontar.
+  // Revokes the pasted image ObjectURL on switch or unmount.
   useEffect(() => {
     return () => {
       if (pendingImage) URL.revokeObjectURL(pendingImage.url);
     };
   }, [pendingImage]);
 
-  // Enter ou Enviar: manda a imagem colada (legenda = texto) se houver, senão o texto.
+  // Enter or Send: sends the pasted image (caption = text) if any, otherwise the text.
   async function submit() {
     if (pendingImage) {
       const file = pendingImage.file;
@@ -118,11 +118,11 @@ export function Composer({
         }),
         rotas,
       );
-      // Corpo que não é JSON (proxy, página de erro) não vira erro de parse na tela.
+      // A body that is not JSON (proxy, error page) does not become a parse error on screen.
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) throw new Error(data.error ?? "falha no envio");
       setText("");
-      // Atualiza assim que o coletor registrar a própria mensagem.
+      // Updates as soon as the collector records the own message.
       setTimeout(onSent, 1000);
     } catch (e) {
       setError(e instanceof Error ? e.message : "erro");

@@ -4,7 +4,7 @@ import { comEstado, origemPublica } from "@/lib/oauth/store";
 
 export const dynamic = "force-dynamic";
 
-/** Processo do MCP em modo HTTP, só em 127.0.0.1 (ver web/mcp/server.ts e start:cloud). */
+/** MCP process in HTTP mode, only on 127.0.0.1 (see web/mcp/server.ts and start:cloud). */
 const MCP_INTERNO = `http://127.0.0.1:${process.env.WAC_MCP_HTTP_PORT ?? "4320"}/mcp`;
 
 function naoAutorizado(req: Request, tinhaToken: boolean) {
@@ -31,8 +31,8 @@ async function autenticar(req: Request) {
 }
 
 /**
- * MCP remoto (Streamable HTTP, sem sessão): valida o token OAuth e repassa a
- * chamada ao processo interno com o escopo concedido pelo dono.
+ * Remote MCP (Streamable HTTP, sessionless): validates the OAuth token and forwards the
+ * call to the internal process with the scope granted by the owner.
  */
 export async function POST(req: Request) {
   const { acesso, tinhaToken } = await autenticar(req);

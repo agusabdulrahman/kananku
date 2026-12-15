@@ -17,7 +17,7 @@ import { gravarToken } from "@/lib/google/token-store";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Volta do Google: confere o `state`, troca o código pelo token e guarda no volume. */
+/** Return from Google: checks the `state`, exchanges the code for the token and stores it on the volume. */
 export async function GET(req: Request) {
   const origem = origemPublica(req.headers);
   const voltar = (query: string) => {

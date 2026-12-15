@@ -5,7 +5,7 @@ import { cn } from "./cn";
 import { Icone } from "./Icone";
 import { Input } from "./Input";
 
-/** Campo de busca do WACrew: lupa à esquerda, dentro do campo (o `.search` do protótipo). */
+/** WACrew search field: magnifier on the left, inside the field (the prototype `.search`). */
 export function CampoBusca({
   valor,
   aoMudar,
@@ -17,7 +17,7 @@ export function CampoBusca({
   valor: string;
   aoMudar: (v: string) => void;
   placeholder: string;
-  /** Nome para leitor de tela ("Buscar grupos"). */
+  /** Name for the screen reader ("Buscar grupos"). */
   rotulo: string;
   className?: string;
   ref?: Ref<HTMLInputElement>;

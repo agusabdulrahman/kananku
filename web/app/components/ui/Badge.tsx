@@ -3,7 +3,7 @@ import { cn } from "./cn";
 
 type Variant = "accent" | "neutral" | "ok" | "warn" | "danger" | "info";
 
-/** Chip de estado: texto na fonte de interface, fundo tingido, a cor sempre acompanhada de texto. */
+/** State chip: text in the interface font, tinted background, the color always accompanied by text. */
 const VARIANTS: Record<Variant, string> = {
   accent: "bg-accent-soft text-accent",
   neutral: "bg-elevated text-fg-dim",
@@ -24,7 +24,7 @@ const DOT_COLORS: Record<Variant, string> = {
 
 export interface BadgeProps {
   variant?: Variant;
-  /** Mostra um ponto de status à esquerda do texto. */
+  /** Shows a status dot to the left of the text. */
   dot?: boolean;
   className?: string;
   children: ReactNode;

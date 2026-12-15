@@ -12,15 +12,15 @@ export default async function GroupPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  // Janela como no WhatsApp: só as últimas 150 vão no HTML, o resto pagina sob
-  // demanda. Os registros inteiros (em cache) alimentam o painel do cliente.
+  // Window like WhatsApp: only the last 150 go in the HTML, the rest paginates on
+  // demand. The whole records (cached) feed the client panel.
   const [messages, registros, groups, triage] = await Promise.all([
     readGroupMessages(slug, { limit: 150 }),
     readGroupRecords(slug),
     conversasDaRequisicao(),
     readTriage(),
   ]);
-  // Conversa direta mostra o nome do contato (das mensagens recebidas), não o número.
+  // A direct conversation shows the contact name (from received messages), not the number.
   const groupName = conversationName(slug, messages.at(-1)?.group ?? slug, messages);
   const g = groups.find((x) => x.slug === slug);
   const painel = await dadosDoPainel(

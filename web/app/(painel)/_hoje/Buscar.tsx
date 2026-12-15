@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { Button } from "@/app/components/ui";
 
-/** Abre a paleta ⌘K (que vive no layout e escuta o evento `cmdk:open`). */
+/** Opens the ⌘K palette (which lives in the layout and listens for the `cmdk:open` event). */
 export function Buscar({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <Button

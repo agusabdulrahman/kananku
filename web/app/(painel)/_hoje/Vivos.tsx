@@ -4,7 +4,7 @@ import { useStatusColetor } from "@/app/components/ConnectionDot";
 import { type EstadoColetor, compromissosRestantes, fraseDoDia, resumoDaFila, textoDaFila } from "@/lib/hoje";
 import { useHoje } from "./ProvedorHoje";
 
-/** A frase do cabeçalho: o que vem da nuvem entra quando chega (e fica de fora se não chegar). */
+/** The header sentence: what comes from the cloud enters when it arrives (and stays out if it does not). */
 export function FraseDoDia({ esperando }: { esperando: number }) {
   const { agoraMs, fila, agenda } = useHoje();
   return (
@@ -27,8 +27,8 @@ const COR_COLETOR: Record<EstadoColetor, string> = {
 };
 
 /**
- * Estado do coletor: começa com a leitura do servidor e passa a seguir a mesma
- * consulta de 5 s do ponto de conexão do trilho.
+ * Collector state: starts with the server read and then follows the same
+ * 5 s query as the rail connection dot.
  */
 export function ValorColetor({ inicial, grupos }: { inicial: EstadoColetor; grupos: number }) {
   const vivo = useStatusColetor();
@@ -49,7 +49,7 @@ export function ValorColetor({ inicial, grupos }: { inicial: EstadoColetor; grup
   );
 }
 
-/** Quantas conversas a IA tem na fila agora e o que vem em seguida. */
+/** How many conversations the AI has in the queue now and what comes next. */
 export function ValorComIa() {
   const { fila } = useHoje();
   if (fila.tipo === "carregando") {

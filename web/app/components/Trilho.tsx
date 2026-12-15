@@ -84,8 +84,8 @@ const ITEM_BASE =
   "max-[860px]:before:hidden";
 
 /**
- * Trilho de 72 px: seções, clientes fixados (avatar com contador, como os servidores
- * no Discord), busca e o avatar do operador com o menu. No celular vira barra inferior.
+ * 72 px rail: sections, pinned clients (avatar with a counter, like the servers
+ * in Discord), search and the operator avatar with the menu. On mobile it becomes a bottom bar.
  */
 export function Trilho({ groups, usuario }: { groups: GroupSummary[]; usuario: string }) {
   const pathname = usePathname();

@@ -27,7 +27,7 @@ async function postKanban(body: Record<string, unknown>): Promise<KanbanState | 
 const ACAO_COLUNA =
   "grid h-7 w-7 place-items-center rounded-control text-fg-faint transition-colors hover:bg-elevated hover:text-fg focus-visible:outline-2 focus-visible:outline-accent";
 
-/** Quadro de colunas do operador; arrastar um cartão muda a coluna do chat. */
+/** Board of operator columns; dragging a card changes the chat column. */
 export function KanbanBoard({
   cards,
   inicial,
@@ -37,10 +37,10 @@ export function KanbanBoard({
   inicial: KanbanState;
   conhecidas?: string[];
 }) {
-  // Otimista: aplica local na hora e reconcilia com a resposta do servidor.
+  // Optimistic: applies locally right away and reconciles with the server response.
   const [kanban, setKanban] = useState<KanbanState>(inicial);
-  // Último estado confirmado pelo servidor: o rollback volta sempre pra ele,
-  // nunca pro otimista de um movimento ainda em voo.
+  // Last state confirmed by the server: rollback always goes back to it,
+  // never to the optimistic one of a move still in flight.
   const confirmado = useRef<KanbanState>(inicial);
   const [arrastando, setArrastando] = useState<string | null>(null);
   const [sobre, setSobre] = useState<string | null>(null);
@@ -53,8 +53,8 @@ export function KanbanBoard({
   for (const c of cards) {
     porColuna.get(colunaDoCartao(kanban, c.slug))?.push(c);
   }
-  // Raia virtual: estado computado ao vivo, nunca gravado — cartão respondido
-  // sai sozinho. A coluna manual do cartão permanece (mostrada embaixo dele).
+  // Virtual lane: state computed live, never saved — an answered card
+  // leaves on its own. The card manual column remains (shown below it).
   const aguardando = cards
     .filter((c) => c.aguardando && !c.silenciado)
     .sort((a, b) => b.waitingMs - a.waitingMs);

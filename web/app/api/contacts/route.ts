@@ -11,15 +11,15 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export interface ContactEntry {
-  /** Número limpo (só dígitos). Telefone real quando conhecido; senão o id (LID). */
+  /** Clean number (digits only). Real phone when known; otherwise the id (LID). */
   number: string;
-  /** JID de DM pronto pra envio, ou null quando o telefone não foi resolvido. */
+  /** DM JID ready to send, or null when the phone was not resolved. */
   jid: string | null;
-  /** Nome resolvido (pushName/notify ou número se desconhecido). */
+  /** Resolved name (pushName/notify or the number if unknown). */
   name: string;
-  /** Papel na conversa: "team" | "client" (nunca "me" — a própria conta é excluída). */
+  /** Role in the conversation: "team" | "client" (never "me" — the account itself is excluded). */
   role: Exclude<Role, "me">;
-  /** True quando há um telefone real → DM pode ser enviada com segurança. */
+  /** True when there is a real phone → a DM can be sent safely. */
   dmReady: boolean;
 }
 
@@ -27,19 +27,19 @@ export async function GET() {
   try {
     const contacts = await buildContacts();
     const entries: ContactEntry[] = [];
-    // Dedup: o sidecar indexa a mesma pessoa por LID e por telefone — colapsa
-    // pelo destino de DM (ou pelo id quando não há telefone resolvido).
+    // Dedup: the sidecar indexes the same person by LID and by phone — collapses
+    // by the DM destination (or by the id when no phone is resolved).
     const seen = new Set<string>();
 
     for (const [id] of contacts.names.entries()) {
-      // Exclui a própria conta.
+      // Excludes the account itself.
       if (contacts.ownIds.has(id)) continue;
-      // Ids sem dígitos (sistema, etc.) — pula.
+      // Ids with no digits (system, etc.) — skips.
       if (!id || !/^\d+$/.test(id)) continue;
 
-      const jid = dmJidOf(contacts, id); // telefone real, ou null se só LID
+      const jid = dmJidOf(contacts, id); // real phone, or null if only a LID
       const dmReady = jid !== null;
-      // Número exibido: telefone real quando houver, senão o próprio id.
+      // Displayed number: the real phone when there is one, otherwise the id itself.
       const number = jid ? (jid.split("@")[0] ?? id) : id;
 
       const dedupKey = jid ?? `lid:${id}`;
@@ -50,7 +50,7 @@ export async function GET() {
       entries.push({ number, jid, name: nameOf(contacts, id), role, dmReady });
     }
 
-    // Ordena: DM-prontos primeiro, depois time vs cliente, depois por nome.
+    // Sorts: DM-ready first, then team vs client, then by name.
     entries.sort((a, b) => {
       if (a.dmReady !== b.dmReady) return a.dmReady ? -1 : 1;
       if (a.role !== b.role) return a.role === "team" ? -1 : 1;

@@ -7,10 +7,10 @@ import type { EstadoAgenda, Evento } from "@/lib/google/evento";
 import type { TicketResumo } from "@/lib/hoje";
 
 /**
- * O que a tela Hoje busca do navegador: a fila de envio da IA (no coletor) e a
- * agenda do Google (na nuvem). A frase do cabeçalho, a faixa e os cards leem o
- * mesmo estado, então cada fonte é consultada uma vez só. O resto da tela vem
- * pronto do servidor e se renova sozinho.
+ * What the Hoje screen fetches from the browser: the AI send queue (on the collector) and the
+ * Google agenda (in the cloud). The header sentence, the strip and the cards read the
+ * same state, so each source is queried only once. The rest of the screen comes
+ * ready from the server and refreshes itself.
  */
 
 export type EstadoFila = { tipo: "carregando" } | { tipo: "indisponivel" } | { tipo: "ok"; tickets: TicketResumo[] };
@@ -38,7 +38,7 @@ const FILA_MS = 15_000;
 const AGENDA_MS = 60_000;
 const TELA_MS = 30_000;
 const RELOGIO_MS = 30_000;
-/** A mesma escolha de agendas ligadas da tela Agenda. */
+/** The same choice of enabled agendas as the Agenda screen. */
 const OCULTAS_KEY = "wac-agenda-ocultas";
 
 function agendasOcultas(): string[] {
@@ -87,7 +87,7 @@ async function lerAgenda(): Promise<EstadoAgendaHoje> {
   }
 }
 
-/** Repete `fn` no intervalo enquanto a aba está visível, e de novo ao voltar para ela. */
+/** Repeats `fn` on the interval while the tab is visible, and again when returning to it. */
 function useRepetir(fn: () => void, ms: number) {
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -106,7 +106,7 @@ function useRepetir(fn: () => void, ms: number) {
 
 export function ProvedorHoje({ agoraMs: agoraDoServidor, children }: { agoraMs: number; children: ReactNode }) {
   const router = useRouter();
-  // Começa no relógio do servidor para o HTML bater com a hidratação.
+  // Starts on the server clock so the HTML matches hydration.
   const [agoraMs, setAgoraMs] = useState(agoraDoServidor);
   const [fila, setFila] = useState<EstadoFila>({ tipo: "carregando" });
   const [agenda, setAgenda] = useState<EstadoAgendaHoje>({ tipo: "carregando" });

@@ -65,7 +65,7 @@ type FiltroStatus = 'todos' | 'urgentes' | 'aguardando' | 'em_dia';
 
 const TOTAL_MESAS_ESCRITORIO = 28;
 
-/** Quanto tempo o balão de mensagem recém-chegada fica em destaque */
+/** How long the newly arrived message bubble stays highlighted */
 const FLASH_BALAO_MS = 6_000;
 
 interface FlashBalao {
@@ -74,7 +74,7 @@ interface FlashBalao {
   ate: number;
 }
 
-/** Cliente com mensagem sem resposta, no grupo ou em DM vinculada */
+/** Client with an unanswered message, in the group or in a linked DM */
 function temAguardando(c: ClienteEscritorio): boolean {
   return c.aguardando || (c.dmsAguardando ?? 0) > 0;
 }
@@ -123,19 +123,19 @@ export function EscritorioView({
   const [expandedProjetos, setExpandedProjetos] = useState<Record<string, boolean>>({});
   const [expandirTodosContatos, setExpandirTodosContatos] = useState(false);
 
-  // Ciclo Dinâmico de Iluminação (Dia / Tarde / Noite)
+  // Dynamic Lighting Cycle (Day / Afternoon / Night)
   const [cicloModo, setCicloModo] = useState<CicloIluminacaoModo>('auto');
   const [faseIluminacao, setFaseIluminacao] = useState<FaseIluminacao>('dia');
 
-  // Balões de fala flutuantes sobre os NPCs
+  // Floating speech bubbles over the NPCs
   const [mostrarBaloes, setMostrarBaloes] = useState(true);
 
-  // Mensagem recém-chegada por slug de projeto: balão em destaque por alguns segundos,
-  // preenchido na hora pelo SSE (sem esperar o refresh do estado)
+  // Newly arrived message by project slug: a highlighted bubble for a few seconds,
+  // filled in right away by SSE (without waiting for the state refresh)
   const [flashes, setFlashes] = useState<Record<string, FlashBalao>>({});
   const flashTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const freioSomRef = useRef(new FreioPorChat());
-  // Último handler de mensagem nova, pra assinatura SSE não precisar reassinar a cada render
+  // Latest new-message handler, so the SSE subscription does not need to resubscribe on every render
   const aoReceberMensagemRef = useRef<(payload: unknown) => void>(() => {});
   const clientesRef = useRef<ClienteEscritorio[]>(clientesIniciais);
   useEffect(() => {
@@ -149,7 +149,7 @@ export function EscritorioView({
     };
   }, []);
 
-  // Som só sai depois de um gesto do usuário (política dos navegadores): destrava uma vez
+  // Sound only plays after a user gesture (browser policy): unlocks once
   useEffect(() => {
     const destravar = () => unlockAudio();
     window.addEventListener('pointerdown', destravar, { once: true });
@@ -160,18 +160,18 @@ export function EscritorioView({
     };
   }, []);
 
-  // Decoração de Natal & Luzes Aconchegantes + Rádio Ambiente Lo-Fi / Campo / Natal
+  // Christmas Decoration & Cozy Lights + Ambient Radio Lo-Fi / Countryside / Christmas
   const [natalAtivo, setNatalAtivo] = useState(true);
   const [musicaAtiva, setMusicaAtiva] = useState(false);
   const [estacaoMusica, setEstacaoMusica] = useState<AmbientStation>('lofi');
 
-  // Customizador do Avatar do Jogador ("Você")
+  // Player Avatar Customizer ("Você")
   const [playerPalette, setPlayerPalette] = useState<number>(5);
   const [mostrarAvatarModal, setMostrarAvatarModal] = useState(false);
   const [mostrarDicasTeclado, setMostrarDicasTeclado] = useState(true);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Em telas mobile (<768px), inicia com a lista lateral recolhida para não esmagar o mapa
+  // On mobile screens (<768px), starts with the side list collapsed so as not to crush the map
   useEffect(() => {
     if (typeof window !== 'undefined' && window.innerWidth < 768) {
       setMostrarRoster(false);
@@ -216,7 +216,7 @@ export function EscritorioView({
 
   useLeaderKeyboard(getOfficeState, editor.isEditMode || aba !== 'mapa');
 
-  // Atualização periódica e via tempo real (SSE) do estado dos clientes
+  // Periodic and real-time (SSE) refresh of the clients state
   const refreshEstado = useCallback(async (forceFresh = false) => {
     try {
       const url = forceFresh ? '/api/escritorio/estado?fresh=1' : '/api/escritorio/estado';
@@ -237,7 +237,7 @@ export function EscritorioView({
       if (data.notas) setNotas(data.notas);
       if (Array.isArray(data.dmsDisponiveis)) setDmsDisponiveis(data.dmsDisponiveis);
     } catch {
-      // mantém último estado
+      // keeps the last state
     }
   }, []);
 
@@ -269,7 +269,7 @@ export function EscritorioView({
     [],
   );
 
-  // Estável: o popover registra listeners de teclado/clique a partir dele.
+  // Stable: the popover registers keyboard/click listeners from it.
   const fecharOrcaStatus = useCallback(() => setMostrarOrcaStatus(false), []);
 
   const refreshOrca = useCallback(async () => {
@@ -290,12 +290,12 @@ export function EscritorioView({
         });
       }
     } catch {
-      // mantém último snapshot
+      // keeps the last snapshot
     }
   }, []);
 
   useEffect(() => {
-    // Se a página abriu com cache frio (0 clientes iniciais) ou sem lista de DMs, busca imediatamente
+    // If the page opened with a cold cache (0 initial clients) or without a DM list, fetches immediately
     if (clientesIniciais.length === 0 || dmsDisponiveis.length === 0) {
       void refreshEstado(true);
     }
@@ -308,7 +308,7 @@ export function EscritorioView({
     };
   }, [clientesIniciais.length, dmsDisponiveis.length, refreshEstado, refreshOrca]);
 
-  // Assinatura SSE em tempo real (/api/events) para atualizar instantaneamente quando chegar mensagem ou presença no WhatsApp
+  // Real-time SSE subscription (/api/events) to update instantly when a message or presence arrives on WhatsApp
   useEffect(() => {
     let es: EventSource | null = null;
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;
@@ -326,7 +326,7 @@ export function EscritorioView({
         try {
           aoReceberMensagemRef.current(JSON.parse((ev as MessageEvent).data));
         } catch {
-          // payload fora do padrão: o refresh abaixo ainda atualiza o estado
+          // payload outside the pattern: the refresh below still updates the state
         }
         triggerInstantRefresh();
       });
@@ -376,7 +376,7 @@ export function EscritorioView({
         }
       });
     } catch {
-      // fallback para polling
+  // fallback to polling
     }
 
     return () => {
@@ -385,7 +385,7 @@ export function EscritorioView({
     };
   }, [refreshEstado]);
 
-  // Mapeia cada slug para um ID numérico estável na sessão
+  // Maps each slug to a session-stable numeric ID
   const slugToIdRef = useRef<Map<string, number>>(new Map());
   const nextIdRef = useRef<number>(1);
 
@@ -397,8 +397,8 @@ export function EscritorioView({
     return id;
   }, []);
 
-  // Mensagem nova de cliente (grupo ou DM vinculada): balão em destaque, NPC reage e som toca,
-  // tudo na hora do evento. O refresh do estado cuida do vermelho e da ordenação em seguida.
+  // New client message (group or linked DM): highlighted bubble, the NPC reacts and the sound plays,
+  // all at the time of the event. The state refresh takes care of the red and the ordering afterwards.
   const aoReceberMensagem = useCallback(
     (payload: unknown) => {
       const msg = interpretarEventoMensagem(payload, clientesRef.current);
@@ -439,7 +439,7 @@ export function EscritorioView({
     aoReceberMensagemRef.current = aoReceberMensagem;
   }, [aoReceberMensagem]);
 
-  // Filtra e ordena clientes visíveis nas mesas do escritório
+  // Filters and sorts the clients visible at the office desks
   const clientesVisiveis = useMemo(() => {
     const q = busca.trim().toLowerCase();
     return clientes
@@ -470,7 +470,7 @@ export function EscritorioView({
         return true;
       })
       .sort((a, b) => {
-        // Urgentes primeiro, depois aguardando por tempo, depois uso 30d
+        // Urgent first, then waiting by time, then 30d usage
         if (a.aguardando !== b.aguardando) return a.aguardando ? -1 : 1;
         if (a.aguardando && b.aguardando) {
           return b.waitingMs - a.waitingMs;
@@ -482,7 +482,7 @@ export function EscritorioView({
       });
   }, [clientes, escopo, statusFiltro, busca]);
 
-  // Projetos fora de desenvolvimento ativo (mesas ficam vazias)
+  // Projects out of active development (the desks stay empty)
   const clientesPausados = useMemo(
     () =>
       clientes
@@ -491,7 +491,7 @@ export function EscritorioView({
     [clientes],
   );
 
-  // Carrega e sincroniza ciclo de iluminação dinâmico + decoração de natal + estação musical
+  // Loads and syncs the dynamic lighting cycle + Christmas decoration + music station
   useEffect(() => {
     const salvo = localStorage.getItem('escritorio_ciclo') as CicloIluminacaoModo | null;
     if (salvo && ['auto', 'dia', 'tarde', 'noite'].includes(salvo)) {
@@ -567,7 +567,7 @@ export function EscritorioView({
     });
   }, []);
 
-  // Carrega e sincroniza paleta do avatar do jogador ("Você")
+  // Loads and syncs the player avatar palette ("Você")
   useEffect(() => {
     const salvo = localStorage.getItem('escritorio_player_palette');
     if (salvo !== null) {
@@ -589,7 +589,7 @@ export function EscritorioView({
     [getOfficeState],
   );
 
-  // Controle de som retrô quando um cliente entra em aguardando (no grupo ou em DM vinculada)
+  // Retro sound control when a client enters waiting (in the group or in a linked DM)
   const prevAguardandoSlugsRef = useRef<Set<string>>(
     new Set(clientesIniciais.filter(temAguardando).map((c) => c.slug)),
   );
@@ -600,7 +600,7 @@ export function EscritorioView({
     let novoUrgente = false;
     for (const slug of currentSet) {
       if (!prevAguardandoSlugsRef.current.has(slug)) {
-        // O som da mensagem (handler SSE) acabou de sair pra esse chat: a transição não toca em cima
+        // The message sound (SSE handler) just went out for this chat: the transition does not play on top
         if (freioSomRef.current.tocouRecentemente(slug)) continue;
         novoAguardando = true;
         const cli = clientes.find((c) => c.slug === slug);
@@ -619,7 +619,7 @@ export function EscritorioView({
     }
   }, [clientes]);
 
-  // Sincroniza clientesVisiveis com os personagens do OfficeState
+  // Syncs clientesVisiveis with the OfficeState characters
   const { activeAgentIds, agentMeta, agentTools, idToCliente } = useMemo(() => {
     const ids: number[] = [];
     const meta: Record<number, AgentLabelMeta> = {};
@@ -639,10 +639,10 @@ export function EscritorioView({
       const pres = presencas[c.slug];
       const isTyping = pres?.status === 'typing' || pres?.status === 'recording';
       const temMensagemSemResposta = c.aguardando || (c.dmsAguardando ?? 0) > 0;
-      // Qualquer mensagem sem resposta do cliente deixa o NPC imediatamente VERMELHO e pulsante
+      // Any unanswered client message makes the NPC immediately RED and pulsing
       const isDanger = temMensagemSemResposta;
 
-      let dotColor = '#22c55e'; // em dia = verde
+      let dotColor = '#22c55e'; // up to date = green
       let pulse = false;
       if (isTyping) {
         dotColor = '#3b82f6';
@@ -713,7 +713,7 @@ export function EscritorioView({
       }
     });
 
-    // Inclui também projetos pausados no mapa idToCliente caso o operador abra a ficha deles
+    // Also includes paused projects in the idToCliente map in case the operator opens their record
     for (const c of clientesPausados) {
       const id = getIdForSlug(c.slug);
       if (!byId.has(id)) {
@@ -729,13 +729,13 @@ export function EscritorioView({
     };
   }, [clientesVisiveis, clientesPausados, presencas, orcaSnapshot, getIdForSlug]);
 
-  // Aplica adições/remoções e mantém TODOS os NPCs sentados em suas respectivas mesas!
+  // Applies additions/removals and keeps ALL the NPCs seated at their respective desks!
   useEffect(() => {
     if (!layoutReady) return;
     const os = getOfficeState();
     const targetSet = new Set(activeAgentIds);
 
-    // Remove personagens que saíram do filtro (liberando a mesa para ficar vazia)
+    // Removes characters that left the filter (freeing the desk to stay empty)
     for (const [existingId, ch] of os.characters.entries()) {
       if (ch.isLeader || ch.isPlayerControlled || ch.isSubagent) continue;
       if (!targetSet.has(existingId)) {
@@ -743,12 +743,12 @@ export function EscritorioView({
       }
     }
 
-    // Limpa marcação de assentos antes de fixar cada NPC em sua respectiva baia
+    // Clears seat marking before pinning each NPC to its respective booth
     for (const seat of os.seats.values()) {
       seat.assigned = false;
     }
 
-    // Adiciona ou atualiza cada cliente visível, fixando-o em sua respectiva baia
+    // Adds or updates each visible client, pinning them to their respective booth
     for (const id of activeAgentIds) {
       const entry = idToCliente.get(id);
       if (!entry) continue;
@@ -782,7 +782,7 @@ export function EscritorioView({
 
       const temTrabalho = cliente.aguardando || isTyping;
       if (temTrabalho) {
-        // Garante que o NPC ocupado fique sentado em sua mesa produzindo
+        // Makes sure the occupied NPC stays seated at their desk working
         os.setAgentActive(id, true);
         if (ch.seatId) {
           const seat = os.seats.get(ch.seatId);
@@ -802,7 +802,7 @@ export function EscritorioView({
           }
         }
       } else {
-        // NPC 'Em dia': fica sentado na mesa quando não estiver no lounge
+        // "Em dia" NPC: stays seated at the desk when not in the lounge
         if (ch.seatId) {
           const seat = os.seats.get(ch.seatId);
           if (
@@ -839,12 +839,12 @@ export function EscritorioView({
     }
   }, [layoutReady, activeAgentIds, idToCliente, presencas, getOfficeState]);
 
-  // Pausa periódica para Café & Lounge de personagens 'Em dia'
+  // Periodic pause for Coffee & Lounge of the 'Em dia' characters
   useEffect(() => {
     if (!layoutReady || aba !== 'mapa') return;
     const interval = setInterval(() => {
       const os = getOfficeState();
-      // Candidatos: personagens 'em dia' (não aguardando, sem presença ativa) que estejam sentados na mesa
+      // Candidates: 'em dia' characters (not waiting, no active presence) who are seated at the desk
       const candidatos = activeAgentIds.filter((id) => {
         const entry = idToCliente.get(id);
         if (!entry) return false;
@@ -861,7 +861,7 @@ export function EscritorioView({
       const ch = os.characters.get(idSorteado);
       if (!ch || !ch.seatId) return;
 
-      // Posições na Copa & Café, Lounge de Ping-Pong/Arcade e Promenade Central
+      // Positions in the Pantry & Coffee, Ping-Pong/Arcade Lounge and Central Promenade
       const loungeSpots = [
         { col: 3, row: 4 },
         { col: 6, row: 6 },
@@ -879,7 +879,7 @@ export function EscritorioView({
         ch.frame = 0;
         ch.frameTimer = 0;
 
-        // Fica na copa tomando café por 12 segundos e depois retorna para a sua mesa
+        // Stays in the pantry having coffee for 12 seconds and then returns to their desk
         setTimeout(() => {
           const currentCh = os.characters.get(idSorteado);
           if (!currentCh || !currentCh.seatId) return;
@@ -912,7 +912,7 @@ export function EscritorioView({
     return () => clearInterval(interval);
   }, [layoutReady, aba, activeAgentIds, idToCliente, presencas, getOfficeState]);
 
-  // Balões de fala com preview da última mensagem dos clientes
+  // Speech bubbles with a preview of the clients last message
   const chatBubbles = useMemo<Record<number, ChatBubbleInfo>>(() => {
     const result: Record<number, ChatBubbleInfo> = {};
     for (const c of clientesVisiveis) {
@@ -920,7 +920,7 @@ export function EscritorioView({
       const pres = presencas[c.slug];
       const dmPendente = (c.contatosVinculados ?? []).find((ct) => ct.aguardando);
       const temMensagemSemResposta = c.aguardando || Boolean(dmPendente);
-      // Toda mensagem aguardando resposta fica vermelha imediatamente no balão do NPC
+      // Every message awaiting a reply turns red immediately in the NPC bubble
       const isUrgente = temMensagemSemResposta;
       let autor: string | undefined;
       const rawPreview = c.aguardando
@@ -990,7 +990,7 @@ export function EscritorioView({
     };
   }, [getOfficeState, editor.panRef, editor.zoom]);
 
-  // Atalhos globais de teclado: '/' foca busca, 'Escape' fecha seleção/busca/modo edição
+  // Global keyboard shortcuts: '/' focuses search, 'Escape' closes selection/search/edit mode
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -1056,7 +1056,7 @@ export function EscritorioView({
 
   const selectedEntry = selectedAgentId !== null ? idToCliente.get(selectedAgentId) : undefined;
 
-  // Calcula contadores rápidos do topo (sincronizados com o alerta vermelho imediato de sem-resposta)
+  // Computes the quick counters at the top (synced with the immediate red no-reply alert)
   const contadores = useMemo(() => {
     const base = escopo === 'em_dev' ? clientes.filter((c) => c.emDesenvolvimento) : clientes;
     const urgentes = base.filter(
@@ -1069,7 +1069,7 @@ export function EscritorioView({
     return { total: base.length, urgentes, aguardando, emDia, mesasOcupadas, mesasVazias };
   }, [clientes, escopo, clientesVisiveis.length]);
 
-  // Verifica cor do móvel selecionado para o EditorToolbar
+  // Checks the color of the selected furniture for the EditorToolbar
   const selectedFurnitureColor = useMemo(() => {
     const uid = editorState.selectedFurnitureUid;
     if (!uid) return null;
@@ -1151,14 +1151,14 @@ export function EscritorioView({
         }
       `}</style>
 
-      {/* Barra Superior do Escritório — Agrupada com Hierarquia Visual e Acessibilidade */}
+      {/* Office Top Bar — Grouped with Visual Hierarchy and Accessibility */}
       <header
         aria-label="Barra de controle do Escritório"
         className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface px-3 py-2 md:gap-2.5 md:px-4"
       >
-        {/* Zona Esquerda: Modo de Visão + Escopo + Filtros de SLA */}
+        {/* Left Zone: View Mode + Scope + SLA Filters */}
         <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
-          {/* 1. Switcher Escritório 2D vs Organograma */}
+          {/* 1. Switcher 2D Office vs Org Chart */}
           <div
             role="tablist"
             aria-label="Modo de visualização"
@@ -1197,7 +1197,7 @@ export function EscritorioView({
             </button>
           </div>
 
-          {/* 2. Escopo: Em Dev vs Todos */}
+          {/* 2. Scope: In Dev vs All */}
           <div
             role="group"
             aria-label="Escopo de projetos nas mesas"
@@ -1240,7 +1240,7 @@ export function EscritorioView({
 
           <div className="hidden h-5 w-px bg-line lg:block" aria-hidden="true" />
 
-          {/* 3. Barra Unificada de Filtros de Atendimento (SLA) */}
+          {/* 3. Unified Support (SLA) Filter Bar */}
           <div
             role="group"
             aria-label="Filtrar clientes por status de resposta"
@@ -1328,7 +1328,7 @@ export function EscritorioView({
             </button>
           </div>
 
-          {/* 4. Indicadores de Capacidade & Orca */}
+          {/* 4. Capacity & Orca Indicators */}
           <span
             className="hidden h-8 items-center gap-1.5 rounded-lg border border-line bg-elevated px-2.5 text-[11px] font-medium tabular-nums text-fg 2xl:inline-flex"
             title="Capacidade das baias individuais no escritório"
@@ -1384,9 +1384,9 @@ export function EscritorioView({
           })()}
         </div>
 
-        {/* Zona Direita: Busca + Camadas do Mapa + Ambiente/Áudio + Ações */}
+        {/* Right Zone: Search + Map Layers + Environment/Audio + Actions */}
         <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
-          {/* Campo de Busca com atalho '/' e botão Limpar */}
+          {/* Search Field with the '/' shortcut and a Clear button */}
           <div role="search" className="relative flex items-center">
             <svg
               width="13"
@@ -1437,7 +1437,7 @@ export function EscritorioView({
 
           {aba === 'mapa' && (
             <>
-              {/* Grupo 1: Camadas de Visão do Mapa (Lista Lateral, Salas, Balões) */}
+              {/* Group 1: Map View Layers (Side List, Rooms, Bubbles) */}
               <div
                 role="group"
                 aria-label="Camadas visuais do mapa"
@@ -1495,7 +1495,7 @@ export function EscritorioView({
                 </button>
               </div>
 
-              {/* Grupo 2: Ambiente, Clima & Áudio (Iluminação, Natal, Rádio Chill, Alerta Sonoro) */}
+              {/* Group 2: Environment, Weather & Audio (Lighting, Christmas, Chill Radio, Sound Alert) */}
               <div
                 role="group"
                 aria-label="Ambiente, iluminação e som"
@@ -1520,7 +1520,7 @@ export function EscritorioView({
                   );
                 })()}
 
-                {/* Decoração de Natal & Luzes */}
+                {/* Christmas Decoration & Lights */}
                 <button
                   type="button"
                   aria-pressed={natalAtivo}
@@ -1539,7 +1539,7 @@ export function EscritorioView({
 
                 <div className="mx-0.5 h-4 w-px bg-line" aria-hidden="true" />
 
-                {/* Rádio Ambiente Relax & Progresso (Lo-Fi / Campo / Natal) */}
+                {/* Relax & Progress Ambient Radio (Lo-Fi / Countryside / Christmas) */}
                 {(() => {
                   const st =
                     AMBIENT_STATIONS.find((s) => s.id === estacaoMusica) ?? AMBIENT_STATIONS[0];
@@ -1578,7 +1578,7 @@ export function EscritorioView({
                   );
                 })()}
 
-                {/* Alerta Sonoro de Mensagem */}
+                {/* Message Sound Alert */}
                 <button
                   type="button"
                   aria-pressed={somAtivo}
@@ -1600,7 +1600,7 @@ export function EscritorioView({
                 </button>
               </div>
 
-              {/* Grupo 3: Avatar ("Você") & Modo Editor do Mapa */}
+              {/* Group 3: Avatar ("Você") & Map Editor Mode */}
               <button
                 type="button"
                 aria-haspopup="dialog"
@@ -1659,7 +1659,7 @@ export function EscritorioView({
           />
         ) : (
           <>
-            {/* Backdrop mobile para fechar o Roster ao tocar fora */}
+            {/* Mobile backdrop to close the Roster when tapping outside */}
             {mostrarRoster && (
               <div
                 aria-hidden="true"
@@ -1668,7 +1668,7 @@ export function EscritorioView({
               />
             )}
 
-            {/* Mini-Roster Lateral de Clientes no Escritório */}
+            {/* Side Mini-Roster of Clients in the Office */}
             {mostrarRoster && (
               <aside
                 aria-label="Lista de projetos e clientes nas mesas"
@@ -1896,7 +1896,7 @@ export function EscritorioView({
                           </button>
                         </div>
 
-                        {/* Dropdown de Contatos do Grupo + DMs Monitoradas */}
+                        {/* Group Contacts Dropdown + Monitored DMs */}
                         {aberto && contatos.length > 0 && (
                           <div className="border-t border-line bg-surface-2 pt-1 pr-2.5 pb-1.5 pl-6">
                             {contatos.map((ct, cIdx) => {
@@ -2014,7 +2014,7 @@ export function EscritorioView({
                     );
                   })}
 
-                  {/* Seção de Projetos Pausados / Fora de Desenvolvimento (Mesas Vazias) */}
+                  {/* Paused / Out-of-Development Projects Section (Empty Desks) */}
                   {escopo === 'em_dev' && clientesPausados.length > 0 && (
                     <div className="bg-surface-2">
                       <button
@@ -2173,7 +2173,7 @@ export function EscritorioView({
                     onWalkTo={handleWalkToAgent}
                   />
 
-                  {/* Barra Flutuante de Ações Rápidas (1-Click HUD) */}
+                  {/* Quick Actions Floating Bar (1-Click HUD) */}
                   {selectedEntry && selectedAgentId !== null && !editor.isEditMode && (
                     <QuickActionHud
                       cliente={selectedEntry.cliente}
@@ -2190,7 +2190,7 @@ export function EscritorioView({
                     />
                   )}
 
-                  {/* Dica de Controles de Movimento (canto inferior esquerdo — recolhível e semântico) */}
+                  {/* Movement Controls Tip (bottom-left corner — collapsible and semantic) */}
                   {!editor.isEditMode && (
                     <div
                       style={{
@@ -2254,7 +2254,7 @@ export function EscritorioView({
                     </div>
                   )}
 
-                  {/* Barra Superior de Ações do Editor (Undo / Redo / Salvar / Restaurar Padrão) */}
+                  {/* Editor Top Actions Bar (Undo / Redo / Save / Restore Default) */}
                   {editor.isEditMode && (
                     <>
                       <div
@@ -2348,7 +2348,7 @@ export function EscritorioView({
           </>
         )}
 
-        {/* Gaveta Lateral do Cliente Selecionado */}
+        {/* Selected Client Side Drawer */}
         {selectedEntry && selectedAgentId !== null && (
           <PainelClienteEscritorio
             cliente={selectedEntry.cliente}
@@ -2383,7 +2383,7 @@ export function EscritorioView({
         )}
       </div>
 
-      {/* Modal de Personalização do Avatar ("Você") */}
+      {/* Side Modal of Avatar Customization ("Você") */}
       <PlayerAvatarModal
         currentPalette={playerPalette}
         isOpen={mostrarAvatarModal}

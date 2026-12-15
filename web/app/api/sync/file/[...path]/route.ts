@@ -5,10 +5,10 @@ import { safeDataPath } from '@/lib/paths';
 
 export const runtime = 'nodejs';
 
-// Serve o .jsonl gzipado no CORPO (sinalizado por x-wac-gzip, não Content-Encoding):
-// o `tailscale serve` em userspace networking tem throughput baixo e trava com
-// payloads >~1.5MB. JSON-lines comprime ~10x, mantendo o corpo bem pequeno. O
-// cliente (scripts/sync-pull) faz o gunzip. Header próprio evita que o proxy mexa.
+// Serves the gzipped .jsonl in the BODY (flagged by x-wac-gzip, not Content-Encoding):
+// `tailscale serve` in userspace networking has low throughput and hangs with
+// payloads >~1.5MB. JSON-lines compresses ~10x, keeping the body very small. The
+// client (scripts/sync-pull) does the gunzip. A custom header keeps the proxy from touching it.
 export async function GET(_req: Request, ctx: { params: Promise<{ path: string[] }> }) {
   const { path } = await ctx.params;
   if (!path.length || !path[path.length - 1].endsWith('.jsonl')) {

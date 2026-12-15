@@ -3,14 +3,14 @@ import { cn } from "./cn";
 
 export interface CabecalhoPaginaProps {
   titulo: ReactNode;
-  /** "pagina": uma frase sobre o estado da tela. "barra": contagem ou contexto curto ao lado do título. */
+  /** "pagina": a sentence about the screen state. "barra": a count or short context beside the title. */
   subtitulo?: ReactNode;
-  /** Botões e controles à direita. */
+  /** Buttons and controls on the right. */
   acoes?: ReactNode;
   /**
-   * "pagina": título grande no topo de telas de leitura (Hoje, Painel), dentro do padding da página.
-   * "barra": faixa de 64 px com borda embaixo, presa no topo de telas de trabalho que rolam por
-   * baixo (Clientes, Agenda, Configurações).
+   * "pagina": big title at the top of reading screens (Hoje, Painel), inside the page padding.
+   * "barra": 64 px strip with a bottom border, pinned to the top of work screens that scroll
+   * underneath (Clientes, Agenda, Configurações).
    */
   variante?: "pagina" | "barra";
   className?: string;

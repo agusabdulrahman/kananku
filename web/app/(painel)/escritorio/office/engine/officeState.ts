@@ -45,7 +45,7 @@ export const PLAYER_ID = -9998;
 const LEADER_PALETTE = 0;
 const PLAYER_PALETTE = 5;
 
-/** `prefers-reduced-motion` do usuário; fora do browser (testes) vale false. */
+/** The user `prefers-reduced-motion`; outside the browser (tests) it is false. */
 function prefereMenosMovimento(): boolean {
   try {
     return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -140,7 +140,7 @@ export class OfficeState {
     this.characters.set(PLAYER_ID, ch);
   }
 
-  /** Atualiza o visual / paleta do avatar do jogador ("Você") */
+  /** Updates the look / palette of the player avatar ("Você") */
   setPlayerPalette(palette: number): void {
     this.playerPalette = palette;
     const player = this.characters.get(PLAYER_ID);
@@ -856,9 +856,9 @@ export class OfficeState {
   }
 
   /**
-   * Reação a mensagem nova de cliente: o NPC dá dois quiques e mostra um "!"
-   * acima da cabeça por alguns segundos. Não mexe no estado (sentado continua
-   * sentado, pulo só vertical). Com `prefers-reduced-motion`, só o "!".
+   * Reaction to a new client message: the NPC bounces twice and shows a "!"
+   * above the head for a few seconds. It does not touch the state (seated stays
+   * seated, the jump is vertical only). With `prefers-reduced-motion`, only the "!".
    */
   reagirMensagem(id: number): void {
     const ch = this.characters.get(id);

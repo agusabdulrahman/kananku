@@ -25,7 +25,7 @@ export function QuickActionHud({
 }: QuickActionHudProps) {
   const [copiado, setCopiado] = useState(false);
 
-  // Link do WhatsApp
+  // WhatsApp link
   const primeiroContatoComDm = cliente.contatosVinculados?.find((c) => c.dmSlug);
   const telefoneLimpo = primeiroContatoComDm?.dmSlug
     ? primeiroContatoComDm.dmSlug.replace(/^dm-/, '').replace(/\D/g, '')
@@ -35,10 +35,10 @@ export function QuickActionHud({
       ? `https://wa.me/${telefoneLimpo}`
       : 'https://web.whatsapp.com/';
 
-  // Link do GitHub / Repositório
+  // GitHub / Repository link
   const linkGithub = cliente.github ? `https://github.com/${cliente.github}` : null;
 
-  // Link de Produção / Web estimado
+  // Estimated Production / Web link
   const linkProd = cliente.repoNome ? `https://${cliente.repoNome}.vercel.app` : null;
 
   const handleCopiarDados = async () => {
@@ -83,7 +83,7 @@ export function QuickActionHud({
       }}
       className="flex max-w-[94vw] items-center gap-2 rounded-2xl border border-white/15 bg-[#121420]/95 px-3 py-2 shadow-2xl backdrop-blur-md sm:gap-3 sm:px-4 sm:py-2.5"
     >
-      {/* Sprite do NPC + Info Básica */}
+      {/* NPC Sprite + Basic Info */}
       <div className="flex items-center gap-2.5 border-r border-white/10 pr-2.5 sm:pr-3.5">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#1c1f30]">
           <CharSprite charIndex={palette} size={28} />
@@ -111,7 +111,7 @@ export function QuickActionHud({
         </div>
       </div>
 
-      {/* Botões de Ação Rápida */}
+      {/* Quick Action Buttons */}
       <div className="flex items-center gap-1 sm:gap-1.5">
         {/* WhatsApp */}
         <a
@@ -126,7 +126,7 @@ export function QuickActionHud({
           <span className="hidden sm:inline">WhatsApp</span>
         </a>
 
-        {/* Produção / Vercel */}
+        {/* Production / Vercel */}
         {linkProd && (
           <a
             href={linkProd}
@@ -168,7 +168,7 @@ export function QuickActionHud({
           <span className="hidden sm:inline">{copiado ? 'Copiado!' : 'Copiar'}</span>
         </button>
 
-        {/* Ir até a mesa com seu personagem */}
+        {/* Go to the desk with your character */}
         <button
           type="button"
           onClick={onWalkTo}

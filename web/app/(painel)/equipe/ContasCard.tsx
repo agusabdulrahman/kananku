@@ -3,7 +3,7 @@
 import { Avatar, Badge, Button, Card, cn, Icone } from "@/app/components/ui";
 import type { UsuarioPublico } from "./tipos";
 
-/** Lista das contas da equipe; a escolhida fica marcada como na fila da Caixa. */
+/** List of the team accounts; the chosen one is marked as in the Inbox queue. */
 export function ContasCard({
   usuarios,
   selecionado,
@@ -13,7 +13,7 @@ export function ContasCard({
 }: {
   usuarios: UsuarioPublico[] | null;
   selecionado: string | null;
-  /** Contas com conversas marcadas e ainda não salvas. */
+  /** Accounts with conversations marked and not yet saved. */
   comRascunho: string[];
   aoEscolher: (login: string) => void;
   aoCriar: () => void;

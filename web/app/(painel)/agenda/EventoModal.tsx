@@ -10,11 +10,11 @@ interface Props {
   agendas: Agenda[];
   aoFechar: () => void;
   aoSalvar: () => void;
-  /** Recarrega a grade sem fechar (o evento mudou ou sumiu no Google). */
+  /** Reloads the grid without closing (the event changed or vanished on Google). */
   aoRecarregar: () => void;
 }
 
-/** Criar, editar ou apagar um evento. Agenda só leitura abre só para ver. */
+/** Create, edit or delete an event. A read-only agenda opens just to view. */
 export function EventoModal({ rascunho, agendas, aoFechar, aoSalvar, aoRecarregar }: Props) {
   const [r, setR] = useState(rascunho);
   const [erro, setErro] = useState<string | null>(null);

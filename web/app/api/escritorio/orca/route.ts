@@ -22,7 +22,7 @@ import { validarComandoOrca } from '@/lib/orca-comando';
 
 export const runtime = 'nodejs';
 
-// No Mac o painel roda sem login: só a própria tela pode ler a TUI ou mandar comando.
+// On the Mac the panel runs without login: only the screen itself may read the TUI or send a command.
 const RECUSA_ORIGEM = () =>
   NextResponse.json({ error: 'Pedido de outro site recusado' }, { status: 403 });
 
@@ -99,7 +99,7 @@ const VALID_ACTIONS = new Set<OrcaPendingCommand['acao']>([
 
 export async function POST(request: Request) {
   try {
-    // Checado ANTES de ler o corpo: formulário/text-plain de outro site nem é parseado.
+    // Checked BEFORE reading the body: a form/text-plain from another site is not even parsed.
     if (!origemDoProprioSite(request.headers)) return RECUSA_ORIGEM();
     if (!corpoEhJson(request.headers)) {
       return NextResponse.json({ error: 'Corpo precisa ser application/json' }, { status: 415 });
@@ -121,7 +121,7 @@ export async function POST(request: Request) {
       commandResults?: OrcaCommandResult[];
     };
 
-    // Endpoint de sincronização chamado pelo relay rodando no Mac do operador
+    // Sync endpoint called by the relay running on the operator Mac
     if (body.acao === 'sync_push') {
       if (body.snapshot && typeof body.snapshot === 'object') {
         await saveSyncedOrcaSnapshot(body.snapshot);
@@ -162,10 +162,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: invalido }, { status: 400 });
     }
 
-    // 1. Se o Orca CLI está disponível localmente nesta máquina, executa imediatamente!
+    // 1. If the Orca CLI is available locally on this machine, executes immediately!
     if (getOrcaBin()) {
       const result = await executeLocalOrcaCommand(cmd);
-      // Teclas são frequentes e a tela chega pelo stream: sem snapshot para não atrasar o lote seguinte.
+      // Keys are frequent and the screen arrives through the stream: no snapshot so as not to delay the next batch.
       if (cmd.acao === 'enviar_teclas') {
         return NextResponse.json({ ok: result.ok, mode: 'local', result });
       }
@@ -178,17 +178,17 @@ export async function POST(request: Request) {
       });
     }
 
-    // 2. Caso contrário (estamos rodando na nuvem Railway), enfileira para o relay do Mac executar!
-    // Pairing code e teclas digitadas ficam só em memória; o resto vai para o arquivo da fila.
+    // 2. Otherwise (we are running in the Railway cloud), queues for the Mac relay to execute!
+    // The pairing code and typed keys stay only in memory; the rest goes to the queue file.
     if (isSecretOrcaAction(cmd.acao)) enqueueVolatileOrcaCommand(cmd);
     else await enqueueRemoteOrcaCommand(cmd);
 
-    // Teclas não esperam resultado: o relay executa na ordem da fila e a tela volta pelo stream.
+    // Keys do not wait for a result: the relay executes in queue order and the screen comes back through the stream.
     if (cmd.acao === 'enviar_teclas') {
       return NextResponse.json({ ok: true, queued: true, mode: 'remote-queued', commandId: cmd.id });
     }
 
-    // Aguarda até 4.5s caso o relay do Mac processe quase em tempo real
+    // Waits up to 4.5s in case the Mac relay processes in near real time
     const deadline = Date.now() + 4500;
     while (Date.now() < deadline) {
       await new Promise((r) => setTimeout(r, 450));

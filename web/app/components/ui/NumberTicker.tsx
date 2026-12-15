@@ -13,9 +13,9 @@ const prefersReduced = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * Conta até `value` com um tween curto (~200ms, outQuint) quando ele muda.
- * Usa `.mono`/`tabular-nums` (tnum) pra largura não dançar. Reduced-motion → seta seco.
- * Pra contadores ("3 pendem", "12 hoje", badges de não-lidas).
+ * Counts up to `value` with a short tween (~200ms, outQuint) when it changes.
+ * Uses `.mono`/`tabular-nums` (tnum) so the width does not dance. Reduced-motion → sets it instantly.
+ * For counters ("3 pendem", "12 hoje", unread badges).
  */
 export function NumberTicker({ value, className = "" }: NumberTickerProps) {
   const [display, setDisplay] = useState(value);
@@ -34,7 +34,7 @@ export function NumberTicker({ value, className = "" }: NumberTickerProps) {
     const b = value;
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / ms);
-      const eased = 1 - (1 - t) ** 5; // outQuint, casa com --ease-out-quint
+      const eased = 1 - (1 - t) ** 5; // outQuint, matches --ease-out-quint
       setDisplay(Math.round(a + (b - a) * eased));
       if (t < 1) {
         raf.current = requestAnimationFrame(tick);

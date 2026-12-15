@@ -20,7 +20,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "id/team inválido" }, { status: 400 });
   }
 
-  // Marca ou desmarca a pessoa inteira: o LID e o telefone dela.
+  // Marks or unmarks the whole person: their LID and phone.
   await setTeam(timeAlternado(await buildContacts(), await readTeam(), body.id, body.team));
 
   return NextResponse.json(pessoasDoTime(await buildContacts()));

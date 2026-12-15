@@ -14,9 +14,9 @@ const prefersReduced = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * Dá um FLASH ember temporário (bg + box-shadow que decaem ~1s) quando `active`
- * vira true, depois volta ao normal — "olhe aqui" ao navegar até uma mensagem.
- * Reduced-motion → realce estático breve (sem animação), removido por timeout.
+ * Gives a temporary ember FLASH (bg + box-shadow that decay ~1s) when `active`
+ * turns true, then goes back to normal — "look here" when navigating to a message.
+ * Reduced-motion → brief static highlight (no animation), removed by timeout.
  */
 export function Highlight({ active, children, className = "" }: HighlightProps) {
   const [flashing, setFlashing] = useState(false);
@@ -25,7 +25,7 @@ export function Highlight({ active, children, className = "" }: HighlightProps) 
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    // Dispara só na transição ausente → presente.
+    // Fires only on the absent → present transition.
     if (active && !wasActive.current) {
       reduced.current = prefersReduced();
       setFlashing(true);

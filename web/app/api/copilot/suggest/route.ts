@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 interface SuggestPost {
   slug?: string;
   messageId?: string;
-  /** Força nova chamada ignorando o cache de processo (botão "regenerar"). */
+  /** Forces a new call ignoring the process cache ("regenerar" button). */
   refresh?: boolean;
 }
 
@@ -29,19 +29,19 @@ interface CacheEntry {
   signature: string;
 }
 
-// Cache de PROCESSO (sem disco): chave = slug:messageId. Zera no restart — aceitável.
-// `signature` = assinatura do contexto (ids das msgs até o alvo + tamanho da memória);
-// se mudar (editou memória / chegou contexto novo antes do alvo), invalida e regenera.
+// PROCESS cache (no disk): key = slug:messageId. Resets on restart — acceptable.
+// `signature` = context signature (ids of the msgs up to the target + memory size);
+// if it changes (memory edited / new context arrived before the target), it invalidates and regenerates.
 const CACHE = new Map<string, CacheEntry>();
 
 function frame(data: string): Uint8Array {
   return new TextEncoder().encode(`data: ${data}\n\n`);
 }
 
-// Marcador de origem da memória que o modelo emite na 1ª linha: [[MEM:ok]] / [[MEM:none]].
+// Memory origin marker that the model emits on the 1st line: [[MEM:ok]] / [[MEM:none]].
 const MEM_MARKER = /^\s*\[\[MEM:(ok|none)\]\]\s*\n?/i;
 
-// Follow-up só é sugerido quando a MINHA última mensagem ficou parada esse tempo.
+// A follow-up is only suggested when MY last message has stood still for this long.
 const FOLLOWUP_AFTER_MS = Number(process.env.COPILOT_FOLLOWUP_AFTER_MIN ?? 60) * 60_000;
 
 export async function POST(req: Request) {
@@ -60,7 +60,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "messageId inválido" }, { status: 400 });
   }
 
-  // Opt-in: grupo sem copiloto ligado nunca chama o provedor.
+  // Opt-in: a group without the copilot on never calls the provider.
   if (!(await isCopilotEnabled(slug))) {
     return NextResponse.json({ error: "copilot_disabled" }, { status: 403 });
   }
@@ -70,27 +70,27 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "no_provider" }, { status: 503 });
   }
 
-  // Resolve o balão-alvo: precisa existir, ser RECEBIDO (não-meu) e sem resposta minha depois.
+  // Resolves the target bubble: it must exist, be RECEIVED (not mine) and have no reply from me afterwards.
   const [all, contacts] = await Promise.all([readGroupMessages(slug), buildContacts()]);
   const idx = all.findIndex((m) => m.id === messageId);
   if (idx === -1) {
     return NextResponse.json({ error: "alvo não encontrado" }, { status: 404 });
   }
   const target = all[idx];
-  // Modo: alvo RECEBIDO (não-meu) → sugerir resposta; alvo MEU parado → follow-up.
+  // Mode: RECEIVED target (not mine) → suggest a reply; my STALLED target → follow-up.
   const isFollowup = target.fromMe === true;
   if (isFollowup) {
-    // Precisa ser a última mensagem (ninguém respondeu depois)…
+    // It must be the last message (nobody replied afterwards)…
     if (idx !== all.length - 1) {
       return NextResponse.json({ error: "alvo já respondido" }, { status: 409 });
     }
-    // …e ter ficado parada tempo suficiente (evita follow-up logo após enviar).
+    // …and have stood still long enough (avoids a follow-up right after sending).
     const ageMs = Date.now() - new Date(target.timestamp).getTime();
     if (ageMs < FOLLOWUP_AFTER_MS) {
       return NextResponse.json({ error: "muito cedo para follow-up" }, { status: 409 });
     }
   } else {
-    // Já respondi depois do alvo? (mensagem minha após ele) → não sugere.
+    // Did I already reply after the target? (a message of mine after it) → does not suggest.
     const respondedAfter = all
       .slice(idx + 1)
       .some((m) => m.fromMe || roleOf(contacts, numberFromJid(m.sender)) === "me");
@@ -102,7 +102,7 @@ export async function POST(req: Request) {
 
   const { groupMemory, sharedMemory, messages } = await buildContext(slug);
 
-  // Assinatura do contexto: o que invalida a sugestão se mudar.
+  // Context signature: what invalidates the suggestion if it changes.
   const cacheKey = `${slug}:${messageId}`;
   const signature = `${groupMemory.length}:${sharedMemory.length}:${all
     .slice(0, idx + 1)
@@ -136,7 +136,7 @@ export async function POST(req: Request) {
       let raw = "";
       let metaSent = false;
       let grounded = false;
-      // Segura o início até decidir o marcador; depois streama o corpo limpo.
+      // Holds the start until the marker is decided; then streams the clean body.
       let pending = "";
       let bodyStarted = false;
 
@@ -156,7 +156,7 @@ export async function POST(req: Request) {
           raw += delta;
 
           if (!bodyStarted) {
-            // Acumula até conseguir decidir o marcador (1ª linha) sem vazar pro corpo.
+            // Accumulates until it can decide the marker (1st line) without leaking into the body.
             pending += delta;
             const match = MEM_MARKER.exec(pending);
             if (match) {
@@ -166,7 +166,7 @@ export async function POST(req: Request) {
               pending = "";
               if (rest) controller.enqueue(frame(JSON.stringify({ text: rest })));
             } else if (pending.includes("\n") || pending.length > 64) {
-              // Sem marcador na 1ª linha: assume sem-base e trata tudo como corpo.
+              // No marker on the 1st line: assumes no-basis and treats everything as body.
               emitMeta(false);
               bodyStarted = true;
               const rest = pending;
@@ -179,7 +179,7 @@ export async function POST(req: Request) {
           controller.enqueue(frame(JSON.stringify({ text: delta })));
         }
 
-        // Stream terminou ainda no buffer inicial (resposta curtíssima sem \n).
+        // The stream ended still within the initial buffer (a very short reply with no \n).
         if (!bodyStarted && pending) {
           const match = MEM_MARKER.exec(pending);
           if (match) {
@@ -193,7 +193,7 @@ export async function POST(req: Request) {
         }
         if (!metaSent) emitMeta(false);
 
-        // Guarda no cache de processo o corpo limpo (sem marcador).
+        // Stores the clean body (without the marker) in the process cache.
         const cleanBody = raw.replace(MEM_MARKER, "").trim();
         if (cleanBody) {
           CACHE.set(cacheKey, {

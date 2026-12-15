@@ -2,9 +2,9 @@ import type { ReactNode, Ref } from "react";
 import { cn } from "./cn";
 
 /**
- * Corpo rolável de uma tela de trabalho, logo abaixo do CabecalhoPagina "barra" (que fica
- * parado): margem da página de 32 px (24 px abaixo de 1020 px, 16 px no celular), largura
- * máxima de 1400 px e 20 px entre blocos (14 px no celular).
+ * Scrollable body of a work screen, right below the "barra" CabecalhoPagina (which stays
+ * fixed): 32 px page margin (24 px below 1020 px, 16 px on mobile), maximum width
+ * of 1400 px and 20 px between blocks (14 px on mobile).
  */
 export function CorpoPagina({
   children,
@@ -13,7 +13,7 @@ export function CorpoPagina({
 }: {
   children: ReactNode;
   className?: string;
-  /** O elemento que rola (para navegação por seção). */
+  /** The element that scrolls (for section navigation). */
   ref?: Ref<HTMLDivElement>;
 }) {
   return (

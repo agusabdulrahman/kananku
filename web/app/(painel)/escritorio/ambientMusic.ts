@@ -1,9 +1,9 @@
 'use client';
 
 /**
- * Gerador procedural de música ambiente relaxante (Web Audio API)
- * Sem dependências externas — sintetiza acordes quentes de Rhodes Lo-Fi,
- * arpejos suaves de "flow / progresso", brisa do campo e sinos aconchegantes de Natal.
+ * Procedural generator of relaxing ambient music (Web Audio API)
+ * No external dependencies — synthesizes warm Lo-Fi Rhodes chords,
+ * soft "flow / progress" arpeggios, countryside breeze and cozy Christmas bells.
  */
 
 export type AmbientStation = 'lofi' | 'campo' | 'natal';
@@ -38,23 +38,23 @@ export const AMBIENT_STATIONS: Array<{
   },
 ];
 
-// Progressões harmônicas (frequências em Hz)
+// Harmonic progressions (frequencies in Hz)
 const PROGRESSIONS: Record<AmbientStation, number[][]> = {
-  // Cmaj9 -> Am9 -> Fmaj9 -> G13 (clássica progressão de foco tranquilo e otimismo)
+  // Cmaj9 -> Am9 -> Fmaj9 -> G13 (classic progression of calm focus and optimism)
   lofi: [
     [130.81, 164.81, 196.0, 246.94, 293.66], // C3, E3, G3, B3, D4
     [110.0, 130.81, 164.81, 196.0, 246.94],  // A2, C3, E3, G3, B3
     [87.31, 130.81, 164.81, 196.0, 261.63],  // F2, C3, E3, G3, C4
     [98.0, 146.83, 174.61, 246.94, 329.63],  // G2, D3, F3, B3, E4
   ],
-  // Fmaj9 -> Cmaj9 -> Dm9 -> C6/G (sensação de horizonte aberto, campo e manhã calma)
+  // Fmaj9 -> Cmaj9 -> Dm9 -> C6/G (feeling of an open horizon, countryside and calm morning)
   campo: [
     [174.61, 220.0, 261.63, 329.63, 392.0],  // F3, A3, C4, E4, G4
     [130.81, 196.0, 246.94, 293.66, 329.63], // C3, G3, B3, D4, E4
     [146.83, 174.61, 220.0, 261.63, 329.63], // D3, F3, A3, C4, E4
     [98.0, 164.81, 196.0, 220.0, 293.66],    // G2, E3, G3, A3, D4
   ],
-  // Cmaj9 -> Em7 -> Fmaj7(#11) -> Dm9 -> G13 (clima natalino nostálgico e quentinho)
+  // Cmaj9 -> Em7 -> Fmaj7(#11) -> Dm9 -> G13 (nostalgic, cozy Christmas mood)
   natal: [
     [130.81, 196.0, 246.94, 293.66, 329.63], // C3, G3, B3, D4, E4
     [164.81, 196.0, 246.94, 293.66, 392.0],  // E3, G3, B3, D4, G4
@@ -63,7 +63,7 @@ const PROGRESSIONS: Record<AmbientStation, number[][]> = {
   ],
 };
 
-// Escalas melódicas pentatônicas / lídias para o arpejo de progresso
+// Pentatonic / Lydian melodic scales for the progress arpeggio
 const MELODY_NOTES: Record<AmbientStation, number[]> = {
   lofi: [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25],
   campo: [349.23, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99],
@@ -173,7 +173,7 @@ class AmbientMusicController {
       this.masterGain.gain.setValueAtTime(0.001, now);
       this.masterGain.connect(this.ctx.destination);
 
-      // Delay suave estéreo para dar profundidade espacial ("relax + progresso")
+      // Soft stereo delay to give spatial depth ("relax + progress")
       this.delayNode = this.ctx.createDelay(1.0);
       this.delayNode.delayTime.setValueAtTime(0.38, now);
       this.delayFeedback = this.ctx.createGain();
@@ -194,7 +194,7 @@ class AmbientMusicController {
   }
 
   /**
-   * Cria textura sutil de vinil/brisa/riacho ao fundo (ruído rosa filtrado)
+   * Creates a subtle vinyl/breeze/stream texture in the background (filtered pink noise)
    */
   private startAmbienceTexture(): void {
     if (!this.ctx || !this.masterGain) return;
@@ -248,13 +248,13 @@ class AmbientMusicController {
     if (this.chordTimer) clearInterval(this.chordTimer);
     if (this.melodyTimer) clearInterval(this.melodyTimer);
 
-    // Acorde a cada 4.8 segundos (andamento ~50 BPM bem calmo)
+    // A chord every 4.8 seconds (a very calm ~50 BPM tempo)
     this.chordTimer = setInterval(() => {
       if (!this.isPlaying) return;
       this.triggerChord();
     }, 4800);
 
-    // Notas suaves de arpejo/progresso a cada 800ms
+    // Soft arpeggio/progress notes every 800ms
     this.melodyTimer = setInterval(() => {
       if (!this.isPlaying) return;
       this.triggerMelodyNote();
@@ -272,7 +272,7 @@ class AmbientMusicController {
 
     chord.forEach((freq, idx) => {
       if (!this.ctx || !this.masterGain) return;
-      // Strum suave nas notas do acorde (efeito harpa/piano humano)
+    // Soft strum on the chord notes (harp/human piano effect)
       const noteStart = now + idx * 0.055;
 
       const osc1 = this.ctx.createOscillator();
@@ -322,12 +322,12 @@ class AmbientMusicController {
     if (!this.ctx || !this.masterGain) return;
     this.melodyStep++;
 
-    // Espaçamento respirável: toca em alguns tempos e deixa pausa em outros
+    // Breathable spacing: plays on some beats and leaves a pause on others
     const pattern = [1, 0, 1, 1, 0, 1, 0, 0];
     if (pattern[this.melodyStep % pattern.length] === 0) return;
 
     const scale = MELODY_NOTES[this.station];
-    // Movimento melódico ascendente suave (sensação de progresso calmo)
+    // Soft ascending melodic movement (feeling of calm progress)
     const idx = (this.melodyStep + this.chordIndex * 2) % scale.length;
     const freq = scale[idx];
 
@@ -359,7 +359,7 @@ class AmbientMusicController {
     osc.start(now);
     osc.stop(now + duration + 0.05);
 
-    // Se for estação de Natal, adiciona harmônico de celesta/sininho uma oitava acima
+    // If it is a Christmas station, adds a celesta/bell harmonic an octave above
     if (this.station === 'natal') {
       const bell = this.ctx.createOscillator();
       const bellGain = this.ctx.createGain();

@@ -5,7 +5,7 @@ import { buildContacts, dmJidOf, nameOf, roleOf, type Role } from "@/lib/contact
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Quem já apareceu nas conversas, com o jid de DM quando o telefone é conhecido. */
+/** Who has already appeared in the conversations, with the DM jid when the phone is known. */
 export const GET = rota("read", async ({ req }) => {
   const url = new URL(req.url);
   const busca = (url.searchParams.get("q") ?? "").trim().toLowerCase();

@@ -26,7 +26,7 @@ export function defaultZoom(): number {
   if (typeof window === 'undefined') return 2;
   const dpr = window.devicePixelRatio || 1;
   if (window.innerWidth < 768) {
-    // Em celulares, inicia em zoom 2 (nítido para ver as baias e arrastar com 1 dedo)
+    // On phones, starts at zoom 2 (crisp enough to see the booths and drag with 1 finger)
     const fit = Math.floor((window.innerWidth * dpr) / (26 * 16));
     return Math.max(ZOOM_MIN, Math.max(2, fit));
   }

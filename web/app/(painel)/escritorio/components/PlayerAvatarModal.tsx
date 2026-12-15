@@ -90,7 +90,7 @@ export function PlayerAvatarModal({
           </button>
         </div>
 
-        {/* Preview do Personagem Atual */}
+        {/* Current Character Preview */}
         <div className="my-4 flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-[#1c1f30] p-3.5">
           <div className="flex items-center gap-3.5">
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#121420]">
@@ -117,7 +117,7 @@ export function PlayerAvatarModal({
           </div>
         </div>
 
-        {/* Grade de Seleção de Paletas */}
+        {/* Palette Selection Grid */}
         <div
           role="group"
           aria-label="Paletas de personagem disponíveis"

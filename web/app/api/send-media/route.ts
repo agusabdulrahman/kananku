@@ -12,13 +12,13 @@ import { CONTROL_URL } from "@/lib/paths";
 export const runtime = "nodejs";
 
 const KINDS = new Set(["image", "document", "audio", "video"]);
-/** Mesmo teto da área de atendimento (o proxy aceita corpo até 70 MB). */
+/** Same cap as the support area (the proxy accepts a body up to 70 MB). */
 const TETO_BYTES = 64 * 1024 * 1024;
 
 /**
- * Recebe um arquivo (multipart) do painel, grava num temp e manda pro coletor
- * via /send-media (que envia pelo WhatsApp). O coletor re-salva a própria mídia
- * em data/<grupo>/, então o temp é apagado depois do envio, deu certo ou não.
+ * Receives a file (multipart) from the panel, writes it to a temp and sends it to the collector
+ * via /send-media (which sends through WhatsApp). The collector re-saves the media itself
+ * in data/<group>/, so the temp is deleted after sending, whether it worked or not.
  */
 export async function POST(req: Request) {
   let form: FormData;
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
   if (file.size > TETO_BYTES) {
     return NextResponse.json({ error: "arquivo maior que 64 MB" }, { status: 413 });
   }
-  // Envio do dono pelo painel (cookie, sem Basic) sai carimbado, como no /api/send.
+  // A send by the owner through the panel (cookie, no Basic) goes out stamped, as in /api/send.
   const meta = metaDoPainel(
     (await cookies()).get(SESSION_COOKIE)?.value,
     req.headers.get("authorization"),

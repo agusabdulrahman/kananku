@@ -104,7 +104,7 @@ export const WAITING_BUBBLE_DURATION_SEC = 2.0;
 export const DISMISS_BUBBLE_FAST_FADE_SEC = 0.3;
 export const TOOL_BUBBLE_DURATION_SEC = 3.5;
 export const TOOL_BUBBLE_FADE_SEC = 0.5;
-/** Reação do NPC a mensagem nova: dois quiques e um "!" acima da cabeça */
+/** NPC reaction to a new message: two bounces and a "!" above the head */
 export const REACAO_PULO_DURATION_SEC = 0.9;
 export const REACAO_PULO_ALTURA_PX = 6;
 export const REACAO_ALERTA_DURATION_SEC = 2.5;

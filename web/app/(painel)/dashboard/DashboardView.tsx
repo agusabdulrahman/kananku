@@ -56,13 +56,13 @@ const COR_ESTADO: Record<LinhaDashboard["contrato"]["estado"], string> = {
 const VARIANTE_TOM: Record<TomSinal, "danger" | "warn" | "neutral"> = { perigo: "danger", atencao: "warn", neutro: "neutral" };
 
 const rotas = rotasPainel("dono");
-/** Sinais visíveis antes de "Ver todos": o resto fica a um clique. */
+/** Signals visible before "Ver todos": the rest is one click away. */
 const SINAIS_INICIAIS = 8;
 const numero = new Intl.NumberFormat("en-US");
 const umaCasa = new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 
-/** Valor comparável por coluna — chave numérica quando faz sentido, string caso contrário. */
+/** Comparable value per column — a numeric key when it makes sense, a string otherwise. */
 function chaveOrdenacao(l: LinhaDashboard, col: Coluna): number | string {
   switch (col) {
     case "nome":
@@ -70,8 +70,8 @@ function chaveOrdenacao(l: LinhaDashboard, col: Coluna): number | string {
     case "contrato":
       return `${ROTULO_ESTADO[l.contrato.estado]} ${l.contrato.fim ?? ""}`;
     case "msgs30d":
-      // A coluna mostra "cliente / total" e é a metade do cliente que o modelo
-      // usa nos sinais e no desempate — ordenar por ela mantém tela e regra juntas.
+      // The column shows "client / total" and it is the client half that the model
+      // uses in the signals and in the tiebreak — sorting by it keeps screen and rule together.
       return l.msgsCliente30d;
     case "features30d":
       return l.features30d;
@@ -85,8 +85,8 @@ function chaveOrdenacao(l: LinhaDashboard, col: Coluna): number | string {
 }
 
 /**
- * Contratos e entregas por cliente (últimos 30 dias): os sinais com o que fazer,
- * os totais e a tabela ordenável. É o que a tela de dashboard sempre mostrou.
+ * Contracts and deliveries per client (last 30 days): the signals with what to do,
+ * the totals and the sortable table. It is what the dashboard screen has always shown.
  */
 export function DashboardView({
   dados,
@@ -97,8 +97,8 @@ export function DashboardView({
   sinais: SinalDoDia[];
   fotos: Record<string, string | null>;
 }) {
-  // null = estado inicial, mantém a ordem que já vem do modelo (montarDashboard):
-  // mais sinais primeiro, depois mais mensagens de cliente, depois slug.
+  // null = initial state, keeps the order that already comes from the model (montarDashboard):
+  // more signals first, then more client messages, then slug.
   const [coluna, setColuna] = useState<Coluna | null>(null);
   const [ordem, setOrdem] = useState<Ordem>("asc");
   const [todosSinais, setTodosSinais] = useState(false);
@@ -108,7 +108,7 @@ export function DashboardView({
     setListaSinais(sinais);
   }, [sinais]);
 
-  // Quem chega pelo "Ver no painel" do Hoje quer a lista inteira.
+  // Whoever arrives through "Ver no painel" on Hoje wants the whole list.
   useEffect(() => {
     if (window.location.hash === "#sinais") setTodosSinais(true);
   }, []);
@@ -121,7 +121,7 @@ export function DashboardView({
       }
       await postarTriagem("ignorarSinal", s.chave, true);
     } catch {
-      // falha silenciosa na UI otimista
+      // silent failure in the optimistic UI
     }
   }
 
@@ -130,7 +130,7 @@ export function DashboardView({
     try {
       await postarTriagem("muted", slug, true);
     } catch {
-      // falha silenciosa na UI otimista
+      // silent failure in the optimistic UI
     }
   }
 

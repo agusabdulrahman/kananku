@@ -6,16 +6,16 @@ import { cn } from "./cn";
 type Size = "sm" | "md";
 
 /**
- * Botão quadrado para ícones, sem moldura até o hover (engrenagem, anexo, enviar…).
+ * Square button for icons, with no frame until hover (gear, attachment, send…).
  *
- * Tamanhos:
- *   sm — 32×32 px (h-8 w-8)  — ícone 14–16 px
- *   md — 36×36 px (h-9 w-9)  — ícone 16–18 px  (era h-10 w-10; alinhado ao Button md h-9)
+ * Sizes:
+ *   sm — 32×32 px (h-8 w-8)  — icon 14–16 px
+ *   md — 36×36 px (h-9 w-9)  — icon 16–18 px  (was h-10 w-10; aligned with Button md h-9)
  *
- * Estados: default / hover / active (afunda) / focus-ring / disabled.
- * Anel de foco via .focus-ring.
+ * States: default / hover / active (sinks) / focus-ring / disabled.
+ * Focus ring via .focus-ring.
  *
- * Prop opcional `active` para estado persistentemente ativo (ex.: botão de anexo aberto).
+ * Optional `active` prop for a persistently active state (e.g.: attachment button open).
  */
 
 const SIZES: Record<Size, string> = {
@@ -25,7 +25,7 @@ const SIZES: Record<Size, string> = {
 
 export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: Size;
-  /** Estado ativo persistente (ex.: painel aberto). Ganha fundo de destaque. */
+  /** Persistent active state (e.g.: panel open). Gets a highlight background. */
   active?: boolean;
 }
 
@@ -39,7 +39,7 @@ export function IconButton({
 }: IconButtonProps) {
   return (
     <button
-      // biome-ignore lint/a11y/useButtonType: type vem da prop com default seguro
+      // biome-ignore lint/a11y/useButtonType: type comes from the prop with a safe default
       type={type}
       className={cn(
         // base
@@ -49,9 +49,9 @@ export function IconButton({
         "focus:outline-none",
         "disabled:cursor-not-allowed disabled:opacity-40 disabled:pointer-events-none",
         "motion-reduce:active:translate-y-0",
-        // estado default: sem moldura, cor de texto secundário; hover ganha fundo
+        // default state: no frame, secondary text color; hover gets a background
         !active && "border-transparent bg-transparent text-fg-dim hover:bg-elevated hover:text-fg",
-        // estado ativo persistente (painel aberto, filtro ligado)
+        // persistent active state (panel open, filter on)
         active && "border-transparent bg-elevated text-fg",
         "active:translate-y-px",
         SIZES[size],

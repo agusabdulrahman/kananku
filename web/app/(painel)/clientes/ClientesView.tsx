@@ -23,13 +23,13 @@ import { TabelaClientes } from "./TabelaClientes";
 type Modo = "tabela" | "quadro";
 type Contexto = "trabalho" | "tudo";
 
-/** O valor antigo "kanban" continua abrindo no Quadro. */
+/** The old value "kanban" still opens on the Board. */
 const CHAVE_MODO = "wac-clientes-modo";
 const CHAVE_CTX = "wac-clientes-contexto";
 const CHAVE_ORDEM = "wac-clientes-ordem";
 const CHAVE_COLUNAS = "wac-clientes-colunas";
 const CHAVE_METRICAS = "wac-metricas-aberto";
-/** Etiquetas sugeridas antes do primeiro uso (as em uso nos chats somam a estas). */
+/** Tags suggested before first use (the ones in use in chats add to these). */
 const SEMENTES = ["Pessoal"];
 const ORDEM_PADRAO: Ordem = { chave: "espera", desc: true };
 const SEM_FILTRO: FiltrosExtras = { segmento: "todos", etiqueta: null, contrato: null };
@@ -48,11 +48,11 @@ function gravar(chave: string, valor: string | null) {
     if (valor === null) window.localStorage.removeItem(chave);
     else window.localStorage.setItem(chave, valor);
   } catch {
-    // Sem armazenamento local, a escolha vale só até recarregar.
+    // Without local storage, the choice holds only until reload.
   }
 }
 
-/** Tabela e Quadro dos clientes, com os filtros, a ordem e as colunas guardados no navegador. */
+/** Table and Board of the clients, with the filters, order and columns kept in the browser. */
 export function ClientesView({ linhas, kanban, agoraMs }: { linhas: ClienteLinha[]; kanban: KanbanState; agoraMs: number }) {
   const router = useRouter();
   const [modo, setModo] = useState<Modo>("tabela");
@@ -63,7 +63,7 @@ export function ClientesView({ linhas, kanban, agoraMs }: { linhas: ClienteLinha
   const [escolha, setEscolha] = useState<EscolhaColunas>(null);
   const [metricas, setMetricas] = useState(false);
 
-  // Mantém a tela viva: atualiza a cada 15 s, parado com a aba escondida.
+  // Keeps the screen alive: updates every 15 s, paused when the tab is hidden.
   useEffect(() => {
     const id = setInterval(() => {
       if (document.visibilityState === "visible") router.refresh();
@@ -81,7 +81,7 @@ export function ClientesView({ linhas, kanban, agoraMs }: { linhas: ClienteLinha
       const c = JSON.parse(ler(CHAVE_COLUNAS) ?? "null") as unknown;
       if (c && typeof c === "object" && !Array.isArray(c)) setEscolha(c as EscolhaColunas);
     } catch {
-      // Escolha guardada ilegível: fica o padrão.
+      // Unreadable saved choice: the default stays.
     }
   }, []);
 
@@ -105,7 +105,7 @@ export function ClientesView({ linhas, kanban, agoraMs }: { linhas: ClienteLinha
     setOrdem(o);
     gravar(CHAVE_ORDEM, JSON.stringify(o));
   }
-  /** Clique no cabeçalho: a mesma coluna inverte o sentido; outra começa do maior (nome, de A a Z). */
+  /** Click on the header: the same column flips direction; another starts from largest (name, A to Z). */
   function ordenarPor(chave: ChaveOrdem) {
     trocarOrdem(ordem.chave === chave && chave !== "espera" ? { chave, desc: !ordem.desc } : { chave, desc: chave !== "nome" });
   }

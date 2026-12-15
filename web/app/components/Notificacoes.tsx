@@ -111,7 +111,7 @@ export function Notificacoes({ groups }: { groups: GroupMeta[] }) {
     try {
       window.localStorage.setItem(CHAVE_VISTO_EM, iso);
     } catch {
-      /* navegador sem localStorage */
+      /* browser without localStorage */
     }
   }, []);
 
@@ -161,7 +161,7 @@ export function Notificacoes({ groups }: { groups: GroupMeta[] }) {
           n.close();
         };
       } catch {
-        /* Notification bloqueada pelo contexto */
+        /* Notification blocked by the context */
       }
     },
     [rotas, router],
@@ -382,7 +382,7 @@ export function Notificacoes({ groups }: { groups: GroupMeta[] }) {
       setAlertaNativo(ativo);
       window.localStorage.setItem(CHAVE_ALERTA_NATIVO, ativo ? "1" : "0");
     } catch {
-      /* permissão negada ou indisponível */
+      /* permission denied or unavailable */
     }
   }, [alertaNativo]);
 

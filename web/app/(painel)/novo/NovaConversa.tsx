@@ -13,7 +13,7 @@ import { slugify } from "@/lib/slug";
 
 type Modo = "grupo" | "contato";
 
-/** Tetos de linhas na lista; acima disso a busca refina. */
+/** Row caps in the list; above that, search refines. */
 const MAX_GRUPOS = 300;
 const MAX_CONTATOS = 200;
 
@@ -24,8 +24,8 @@ function soDigitos(s: string): string {
 }
 
 /**
- * Nova conversa: escolher um grupo (mesmo sem histórico) ou um contato, ou digitar o número, e
- * mandar a primeira mensagem. A mensagem sai na hora; o grupo passa a ser monitorado e a conversa abre.
+ * New conversation: pick a group (even with no history) or a contact, or type the number, and
+ * send the first message. The message goes out right away; the group becomes monitored and the conversation opens.
  */
 export function NovaConversa({ modo }: { modo: Modo }) {
   const router = useRouter();
@@ -49,7 +49,7 @@ export function NovaConversa({ modo }: { modo: Modo }) {
   const textoRef = useRef<HTMLTextAreaElement>(null);
   const numeroRef = useRef<HTMLInputElement>(null);
 
-  // Trocar de modo (pelo seletor ou pelo link do menu) recomeça a escolha.
+  // Switching mode (through the selector or the menu link) restarts the choice.
   useEffect(() => {
     setBusca("");
     setGrupo(null);
@@ -118,7 +118,7 @@ export function NovaConversa({ modo }: { modo: Modo }) {
     if (modo === "grupo") {
       if (!grupo) return;
       jid = grupo.id;
-      // O slug salvo pelo coletor é estável mesmo depois de o grupo ser renomeado.
+      // The slug saved by the collector is stable even after the group is renamed.
       destino = grupo.slug ?? slugify(grupo.name);
     } else if (manual || !contato) {
       if (!analise.valido) {
@@ -144,7 +144,7 @@ export function NovaConversa({ modo }: { modo: Modo }) {
         await esperar(800);
       }
       await pedirJson("/api/send", { corpo: { jid, text: texto.trim() } });
-      // Dá tempo de o coletor gravar a mensagem antes de abrir a conversa.
+      // Gives the collector time to record the message before opening the conversation.
       await esperar(1200);
       router.push(`/g/${destino}`);
     } catch (e) {
@@ -325,8 +325,8 @@ export function NovaConversa({ modo }: { modo: Modo }) {
 }
 
 /**
- * Rodapé da lista: quantos há (e quantos a busca deixou), já que a lista rola por dentro do
- * card. Sem lista carregada (ou vazia), não há rodapé.
+ * List footer: how many there are (and how many the search left), since the list scrolls inside the
+ * card. With no loaded (or an empty) list, there is no footer.
  */
 function contagemLista({
   modo,

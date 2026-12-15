@@ -18,7 +18,7 @@ type Modo = "inicio" | "email" | "codigo";
 export interface LoginFormProps {
   googleAtivo: boolean;
   codigoAtivo: boolean;
-  /** Frase do erro com que a volta do Google caiu aqui (?erro=). */
+  /** Error sentence with which the return from Google landed here (?erro=). */
   erroInicial: string | null;
 }
 
@@ -61,7 +61,7 @@ async function postar(url: string, corpo: unknown): Promise<{ ok: boolean; desti
 }
 
 export function LoginForm({ googleAtivo, codigoAtivo, erroInicial }: LoginFormProps) {
-  // Só caminhos internos: evita open redirect via ?next=.
+  // Internal paths only: avoids open redirect via ?next=.
   const next = caminhoInterno(useSearchParams().get("next"));
   const [modo, setModo] = useState<Modo>("inicio");
   const [user, setUser] = useState("");
@@ -74,7 +74,7 @@ export function LoginForm({ googleAtivo, codigoAtivo, erroInicial }: LoginFormPr
   const [erro, setErro] = useState<string | null>(erroInicial);
   const [enviando, setEnviando] = useState(false);
 
-  // Contagem do "Reenviar código": um tique por segundo enquanto houver espera.
+  // "Reenviar código" countdown: one tick per second while there is a wait.
   useEffect(() => {
     if (reenvioEm <= 0) return;
     const t = setTimeout(() => setReenvioEm((s) => s - 1), 1000);
@@ -86,7 +86,7 @@ export function LoginForm({ googleAtivo, codigoAtivo, erroInicial }: LoginFormPr
     setModo(m);
   }
 
-  /** Entrou: navegação completa, para o documento já chegar com o cookie novo e o progresso nativo aparecer. */
+  /** Signed in: full navigation, so the document already arrives with the new cookie and the native progress appears. */
   function entrar(destino: string | undefined) {
     window.location.assign(destino ?? next);
   }
@@ -97,7 +97,7 @@ export function LoginForm({ googleAtivo, codigoAtivo, erroInicial }: LoginFormPr
     setEnviando(true);
     try {
       const r = await postar("/api/login", { user, pass, next });
-      if (r.ok) return entrar(r.destino); // mantém "Entrando…" até a página trocar
+      if (r.ok) return entrar(r.destino); // keeps "Entrando…" until the page swaps
       setErro(textoDoErro(r.error));
     } catch {
       setErro("Cannot reach the panel. Check your connection and try again.");
@@ -199,7 +199,7 @@ export function LoginForm({ googleAtivo, codigoAtivo, erroInicial }: LoginFormPr
             onChange={(e) => {
               const v = e.target.value.replace(/\D/g, "").slice(0, 6);
               setCodigo(v);
-              // Seis dígitos digitados ou colados: entra sem precisar do botão.
+              // Six digits typed or pasted: signs in without needing the button.
               if (v.length === 6 && !enviando) void conferir(v);
             }}
             required

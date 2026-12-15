@@ -1,6 +1,6 @@
 import { cn } from "./cn";
 
-/** Pílula de não lidas. Em destaque (acento) quando há menção ou o chat não está silenciado. */
+/** Unread pill. Highlighted (accent) when there is a mention or the chat is not muted. */
 export function Contador({ n, destaque = false, className }: { n: number; destaque?: boolean; className?: string }) {
   if (!(n > 0)) return null;
   return (

@@ -10,7 +10,7 @@ import { Chip } from "./Chip";
 import { Carregando, FalhaAoCarregar } from "./partes";
 import { ANCORA_CARD, type AoResumir } from "./secoes";
 
-/** Grupos que o coletor captura: busca, filtro por tag, ligar/desligar um a um ou os visíveis de uma vez, e tags. */
+/** Groups the collector captures: search, filter by tag, turn on/off one by one or the visible ones at once, and tags. */
 export function GruposCard({ aoResumir }: { aoResumir: AoResumir }) {
   const { dados: grupos, erro, recarregar, definir } = useCarregar<GroupWithTags[]>("/api/groups");
   const [busca, setBusca] = useState("");
@@ -44,7 +44,7 @@ export function GruposCard({ aoResumir }: { aoResumir: AoResumir }) {
   }
 
   function monitorar(g: GroupWithTags, watch: boolean) {
-    // Otimista: a chave muda na hora; a resposta do servidor (ou a recarga, se falhar) confirma.
+    // Optimistic: the key changes right away; the server response (or the reload, if it fails) confirms.
     definir((lista) => lista?.map((x) => (x.id === g.id ? { ...x, watch } : x)) ?? null);
     void enviar({ id: g.id, watch });
   }
@@ -178,7 +178,7 @@ function GrupoLinha({
   return (
     <li className="flex min-h-12 items-center gap-3 border-b border-line py-2 last:border-b-0">
       <Avatar nome={grupo.name} tipo="grupo" tamanho="sm" />
-      {/* Nome e tags na mesma linha; as tags descem quando o nome não deixa espaço. */}
+      {/* Name and tags on the same line; the tags drop down when the name leaves no room. */}
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
         <span className="min-w-0 max-w-full truncate text-[13.5px] font-medium text-fg">{grupo.name}</span>
         {grupo.tags.map((t) => (
@@ -215,7 +215,7 @@ function TagRemovivel({ nome, aoRemover }: { nome: string; aoRemover: () => void
   );
 }
 
-/** "+ tag" que vira campo: Enter ou sair do campo adiciona, Esc desiste. */
+/** "+ tag" that becomes a field: Enter or leaving the field adds, Esc gives up. */
 function AdicionarTag({ grupo, aoAdicionar }: { grupo: string; aoAdicionar: (tag: string) => void }) {
   const [aberto, setAberto] = useState(false);
   const [texto, setTexto] = useState("");
@@ -242,7 +242,7 @@ function AdicionarTag({ grupo, aoAdicionar }: { grupo: string; aoAdicionar: (tag
   }
   return (
     <input
-      // biome-ignore lint/a11y/noAutofocus: o campo só aparece depois do clique em "+ tag"
+      // biome-ignore lint/a11y/noAutofocus: the field only appears after the click on "+ tag"
       autoFocus
       value={texto}
       onChange={(e) => setTexto(e.target.value)}

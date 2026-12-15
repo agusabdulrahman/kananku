@@ -6,9 +6,9 @@ export interface ScanShimmerProps {
 }
 
 /**
- * Skeleton "varredura de terminal": N linhas hairline com uma faixa ember fina
- * percorrendo de cima a baixo (sweep). Reduced-motion → barras estáticas, sem sweep.
- * Pra loading de transcrição/documento/inbox — parece um terminal trabalhando, não um spinner.
+ * "Terminal sweep" skeleton: N hairline lines with a thin ember strip
+ * running from top to bottom (sweep). Reduced-motion → static bars, no sweep.
+ * For transcription/document/inbox loading — looks like a terminal working, not a spinner.
  */
 export function ScanShimmer({ lines = 3, className = "" }: ScanShimmerProps) {
   const id = "scan-shimmer";
@@ -19,7 +19,7 @@ export function ScanShimmer({ lines = 3, className = "" }: ScanShimmerProps) {
     >
       {Array.from({ length: lines }).map((_, i) => (
         <div
-          // biome-ignore lint/suspicious/noArrayIndexKey: linhas puramente decorativas, sem reordenação
+          // biome-ignore lint/suspicious/noArrayIndexKey: purely decorative lines, no reordering
           key={`${id}-${i}`}
           className="h-2.5 rounded bg-line-2/70"
           style={{ width: `${Math.max(40, 90 - i * 12)}%` }}

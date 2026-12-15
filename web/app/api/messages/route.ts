@@ -5,8 +5,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const SAFE = /^[A-Za-z0-9._-]+$/;
-// Janela padrão do chat: o suficiente pra contexto sem serializar o histórico
-// inteiro (grupo grande = dezenas de MB por request; o poll roda a cada 3s).
+// Default chat window: enough for context without serializing the whole
+// history (a large group = tens of MB per request; the poll runs every 3s).
 const DEFAULT_LIMIT = 150;
 const MAX_LIMIT = 500;
 
@@ -20,8 +20,8 @@ export async function GET(req: Request) {
   if (before && !/^[\w=+/-]{1,128}$/.test(before)) {
     return NextResponse.json({ error: "before inválido" }, { status: 400 });
   }
-  // all=1 devolve o histórico inteiro (consumidor: o MCP em modo remoto, que
-  // precisa da mesma visão que teria lendo o disco). O painel segue paginando.
+  // all=1 returns the whole history (consumer: the MCP in remote mode, which
+  // needs the same view it would have reading the disk). The panel keeps paginating.
   if (url.searchParams.get("all") === "1") {
     return NextResponse.json(await readGroupMessages(slug, { before }));
   }

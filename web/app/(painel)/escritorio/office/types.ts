@@ -204,8 +204,8 @@ export interface Character {
   /** Floating tool name speech bubble shown when a tool executes; auto-dismisses */
   toolBubble: { text: string; timer: number } | null;
   /**
-   * Reação a mensagem nova: `timer` conta de 0 até o fim do alerta; `pular`
-   * desligado quando o usuário prefere menos movimento (fica só o "!").
+   * Reaction to a new message: `timer` counts from 0 to the end of the alert; `pular`
+   * off when the user prefers less motion (only the "!" stays).
    */
   reacaoMensagem: { timer: number; pular: boolean } | null;
 }

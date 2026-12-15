@@ -13,9 +13,9 @@ const TOM: Record<Tom, string> = {
 };
 
 /**
- * Faixa de retorno de uma ação ("Conta criada", senha gerada, falha ao salvar): fundo tingido
- * pelo tom, texto, ações opcionais e o botão de fechar. Erro é anunciado na hora (alert);
- * o resto, como status.
+ * Feedback strip for an action ("Conta criada", generated password, failure to save): background tinted
+ * by the tone, text, optional actions and the close button. An error is announced right away (alert);
+ * the rest, as status.
  */
 export function Aviso({
   tom = "info",

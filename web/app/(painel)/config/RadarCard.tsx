@@ -21,7 +21,7 @@ interface Radar {
   status?: { ultimaExecucao?: string | null; pendencias?: unknown[] } | null;
 }
 
-/** O servidor recusa acima de 7 dias. */
+/** The server refuses above 7 days. */
 const MAX_MIN = 10080;
 
 interface Campos {
@@ -38,7 +38,7 @@ function camposDe(c: ConfigRadar | undefined): Campos {
   };
 }
 
-/** Radar de sem-resposta: liga/desliga na hora; data de corte e prazos pelo Salvar. */
+/** No-reply radar: on/off right away; cutoff date and deadlines through Salvar. */
 export function RadarCard({ aoResumir }: { aoResumir: AoResumir }) {
   const { dados, erro, recarregar } = useCarregar<Radar>("/api/radar");
   const [ativo, setAtivo] = useState(false);

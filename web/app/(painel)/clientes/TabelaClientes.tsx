@@ -67,9 +67,9 @@ const TH =
   "sticky top-0 h-[38px] whitespace-nowrap border-b border-line bg-surface-2 px-3 text-left text-[12px] font-medium text-fg-dim";
 const TD = "h-12 whitespace-nowrap border-b border-line px-3 group-hover:bg-surface-2";
 const TF = "sticky bottom-0 h-10 whitespace-nowrap border-t border-line bg-surface-2 px-3 font-mono text-[12px] tabular-nums text-fg-faint";
-/** Etiquetas que cabem na célula; o resto vira "+N" com a lista no title. */
+/** Tags that fit in the cell; the rest becomes "+N" with the list in the title. */
 const ETIQUETAS_NA_LINHA = 2;
-/** A primeira coluna fica presa à esquerda quando a tabela rola para o lado. */
+/** The first column stays pinned on the left when the table scrolls sideways. */
 const PRESA = "sticky left-0 border-r border-line pl-8 max-[860px]:pl-4";
 
 export function TabelaClientes({
@@ -91,7 +91,7 @@ export function TabelaClientes({
   totais: TotaisTabela;
   conhecidas: string[];
   agoraMs: number;
-  /** Mostrado no lugar das linhas quando o filtro não deixa ninguém. */
+  /** Shown in place of the rows when the filter leaves nobody. */
   vazio: ReactNode;
 }) {
   const algumLimite = linhas.some((l) => l.limite !== null);
@@ -171,7 +171,7 @@ function Cabecalho({
   className,
 }: {
   rotulo: string;
-  /** Nome inteiro da coluna, quando o cabeçalho é encurtado ("Entregas" → "Entregas em 30 dias"). */
+  /** Full column name, when the header is shortened ("Entregas" → "Entregas em 30 dias"). */
   descricao?: string;
   icone: ReactNode;
   chave?: ChaveOrdem;
@@ -181,7 +181,7 @@ function Cabecalho({
   className?: string;
 }) {
   const ativa = chave !== undefined && ordem.chave === chave;
-  // "Esperando" é a ordem do servidor: não tem sentido crescente.
+  // "Esperando" is the server order: ascending makes no sense.
   const sentido = ativa && chave !== "espera" ? (ordem.desc ? "descending" : "ascending") : undefined;
   const conteudo = (
     <span className="inline-flex items-center gap-1.5">
@@ -232,13 +232,13 @@ function Linha({
     <tr
       className={cn("group cursor-pointer", l.silenciado && "[&>td>*]:opacity-60")}
       onClick={(e) => {
-        // Linha inteira abre a conversa; botões, links e o editor de etiquetas não.
+        // The whole row opens the conversation; buttons, links and the tag editor do not.
         if ((e.target as HTMLElement).closest("a,button,input,form,[data-editor]")) return;
         router.push(href);
       }}
     >
       <td className={cn(TD, PRESA, "z-[1] bg-surface")}>
-        {/* Nome longo quebra em até duas linhas na largura da coluna, sem reticências no meio da palavra. */}
+        {/* A long name wraps to up to two lines at the column width, with no ellipsis mid-word. */}
         <span className="flex w-[248px] items-center gap-2.5 max-[860px]:w-[188px]">
           <Avatar nome={l.nome} tipo={l.tipo} fotoUrl={l.avatarPath ? rotas.midia(l.avatarPath) : null} tamanho="sm" />
           <Link
@@ -381,7 +381,7 @@ function Celula({
   }
 }
 
-/** Etiquetas da linha: a célula toda abre o editor de sempre (sem botão extra ocupando largura). */
+/** Row tags: the whole cell opens the usual editor (no extra button taking up width). */
 function EtiquetasDaLinha({ slug, iniciais, conhecidas }: { slug: string; iniciais: string[]; conhecidas: string[] }) {
   const [etiquetas, setEtiquetas] = useState(iniciais);
   const [editando, setEditando] = useState(false);

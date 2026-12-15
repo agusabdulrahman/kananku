@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 const CACHE_MS = 60_000;
 const cache = new Map<Janela, { emMs: number; valor: Metricas }>();
 
-/** Métricas de atividade dos grupos monitorados; cache de 60 s por janela. */
+/** Activity metrics of the monitored groups; 60 s cache per window. */
 export async function GET(req: Request) {
   const bruto = new URL(req.url).searchParams.get("janela") ?? "7d";
   const janela: Janela = bruto in JANELAS_MS ? (bruto as Janela) : "7d";

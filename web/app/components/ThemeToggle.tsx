@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-/** Cor da barra do navegador/PWA (meta theme-color) acompanha o tema escolhido. */
+/** Browser/PWA bar color (meta theme-color) follows the chosen theme. */
 function pintarBarraDoApp(tema: "light" | "dark") {
   const cor = tema === "dark" ? "#0a0b0d" : "#eef0f3";
   for (const m of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) m.content = cor;
 }
 
-/** Tema atual (escolha salva ou o do sistema) e a troca, que grava a escolha explícita. */
+/** Current theme (saved choice or the system one) and the switch, which writes the explicit choice. */
 export function useTema(): { escuro: boolean; alternar: () => void } {
   const [escuro, setEscuro] = useState(false);
 
@@ -17,11 +17,11 @@ export function useTema(): { escuro: boolean; alternar: () => void } {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const ler = () => setEscuro(raiz.dataset.theme ? raiz.dataset.theme === "dark" : media.matches);
     ler();
-    // Algumas metas de cor chegam depois do script do <head>: repinta com a escolha salva.
+    // Some color metas arrive after the <head> script: repaints with the saved choice.
     const salvo = raiz.dataset.theme;
     if (salvo === "light" || salvo === "dark") pintarBarraDoApp(salvo);
     media.addEventListener("change", ler);
-    // Mais de um menu usa o hook (trilho e barra do celular): todos acompanham a troca.
+    // More than one menu uses the hook (rail and mobile bar): all follow the switch.
     const obs = new MutationObserver(ler);
     obs.observe(raiz, { attributes: true, attributeFilter: ["data-theme"] });
     return () => {
@@ -37,7 +37,7 @@ export function useTema(): { escuro: boolean; alternar: () => void } {
     try {
       window.localStorage.setItem("wac-tema", novo);
     } catch {
-      /* navegador sem armazenamento: vale só nesta sessão */
+      /* browser without storage: holds only for this session */
     }
     setEscuro(novo === "dark");
   }, [escuro]);
@@ -45,7 +45,7 @@ export function useTema(): { escuro: boolean; alternar: () => void } {
   return { escuro, alternar };
 }
 
-/** Botão solto de tema (o trilho usa o hook direto no menu do avatar). */
+/** Standalone theme button (the rail uses the hook directly in the avatar menu). */
 export function ThemeToggle({ compacto = false }: { compacto?: boolean }) {
   const { escuro, alternar } = useTema();
   return (

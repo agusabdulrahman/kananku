@@ -6,8 +6,8 @@ export interface InfoFaseIluminacao {
   rotulo: string;
   icone: string;
   descricao: string;
-  corAmbiente: string; // tint de preenchimento sobre o mapa
-  intensidadeLuz: number; // 0 (sem luz artificial) a 1 (luzes acesas fortes)
+  corAmbiente: string; // fill tint over the map
+  intensidadeLuz: number; // 0 (no artificial light) to 1 (strong lights on)
 }
 
 export function getHorarioBrasilia(): { hora: number; minuto: number; texto: string } {
@@ -39,9 +39,9 @@ export function getHorarioBrasilia(): { hora: number; minuto: number; texto: str
 export function resolverFase(modo: CicloIluminacaoModo): FaseIluminacao {
   if (modo !== 'auto') return modo;
   const { hora } = getHorarioBrasilia();
-  // 06h00 às 17h00: Dia claro
-  // 17h00 às 19h00: Tarde / Pôr do sol (golden hour suave)
-  // 19h00 às 06h00: Noite aconchegante com lâmpadas e monitores acesos
+  // 06h00 to 17h00: Bright day
+  // 17h00 to 19h00: Afternoon / Sunset (soft golden hour)
+  // 19h00 to 06h00: Cozy night with lamps and monitors on
   if (hora >= 6 && hora < 17) return 'dia';
   if (hora >= 17 && hora < 19) return 'tarde';
   return 'noite';

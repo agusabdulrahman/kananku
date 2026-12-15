@@ -6,7 +6,7 @@ import { apagarToken, lerToken } from "@/lib/google/token-store";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Revoga no Google (se ele responder) e apaga o token do volume. */
+/** Revokes at Google (if it responds) and deletes the token from the volume. */
 export async function POST() {
   const t = await lerToken();
   if (t) await revogar(t.refresh_token);

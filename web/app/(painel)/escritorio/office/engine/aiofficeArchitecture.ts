@@ -191,7 +191,7 @@ function drawFloorTile(
   const T = TILE_SIZE;
   switch (kind) {
     case 'marble': {
-      // Placas nobres 32x32 (2x2 tiles) com junta sutil e veio diagonal suave
+      // 32x32 noble slabs (2x2 tiles) with a subtle joint and a soft diagonal vein
       const base = tint ? mix('#edeae2', tint, 0.08) : '#edeae2';
       const slabX = tx >> 1;
       const slabY = ty >> 1;
@@ -231,7 +231,7 @@ function drawFloorTile(
       break;
     }
     case 'wood': {
-      // Tábuas horizontais de carvalho mel (4px de altura) com emendas desencontradas
+      // Honey oak horizontal planks (4px high) with staggered seams
       const base = tint ? mix('#c9935b', tint, 0.15) : '#c9935b';
       const seam = shade(base, -0.18);
       for (let row = 0; row < 4; row++) {
@@ -261,7 +261,7 @@ function drawFloorTile(
       break;
     }
     case 'tile_check': {
-      // Ladrilho bistrô (8x8px por ladrilho, 2x2 por tile)
+      // Bistro tile (8x8px per tile, 2x2 per tile)
       const light = '#f2ede1';
       const dark = tint ? mix('#d6c6ae', tint, 0.35) : '#d8c5ab';
       const grout = '#bfb29c';
@@ -280,7 +280,7 @@ function drawFloorTile(
       break;
     }
     case 'tile_white': {
-      // Azulejo claro de lavabo (8x8px por ladrilho)
+      // Light restroom tile (8x8px per tile)
       const base = '#eef4f8';
       const grout = '#cfdbe4';
       const hi = '#f9fcfe';
@@ -357,7 +357,7 @@ function drawRug(
   b.hline(rx + 2, rx + w - 2, ry + h, '#1e22342e');
   b.vline(rx + w - 2, ry + 1, ry + h - 1, '#1e223426');
 
-  // Franjas nas pontas oeste e leste
+  // Fringes on the west and east ends
   for (let y = 1; y < h - 1; y++) {
     const c = (y & 1) === 0 ? fringe : fringeDk;
     b.set(rx, ry + y, c);
@@ -370,7 +370,7 @@ function drawRug(
   const bw = w - 4;
   b.rect(bx, ry, bw, h, base);
 
-  // Trama sutil no miolo
+  // Subtle weave in the middle
   const weaveLt = shade(base, 0.035);
   const weaveDk = shade(base, -0.035);
   for (let y = 3; y < h - 3; y++) {
@@ -391,7 +391,7 @@ function drawRug(
   b.vline(bx, ry, ry + h - 1, trim);
   b.vline(bx + bw - 1, ry, ry + h - 1, trim);
 
-  // Moldura interna clara com cantos geométricos
+  // Light inner frame with geometric corners
   if (bw >= 10 && h >= 10) {
     b.hline(bx + 2, bx + bw - 3, ry + 2, inner);
     b.hline(bx + 2, bx + bw - 3, ry + h - 3, inner);
@@ -407,7 +407,7 @@ function drawRug(
     }
   }
 
-  // Losango central discreto em tapetes maiores
+  // Discreet central diamond on larger rugs
   if (bw >= 24 && h >= 20) {
     const cx = bx + Math.floor(bw / 2);
     const cy = ry + Math.floor(h / 2);
@@ -538,7 +538,7 @@ function drawWallFaceSpan(b: SurfaceBuf, span: AioWallSpan): void {
       }
     }
 
-    // 4. Baseboard (rodapé 3px na base da parede + sombra projetada no piso)
+    // 4. Baseboard (3px skirting at the wall base + shadow cast on the floor)
     const bbY = oy + WALL_FACE_H - BASEBOARD_H;
     b.rect(ox, bbY, T, BASEBOARD_H, trim);
     b.hline(ox, ox + T - 1, bbY, trimHi);
@@ -611,72 +611,72 @@ const FLOOR_ZONES: FloorZone[] = [
   // Sala 2: WC / Lavabo (cols 13..18, rows 2..7) -> Glazed white ceramic tile
   { col: 13, row: 2, wTiles: 6, hTiles: 6, kind: 'tile_white', seed: 303 },
 
-  // Sala 3: Recepção & Hub (cols 19..31, rows 2..7) -> Warm ivory marble
+  // Room 3: Reception & Hub (cols 19..31, rows 2..7) -> Warm ivory marble
   { col: 19, row: 2, wTiles: 13, hTiles: 6, kind: 'marble', seed: 404, tint: '#f5e6c8' },
 
-  // Sala 4: Lounge, Descompressão & Ping-Pong (cols 32..48, rows 2..7) -> Warm honey oak wood
+  // Room 4: Lounge, Decompression & Ping-Pong (cols 32..48, rows 2..7) -> Warm honey oak wood
   { col: 32, row: 2, wTiles: 17, hTiles: 6, kind: 'wood', seed: 505 },
 
   // Boulevard Central Leste-Oeste (cols 1..48, rows 9..10) & Promenade Norte-Sul (cols 23..26, rows 9..34)
   { col: 1, row: 9, wTiles: 48, hTiles: 2, kind: 'marble', seed: 606 },
   { col: 23, row: 9, wTiles: 4, hTiles: 26, kind: 'marble', seed: 607 },
 
-  // Estúdio 1 (Noroeste, cols 1..22, rows 13..21) — SaaS & AI Core (Marble + Wood Nook)
+  // Studio 1 (Northwest, cols 1..22, rows 13..21) — SaaS & AI Core (Marble + Wood Nook)
   { col: 1, row: 13, wTiles: 22, hTiles: 9, kind: 'marble', seed: 701, tint: '#f3d9ce' },
   { col: 18, row: 14, wTiles: 4, hTiles: 7, kind: 'wood', seed: 702 },
 
-  // Estúdio 2 (Nordeste, cols 27..48, rows 13..21) — Operações & Automação (Marble + Wood Nook)
+  // Studio 2 (Northeast, cols 27..48, rows 13..21) — Operations & Automation (Marble + Wood Nook)
   { col: 27, row: 13, wTiles: 22, hTiles: 9, kind: 'marble', seed: 801, tint: '#d4e7f2' },
   { col: 44, row: 14, wTiles: 4, hTiles: 7, kind: 'wood', seed: 802 },
 
-  // Estúdio 3 (Sudoeste, cols 1..22, rows 25..34) — Clínicas, Saúde & Educação
+  // Studio 3 (Southwest, cols 1..22, rows 25..34) — Clinics, Health & Education
   { col: 1, row: 25, wTiles: 22, hTiles: 10, kind: 'marble', seed: 901, tint: '#d8ecdf' },
   { col: 18, row: 26, wTiles: 4, hTiles: 8, kind: 'wood', seed: 902 },
 
-  // Estúdio 4 (Sudeste, cols 27..48, rows 25..34) — FinTech, iGaming & E-Commerce
+  // Studio 4 (Southeast, cols 27..48, rows 25..34) — FinTech, iGaming & E-Commerce
   { col: 27, row: 25, wTiles: 22, hTiles: 10, kind: 'marble', seed: 951, tint: '#e4dcf2' },
   { col: 44, row: 26, wTiles: 4, hTiles: 8, kind: 'wood', seed: 952 },
 ];
 
 const RUG_ZONES: RugZone[] = [
-  // Recepção: Tapete de boas-vindas azul-real
+  // Reception: Royal blue welcome rug
   { col: 21, row: 3.5, wTiles: 8, hTiles: 3.5, color: '#3d638c', seed: 11 },
-  // Copa: Tapete passadeira terracota
+  // Pantry: Terracotta runner rug
   { col: 2, row: 3, wTiles: 5, hTiles: 1.5, color: '#c4684f', seed: 12 },
-  // Lounge: Tapete sob o sofá + Tapete sob a arena de Ping-Pong
+  // Lounge: Rug under the sofa + Rug under the Ping-Pong arena
   { col: 33, row: 3.2, wTiles: 6, hTiles: 3.8, color: '#3b7a78', seed: 13 },
   { col: 40.5, row: 3.2, wTiles: 6, hTiles: 4, color: '#c87a4b', seed: 14 },
 
-  // Estúdio 1 (Noroeste — Terracota & Coral): Tapetes sob as 7 estações de trabalho
+  // Studio 1 (Northwest — Terracotta & Coral): Rugs under the 7 workstations
   { col: 1.5, row: 14.2, wTiles: 15.5, hTiles: 3.1, color: '#c26953', seed: 21 },
   { col: 2.2, row: 18.2, wTiles: 13.5, hTiles: 3.1, color: '#b55e49', seed: 22 },
-  // Doormat Estúdio 1
+  // Studio 1 doormat
   { col: 9.8, row: 12.9, wTiles: 3.4, hTiles: 1.1, color: '#8f4f3f', seed: 23 },
 
-  // Estúdio 2 (Nordeste — Ocean Teal): Tapetes sob as 7 estações de trabalho
+  // Studio 2 (Northeast — Ocean Teal): Rugs under the 7 workstations
   { col: 27.5, row: 14.2, wTiles: 15.5, hTiles: 3.1, color: '#497d96', seed: 31 },
   { col: 28.2, row: 18.2, wTiles: 13.5, hTiles: 3.1, color: '#3f6f87', seed: 32 },
-  // Doormat Estúdio 2
+  // Studio 2 doormat
   { col: 35.8, row: 12.9, wTiles: 3.4, hTiles: 1.1, color: '#33596d', seed: 33 },
 
-  // Estúdio 3 (Sudoeste — Sage Emerald): Tapetes sob as 7 estações de trabalho
+  // Studio 3 (Southwest — Sage Emerald): Rugs under the 7 workstations
   { col: 1.5, row: 26.2, wTiles: 15.5, hTiles: 3.1, color: '#538768', seed: 41 },
   { col: 2.2, row: 30.2, wTiles: 13.5, hTiles: 3.1, color: '#48785b', seed: 42 },
-  // Doormat Estúdio 3
+  // Studio 3 doormat
   { col: 9.8, row: 24.9, wTiles: 3.4, hTiles: 1.1, color: '#396149', seed: 43 },
 
-  // Estúdio 4 (Sudeste — Royal Plum): Tapetes sob as 7 estações de trabalho
+  // Studio 4 (Southeast — Royal Plum): Rugs under the 7 workstations
   { col: 27.5, row: 26.2, wTiles: 15.5, hTiles: 3.1, color: '#765f96', seed: 51 },
   { col: 28.2, row: 30.2, wTiles: 13.5, hTiles: 3.1, color: '#685287', seed: 52 },
-  // Doormat Estúdio 4
+  // Studio 4 doormat
   { col: 35.8, row: 24.9, wTiles: 3.4, hTiles: 1.1, color: '#52406b', seed: 53 },
 
-  // Tapete de entrada sul (Portal do Parque)
+  // South entrance rug (Park Gateway)
   { col: 22.5, row: 33.2, wTiles: 5, hTiles: 1.6, color: '#b85248', seed: 61 },
 ];
 
 const NORTH_WALL_SPANS: AioWallSpan[] = [
-  // Parede Norte das 4 Salas Superiores (rows 0..1)
+  // North wall of the 4 Upper Rooms (rows 0..1)
   {
     col: 1,
     row: 0,
@@ -714,8 +714,8 @@ const NORTH_WALL_SPANS: AioWallSpan[] = [
     plaque: { colOffset: 6.5, title: 'LOUNGE & GAMES', accent: '#3b7a78' },
   },
 
-  // Paredes Sul das Salas Superiores com Passagens para o Boulevard (row 8 — 1 tile mureta; usamos face nas divisórias dos Estúdios rows 11..12)
-  // Estúdio 1 (Noroeste, rows 11..12, cols 1..22) — Porta em cols 10..12
+  // South walls of the Upper Rooms with Passages to the Boulevard (row 8 — 1 tile low wall; we use the face on the Studios dividers rows 11..12)
+  // Studio 1 (Northwest, rows 11..12, cols 1..22) — Door at cols 10..12
   {
     col: 1,
     row: 11,
@@ -726,7 +726,7 @@ const NORTH_WALL_SPANS: AioWallSpan[] = [
     doorways: [{ colOffset: 9, wTiles: 3 }],
     plaque: { colOffset: 5, title: 'ESTÚDIO SAAS & AI', accent: '#c26953' },
   },
-  // Estúdio 2 (Nordeste, rows 11..12, cols 27..48) — Porta em cols 36..38 (offset 9..11)
+  // Studio 2 (Northeast, rows 11..12, cols 27..48) — Door at cols 36..38 (offset 9..11)
   {
     col: 27,
     row: 11,
@@ -738,7 +738,7 @@ const NORTH_WALL_SPANS: AioWallSpan[] = [
     plaque: { colOffset: 5, title: 'ESTÚDIO OPERAÇÕES', accent: '#497d96' },
   },
 
-  // Estúdio 3 (Sudoeste, rows 23..24, cols 1..22) — Porta em cols 10..12 (offset 9..11)
+  // Studio 3 (Southwest, rows 23..24, cols 1..22) — Door at cols 10..12 (offset 9..11)
   {
     col: 1,
     row: 23,
@@ -749,7 +749,7 @@ const NORTH_WALL_SPANS: AioWallSpan[] = [
     doorways: [{ colOffset: 9, wTiles: 3 }],
     plaque: { colOffset: 4.8, title: 'ESTÚDIO SAÚDE & EDU', accent: '#538768' },
   },
-  // Estúdio 4 (Sudeste, rows 23..24, cols 27..48) — Porta em cols 36..38 (offset 9..11)
+  // Studio 4 (Southeast, rows 23..24, cols 27..48) — Door at cols 36..38 (offset 9..11)
   {
     col: 27,
     row: 23,
@@ -775,14 +775,14 @@ const WALL_CAPS: AioWallCapRect[] = [
   { col: 18.75, row: 0, wTiles: 0.5, hTiles: 8.5 },
   { col: 31.75, row: 0, wTiles: 0.5, hTiles: 8.5 },
 
-  // South wall of North rooms (row 8) with doorways into Copa (5..7), WC (15..16), Recepção (23..26), Lounge (38..40)
+  // South wall of North rooms (row 8) with doorways into Pantry (5..7), Restroom (15..16), Reception (23..26), Lounge (38..40)
   { col: 1, row: 8, wTiles: 4, hTiles: 0.6 },
   { col: 8, row: 8, wTiles: 7, hTiles: 0.6 },
   { col: 17, row: 8, wTiles: 6, hTiles: 0.6 },
   { col: 27, row: 8, wTiles: 11, hTiles: 0.6 },
   { col: 41, row: 8, wTiles: 8, hTiles: 0.6 },
 
-  // Inner corridor side walls for Estúdio 1, 2, 3, 4 (with side doorways to the Central Promenade at rows 17..18 and 29..30)
+  // Inner corridor side walls for Studios 1, 2, 3, 4 (with side doorways to the Central Promenade at rows 17..18 and 29..30)
   { col: 22.5, row: 11, wTiles: 0.5, hTiles: 6 },
   { col: 22.5, row: 19, wTiles: 0.5, hTiles: 10 },
   { col: 22.5, row: 31, wTiles: 0.5, hTiles: 4 },

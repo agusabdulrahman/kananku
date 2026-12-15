@@ -1,7 +1,7 @@
 import type { NextResponse } from "next/server";
 import { assinarSessao, SESSION_COOKIE, type Sessao, VALIDADE_S } from "@/lib/equipe/sessao";
 
-/** Grava o cookie de sessão com as mesmas opções em todo jeito de entrar (senha, Google, código). */
+/** Writes the session cookie with the same options in every way of signing in (password, Google, code). */
 export function comCookieDeSessao<T extends NextResponse>(res: T, sessao: Sessao, chave: string): T {
   res.cookies.set(SESSION_COOKIE, assinarSessao(sessao, chave), {
     httpOnly: true,
@@ -13,7 +13,7 @@ export function comCookieDeSessao<T extends NextResponse>(res: T, sessao: Sessao
   return res;
 }
 
-/** Pausa em falha: desanima força bruta e iguala o tempo de quem tem e quem não tem acesso. */
+/** Pause on failure: discourages brute force and equalizes the time of those who have access and those who do not. */
 export function pausa(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
 }

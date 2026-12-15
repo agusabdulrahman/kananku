@@ -5,8 +5,8 @@ import { AgendaView } from "./AgendaView";
 export const dynamic = "force-dynamic";
 
 /**
- * Agenda própria do painel, ligada ao Google do operador pelo servidor: não
- * depende de cookie de terceiros no navegador nem de iframe do Google.
+ * The panel own agenda, linked to the operator Google by the server: it does not
+ * depend on a third-party cookie in the browser nor a Google iframe.
  */
 export default async function AgendaPage({
   searchParams,

@@ -5,17 +5,17 @@ import { textoEntregasAnteriores } from "@/lib/hoje";
 import { partesDoTempo } from "@/lib/painel";
 import { ValorColetor, ValorComIa } from "./Vivos";
 
-/** Texto de apoio ao lado do número, na fonte de interface. */
+/** Supporting text beside the number, in the interface font. */
 export function Apoio({ children }: { children: ReactNode }) {
   return <small className="truncate font-sans text-[12.5px] font-normal tracking-normal text-fg-faint">{children}</small>;
 }
 
-/** Unidade depois do número: mono menor, colada nele. */
+/** Unit after the number: smaller mono, stuck to it. */
 function Unidade({ children }: { children: ReactNode }) {
   return <span className="-ml-1.5 font-mono text-[15px] text-fg-dim">{children}</span>;
 }
 
-/** Tempo em "18 min" ou "1h 05m", com o número grande e a unidade menor. */
+/** Time as "18 min" or "1h 05m", with a big number and a smaller unit. */
 export function Tempo({ ms }: { ms: number }) {
   return (
     <>
@@ -36,7 +36,7 @@ function Celula({ indice, rotulo, children }: { indice: number; rotulo: ReactNod
       className={cn(
         "flex min-w-0 flex-col gap-2.5 border-line px-5 py-4 max-[860px]:px-4",
         indice > 0 && "border-l",
-        // Abaixo de 1020 px: duas colunas, a última ocupa a linha inteira.
+        // Below 1020 px: two columns, the last takes the whole row.
         "max-[1020px]:border-l-0",
         indice >= 2 && "max-[1020px]:border-t",
         indice % 2 === 1 && "max-[1020px]:border-l",
@@ -51,7 +51,7 @@ function Celula({ indice, rotulo, children }: { indice: number; rotulo: ReactNod
   );
 }
 
-/** Situação agora, em cinco células: coletor, quem espera, a IA, a primeira resposta e as entregas. */
+/** Situation now, in five cells: collector, who is waiting, the AI, the first reply and the deliveries. */
 export function Faixa({ d }: { d: DadosHoje }) {
   const { esperando, primeiraResposta, entregas } = d;
   return (

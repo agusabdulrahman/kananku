@@ -17,7 +17,7 @@ async function carregarLinks(): Promise<DadosLinks> {
   return { ...l, agente: t.agente ?? {}, executor: t.executor ?? {} };
 }
 
-/** Links de projeto: lista à esquerda (com agente de triagem e executor por conversa) e o formulário à direita. */
+/** Project links: list on the left (with triage agent and executor per conversation) and the form on the right. */
 export function LinksView() {
   const { dados, erro, recarregar, definir } = useCarregar<DadosLinks>(carregarLinks);
   const [form, setForm] = useState<FormLink>(FORM_VAZIO);
@@ -91,7 +91,7 @@ export function LinksView() {
 
   async function definirTriagem(slug: string, action: "agente" | "executor", value: ModoAgente | Executor) {
     setRetorno(null);
-    // Otimista: o seletor muda na hora; a recarga confirma (ou desfaz, se falhar).
+    // Optimistic: the selector changes right away; the reload confirms (or undoes, if it fails).
     definir((d) => (d ? { ...d, [action]: { ...d[action], [slug]: value } } : d));
     try {
       await pedirJson("/api/triage", { corpo: { action, slug, value } });

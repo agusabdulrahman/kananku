@@ -12,22 +12,22 @@ import type { Comando, DadosEquipe, RodarComando } from "./tipos";
 type Retorno = { tom: "ok" | "erro"; texto: string } | { tom: "senha"; login: string; senha: string };
 
 /**
- * Equipe: contas de quem atende pelo painel. À esquerda a lista; à direita a conta escolhida
- * (dados, senha, ativar, apagar e conversas liberadas) ou o formulário de conta nova.
+ * Team: accounts of those who handle support through the panel. On the left the list; on the right the chosen account
+ * (data, password, activate, delete and released conversations) or the new account form.
  */
 export function EquipeView() {
   const { dados, erro, recarregar } = useCarregar<DadosEquipe>("/api/equipe");
   const [selecionado, setSelecionado] = useState<string | null>(null);
   const [criando, setCriando] = useState(false);
   const [retorno, setRetorno] = useState<Retorno | null>(null);
-  /** Marcações de conversas ainda não salvas, por conta: trocar de conta não perde o que foi marcado. */
+  /** Conversation marks not yet saved, per account: switching accounts does not lose what was marked. */
   const [rascunhos, setRascunhos] = useState<Record<string, string[]>>({});
   const detalheRef = useRef<HTMLDivElement>(null);
 
   const usuarios = dados?.usuarios ?? [];
   const conta = usuarios.find((u) => u.login === selecionado) ?? null;
 
-  // Sem escolha (ou a conta escolhida sumiu), cai na primeira; sem conta nenhuma, abre o formulário.
+  // With no choice (or the chosen account vanished), it falls to the first; with no account at all, it opens the form.
   useEffect(() => {
     if (!dados) return;
     if (dados.usuarios.length === 0) {
@@ -160,7 +160,7 @@ export function EquipeView() {
   );
 }
 
-/** Senha que acabou de ser gerada: só aparece aqui, uma vez, com o botão de copiar. */
+/** Password just generated: only shows up here, once, with the copy button. */
 function SenhaGerada({ login, senha, aoFechar }: { login: string; senha: string; aoFechar: () => void }) {
   const [copiada, setCopiada] = useState(false);
   async function copiar() {

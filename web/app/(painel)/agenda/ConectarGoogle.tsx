@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { CabecalhoPagina, Card } from "@/app/components/ui";
 import { IcCalendario } from "./icones";
 
-/** Antes da conexão: os passos de configuração (sem credencial) ou o botão de conectar. */
+/** Before connecting: the setup steps (no credential) or the connect button. */
 export function ConectarGoogle({ configurado, aviso }: { configurado: boolean; aviso: string | null }) {
   const [origem, setOrigem] = useState("");
   useEffect(() => setOrigem(window.location.origin), []);

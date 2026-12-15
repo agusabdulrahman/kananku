@@ -13,8 +13,8 @@ function idDaUrl(req: Request): string {
 }
 
 /**
- * Edita uma mensagem própria. Precisa do `chat` no corpo: o id de mensagem do
- * WhatsApp só é único dentro da conversa, não globalmente.
+ * Edits an own message. Needs `chat` in the body: the WhatsApp message id
+ * is only unique within the conversation, not globally.
  */
 export const PATCH = rota("write", async ({ req }) => {
   const id = idDaUrl(req);

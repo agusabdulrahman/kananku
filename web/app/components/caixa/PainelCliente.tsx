@@ -84,10 +84,10 @@ function Miniatura({ m }: { m: MidiaResumo }) {
 }
 
 /**
- * Painel do cliente, à direita da conversa: quem é, contrato, pessoas, notas,
- * copiloto e mídia, em seções que recolhem. Abre e fecha com "]" e com o botão
- * do cabeçalho; abaixo de 1360 px abre por cima da conversa. Na área da equipe
- * aparecem só as pessoas e a mídia.
+ * Client panel, to the right of the conversation: who they are, contract, people, notes,
+ * copilot and media, in collapsible sections. Opens and closes with "]" and with the
+ * header button; below 1360 px it opens on top of the conversation. In the team area
+ * only people and media appear.
  */
 export function PainelCliente({
   dados,
@@ -100,16 +100,16 @@ export function PainelCliente({
   pedidoCopiloto = 0,
 }: {
   dados: Dados;
-  /** Aberto ao lado da conversa (telas largas). */
+  /** Open beside the conversation (wide screens). */
   aberto: boolean;
-  /** Aberto por cima da conversa (telas estreitas). */
+  /** Open on top of the conversation (narrow screens). */
   sobreposto: boolean;
   agora: number;
   onFechar: () => void;
   onDraft?: (texto: string) => void;
-  /** Algo mudou no servidor (etiqueta, contrato): atualiza a fila e o painel. */
+  /** Something changed on the server (tag, contract): updates the queue and the panel. */
   onSalvo?: () => void;
-  /** Muda quando o compositor pede o copiloto: abre e mostra a seção. */
+  /** Changes when the composer asks for the copilot: opens and shows the section. */
   pedidoCopiloto?: number;
 }) {
   const dono = dados.dono;
@@ -123,7 +123,7 @@ export function PainelCliente({
       const salvas = JSON.parse(window.localStorage.getItem(CHAVE_SECOES) ?? "null") as Partial<Record<IdSecao, boolean>> | null;
       if (salvas) setAbertas((a) => ({ ...a, ...salvas }));
     } catch {
-      /* sem armazenamento: seções no padrão */
+      /* no storage: sections at the default */
     }
   }, []);
 
@@ -133,20 +133,20 @@ export function PainelCliente({
       try {
         window.localStorage.setItem(CHAVE_SECOES, JSON.stringify(prox));
       } catch {
-        /* vale só nesta aba */
+        /* holds only for this tab */
       }
       return prox;
     });
   }, []);
 
-  // O botão da IA pediu o copiloto: abre a seção e leva até ela.
+  // The AI button asked for the copilot: opens the section and scrolls to it.
   useEffect(() => {
     if (!pedidoCopiloto) return;
     setAbertas((a) => ({ ...a, copiloto: true }));
     requestAnimationFrame(() => ref.current?.querySelector('[data-secao="copiloto"]')?.scrollIntoView({ block: "start", behavior: comportamentoDeRolagem() }));
   }, [pedidoCopiloto]);
 
-  // Por cima da conversa: Esc e clique fora fecham.
+  // On top of the conversation: Esc and an outside click close.
   useEffect(() => {
     if (!sobreposto) return;
     const tecla = (e: KeyboardEvent) => {
@@ -235,7 +235,7 @@ export function PainelCliente({
               },
             ]}
           />
-          {/* Mensagens do cliente em 30 dias contra o limite do plano; sem limite, a contagem e o aviso na mesma linha. */}
+          {/* Client messages in 30 days against the plan limit; with no limit, the count and the notice on the same line. */}
           {dono.limiteMensagens !== null ? (
             <MedidorUso
               className="mt-4"

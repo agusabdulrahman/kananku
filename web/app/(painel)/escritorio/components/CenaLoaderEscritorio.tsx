@@ -53,9 +53,9 @@ export function CenaLoaderEscritorio({
           Tech Studio HQ
         </div>
 
-        {/* Mini-Cena Diorama em Pixel Art */}
+        {/* Pixel Art Diorama Mini-Scene */}
         <div className="relative mb-5 flex h-28 w-full items-center justify-center overflow-hidden rounded-lg border border-[#2d3350] bg-[#121521]">
-          {/* Piso quadriculado do diorama */}
+          {/* Checkered floor of the diorama */}
           <div
             className="absolute inset-x-0 bottom-0 h-11 border-t border-[#29304d] bg-[#1a1f33]"
             style={{
@@ -64,7 +64,7 @@ export function CenaLoaderEscritorio({
             }}
           />
 
-          {/* Fileira de personagens chegando nas baias */}
+          {/* Row of characters arriving at the booths */}
           <div className="relative z-10 flex items-end gap-5 pb-2">
             {[0, 5, 2, 8, 11].map((palette, idx) => {
               const bounce = (frameTick + idx) % 2 === 0;
@@ -76,7 +76,7 @@ export function CenaLoaderEscritorio({
                     transform: bounce ? 'translateY(-3px)' : 'translateY(0px)',
                   }}
                 >
-                  {/* Balãozinho pixelado em cima do personagem */}
+                  {/* Pixelated little bubble above the character */}
                   <div
                     className="mb-1 rounded border border-white/15 bg-[#232942] px-1.5 py-0.5 font-mono text-[9px] text-white/90 shadow"
                     style={{
@@ -94,7 +94,7 @@ export function CenaLoaderEscritorio({
                             : '☕'}
                   </div>
 
-                  {/* Sprite do personagem */}
+                  {/* Character sprite */}
                   <div className="flex h-11 w-10 items-center justify-center rounded border border-white/10 bg-[#171a29]/80 shadow-inner">
                     <CharSprite charIndex={palette} size={32} />
                   </div>
@@ -104,7 +104,7 @@ export function CenaLoaderEscritorio({
           </div>
         </div>
 
-        {/* Título + Subtítulo */}
+        {/* Title + Subtitle */}
         <h2
           className="text-center text-[15px] font-semibold tracking-wide text-white"
           style={{ fontFamily: "'FS Pixel Sans', monospace, sans-serif" }}
@@ -113,7 +113,7 @@ export function CenaLoaderEscritorio({
         </h2>
         <p className="mt-1 text-center text-[12px] text-white/65">{step}</p>
 
-        {/* Barra de Progresso Segmentada Estilo Pixel Art */}
+        {/* Segmented Pixel Art Style Progress Bar */}
         <div className="mt-4 w-full">
           <div className="mb-1.5 flex items-center justify-between font-mono text-[11px]">
             <span className="text-sky-300">
@@ -148,7 +148,7 @@ export function CenaLoaderEscritorio({
           </div>
         </div>
 
-        {/* Checklist de etapas */}
+        {/* Checklist of steps */}
         <div className="mt-4 grid w-full grid-cols-3 gap-2 border-t border-white/10 pt-3 text-center text-[10px] text-white/60">
           <div className={progress >= 25 ? 'font-medium text-emerald-300' : ''}>
             {progress >= 25 ? '✓' : '○'} Sprites 2D

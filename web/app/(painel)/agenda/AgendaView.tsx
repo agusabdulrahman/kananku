@@ -26,7 +26,7 @@ import { PainelAgenda } from "./PainelAgenda";
 import { SemanaGrade, chaveDoEvento } from "./SemanaGrade";
 
 const OCULTAS_KEY = "wac-agenda-ocultas";
-/** No celular, alvo de toque de 40 px. */
+/** On mobile, a 40 px touch target. */
 const TOQUE = "max-[860px]:h-10";
 const TOQUE_ICONE = "max-[860px]:h-10 max-[860px]:w-10";
 const AVISOS: Record<string, string> = {
@@ -36,7 +36,7 @@ const AVISOS: Record<string, string> = {
   google_indisponivel: "O Google Agenda não respondeu. Tente de novo em instantes.",
 };
 
-/** O que está acontecendo ou o próximo evento, para o painel abrir sozinho. */
+/** What is happening or the next event, for the panel to open on its own. */
 function chaveEmFoco(lista: Evento[]): string | null {
   const foco = eventoEmFoco(lista, Date.now());
   return foco ? chaveDoEvento(foco) : null;
@@ -77,7 +77,7 @@ function AgendaConectada({
 }) {
   const [segunda, setSegunda] = useState(() => inicioDaSemana(diaBrt(Date.now())));
   const [eventos, setEventos] = useState<Evento[]>([]);
-  // null até ler a escolha salva: a primeira busca já respeita as agendas desligadas.
+  // null until the saved choice is read: the first fetch already respects the disabled agendas.
   const [ocultas, setOcultas] = useState<string[] | null>(null);
   const [aviso, setAviso] = useState(avisoInicial);
   const [carregando, setCarregando] = useState(true);
@@ -85,11 +85,11 @@ function AgendaConectada({
   const [selecionado, setSelecionado] = useState<string | null>(null);
   const [gaveta, setGaveta] = useState(false);
   const [chats, setChats] = useState<ChatDaAgenda[]>([]);
-  // Só a resposta do pedido mais recente vale: trocar de semana rápido não mistura dados.
+  // Only the response of the most recent request counts: switching weeks quickly does not mix data.
   const pedido = useRef(0);
 
   useEffect(() => setOcultas(lerOcultas()), []);
-  // Nomes dos chats, para o evento achar a conversa do cliente de que trata.
+  // Chat names, so the event finds the client conversation it is about.
   useEffect(() => {
     let vivo = true;
     fetch("/api/groups/summary", { cache: "no-store" })
@@ -103,7 +103,7 @@ function AgendaConectada({
         );
       })
       .catch(() => {
-        // Sem a lista, o painel só não mostra o atalho para a conversa.
+        // Without the list, the panel just does not show the shortcut to the conversation.
       });
     return () => {
       vivo = false;
@@ -123,7 +123,7 @@ function AgendaConectada({
   const carregar = useCallback(async () => {
     if (ocultas === null) return;
     const meu = ++pedido.current;
-    // A página abriu com o Google fora do ar: tenta de novo a lista de agendas.
+    // The page opened with Google down: tries the agenda list again.
     if (semAgendas) {
       try {
         const res = await fetch("/api/agenda/estado", { cache: "no-store" });
@@ -132,7 +132,7 @@ function AgendaConectada({
         if (res.ok && novo.conectado === false) aoDesconectar();
         else if (res.ok && Array.isArray(novo.agendas) && novo.agendas.length) aoAtualizar(novo as EstadoAgenda);
       } catch {
-        // Continua com o aviso atual; a próxima tentativa vem no ciclo de 60 s.
+        // Keeps the current notice; the next attempt comes in the 60 s cycle.
       }
       setCarregando(false);
       return;
@@ -158,7 +158,7 @@ function AgendaConectada({
         return;
       }
       setEventos(data);
-      // Sem escolha (ou a escolhida sumiu), o painel abre o que está acontecendo ou o próximo.
+      // With no choice (or the chosen one vanished), the panel opens what is happening or the next one.
       setSelecionado((atual) => (atual && data.some((e) => chaveDoEvento(e) === atual) ? atual : chaveEmFoco(data)));
       setAviso(null);
     } catch {
@@ -181,7 +181,7 @@ function AgendaConectada({
     };
   }, [carregar]);
 
-  // Esc fecha a gaveta do painel (tela estreita); o modal cuida do próprio Esc.
+  // Esc closes the panel drawer (narrow screen); the modal handles its own Esc.
   useEffect(() => {
     if (!gaveta || rascunho) return;
     const esc = (e: KeyboardEvent) => {
@@ -203,7 +203,7 @@ function AgendaConectada({
       try {
         localStorage.setItem(OCULTAS_KEY, JSON.stringify(nova));
       } catch {
-        // Sem armazenamento local, a escolha vale só até recarregar.
+        // Without local storage, the choice holds only until reload.
       }
       return nova;
     });

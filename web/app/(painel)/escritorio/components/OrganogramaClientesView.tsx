@@ -73,7 +73,7 @@ export function OrganogramaClientesView({
   return (
     <div className="h-full w-full overflow-y-auto bg-bg px-6 py-8">
       <div className="mx-auto max-w-6xl space-y-8">
-        {/* Nó central do Líder / Operação */}
+        {/* Central Leader / Operations node */}
         <div className="flex flex-col items-center">
           <div className="flex items-center gap-4 rounded-2xl border-2 border-warn-mark/60 bg-surface px-6 py-4 shadow-lg">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-warn-mark/40 bg-[#161822]">
@@ -97,7 +97,7 @@ export function OrganogramaClientesView({
           <div className="h-6 w-0.5 bg-warn-mark/40" />
         </div>
 
-        {/* Colunas de Baias por Estado */}
+        {/* Booth Columns by State */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {secoes.map((sec) => (
             <div

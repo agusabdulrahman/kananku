@@ -4,7 +4,7 @@ import { comEstado } from "@/lib/oauth/store";
 
 export const dynamic = "force-dynamic";
 
-/** Registro dinâmico de cliente (RFC 7591). Registrar não dá acesso: só o dono autoriza. */
+/** Dynamic client registration (RFC 7591). Registering does not grant access: only the owner authorizes. */
 export async function POST(req: Request) {
   let pedido: Record<string, unknown>;
   try {

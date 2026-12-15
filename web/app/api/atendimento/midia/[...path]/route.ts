@@ -4,7 +4,7 @@ import { GET as servirMidia } from "../../../media/[...path]/route";
 
 export const runtime = "nodejs";
 
-/** Mesmo streaming (com Range) da rota do dono, depois de conferir chat e caminho. */
+/** The same streaming (with Range) as the owner route, after checking chat and path. */
 export async function GET(req: Request, ctx: { params: Promise<{ path: string[] }> }) {
   try {
     const a = await atendenteDoPedido();

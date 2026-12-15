@@ -6,7 +6,7 @@ import escura from "./campainha-escura.webp";
 const CARTAO =
   "vitrine-cartao absolute rounded-[12px] border border-line bg-surface p-3.5 [box-shadow:var(--float)] max-[1180px]:p-3";
 
-/** Ícone de IA do WACrew (a mesma faísca da Caixa). */
+/** WACrew AI icon (the same spark as the Inbox). */
 function Faisca() {
   return (
     <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -17,9 +17,9 @@ function Faisca() {
 }
 
 /**
- * Vitrine do login: a campainha do WACrew (clara no tema claro, escura no escuro, trocada
- * no CSS como .vitrine-balcao em globals.css) e dois pedaços do produto, quem espera e o
- * rascunho da IA. Os cartões são ilustração, como num anúncio: não leem dado nenhum.
+ * Login showcase: the WACrew service bell (light on the light theme, dark on the dark one, swapped
+ * in CSS as .vitrine-balcao in globals.css) and two pieces of the product, who is waiting and the
+ * AI draft. The cards are illustration, as in an ad: they read no data.
  */
 export function VitrineBalcao({ className }: { className?: string }) {
   const fotos = {

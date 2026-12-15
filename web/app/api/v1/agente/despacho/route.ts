@@ -13,14 +13,14 @@ interface Corpo {
 const MAX_ITENS = 60;
 
 /**
- * Recebe os itens de decisão de uma passada da triagem e grava a fila. O envio
- * pro operador e a execução dos comandos ficam com o coletor (Despacho).
+ * Receives the decision items of a triage pass and writes the queue. Sending
+ * to the operator and executing the commands are up to the collector (Despacho).
  *
- * Idempotente por `passada`: um retry do workflow (ou o painel reiniciado no
- * meio) reenvia a mesma passada — gravarDespacho detecta o arquivo existente
- * e devolve ele sem sobrescrever, então `enviadoEm`/`executadoEm` já
- * marcados pelo operador não são resetados. `duplicado: true` sinaliza isso
- * pro chamador (o workflow só loga; não é erro).
+ * Idempotent by `passada`: a workflow retry (or the panel restarted in the
+ * middle) resends the same pass — gravarDespacho detects the existing file
+ * and returns it without overwriting, so `enviadoEm`/`executadoEm` already
+ * marked by the operator are not reset. `duplicado: true` signals this
+ * to the caller (the workflow only logs; it is not an error).
  */
 export const POST = rota("write", async ({ req }) => {
   const corpo = await corpoJson<Corpo>(req);

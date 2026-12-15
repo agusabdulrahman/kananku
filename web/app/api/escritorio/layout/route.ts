@@ -15,7 +15,7 @@ async function readSavedOrDefaultLayout(): Promise<unknown> {
   try {
     const raw = await readFile(LAYOUT_FILE(), 'utf8');
     const parsed = JSON.parse(raw);
-    // Se o layout salvo for antigo (menos de 50 colunas ou versão < 4), migra para a arquitetura multi-salas V4 estilo AIOffice
+    // If the saved layout is old (fewer than 50 columns or version < 4), migrates to the AIOffice-style multi-room V4 architecture
     if (parsed && typeof parsed === 'object' && parsed.cols >= 50 && (parsed.version ?? 1) >= 4) {
       return parsed;
     }

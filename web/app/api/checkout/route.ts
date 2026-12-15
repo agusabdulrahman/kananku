@@ -6,8 +6,8 @@ export const dynamic = "force-dynamic";
 
 /**
  * GET /api/checkout?plano=solo|pro|scale[&json=1]
- * Cria uma sessão de checkout no Dodo Payments para o plano escolhido e
- * redireciona (303) direto para o checkout. Com `json=1`, devolve o JSON.
+ * Creates a checkout session on Dodo Payments for the chosen plan and
+ * redirects (303) straight to the checkout. With `json=1`, it returns the JSON.
  */
 export async function GET(req: Request) {
   const url = new URL(req.url);

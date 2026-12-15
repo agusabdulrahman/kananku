@@ -6,13 +6,13 @@ import { checarSessao, useRotas } from "./RotasPainel";
 type Status = { connection?: string; qr?: string | null };
 
 export interface EstadoColetor {
-  /** Já veio a primeira resposta (ou falha) — antes disso nada é afirmado. */
+  /** The first response (or failure) has arrived — before that nothing is asserted. */
   carregado: boolean;
   open: boolean;
   pairing: boolean;
 }
 
-/** Polling leve (5 s) do status do coletor pela rota da área atual. */
+/** Light polling (5 s) of the collector status through the current area route. */
 export function useStatusColetor(): EstadoColetor {
   const rotas = useRotas();
   const [status, setStatus] = useState<Status | null>(null);
@@ -48,7 +48,7 @@ export function useStatusColetor(): EstadoColetor {
   return { carregado, open, pairing };
 }
 
-/** Bolinha a partir de um estado já lido (quem mostra mais coisa reaproveita o mesmo polling). */
+/** Dot from an already-read state (whoever shows more reuses the same polling). */
 export function PontoDeConexao({ open, pairing }: Pick<EstadoColetor, "open" | "pairing">) {
   const color = open ? "bg-ok" : pairing ? "bg-accent" : "bg-danger";
   const label = open ? "connected" : pairing ? "pairing" : "offline";
@@ -65,7 +65,7 @@ export function PontoDeConexao({ open, pairing }: Pick<EstadoColetor, "open" | "
   );
 }
 
-/** Bolinha de status da conexão do coletor (verde = aberto, âmbar = pareando, vermelho = offline). */
+/** Collector connection status dot (green = open, amber = pairing, red = offline). */
 export function ConnectionDot() {
   const { open, pairing } = useStatusColetor();
   return <PontoDeConexao open={open} pairing={pairing} />;

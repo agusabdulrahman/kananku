@@ -5,12 +5,12 @@ export interface EmptyStateProps {
   icon?: ReactNode;
   title: string;
   description?: ReactNode;
-  /** Próximo passo (botão ou link) logo abaixo da descrição. */
+  /** Next step (button or link) right below the description. */
   acao?: ReactNode;
   className?: string;
 }
 
-/** Estado vazio centralizado: ícone, título, o que fazer agora e, se houver, a ação. */
+/** Centered empty state: icon, title, what to do now and, if there is one, the action. */
 export function EmptyState({ icon, title, description, acao, className = "" }: EmptyStateProps) {
   return (
     <div className={cn("flex flex-col items-center px-4 py-12 text-center", className)}>

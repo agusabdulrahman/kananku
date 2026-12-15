@@ -2,7 +2,7 @@
 
 import { type RefObject, useEffect, useRef, useState } from "react";
 
-/** Largura e altura da caixa de conteúdo do elemento, acompanhando o redimensionamento. */
+/** Width and height of the element content box, following resizing. */
 export function useTamanho<T extends HTMLElement>(): [RefObject<T | null>, { largura: number; altura: number } | null] {
   const ref = useRef<T>(null);
   const [tamanho, setTamanho] = useState<{ largura: number; altura: number } | null>(null);

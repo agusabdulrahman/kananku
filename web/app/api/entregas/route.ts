@@ -3,7 +3,7 @@ import { CONTROL_URL } from "@/lib/paths";
 
 export const runtime = "nodejs";
 
-/** GET /api/entregas[?jid=|?ticket=] — estado das entregas humanizadas (proxy do control). */
+/** GET /api/entregas[?jid=|?ticket=] — state of the humanized deliveries (control proxy). */
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const ticket = url.searchParams.get("ticket");

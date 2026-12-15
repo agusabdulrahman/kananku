@@ -34,9 +34,9 @@ const BOTAO_BORDA = `${BOTAO} border border-line-2 bg-surface text-fg hover:bord
 const BOTAO_FANTASMA = `${BOTAO} text-fg-dim hover:bg-elevated hover:text-fg`;
 
 /**
- * Barra de filtros da tela de clientes: visão (clientes ou todas as conversas), recorte
- * com contagem, etiquetas, contrato, busca e, à direita, radar, sincronização, atividade,
- * ordem e colunas.
+ * Filter bar of the clients screen: view (clients or all conversations), slice
+ * with count, tags, contract, search and, on the right, radar, sync, activity,
+ * order and columns.
  */
 export function BarraClientes({
   contexto,

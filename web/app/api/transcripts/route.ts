@@ -6,10 +6,10 @@ import { transcriptPathFor } from '@/lib/data';
 export const runtime = 'nodejs';
 
 /**
- * POST /api/transcripts {slug, mediaPath, text} — grava o sidecar de transcrição
- * feito em OUTRA máquina (o MCP em modo remoto transcreve no Mac com MLX). Sem
- * isso a nuvem seguiria listando a mídia como pendente e `ler_mensagens` sem a
- * transcrição. Idempotente: sobrescreve.
+ * POST /api/transcripts {slug, mediaPath, text} — writes the transcription sidecar
+ * made on ANOTHER machine (the MCP in remote mode transcribes on the Mac with MLX). Without
+ * this the cloud would keep listing the media as pending and `ler_mensagens` without the
+ * transcription. Idempotent: overwrites.
  */
 const SAFE = /^[A-Za-z0-9._/-]+$/;
 const MAX_TEXT = 200_000;

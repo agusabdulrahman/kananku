@@ -3,7 +3,7 @@ import { origemPublica } from "@/lib/oauth/store";
 
 export const dynamic = "force-dynamic";
 
-/** RFC 8414: metadados do servidor de autorização do MCP remoto. */
+/** RFC 8414: remote MCP authorization server metadata. */
 export function GET(req: Request) {
   const base = origemPublica(req);
   return jsonCors({

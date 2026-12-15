@@ -18,7 +18,7 @@ import type {
 import type { PresenceView } from '@/lib/presence';
 import { CharSprite } from './CharSprite';
 
-// xterm.js mexe no DOM e na janela: só no cliente.
+// xterm.js touches the DOM and the window: client only.
 const OrcaTerminal = dynamic(() => import('./OrcaTerminal').then((m) => m.OrcaTerminal), {
   ssr: false,
   loading: () => (
@@ -50,7 +50,7 @@ interface PainelClienteEscritorioProps {
   dmsDisponiveis?: DmDisponivelEscritorio[];
   orcaInfo?: OrcaProjectAgentInfo | null;
   orcaAvailable?: boolean;
-  /** Worktrees conhecidos pelo Orca, para vincular manualmente ao chat. */
+  /** Worktrees known to Orca, to link manually to the chat. */
   orcaWorktrees?: OrcaWorktreeRow[];
   onRefreshOrca?: () => void;
   abaInicial?: 'whatsapp' | 'orca';
@@ -93,7 +93,7 @@ export function PainelClienteEscritorio({
   const [marcandoResolvido, setMarcandoResolvido] = useState(false);
   const [alterandoMesa, setAlterandoMesa] = useState(false);
 
-  // Aba ativa do painel lateral: WhatsApp/CRM vs Agente Orca (Chat & Terminal)
+  // Active tab of the side panel: WhatsApp/CRM vs Orca Agent (Chat & Terminal)
   const [abaAtiva, setAbaAtiva] = useState<'whatsapp' | 'orca'>(abaInicial);
   const [indiceAgenteOrca, setIndiceAgenteOrca] = useState(0);
   const [mostrarTerminalOrca, setMostrarTerminalOrca] = useState(false);
@@ -113,7 +113,7 @@ export function PainelClienteEscritorio({
     setPastaParaVincular('');
   }, [abaInicial, cliente.slug]);
 
-  // Vínculo manual slug -> pasta do worktree (grava no Mac; na nuvem vai pela fila do relay).
+  // Manual link slug -> worktree folder (writes on the Mac; in the cloud it goes through the relay queue).
   async function handleVinculoOrca(acao: 'vincular_repo' | 'desvincular_repo', folder?: string) {
     if (vinculandoOrca) return;
     setVinculandoOrca(true);
@@ -273,10 +273,10 @@ export function PainelClienteEscritorio({
     }
   }
 
-  // Canal de conversa exibido no drawer: null = grupo/conversa principal do projeto; ou dmSlug de um contato vinculado
+  // Conversation channel shown in the drawer: null = the project main group/conversation; or the dmSlug of a linked contact
   const [canalInterno, setCanalInterno] = useState<string | null>(canalSelecionado ?? null);
 
-  // Formulário para vincular novo contato / DM ao projeto
+  // Form to link a new contact / DM to the project
   const [mostrarFormContato, setMostrarFormContato] = useState(false);
   const [novoContatoNome, setNovoContatoNome] = useState('');
   const [novoContatoPapel, setNovoContatoPapel] = useState('Cliente');
@@ -292,7 +292,7 @@ export function PainelClienteEscritorio({
     onSelectCanal?.(novo);
   }
 
-  // Encontra o contato vinculado correspondente ao canal ativo, se houver
+  // Finds the linked contact matching the active channel, if any
   const contatoCanalAtivo: ContatoProjetoEscritorio | undefined = canalInterno
     ? cliente.contatosVinculados?.find(
         (ct) => ct.dmSlug === canalInterno || ct.dmSlugs.includes(canalInterno),
@@ -433,7 +433,7 @@ export function PainelClienteEscritorio({
 
   return (
     <>
-      {/* No celular a gaveta vira folha de baixo: o fundo engole o toque (nada chega ao mapa) e fecha ao tocar fora. */}
+      {/* On mobile the drawer becomes a bottom sheet: the backdrop swallows the touch (nothing reaches the map) and closes on an outside tap. */}
       <div
         aria-hidden="true"
         onClick={onClose}
@@ -447,7 +447,7 @@ export function PainelClienteEscritorio({
       className="flex shrink-0 flex-col border-line bg-surface text-fg shadow-2xl max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-14 max-md:w-full max-md:rounded-t-2xl max-md:border-t md:relative md:h-full md:w-[420px] md:border-l"
       style={{ zIndex: 55 }}
     >
-      {/* Topo com Sprite + Nome + Status */}
+      {/* Top with Sprite + Name + Status */}
       <div className="flex items-start gap-3 border-b border-line bg-surface-2 px-4 py-3.5">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-line bg-[#161822]">
           <CharSprite charIndex={palette} size={36} />
@@ -520,7 +520,7 @@ export function PainelClienteEscritorio({
         </div>
       </div>
 
-      {/* Ações rápidas */}
+      {/* Quick actions */}
       <div className="flex flex-wrap items-center gap-2 border-b border-line bg-surface px-4 py-2.5">
         {cliente.emDesenvolvimento && (
           <button
@@ -583,7 +583,7 @@ export function PainelClienteEscritorio({
         )}
       </div>
 
-      {/* Seletor de Abas: WhatsApp & CRM vs Agente Orca (Remote / Local) */}
+      {/* Tab Selector: WhatsApp & CRM vs Orca Agent (Remote / Local) */}
       <div
         role="tablist"
         aria-label="Abas do painel do cliente"
@@ -651,7 +651,7 @@ export function PainelClienteEscritorio({
               mostrarTerminalOrca && terminalHandleAtivo ? 'flex flex-col' : ''
             }`}
           >
-            {/* Cabeçalho do Worktree Orca */}
+            {/* Orca Worktree Header */}
             {orcaInfo ? (
               <div className="rounded-lg border border-line bg-surface-2 p-3">
                 <div className="flex items-start justify-between gap-2">
@@ -707,7 +707,7 @@ export function PainelClienteEscritorio({
                   </div>
                 </div>
 
-                {/* Seletor de sessão/terminal quando há mais de 1 agente aberto no projeto */}
+                {/* Session/terminal selector when more than 1 agent is open in the project */}
                 {agentesOrca.length > 1 && (
                   <div className="mt-2.5 flex flex-wrap gap-1 border-t border-line pt-2">
                     {agentesOrca.map((ag, idx) => {
@@ -743,7 +743,7 @@ export function PainelClienteEscritorio({
                   </div>
                 )}
 
-                {/* Barra de controles do terminal ativo */}
+                {/* Active terminal control bar */}
                 <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-line pt-2 text-[10px]">
                   <div className="flex items-center gap-1.5">
                     {agenteSelecionado ? (
@@ -853,7 +853,7 @@ export function PainelClienteEscritorio({
               </div>
             )}
 
-            {/* Caso o projeto tenha worktree mas nenhum terminal aberto: botões de Launch */}
+            {/* In case the project has a worktree but no open terminal: Launch buttons */}
             {orcaInfo && orcaInfo.liveTerminalCount === 0 && (
               <div className="rounded-lg border border-ok/30 bg-ok-bg p-3">
                 <div className="text-[11px] font-bold text-ok">
@@ -892,7 +892,7 @@ export function PainelClienteEscritorio({
               </div>
             )}
 
-            {/* Conversa estruturada do Agente Orca OU Tela TUI ao vivo */}
+            {/* Structured Orca Agent conversation OR live TUI screen */}
             {agenteSelecionado && (
               <div
                 className={`space-y-2.5 ${
@@ -901,7 +901,7 @@ export function PainelClienteEscritorio({
               >
                 {!mostrarTerminalOrca ? (
                   <>
-                    {/* Último comando do operador */}
+                    {/* Operator last command */}
                     {agenteSelecionado.prompt && (
                       <div className="ml-4 rounded-lg border border-accent-line bg-accent-soft p-3 text-[12px] text-fg">
                         <div className="mb-1 flex items-center justify-between text-[10px] font-semibold text-info">
@@ -914,7 +914,7 @@ export function PainelClienteEscritorio({
                       </div>
                     )}
 
-                    {/* Subagentes em paralelo, se houver */}
+                    {/* Parallel subagents, if any */}
                     {agenteSelecionado.subagents.length > 0 && (
                       <div className="rounded-lg border border-line-2 bg-surface-2 p-2.5 text-[11px]">
                         <div className="font-semibold text-fg">
@@ -933,7 +933,7 @@ export function PainelClienteEscritorio({
                       </div>
                     )}
 
-                    {/* Última resposta do Assistente no Orca */}
+                    {/* Last Assistant reply in Orca */}
                     {agenteSelecionado.lastAssistantMessage ? (
                       <div className="mr-2 rounded-lg border border-line-2 bg-surface-2 p-3 text-[12px] text-fg">
                         <div className="mb-1.5 flex items-center justify-between text-[10px] font-bold text-ok">
@@ -958,7 +958,7 @@ export function PainelClienteEscritorio({
                   </>
                 ) : null}
 
-                {/* Tela do Terminal (TUI) ao vivo — exibida quando o toggle está ativo ou quando não há lastAssistantMessage */}
+                {/* Live Terminal (TUI) screen — shown when the toggle is on or when there is no lastAssistantMessage */}
                 {(mostrarTerminalOrca || !agenteSelecionado.lastAssistantMessage) &&
                   (terminalHandleAtivo ? (
                     <OrcaTerminal
@@ -979,7 +979,7 @@ export function PainelClienteEscritorio({
               </div>
             )}
 
-            {/* Sub-worktrees / branches filhos abertos no Orca */}
+            {/* Child sub-worktrees / branches open in Orca */}
             {orcaInfo && orcaInfo.childWorktrees.length > 0 && (
               <div className="rounded-lg border border-line bg-surface-2 p-3">
                 <div className="text-[10.5px] font-bold uppercase tracking-wider text-fg-dim">
@@ -1009,7 +1009,7 @@ export function PainelClienteEscritorio({
             )}
           </div>
 
-          {/* Composer fixo na base da aba Orca para enviar comando direto ao agente.
+          {/* Fixed composer at the bottom of the Orca tab to send a command straight to the agent.
               Com o terminal aberto o teclado já vai direto, então ele sai de cena. */}
           {orcaInfo && !(mostrarTerminalOrca && terminalHandleAtivo) && (
             <form
@@ -1091,9 +1091,9 @@ export function PainelClienteEscritorio({
           )}
         </div>
       ) : (
-      /* Corpo rolável: Aba WhatsApp & CRM */
+      /* Scrollable body: WhatsApp & CRM Tab */
       <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-3">
-        {/* Contatos do Projeto & Conversas Fora do Grupo (DMs Monitoradas) */}
+        {/* Project Contacts & Out-of-Group Conversations (Monitored DMs) */}
         <div className="rounded-lg border border-line bg-surface-2 p-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-fg-dim">
@@ -1160,7 +1160,7 @@ export function PainelClienteEscritorio({
             </form>
           )}
 
-          {/* Aba do Grupo Principal */}
+          {/* Main Group Tab */}
           <div className="mt-2.5 space-y-1.5">
             {cliente.tipo === 'grupo' && (
               <div
@@ -1280,7 +1280,7 @@ export function PainelClienteEscritorio({
           </div>
         </div>
 
-        {/* Resumo de contrato / uso 30d */}
+        {/* Contract / 30d usage summary */}
         <div className="rounded-lg border border-line bg-surface-2 p-3">
           <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-fg-dim">
             <span>Contrato &amp; Uso (30d)</span>
@@ -1321,7 +1321,7 @@ export function PainelClienteEscritorio({
           )}
         </div>
 
-        {/* Sinais do dia se houver */}
+        {/* Signals of the day if any */}
         {cliente.sinais.length > 0 && (
           <div className="rounded-lg border border-warn-mark/40 bg-warn-bg p-3">
             <div className="text-[11px] font-bold uppercase tracking-wider text-warn">
@@ -1337,7 +1337,7 @@ export function PainelClienteEscritorio({
           </div>
         )}
 
-        {/* Notas rápidas do cliente */}
+        {/* Client quick notes */}
         <div className="rounded-lg border border-line bg-surface-2 p-3">
           <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-fg-dim">
             <span>Nota interna (CRM)</span>
@@ -1361,7 +1361,7 @@ export function PainelClienteEscritorio({
           />
         </div>
 
-        {/* Últimas mensagens do WhatsApp */}
+        {/* Latest WhatsApp messages */}
         <div>
           <div className="mb-2 flex items-center justify-between gap-2">
             <span className="truncate text-[11px] font-bold uppercase tracking-wider text-fg-dim">

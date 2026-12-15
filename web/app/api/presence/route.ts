@@ -7,10 +7,10 @@ export const dynamic = "force-dynamic";
 const SAFE = /^[A-Za-z0-9._-]+$/;
 
 /**
- * Presença ATUAL de uma conversa: { status, lastSeen }.
+ * CURRENT presence of a conversation: { status, lastSeen }.
  *   status: "typing" | "recording" | "online" | "offline" | null
- *   lastSeen: ms epoch | null  (só em offline, quando o contato expõe)
- * `presence: null` = sem sinal de presença (sidecar ausente/expirado). Sempre 200.
+ *   lastSeen: ms epoch | null  (only when offline, when the contact exposes it)
+ * `presence: null` = no presence signal (sidecar missing/expired). Always 200.
  */
 export async function GET(req: Request) {
   const slug = new URL(req.url).searchParams.get("slug");

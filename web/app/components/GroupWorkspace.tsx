@@ -16,9 +16,9 @@ const ESTREITO = "(max-width: 1360px)";
 type Resolucao = "parada" | "salvando" | "feita" | "erro";
 
 /**
- * Conversa e painel do cliente: o centro e a direita da Caixa. Aqui moram as
- * ações da conversa (modo de envio, silenciar, resolver) e o painel, que abre
- * e fecha com "]" ou pelo botão do cabeçalho. "E" resolve a conversa aberta.
+ * Conversation and client panel: the center and right of the Inbox. Here live the
+ * conversation actions (send mode, mute, resolve) and the panel, which opens
+ * and closes with "]" or through the header button. "E" resolves the open conversation.
  */
 export function GroupWorkspace({
   slug,
@@ -32,25 +32,25 @@ export function GroupWorkspace({
   slug: string;
   groupName: string;
   messages: MessageView[];
-  /** Total real de mensagens do chat (a lista acima é só a janela final). */
+  /** Real total of chat messages (the list above is just the final window). */
   total?: number;
   painel: DadosPainel;
-  /** Relógio do servidor na montagem. */
+  /** Server clock at mount. */
   agora: number;
-  /** Login do dono no painel, para separar o envio dele do da equipe. */
+  /** Owner login in the panel, to separate their send from the team one. */
   donoLogin?: string | null;
 }) {
   const rotas = useRotas();
   const router = useRouter();
   const dono = rotas.modo === "dono" ? painel.dono : null;
 
-  // Rascunho do copiloto para o compositor; o nonce reaplica o mesmo texto.
+  // Copilot draft for the composer; the nonce reapplies the same text.
   const [draft, setDraft] = useState<{ text: string; nonce: number } | null>(null);
   const pushDraft = useCallback((text: string) => {
     setDraft((d) => ({ text, nonce: (d?.nonce ?? 0) + 1 }));
   }, []);
 
-  // Painel: ao lado da conversa nas telas largas (lembrado), por cima nas estreitas.
+  // Panel: beside the conversation on wide screens (remembered), on top on narrow ones.
   const [aberto, setAberto] = useState(true);
   const [sobreposto, setSobreposto] = useState(false);
   const [estreito, setEstreito] = useState(false);
@@ -60,7 +60,7 @@ export function GroupWorkspace({
     try {
       if (window.localStorage.getItem(CHAVE_PAINEL) === "fechado") setAberto(false);
     } catch {
-      /* sem armazenamento: começa aberto */
+      /* no storage: starts open */
     }
     const mq = window.matchMedia(ESTREITO);
     const ler = () => setEstreito(mq.matches);
@@ -78,7 +78,7 @@ export function GroupWorkspace({
       try {
         window.localStorage.setItem(CHAVE_PAINEL, v ? "fechado" : "aberto");
       } catch {
-        /* vale só nesta aba */
+        /* holds only for this tab */
       }
       return !v;
     });
@@ -105,7 +105,7 @@ export function GroupWorkspace({
     if (!res.ok || !data.ok) throw new Error("falha");
   }, [slug]);
 
-  // Resolver tira a conversa de "Esperando você" até o cliente escrever de novo.
+  // Resolving takes the conversation out of "Esperando você" until the client writes again.
   const resolver = useCallback(async () => {
     if (!dono || resolucao === "salvando") return;
     setResolucao("salvando");

@@ -37,5 +37,5 @@ export async function POST(req: Request) {
   return NextResponse.json({ ok: true });
 }
 
-// O CopilotPanel salva a memória com PUT (escrita idempotente). Mesmo handler do POST.
+// The CopilotPanel saves the memory with PUT (idempotent write). Same handler as POST.
 export const PUT = POST;

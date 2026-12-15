@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "./cn";
 
-/** Tecla física reutilizável — bevel pressionável (Raycast). Use p/ ⌘K, Enter, Esc… */
+/** Reusable physical key — pressable bevel (Raycast). Use for ⌘K, Enter, Esc… */
 export function Kbd({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <kbd

@@ -7,8 +7,8 @@ export const dynamic = "force-dynamic";
 const SAFE = /^[A-Za-z0-9._-]+$/;
 
 /**
- * GET /api/entregas/historico?slug=&desde=: transições das entregas da IA numa
- * conversa, para a linha do tempo numerar os balões e avisar o que não saiu.
+ * GET /api/entregas/historico?slug=&desde=: transitions of the AI deliveries in a
+ * conversation, so the timeline can number the bubbles and warn about what did not go out.
  */
 export async function GET(req: Request) {
   const url = new URL(req.url);

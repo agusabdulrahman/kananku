@@ -5,7 +5,7 @@ import { atendenteDoPedido, respostaDeErro } from "@/lib/equipe/acesso";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Só o estado da conexão: o QR de pareamento nunca sai pra equipe. */
+/** Only the connection state: the pairing QR never goes out to the team. */
 export async function GET(req: Request) {
   try {
     await atendenteDoPedido();

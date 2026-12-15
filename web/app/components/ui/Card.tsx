@@ -4,14 +4,14 @@ import { cn } from "./cn";
 type Largura = "p" | "g" | "inteiro";
 type Altura = "livre" | "compacta" | "padrao";
 
-/** Três larguras na grade de 12 (P = 4, G = 8, inteiro = 12); abaixo de 1020 px tudo ocupa a linha. */
+/** Three widths on the 12 grid (P = 4, G = 8, full = 12); below 1020 px everything takes the row. */
 const LARGURA: Record<Largura, string> = {
   p: "col-span-4 max-[1020px]:col-span-full",
   g: "col-span-8 max-[1020px]:col-span-full",
   inteiro: "col-span-full",
 };
 
-/** Duas alturas fixas de corpo para cards lado a lado alinharem sempre. */
+/** Two fixed body heights so side-by-side cards always align. */
 const ALTURA: Record<Altura, string> = {
   livre: "",
   compacta: "h-[84px] max-[1020px]:h-auto",
@@ -21,9 +21,9 @@ const ALTURA: Record<Altura, string> = {
 export interface CardProps {
   className?: string;
   children: ReactNode;
-  /** Âncora da seção (navegação por seção); com título, o card passa a ser nomeado por ele. */
+  /** Section anchor (section navigation); with a title, the card becomes named by it. */
   id?: string;
-  /** Com título, o card usa a moldura do WACrew: cabeçalho, corpo e rodapé opcional. */
+  /** With a title, the card uses the WACrew frame: header, body and optional footer. */
   titulo?: ReactNode;
   icone?: ReactNode;
   meta?: ReactNode;
@@ -66,7 +66,7 @@ export function Card({ className = "", children, id, titulo, icone, meta, acoes,
   );
 }
 
-/** Grade de 12 colunas com 20 px entre cards; vira uma coluna abaixo de 1020 px. */
+/** 12-column grid with 20 px between cards; becomes one column below 1020 px. */
 export function Grade12({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={cn("grid grid-cols-12 gap-5 max-[1020px]:grid-cols-1", className)}>{children}</div>;
 }
@@ -77,7 +77,7 @@ export interface CardHeaderProps {
   className?: string;
 }
 
-/** Cabeçalho simples para cards antigos: rótulo à esquerda, ações à direita. */
+/** Simple header for old cards: label on the left, actions on the right. */
 export function CardHeader({ title, actions, className = "" }: CardHeaderProps) {
   return (
     <div className={cn("mb-3 flex items-center justify-between gap-3", className)}>
@@ -87,7 +87,7 @@ export function CardHeader({ title, actions, className = "" }: CardHeaderProps) 
   );
 }
 
-/** Rótulo de seção em texto normal (sem caixa alta), peso 600. */
+/** Section label in normal text (no caps), weight 600. */
 export function SectionLabel({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <h2 className={cn("text-[12.5px] font-semibold text-fg-dim", className)}>{children}</h2>;
 }

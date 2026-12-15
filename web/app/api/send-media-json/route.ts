@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   let input: { path?: string; bytes?: Uint8Array };
 
   if (ct.includes("multipart/form-data")) {
-    // Arquivo novo do operador: bytes crus no multipart (sem base64/JSON gigante).
+    // New file from the operator: raw bytes in the multipart (no huge base64/JSON).
     const form = await req.formData();
     jid = str(form.get("jid"));
     kind = str(form.get("kind"));
@@ -33,7 +33,7 @@ export async function POST(req: Request) {
     }
     input = { bytes: new Uint8Array(await file.arrayBuffer()) };
   } else {
-    // Reenvio de mídia já residente no DATA_DIR do container: só o mediaPath.
+    // Resend of media already resident in the container DATA_DIR: only the mediaPath.
     const body = (await req.json()) as {
       jid?: string; kind?: string; path?: string;
       caption?: string; fileName?: string; mimetype?: string;

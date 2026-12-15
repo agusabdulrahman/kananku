@@ -1,7 +1,7 @@
 import { Kbd } from "../ui/Kbd";
 import { Icone } from "../ui";
 
-/** Centro da Caixa sem conversa aberta: orienta a escolher uma na fila. */
+/** Inbox center with no open conversation: prompts to pick one in the queue. */
 export function CentroVazio() {
   return (
     <div className="grid flex-1 place-items-center bg-bg px-8">

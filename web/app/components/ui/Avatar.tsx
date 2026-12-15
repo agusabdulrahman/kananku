@@ -22,21 +22,21 @@ const RAIO_GRUPO: Record<Tamanho, string> = {
 
 export interface AvatarProps {
   nome: string;
-  /** Grupo é quadrado arredondado; conversa direta é círculo. */
+  /** A group is a rounded square; a direct conversation is a circle. */
   tipo?: "grupo" | "dm";
-  /** URL já resolvida da foto (rotas.midia(avatarPath)). Sem foto, ou se falhar, mostra as iniciais. */
+  /** Already-resolved photo URL (rotas.midia(avatarPath)). Without a photo, or if it fails, shows the initials. */
   fotoUrl?: string | null;
   tamanho?: Tamanho;
   className?: string;
-  /** true quando o nome já aparece escrito ao lado (o avatar some para o leitor de tela). */
+  /** true when the name already appears written beside it (the avatar disappears for the screen reader). */
   decorativo?: boolean;
 }
 
 export function Avatar({ nome, tipo = "grupo", fotoUrl, tamanho = "md", className, decorativo = true }: AvatarProps) {
-  // Guarda QUAL url falhou: trocar a foto volta a tentar, sem estado preso.
+  // Stores WHICH url failed: swapping the photo tries again, with no stuck state.
   const [urlQuebrada, setUrlQuebrada] = useState<string | null>(null);
   const falhou = Boolean(fotoUrl) && urlQuebrada === fotoUrl;
-  // O <img> vem do servidor; se o erro chega antes da hidratação, o onError não dispara.
+  // The <img> comes from the server; if the error arrives before hydration, onError does not fire.
   const conferir = useCallback(
     (img: HTMLImageElement | null) => {
       if (img && fotoUrl && img.complete && img.naturalWidth === 0) setUrlQuebrada(fotoUrl);

@@ -8,14 +8,14 @@ export interface ToggleProps {
   disabled?: boolean;
   "aria-label"?: string;
   className?: string;
-  /** Tamanho do controle. Default: "md". */
+  /** Control size. Default: "md". */
   size?: "sm" | "md";
 }
 
 /**
- * Chave liga/desliga. Desligada: trilho vazado com borda e botão cinza. Ligada: trilho no
- * acento e botão na cor de texto sobre o acento. Uma borda invisível leva a área de toque a
- * 40 px de altura sem mudar o desenho.
+ * On/off switch. Off: hollow track with a border and a gray knob. On: track in the
+ * accent and knob in the text color over the accent. An invisible border brings the touch area to
+ * 40 px high without changing the design.
  */
 export function Toggle({ checked, onChange, disabled, "aria-label": ariaLabel, className = "", size = "md" }: ToggleProps) {
   const sm = size === "sm";

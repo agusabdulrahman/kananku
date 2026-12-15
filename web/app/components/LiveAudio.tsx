@@ -5,7 +5,7 @@ import { cn, Icone } from "./ui";
 
 const BARRAS = 34;
 
-/** Onda decorativa estável por arquivo: o mesmo áudio tem sempre o mesmo desenho. */
+/** Decorative wave stable per file: the same audio always has the same drawing. */
 function alturas(src: string): number[] {
   let h = 7;
   for (const ch of src) h = (Math.imul(h, 31) + (ch.codePointAt(0) ?? 0)) >>> 0;
@@ -21,8 +21,8 @@ function tempo(s: number): string {
 }
 
 /**
- * Player da nota de voz: tocar/pausar, a onda que enche conforme toca (clique
- * ou setas para buscar) e o tempo em mono. O <audio> fica escondido.
+ * Voice note player: play/pause, the wave that fills as it plays (click
+ * or arrows to seek) and the time in mono. The <audio> stays hidden.
  */
 export function LiveAudio({ src }: { src: string }) {
   const ref = useRef<HTMLAudioElement>(null);
@@ -33,7 +33,7 @@ export function LiveAudio({ src }: { src: string }) {
   const onda = useMemo(() => alturas(src), [src]);
   const fracao = duracao > 0 ? Math.min(1, posicao / duracao) : 0;
 
-  // O <audio> vem do servidor: a duração ou o erro podem chegar antes da hidratação.
+  // The <audio> comes from the server: the duration or the error may arrive before hydration.
   useEffect(() => {
     const a = ref.current;
     if (!a) return;
@@ -81,7 +81,7 @@ export function LiveAudio({ src }: { src: string }) {
       >
         <Icone nome={tocando ? "pause" : "play"} tamanho={12} />
       </button>
-      {/* biome-ignore lint/a11y/useSemanticElements: onda clicável com teclado; input range não desenha barras */}
+      {/* biome-ignore lint/a11y/useSemanticElements: clickable wave with keyboard; input range does not draw bars */}
       <div
         role="slider"
         tabIndex={0}
@@ -106,7 +106,7 @@ export function LiveAudio({ src }: { src: string }) {
       <span className="shrink-0 font-mono text-[12px] tabular-nums text-fg-faint">
         {falhou ? "indisponível" : tempo(tocando || posicao > 0 ? posicao : duracao)}
       </span>
-      {/* biome-ignore lint/a11y/useMediaCaption: nota de voz não tem legenda */}
+      {/* biome-ignore lint/a11y/useMediaCaption: a voice note has no caption */}
       <audio
         ref={ref}
         src={src}

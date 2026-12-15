@@ -3,19 +3,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, ScanShimmer, Icone } from "../ui";
 
-/** Sugestões dispensadas nesta sessão (não reaparecem ao repollar). */
+/** Suggestions dismissed in this session (they do not reappear on repoll). */
 const dismissedSuggestions = new Set<string>();
 
-/** Pedido explícito de rascunho ("IA" no compositor) traz de volta uma sugestão dispensada. */
+/** An explicit draft request ("IA" in the composer) brings back a dismissed suggestion. */
 export function liberarSugestao(messageId: string) {
   dismissedSuggestions.delete(messageId);
 }
 
 /**
- * Card "Rascunho da IA" no topo do compositor: a sugestão do copiloto para a
- * última mensagem do cliente (ou o acompanhamento, quando a sua última ficou
- * sem resposta). Dispara sozinho uma vez, escreve aos poucos e NUNCA envia:
- * "Usar texto" só preenche o campo para você revisar.
+ * "Rascunho da IA" card at the top of the composer: the copilot suggestion for the
+ * client last message (or the follow-up, when your last one went
+ * unanswered). Fires on its own once, writes gradually and NEVER sends:
+ * "Usar texto" only fills the field for you to review.
  */
 export function SuggestionCard({
   slug,
@@ -25,7 +25,7 @@ export function SuggestionCard({
 }: {
   slug: string;
   messageId: string;
-  /** true = acompanhamento (a sua mensagem ficou sem resposta) em vez de resposta. */
+  /** true = follow-up (your message went unanswered) instead of a reply. */
   followup?: boolean;
   onUseDraft?: (text: string) => void;
 }) {
@@ -54,7 +54,7 @@ export function SuggestionCard({
           body: JSON.stringify({ slug, messageId, refresh }),
           signal: controller.signal,
         });
-        // Copiloto desligado, sem provedor ou alvo inválido: o card some, sem ruído.
+        // Copilot off, no provider or an invalid target: the card disappears, with no noise.
         if (res.status === 403 || res.status === 409 || res.status === 404) {
           setLoading(false);
           dismissedSuggestions.add(messageId);
@@ -96,7 +96,7 @@ export function SuggestionCard({
                   setText(acc);
                 }
               } catch {
-                /* frame fora do contrato: ignora */
+                /* frame outside the contract: ignores */
               }
             }
             sep = buffer.indexOf("\n\n");
@@ -113,7 +113,7 @@ export function SuggestionCard({
     [slug, messageId],
   );
 
-  // Dispara uma vez por alvo, depois de a conversa assentar (o polling é de 3 s).
+  // Fires once per target, after the conversation settles (the polling is 3 s).
   useEffect(() => {
     if (dismissedSuggestions.has(messageId)) return;
     const id = setTimeout(() => void run(false), 1200);

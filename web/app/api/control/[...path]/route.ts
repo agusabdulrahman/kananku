@@ -5,18 +5,18 @@ import { CONTROL_URL } from "@/lib/paths";
 export const runtime = "nodejs";
 
 /**
- * Proxy autenticado por Bearer token para a API de controle (127.0.0.1:4310),
- * pensado pra integrações externas (ex.: Radar) na nuvem — onde só o painel
- * tem porta pública. Exige CONTROL_TOKEN definido; sem a env, a rota nega tudo
- * (fail closed). O Basic Auth do painel não se aplica aqui (ver web/proxy.ts);
- * a autenticação desta rota é exclusivamente o Bearer.
+ * Proxy authenticated by Bearer token to the control API (127.0.0.1:4310),
+ * meant for external integrations (e.g.: Radar) in the cloud — where only the panel
+ * has a public port. Requires CONTROL_TOKEN to be set; without the env, the route denies everything
+ * (fail closed). The panel Basic Auth does not apply here (see web/proxy.ts);
+ * this route authentication is exclusively the Bearer.
  *
- * Só repassa rotas de leitura/envio simples. `send-media-url` baixa a mídia de
- * uma URL (o `/send-media` cru, que aceita path de arquivo local, NÃO é exposto).
- * `messages/<slug>` lê uma conversa (prefixo, o slug é o último segmento).
- * `send` com `humano: true` responde 202 com um ticket (a entrega sai depois,
- * com latência humana); `entregas[/<ticket>]` consulta e `cancelar-envio`
- * cancela por jid ou ticket.
+ * It only forwards simple read/send routes. `send-media-url` downloads the media from
+ * a URL (the raw `/send-media`, which accepts a local file path, is NOT exposed).
+ * `messages/<slug>` reads a conversation (prefix, the slug is the last segment).
+ * `send` with `humano: true` replies 202 with a ticket (the delivery goes out later,
+ * with human latency); `entregas[/<ticket>]` queries and `cancelar-envio`
+ * cancels by jid or ticket.
  */
 const ALLOWED = new Set([
   "health",
@@ -41,8 +41,8 @@ async function proxy(req: Request, path: string[]): Promise<NextResponse> {
     return NextResponse.json({ error: "não autorizado" }, { status: 401 });
   }
   const route = path.join("/");
-  // Rejeita travessia: um segmento ".." resolveria pra fora da allowlist quando a
-  // URL é normalizada (ex.: messages/../send-media → /send-media, que expõe path local).
+  // Rejects traversal: a ".." segment would resolve outside the allowlist when the
+  // URL is normalized (e.g.: messages/../send-media → /send-media, which exposes a local path).
   if (path.some((seg) => seg === "." || seg === "..")) {
     return NextResponse.json({ error: "rota inválida" }, { status: 400 });
   }

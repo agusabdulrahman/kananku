@@ -18,10 +18,10 @@ interface ChatPost {
   messages?: ChatMessage[];
 }
 
-// Frame SSE só com linha `data:` — o parser do CopilotPanel lê linhas `data:` e
-// aceita JSON {text}/{error} ou o literal [DONE]. Eventos nomeados ou JSON fora
-// desse shape (ex.: {contextSize}) seriam anexados como texto cru ao balão, então
-// mantemos o contrato mínimo que a UI já implementa.
+// SSE frame with only a `data:` line — the CopilotPanel parser reads `data:` lines and
+// accepts JSON {text}/{error} or the literal [DONE]. Named events or JSON outside
+// that shape (e.g.: {contextSize}) would be appended as raw text to the bubble, so
+// we keep the minimal contract that the UI already implements.
 function frame(data: string): Uint8Array {
   return new TextEncoder().encode(`data: ${data}\n\n`);
 }
@@ -50,12 +50,12 @@ export async function POST(req: Request) {
       )
     : [];
 
-  // Isola por opt-in: grupo sem copiloto ligado nunca chama o provedor de IA.
+  // Isolates by opt-in: a group without the copilot on never calls the AI provider.
   if (!(await isCopilotEnabled(slug))) {
     return NextResponse.json({ error: "copilot_disabled" }, { status: 403 });
   }
 
-  // Provedor resolvido por env (OpenRouter/Anthropic/local). Key fica server-side.
+  // Provider resolved by env (OpenRouter/Anthropic/local). The key stays server-side.
   const provider = resolveProvider();
   if (!provider) {
     return NextResponse.json({ error: "no_provider" }, { status: 503 });
@@ -77,8 +77,8 @@ export async function POST(req: Request) {
         }
         controller.enqueue(frame("[DONE]"));
       } catch (err) {
-        // Trata o erro DENTRO do start — exceção não capturada derrubaria o stream sem feedback.
-        // Abort do cliente (troca de grupo/desmonta) não é erro — encerra quieto.
+        // Handles the error INSIDE start — an uncaught exception would bring the stream down with no feedback.
+        // A client abort (group switch/unmount) is not an error — it ends quietly.
         if ((err as Error)?.name === "AbortError") {
           controller.close();
           return;

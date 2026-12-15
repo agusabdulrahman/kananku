@@ -14,7 +14,7 @@ interface Reconciliador {
   status?: { ultimaExecucao?: string | null } | null;
 }
 
-/** Intervalo do reconciliador: confere nomes de grupo e busca buracos de histórico de tempos em tempos. */
+/** Reconciler interval: checks group names and looks for history gaps from time to time. */
 export function SincronizacaoCard({ aoResumir }: { aoResumir: AoResumir }) {
   const { dados, erro, recarregar } = useCarregar<Reconciliador>("/api/reconciler");
   const [salvo, setSalvo] = useState("15");

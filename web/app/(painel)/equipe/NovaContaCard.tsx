@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button, Card, Field, Icone, Input } from "@/app/components/ui";
 import type { RodarComando } from "./tipos";
 
-/** Formulário de conta nova. Senha vazia faz o servidor gerar uma; ela aparece uma vez, no topo da tela. */
+/** New account form. An empty password makes the server generate one; it shows up once, at the top of the screen. */
 export function NovaContaCard({
   carregando,
   podeCancelar,

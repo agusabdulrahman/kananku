@@ -10,10 +10,10 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Passo zero do workflow de triagem, sem IA: quais chats vinculados a repositório
- * têm mensagem nova de terceiro desde o último checkpoint. `?slug=` força um chat
- * (workflow_dispatch manual): ignora o checkpoint e trata agente ausente como
- * `issue`, mas continua exigindo o vínculo com repositório.
+ * Step zero of the triage workflow, with no AI: which chats linked to a repository
+ * have a new third-party message since the last checkpoint. `?slug=` forces one chat
+ * (manual workflow_dispatch): ignores the checkpoint and treats an absent agent as
+ * `issue`, but still requires the link to a repository.
  */
 export const GET = rota("read", async ({ req }) => {
   const forcar = new URL(req.url).searchParams.get("slug")?.trim() || null;
@@ -26,12 +26,12 @@ export const GET = rota("read", async ({ req }) => {
     const seenDoSlug = forcar ? null : (seen[slug] ?? null);
     const desde = seenDoSlug ?? new Date(Date.now() - JANELA_INICIAL_MS).toISOString();
     const registros = await readGroupRecords(slug);
-    // registros é o histórico inteiro do chat (pode ser milhares de mensagens),
-    // mas selecionarFila só usa o que é mais novo que `desde` — mapear tudo
-    // a cada chamada desperdiça trabalho a cada poll do workflow. Como o
-    // arquivo é append-only (ordem cronológica), basta andar de trás pra
-    // frente até achar algo <= desde e parar; o resto (mais antigo) não
-    // entraria na fila de qualquer forma.
+    // records is the chat entire history (it may be thousands of messages),
+    // but selecionarFila only uses what is newer than `desde` — mapping everything
+    // on every call wastes work on every workflow poll. Since the
+    // file is append-only (chronological order), it is enough to walk from the back to
+    // the front until finding something <= desde and stop; the rest (older) would
+    // not enter the queue anyway.
     const cauda: Array<{ timestamp: string; fromMe: boolean }> = [];
     for (let i = registros.length - 1; i >= 0; i--) {
       const r = registros[i];

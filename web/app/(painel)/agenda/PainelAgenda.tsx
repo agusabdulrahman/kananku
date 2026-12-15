@@ -10,14 +10,14 @@ import { IcConversa, IcExterno, IcFechar, IcVideo } from "./icones";
 
 const LISTA = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
 
-/** "Só você" ou "você, ana@x e paulo@y": o Google não lista a própria conta entre os convidados. */
+/** "Só você" or "você, ana@x e paulo@y": Google does not list the account itself among the guests. */
 function convidados(ev: Evento): string {
   return ev.convidados.length ? LISTA.format(["você", ...ev.convidados]) : "Só você";
 }
 
 /**
- * Painel à direita da semana: agendas com liga/desliga e o evento selecionado
- * (Meet, convidados, conversa do cliente, editar e apagar). Abaixo de 1180 px vira gaveta.
+ * Panel to the right of the week: agendas with on/off and the selected event
+ * (Meet, guests, client conversation, edit and delete). Below 1180 px it becomes a drawer.
  */
 export function PainelAgenda({
   agendas,

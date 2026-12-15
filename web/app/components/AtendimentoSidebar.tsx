@@ -12,9 +12,9 @@ const ITEM =
   "max-[860px]:w-auto max-[860px]:max-w-[96px] max-[860px]:flex-1";
 
 /**
- * Trilho da área da equipe: a mesma moldura do painel do dono, com só o que o
- * atendente usa (a Caixa, o tema e sair) e o estado da conexão do WhatsApp.
- * No celular vira a barra de baixo.
+ * Rail of the team area: the same frame as the owner panel, with only what the
+ * support agent uses (the Inbox, the theme and sign out) and the WhatsApp connection state.
+ * On mobile it becomes the bottom bar.
  */
 export function AtendimentoSidebar({ nome, naoLidas }: { nome: string; naoLidas: number }) {
   const pathname = usePathname();
@@ -86,7 +86,7 @@ export function AtendimentoSidebar({ nome, naoLidas }: { nome: string; naoLidas:
   );
 }
 
-/** Faixa de aviso no topo da fila quando o WhatsApp cai: o que o atendente escrever não sai. */
+/** Warning strip at the top of the queue when WhatsApp drops: what the support agent writes does not go out. */
 export function AvisoDesconectado() {
   const coletor = useStatusColetor();
   if (!coletor.carregado || coletor.open) return null;

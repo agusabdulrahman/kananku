@@ -10,7 +10,7 @@ interface Corpo {
   ate?: string;
 }
 
-/** Avança o checkpoint da triagem de um chat; nunca recua. */
+/** Advances the triage checkpoint of a chat; never goes backwards. */
 export const POST = rota("write", async ({ req }) => {
   const corpo = await corpoJson<Corpo>(req);
   const slug = corpo.slug?.trim() ?? "";

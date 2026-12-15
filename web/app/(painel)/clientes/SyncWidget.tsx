@@ -11,8 +11,8 @@ interface Info {
 }
 
 /**
- * Reconciliador, discreto na barra de filtros: quanto falta para a próxima
- * sincronização automática e o clique como intervenção manual (não é o caminho normal).
+ * Reconciler, discreet in the filter bar: how long until the next
+ * automatic sync and the click as a manual intervention (not the normal path).
  */
 export function SyncWidget({ className }: { className?: string }) {
   const router = useRouter();
@@ -74,7 +74,7 @@ export function SyncWidget({ className }: { className?: string }) {
       )}
     >
       <IcSincronizar className={cn("h-3.5 w-3.5", rodando && "animate-spin motion-reduce:animate-none")} />
-      {/* No celular fica só o ícone; o tempo segue no title e no nome acessível. */}
+      {/* On mobile only the icon stays; the time remains in the title and the accessible name. */}
       <span className="max-[860px]:sr-only">
         {rodando ? (
           "sincronizando…"

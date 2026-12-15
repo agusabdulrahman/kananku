@@ -8,7 +8,7 @@ import { ANCORA_CARD, type AoResumir, type Resumo } from "./secoes";
 
 type Conn = CollectorStatus["connection"];
 
-/** Selo do cabeçalho, estado curto da navegação e tom de cada estado. */
+/** Header badge, short navigation state and tone of each state. */
 const ESTADOS: Record<Conn, { selo: string; curto: string; badge: "ok" | "accent" | "danger" | "neutral"; tom?: Resumo["tom"] }> = {
   open: { selo: "Conectado", curto: "conectado", badge: "ok", tom: "ok" },
   connecting: { selo: "Conectando", curto: "conectando", badge: "accent", tom: "accent" },
@@ -50,7 +50,7 @@ function explicacao(conn: Conn, status: CollectorStatus | null): ReactNode {
   }
 }
 
-/** Conexão do coletor com o WhatsApp: estado ao vivo (a cada 2,5 s) e o QR quando é preciso parear. */
+/** Collector connection to WhatsApp: live state (every 2.5 s) and the QR when pairing is needed. */
 export function ConexaoCard({ aoResumir }: { aoResumir: AoResumir }) {
   const [status, setStatus] = useState<CollectorStatus | null>(null);
 
@@ -62,7 +62,7 @@ export function ConexaoCard({ aoResumir }: { aoResumir: AoResumir }) {
         const dados = (await res.json()) as CollectorStatus;
         if (vivo) setStatus(dados);
       } catch {
-        /* coletor pode estar fora do ar: segue mostrando o último estado */
+        /* the collector may be down: keeps showing the last state */
       }
     };
     void ler();
@@ -121,7 +121,7 @@ function Pareamento({ qr }: { qr: string }) {
     <div className="flex flex-wrap items-start gap-x-8 gap-y-5">
       <div className="grid h-[232px] w-[232px] shrink-0 place-items-center overflow-hidden rounded-card border border-line bg-surface-2">
         {src ? (
-          // biome-ignore lint/performance/noImgElement: data URL local, next/image não cabe
+          // biome-ignore lint/performance/noImgElement: local data URL, next/image does not fit
           <img src={src} alt="QR code para conectar o WhatsApp" width={232} height={232} />
         ) : (
           <span className="text-[12.5px] text-fg-faint">Gerando o QR…</span>

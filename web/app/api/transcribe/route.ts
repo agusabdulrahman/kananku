@@ -4,7 +4,7 @@ import { transcriptPathFor } from '@/lib/data';
 import { transcribe } from '@/lib/transcribe';
 
 export const runtime = 'nodejs';
-export const maxDuration = 300; // transcrições longas têm folga
+export const maxDuration = 300; // long transcriptions have headroom
 
 interface Body {
   slug?: string;
@@ -26,14 +26,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'slug/mediaPath ausente ou inválido' }, { status: 400 });
   }
 
-  // Dedup: se já transcrito, devolve sem gastar processamento.
+  // Dedup: if already transcribed, returns without spending processing.
   try {
     const existing = transcriptPathFor(slug, mediaPath);
     await access(existing);
     const text = (await readFile(existing, 'utf8')).trim();
     return NextResponse.json({ text, cached: true });
   } catch {
-    // ainda não existe — segue para transcrever
+    // does not exist yet — proceeds to transcribe
   }
 
   try {

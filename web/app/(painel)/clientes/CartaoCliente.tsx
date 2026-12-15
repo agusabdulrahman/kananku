@@ -9,8 +9,8 @@ import type { ClienteCard } from "@/lib/clientes";
 import { IcEtiqueta, IcNota, IcSilencio, IcSincronizar } from "./icones";
 
 /**
- * Cartão do cliente no Quadro: conversa, etiquetas (com o editor), nota e quanto espera.
- * O nome é o link e cobre o cartão inteiro; o editor de etiquetas fica por cima dele.
+ * Client card on the Board: conversation, tags (with the editor), note and how long they wait.
+ * The name is the link and covers the whole card; the tag editor sits on top of it.
  */
 export function CartaoCliente({
   c,
@@ -19,7 +19,7 @@ export function CartaoCliente({
 }: {
   c: ClienteCard;
   conhecidas?: string[];
-  /** Na faixa que rola para o lado o editor seria cortado: lá o cartão só mostra as etiquetas. */
+  /** In the strip that scrolls sideways the editor would be clipped: there the card only shows the tags. */
   editarEtiquetas?: boolean;
 }) {
   const rotas = useRotas();
@@ -98,7 +98,7 @@ export function CartaoCliente({
             </>
           )}
         </span>
-        {/* O botão de etiquetas fica no rodapé: sem etiqueta, o cartão não guarda uma linha vazia para ele. */}
+        {/* The tags button sits in the footer: with no tag, the card keeps no empty row for it. */}
         {editarEtiquetas && (
           <button
             type="button"

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-/** Manifest de PWA: torna o painel instalável (Dock do Mac, janela própria). */
+/** PWA manifest: makes the panel installable (Mac Dock, its own window). */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "WACrew",

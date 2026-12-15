@@ -2,14 +2,14 @@ import type { FaseIluminacao } from '../../lib/timeCycle';
 import { TILE_SIZE } from '../types';
 
 /**
- * Cenário Exterior Ensolarado estilo Cofounder / Ghibli + AIOffice Props + 2D Shaders:
- * - Paleta de grama viva e feliz (verde-limão ensolarado #9be068 → #82c864 → #6cab57 → #569447)
- *   com manchas orgânicas suaves (zero grade quadriculada!), flores silvestres e trilhas de terra batida/pedra.
- * - Horizonte norte com céu azul vibrante, nuvens cumulus volumosas em pixel-art e skyline distante em perspectiva atmosférica.
- * - Sprites procedurais sombreados do AIOffice (árvores frondosas, cerejeiras, pinheiros, arbustos floridos,
- *   sebes podadas, bancos de madeira, guarda-sóis de pátio e postes de jardim).
- * - Shaders 2D em tempo real: Feixes de Sol diagonais (God-Rays) pelas janelas e pelo bosque,
- *   halos quentes de iluminação e partículas de pólen dourado / vaga-lumes noturnos.
+ * Sunny Exterior Scenery in Cofounder / Ghibli style + AIOffice Props + 2D Shaders:
+ * - Lively, happy grass palette (sunny lime green #9be068 → #82c864 → #6cab57 → #569447)
+ *   with soft organic patches (zero checkerboard grid!), wildflowers and packed-dirt/stone trails.
+ * - North horizon with a vibrant blue sky, voluminous pixel-art cumulus clouds and a distant skyline in atmospheric perspective.
+ * - Shaded procedural AIOffice sprites (leafy trees, cherry trees, pines, flowering shrubs,
+ *   trimmed hedges, wooden benches, patio umbrellas and garden lamp posts).
+ * - Real-time 2D shaders: diagonal Sun Beams (God-Rays) through the windows and the grove,
+ *   warm lighting halos and golden pollen particles / night fireflies.
  */
 
 function hash2d(x: number, y: number, seed = 0): number {
@@ -68,23 +68,23 @@ function getTreeSprite(variant: number): HTMLCanvasElement {
   const hit = propCache.get(key);
   if (hit) return hit;
 
-  // Paletas vibrantes inspiradas na arte Cofounder + AIOffice
+  // Vibrant palettes inspired by Cofounder art + AIOffice
   const palettes = [
-    // 0: Carvalho Esmeralda Ensolarado (Cofounder hero tree)
+    // 0: Sunny Emerald Oak (Cofounder hero tree)
     { deep: '#2b5e38', dark: '#3a7a47', mid: '#569e54', bright: '#7ec860', spec: '#a8e874', fruit: '#f7d154' },
-    // 1: Ipê / Cerejeira Rosada
+    // 1: Pink Ipê / Cherry Tree
     { deep: '#6b3052', dark: '#96456e', mid: '#c46892', bright: '#eb94b8', spec: '#ffd1e3', fruit: '#ffffff' },
-    // 2: Carvalho Dourado de Sol
+    // 2: Sun-Gold Oak
     { deep: '#4a6b2c', dark: '#668f38', mid: '#86b846', bright: '#abdb5c', spec: '#cdf279', fruit: '#ff9fb2' },
   ];
   const p = palettes[variant % palettes.length];
   const [c, g] = makeCanvas(40, 48);
 
-  // Sombra elíptica suave no gramado
+  // Soft elliptical shadow on the lawn
   disc(g, 20, 42, 15, 4.5, 'rgba(26, 48, 30, 0.28)');
   disc(g, 20, 42, 10, 3, 'rgba(26, 48, 30, 0.22)');
 
-  // Raízes e tronco robusto com casca texturizada
+  // Roots and a robust trunk with textured bark
   dot(g, 15, 40, 10, 2, '#543824');
   dot(g, 16, 26, 8, 15, '#6b472e');
   dot(g, 17, 26, 3, 14, '#875c3d');
@@ -113,14 +113,14 @@ function getTreeSprite(variant: number): HTMLCanvasElement {
   for (const [bx, by, rx, ry] of blobs) {
     disc(g, bx - 1, by - 1, rx - 1.5, ry - 1.5, p.mid);
   }
-  // Luz do sol batendo no topo/esquerda da copa
+  // Sunlight hitting the top/left of the canopy
   disc(g, 16, 11, 7, 5, p.bright);
   disc(g, 11, 17, 5, 4, p.bright);
   disc(g, 24, 12, 5, 4, p.bright);
   disc(g, 14, 9, 4, 2.5, p.spec);
   disc(g, 10, 15, 2.5, 2, p.spec);
 
-  // Pequenos frutos / flores brilhando na copa
+  // Small fruits / flowers glowing in the canopy
   for (const [fx, fy] of [[12, 11], [23, 10], [9, 19], [26, 18], [18, 16]] as const) {
     dot(g, fx, fy, 2, 2, p.fruit);
   }
@@ -231,7 +231,7 @@ function getParasolSprite(variant: number): HTMLCanvasElement {
   disc(g, 18, 26, 7, 4, '#f4efe6');
   disc(g, 18, 25, 6, 3, '#ffffff');
   dot(g, 17, 16, 2, 13, '#6b4c35');
-  // Copa do guarda-sol listrada
+  // Striped umbrella canopy
   disc(g, 18, 12, 14, 7.5, '#272b3b');
   for (let y = 5; y <= 19; y++) {
     for (let x = 4; x <= 32; x++) {
@@ -301,40 +301,40 @@ export function renderWorldScenery(
     const bh = rows * TILE_SIZE;
 
     // ========================================================================
-    // 1. GRAMA ENSOLARADA ESTILO COFOUNDER / GHIBLI (Sem grade quadriculada!)
+    // 1. SUNNY COFOUNDER / GHIBLI STYLE GRASS (No checkerboard grid!)
     // ========================================================================
-    // Renderizamos em blocos de 2x2px no canvas 1x usando ruído suave multi-oitava
+    // We render in 2x2px blocks on the 1x canvas using soft multi-octave noise
     for (let py = 0; py < h1x; py += 2) {
       for (let px = 0; px < w1x; px += 2) {
         const n1 = smoothNoise(px, py, 68, 101);
         const n2 = smoothNoise(px, py, 24, 202) * 0.35;
         const val = n1 * 0.72 + n2;
 
-        // Luz do sol vem da direita/topo (como na referência Cofounder)
+        // Sunlight comes from the right/top (as in the Cofounder reference)
         const sunGrad = (px / w1x) * 0.12 - (py / h1x) * 0.06;
         const v = val + sunGrad;
 
         let col: string;
         if (v > 0.66) {
-          col = '#9be068'; // Verde-limão iluminado pelo sol
+          col = '#9be068'; // Sun-lit lime green
         } else if (v > 0.5) {
           col = '#82c864'; // Verde vibrante Cofounder
         } else if (v > 0.34) {
-          col = '#6cab57'; // Verde médio fresco
+          col = '#6cab57'; // Fresh medium green
         } else {
-          col = '#569447'; // Sombra suave de colina
+          col = '#569447'; // Soft hill shadow
         }
         g.fillStyle = col;
         g.fillRect(px, py, 2, 2);
 
-        // Tufos de grama e trevos orgânicos (como no primeiro plano da imagem Cofounder)
+        // Organic grass tufts and clovers (as in the foreground of the Cofounder image)
         const tuft = hash2d(px >> 1, py >> 1, 303);
         if (tuft < 0.045) {
           g.fillStyle = v > 0.5 ? '#b4f07e' : '#437a3b';
           g.fillRect(px, py, 2, 1);
           g.fillRect(px + 1, py - 1, 1, 2);
         } else if (tuft > 0.992) {
-          // Florzinhas silvestres espalhadas pelo campo
+          // Little wildflowers scattered across the field
           const fc =
             tuft > 0.997 ? '#fff380' : tuft > 0.9945 ? '#ff9fb2' : '#ffffff';
           g.fillStyle = fc;
@@ -344,9 +344,9 @@ export function renderWorldScenery(
     }
 
     // ========================================================================
-    // 2. HORIZONTE NORTE COFOUNDER: CÉU AZUL, NUVENS CUMULUS & SKYLINE DISTANTE
+    // 2. COFOUNDER NORTH HORIZON: BLUE SKY, CUMULUS CLOUDS & DISTANT SKYLINE
     // ========================================================================
-    const skyH = (PAD_TOP_TILES - 4) * TILE_SIZE; // Primeiros 12 tiles do topo
+    const skyH = (PAD_TOP_TILES - 4) * TILE_SIZE; // First 12 tiles from the top
     for (let py = 0; py < skyH; py++) {
       const k = py / skyH;
       const col =
@@ -376,7 +376,7 @@ export function renderWorldScenery(
       disc(g, cl.cx - 12, cl.cy - 4, cl.rx * 0.8, cl.ry * 0.78, '#ffffff');
     }
 
-    // Skyline Distante em Perspectiva Atmosférica (exatamente como no fundo da Cofounder!)
+    // Distant Skyline in Atmospheric Perspective (exactly as in the Cofounder background!)
     const horizonY = skyH - 8;
     const skylineBuildings = [
       { x: 220, w: 22, h: 34, c: '#8ab4d6' },
@@ -384,7 +384,7 @@ export function renderWorldScenery(
       { x: 268, w: 28, h: 42, c: '#7ea8cc' },
       { x: 300, w: 20, h: 30, c: '#95bddc' },
       { x: 325, w: 32, h: 46, c: '#7a9ec2' },
-      // Torre Art-Deco escalonada icônica da imagem Cofounder!
+      // Iconic stepped Art-Deco tower from the Cofounder image!
       { x: 372, w: 24, h: 68, c: '#d8d5cc', spire: true },
       { x: 404, w: 26, h: 38, c: '#86b0d1' },
       { x: 436, w: 30, h: 48, c: '#78a1c4' },
@@ -398,10 +398,10 @@ export function renderWorldScenery(
     for (const bld of skylineBuildings) {
       const by = horizonY - bld.h;
       dot(g, bld.x, by, bld.w, bld.h, bld.c);
-      // Brilho solar na face esquerda/topo do prédio
+      // Sun glow on the left/top face of the building
       dot(g, bld.x, by, 3, bld.h, '#cbe5f8');
       dot(g, bld.x, by, bld.w, 2, '#e3f2fd');
-      // Janelinhas sutis em pixel art
+      // Subtle little windows in pixel art
       for (let wy = by + 5; wy < horizonY - 4; wy += 4) {
         for (let wx = bld.x + 4; wx < bld.x + bld.w - 3; wx += 4) {
           dot(g, wx, wy, 2, 2, 'rgba(255, 255, 255, 0.35)');
@@ -414,7 +414,7 @@ export function renderWorldScenery(
       }
     }
 
-    // Colinas verdes suaves na transição entre o skyline e o gramado
+    // Soft green hills in the transition between the skyline and the lawn
     for (let px = 0; px < w1x; px++) {
       const hillH = Math.round(
         10 +
@@ -427,9 +427,9 @@ export function renderWorldScenery(
     }
 
     // ========================================================================
-    // 3. TRILHA ORGÂNICA DO PARQUE & CALÇADA AO REDOR DO PRÉDIO
+    // 3. ORGANIC PARK TRAIL & SIDEWALK AROUND THE BUILDING
     // ========================================================================
-    // Trilha de terra batida / cascalho dourado (como na imagem Cofounder!)
+    // Packed-dirt trail / golden gravel (as in the Cofounder image!)
     for (let px = 40; px < w1x - 40; px += 2) {
       const curveY =
         by0 -
@@ -440,7 +440,7 @@ export function renderWorldScenery(
       dot(g, px, curveY + 2, 2, 6, '#ead2ad');
     }
 
-    // Calçada de pedra clara ao redor do edifício + Pátio de Madeira a Leste
+    // Light stone sidewalk around the building + Wooden Patio to the East
     const swPad = 24;
     dot(
       g,
@@ -458,7 +458,7 @@ export function renderWorldScenery(
       bh + swPad * 2,
       '#d9d5cc',
     );
-    // Juntas das placas da calçada
+    // Sidewalk slab joints
     g.fillStyle = '#c4bfb4';
     for (let x = bx0 - swPad; x < bx0 + bw + swPad; x += 16) {
       g.fillRect(x, by0 - swPad, 1, bh + swPad * 2);
@@ -467,7 +467,7 @@ export function renderWorldScenery(
       g.fillRect(bx0 - swPad, y, bw + swPad * 2, 1);
     }
 
-    // Pátio de Madeira (Deck Bistrô) a Leste do prédio
+    // Wooden Patio (Bistro Deck) to the East of the building
     const deckX = bx0 + bw + 8;
     const deckY = by0 + 48;
     const deckW = 96;
@@ -478,7 +478,7 @@ export function renderWorldScenery(
       dot(g, deckX, py + 3, deckW, 1, '#8c5d32');
     }
 
-    // Alameda de Entrada Sul (conectando a porta sul cols 23..26 ao parque sul)
+    // South Entrance Avenue (connecting the south door cols 23..26 to the south park)
     const southWalkX = bx0 + 22.5 * TILE_SIZE;
     const southWalkY = by0 + bh;
     const southWalkW = 5 * TILE_SIZE;
@@ -486,7 +486,7 @@ export function renderWorldScenery(
     dot(g, southWalkX - 2, southWalkY, southWalkW + 4, southWalkH, '#9e9a90');
     dot(g, southWalkX, southWalkY, southWalkW, southWalkH, '#e3dfd6');
 
-    // Riacho Cristalino a Oeste com Ponte de Madeira
+    // Crystal Stream to the West with a Wooden Bridge
     for (let py = skyH + 8; py < h1x; py += 2) {
       const rx =
         Math.round(bx0 * 0.42 + Math.sin(py * 0.018) * 22);
@@ -497,7 +497,7 @@ export function renderWorldScenery(
         dot(g, rx - 4 + ((py * 3) % 8), py, 6, 1, '#bce3ff');
       }
     }
-    // Ponte de madeira sobre o riacho oeste
+    // Wooden bridge over the west stream
     const bridgeY = by0 + Math.round(bh * 0.48);
     const bridgeX = Math.round(bx0 * 0.42 + Math.sin(bridgeY * 0.018) * 22) - 24;
     dot(g, bridgeX, bridgeY - 2, 48, 20, '#543822');
@@ -505,15 +505,15 @@ export function renderWorldScenery(
       dot(g, x, bridgeY, 3, 16, '#c48b52');
     }
 
-    // Sombra projetada pelo edifício sobre a calçada Leste e Sul
+    // Shadow cast by the building onto the East and South sidewalk
     g.fillStyle = 'rgba(26, 36, 52, 0.22)';
     g.fillRect(bx0 + bw, by0 + 6, 10, bh);
     g.fillRect(bx0 + 6, by0 + bh, bw, 10);
 
     // ========================================================================
-    // 4. SPRITES PROCEDURAIS DO AIOFFICE (Árvores, Arbustos, Bancos, Guarda-sóis)
+    // 4. AIOFFICE PROCEDURAL SPRITES (Trees, Shrubs, Benches, Umbrellas)
     // ========================================================================
-    // Sebes floridas contornando a calçada do prédio
+    // Flowering hedges lining the building sidewalk
     const bushFlw = getBushSprite(true);
     const bushPlain = getBushSprite(false);
     for (let x = bx0 - 16; x < bx0 + bw + 8; x += 22) {
@@ -530,19 +530,19 @@ export function renderWorldScenery(
       );
     }
 
-    // Guarda-sóis no Pátio de Madeira Leste
+    // Umbrellas on the East Wooden Patio
     g.drawImage(getParasolSprite(0), deckX + 12, deckY + 18);
     g.drawImage(getParasolSprite(1), deckX + 48, deckY + 78);
     g.drawImage(getParasolSprite(2), deckX + 14, deckY + 136);
 
-    // Bancos de madeira na trilha norte e na alameda sul (como na referência Cofounder!)
+    // Wooden benches on the north trail and the south avenue (as in the Cofounder reference!)
     const bench = getBenchSprite();
     g.drawImage(bench, bx0 + 80, by0 - 52);
     g.drawImage(bench, bx0 + bw - 120, by0 - 50);
     g.drawImage(bench, southWalkX - 48, by0 + bh + 44);
     g.drawImage(bench, southWalkX + southWalkW + 16, by0 + bh + 44);
 
-    // Postes de jardim
+    // Garden lamp posts
     const lamp = getLampSprite();
     g.drawImage(lamp, bx0 - 20, by0 - 38);
     g.drawImage(lamp, bx0 + bw + 10, by0 - 38);
@@ -551,9 +551,9 @@ export function renderWorldScenery(
     g.drawImage(lamp, southWalkX - 16, by0 + bh + 96);
     g.drawImage(lamp, southWalkX + southWalkW + 4, by0 + bh + 96);
 
-    // Bosques de Árvores Frondosas e Pinheiros (ordenadas por Y para profundidade correta)
+    // Groves of Leafy Trees and Pines (sorted by Y for correct depth)
     const treePlacements: Array<{ x: number; y: number; kind: 'tree' | 'pine'; v: number }> = [
-      // Bosque Norte (entre o horizonte e a trilha)
+      // North Grove (between the horizon and the trail)
       { x: 45, y: by0 - 95, kind: 'tree', v: 0 },
       { x: 115, y: by0 - 82, kind: 'tree', v: 2 },
       { x: 210, y: by0 - 88, kind: 'tree', v: 1 },
@@ -563,7 +563,7 @@ export function renderWorldScenery(
       { x: 980, y: by0 - 78, kind: 'tree', v: 1 },
       { x: 1060, y: by0 - 88, kind: 'pine', v: 0 },
 
-      // Bosque Oeste (margens do riacho)
+      // West Grove (stream banks)
       { x: 28, y: by0 + 20, kind: 'tree', v: 0 },
       { x: 180, y: by0 + 55, kind: 'tree', v: 2 },
       { x: 42, y: by0 + 140, kind: 'pine', v: 0 },
@@ -572,7 +572,7 @@ export function renderWorldScenery(
       { x: 185, y: by0 + 410, kind: 'tree', v: 2 },
       { x: 55, y: by0 + 510, kind: 'pine', v: 0 },
 
-      // Jardim Leste (além do deck de madeira)
+      // East Garden (beyond the wooden deck)
       { x: bx0 + bw + 122, y: by0 + 16, kind: 'tree', v: 0 },
       { x: bx0 + bw + 178, y: by0 + 70, kind: 'tree', v: 1 },
       { x: bx0 + bw + 130, y: by0 + 150, kind: 'tree', v: 2 },
@@ -581,7 +581,7 @@ export function renderWorldScenery(
       { x: bx0 + bw + 175, y: by0 + 410, kind: 'tree', v: 2 },
       { x: bx0 + bw + 115, y: by0 + 500, kind: 'tree', v: 1 },
 
-      // Parque Sul (ao redor da Alameda de Entrada)
+      // South Park (around the Entrance Avenue)
       { x: bx0 + 40, y: by0 + bh + 45, kind: 'tree', v: 2 },
       { x: bx0 + 140, y: by0 + bh + 85, kind: 'tree', v: 0 },
       { x: bx0 + 250, y: by0 + bh + 55, kind: 'tree', v: 1 },
@@ -596,7 +596,7 @@ export function renderWorldScenery(
       g.drawImage(spr, tp.x, tp.y);
     }
 
-    // Escala 1x -> zoom com pixel-art nítido
+    // 1x scale -> zoom with crisp pixel art
     const [cZoom, zCtx] = makeCanvas(
       Math.round(w1x * zoom),
       Math.round(h1x * zoom),
@@ -613,7 +613,7 @@ export function renderWorldScenery(
 }
 
 // ============================================================================
-// SHADERS 2D EM TEMPO REAL: GOD-RAYS (FEIXES DE SOL), HALOS QUENTES & VAGA-LUMES
+// REAL-TIME 2D SHADERS: GOD-RAYS (SUN BEAMS), WARM HALOS & FIREFLIES
 // ============================================================================
 
 export function renderWorldAtmosphereAndTraffic(
@@ -633,7 +633,7 @@ export function renderWorldAtmosphereAndTraffic(
   ctx.save();
 
   // --------------------------------------------------------------------------
-  // SHADER 1: SOMBRAS DE NUVENS PASSEANDO SUAVEMENTE PELO GRAMADO (DIA / TARDE)
+  // SHADER 1: CLOUD SHADOWS DRIFTING SOFTLY OVER THE LAWN (DAY / AFTERNOON)
   // --------------------------------------------------------------------------
   if (fase === 'dia' || fase === 'tarde') {
     ctx.save();
@@ -656,13 +656,13 @@ export function renderWorldAtmosphereAndTraffic(
   }
 
   // --------------------------------------------------------------------------
-  // SHADER 2: GOD-RAYS / FEIXES DE LUZ SOLAR DIAGONAIS (Estilo Cofounder!)
+  // SHADER 2: GOD-RAYS / DIAGONAL SUN LIGHT BEAMS (Cofounder Style!)
   // --------------------------------------------------------------------------
   if (fase === 'dia' || fase === 'tarde') {
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
 
-    // 2a. Feixes de sol diagonais atravessando o parque e as copas das árvores
+    // 2a. Diagonal sun beams crossing the park and the tree canopies
     const sunColor =
       fase === 'tarde' ? '255, 195, 110' : '255, 250, 200';
     const rays = [
@@ -695,7 +695,7 @@ export function renderWorldAtmosphereAndTraffic(
       ctx.fill();
     }
 
-    // 2b. Feixes de luz solar entrando pelas janelas norte dos Estúdios!
+    // 2b. Sunlight beams entering through the Studios north windows!
     const windows = [
       { col: 42, row: 2 },
       { col: 14, row: 13 },
@@ -729,21 +729,21 @@ export function renderWorldAtmosphereAndTraffic(
   }
 
   // --------------------------------------------------------------------------
-  // SHADER 3: HALOS DE LUZ QUENTE (Luminárias de Piso, Postes & Árvore)
+  // SHADER 3: WARM LIGHT HALOS (Floor Lamps, Lamp Posts & Tree)
   // --------------------------------------------------------------------------
   ctx.save();
   ctx.globalCompositeOperation = 'screen';
   const haloAlpha = fase === 'noite' ? 0.24 : fase === 'tarde' ? 0.14 : 0.06;
 
   const warmLights = [
-    // Luminárias internas dos estúdios e lounge
+    // Indoor lamps of the studios and lounge
     { col: 38.5, row: 2.5, r: 4.5, c: '255, 210, 130' },
     { col: 21.5, row: 21.5, r: 4.5, c: '255, 210, 130' },
     { col: 47.5, row: 21.5, r: 4.5, c: '255, 210, 130' },
     { col: 21.5, row: 33.5, r: 4.5, c: '255, 210, 130' },
     { col: 47.5, row: 33.5, r: 4.5, c: '255, 210, 130' },
     { col: 25, row: 4, r: 5.5, c: '255, 225, 160' },
-    // Postes externos do jardim
+    // Outdoor garden lamp posts
     { col: -1, row: -2, r: 5, c: '255, 215, 120' },
     { col: cols + 1, row: -2, r: 5, c: '255, 215, 120' },
     { col: 21.5, row: rows + 1.5, r: 5, c: '255, 215, 120' },
@@ -766,7 +766,7 @@ export function renderWorldAtmosphereAndTraffic(
   ctx.restore();
 
   // --------------------------------------------------------------------------
-  // SHADER 4: PARTÍCULAS DE PÓLEN DOURADO AO SOL / VAGA-LUMES À NOITE
+  // SHADER 4: GOLDEN POLLEN PARTICLES IN THE SUN / FIREFLIES AT NIGHT
   // --------------------------------------------------------------------------
   ctx.save();
   const particleCount = 28;
@@ -794,7 +794,7 @@ export function renderWorldAtmosphereAndTraffic(
   }
   ctx.restore();
 
-  // Cordão de luzinhas aconchegantes no beiral se natalAtivo estiver ligado
+  // String of cozy lights on the eaves if natalAtivo is on
   if (natalAtivo) {
     const colors = ['#ff6b6b', '#ffd166', '#54d688', '#6bc5ff'];
     for (let c = 1; c < cols - 1; c += 2) {

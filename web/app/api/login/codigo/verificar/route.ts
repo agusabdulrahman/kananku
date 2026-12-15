@@ -10,11 +10,11 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const PAUSA_FALHA_MS = 800;
-/** Uma frase só para toda falha: a resposta não diz se havia código pendente. */
+/** A single sentence for every failure: the response does not say whether there was a pending code. */
 const FALHOU = "incorrect or expired code; check your email or request a new one";
 const BLOQUEADO = "too many wrong attempts; sign in with Google or your password, or try again tomorrow";
 
-/** Confere o código do e-mail e, se bater, abre a sessão do dono. */
+/** Checks the email code and, if it matches, opens the owner session. */
 export async function POST(req: Request) {
   if (!pedidoDoProprioSite(req.headers)) return NextResponse.json({ ok: false, error: "request refused" }, { status: 403 });
   const cred = credenciaisDoDono();
@@ -32,8 +32,8 @@ export async function POST(req: Request) {
   const email = typeof corpo?.email === "string" ? corpo.email.trim().toLowerCase() : "";
   const codigo = typeof corpo?.codigo === "string" ? corpo.codigo : "";
 
-  // Só e-mail do dono chega ao estado dos códigos: qualquer outro texto nem é procurado
-  // (e não grava nada), e quem deixou de ser dono não entra com código antigo.
+  // Only the owner email reaches the code state: any other text is not even looked up
+  // (and writes nothing), and whoever stopped being the owner cannot sign in with an old code.
   if (!emailValido(email) || !ehEmailDoDono(email)) {
     await pausa(PAUSA_FALHA_MS);
     return NextResponse.json({ ok: false, error: FALHOU }, { status: 401 });

@@ -9,11 +9,11 @@ export interface Notas {
   valor: string;
   mudar: (texto: string) => void;
   status: SaveStatus;
-  /** ISO do último salvamento nesta sessão. */
+  /** ISO of the last save in this session. */
   salvoEm: string | null;
 }
 
-/** Notas livres do cliente (mini-CRM): carrega do /api/triage e salva sozinho ~600 ms depois de parar de digitar. */
+/** Free client notes (mini-CRM): loads from /api/triage and saves itself ~600 ms after typing stops. */
 export function useNotas(slug: string, ativo = true): Notas {
   const [valor, setValor] = useState("");
   const [status, setStatus] = useState<SaveStatus>("idle");
@@ -66,7 +66,7 @@ export function useNotas(slug: string, ativo = true): Notas {
     [salvar],
   );
 
-  // Timer pendente ao desmontar não salva fora de tela.
+  // A timer pending on unmount does not save off screen.
   useEffect(() => {
     return () => {
       if (timer.current) clearTimeout(timer.current);
@@ -76,7 +76,7 @@ export function useNotas(slug: string, ativo = true): Notas {
   return { valor, mudar, status, salvoEm };
 }
 
-/** Estado do salvamento, para o cabeçalho da seção ("salvo 14:02"). */
+/** Save state, for the section header ("salvo 14:02"). */
 export function EstadoNotas({ notas }: { notas: Notas }) {
   if (notas.status === "idle") return null;
   if (notas.status === "error") return <span className="text-danger">erro ao salvar</span>;

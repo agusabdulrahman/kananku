@@ -13,7 +13,7 @@ const ESTADOS: Array<{ id: EstadoContrato; rotulo: string }> = [
 
 const VAZIO: Contrato = { estado: "sem", inicio: null, fim: null, valorMensal: null, limiteMensagens: null, nota: "" };
 
-/** Estado comercial do chat, salvo em /api/contratos. Campos vazios viram null. */
+/** Commercial state of the chat, saved in /api/contratos. Empty fields become null. */
 export function ContratoForm({ slug, aoSalvar }: { slug: string; aoSalvar?: () => void }) {
   const [c, setC] = useState<Contrato | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -35,9 +35,9 @@ export function ContratoForm({ slug, aoSalvar }: { slug: string; aoSalvar?: () =
   }, [slug]);
 
   /**
-   * Salva o patch. Os campos de texto salvam no blur, e sair do campo sem ter
-   * digitado nada é o caso comum: comparar com o valor atual evita um POST
-   * (e uma reescrita do arquivo) a cada passagem de foco.
+   * Saves the patch. Text fields save on blur, and leaving the field without having
+   * typed anything is the common case: comparing with the current value avoids a POST
+   * (and a file rewrite) on every focus pass.
    */
   async function salvar(patch: Partial<Contrato>) {
     if (!c) return;
@@ -63,8 +63,8 @@ export function ContratoForm({ slug, aoSalvar }: { slug: string; aoSalvar?: () =
   }
 
   if (!c) return <p className="mt-3 text-[12.5px] text-fg-faint">Carregando o contrato…</p>;
-  // Os campos seguem editáveis durante o salvamento: desabilitar tira o foco de
-  // quem está digitando no campo seguinte. O aviso "salvando…" basta.
+  // Fields stay editable during saving: disabling takes focus away from
+  // whoever is typing in the next field. The "salvando…" notice is enough.
   return (
     <section className="mt-3 space-y-3 rounded-control border border-line bg-surface p-3" aria-label="Editar contrato">
       <Field label="Estado" htmlFor={`contrato-estado-${slug}`}>

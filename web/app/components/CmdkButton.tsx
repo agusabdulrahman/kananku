@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Affordance visível da command palette (⌘K). Abre a paleta via evento de window
- * (`cmdk:open`), que o CommandPalette escuta — a paleta vive no layout, separada da
- * Sidebar, então isso evita prop drilling. Mostra o atalho como dica discreta.
+ * Visible affordance of the command palette (⌘K). Opens the palette via a window event
+ * (`cmdk:open`), which the CommandPalette listens to — the palette lives in the layout, separate from the
+ * Sidebar, so this avoids prop drilling. Shows the shortcut as a discreet hint.
  */
 export function CmdkButton() {
   const isMac =

@@ -25,8 +25,8 @@ function Celula({ titulo, children }: { titulo: string; children: ReactNode }) {
 }
 
 /**
- * Resumo recolhível de quem mais fala e quem parou de falar, na janela escolhida
- * (dados de /api/metricas). Fica numa faixa só: o detalhe por cliente está nas colunas.
+ * Collapsible summary of who talks the most and who stopped talking, in the chosen window
+ * (data from /api/metricas). It sits in a single strip: the per-client detail is in the columns.
  */
 export function MetricasResumo() {
   const [janela, setJanela] = useState<Janela>("7d");
@@ -38,7 +38,7 @@ export function MetricasResumo() {
       const j = window.localStorage.getItem(CHAVE_JANELA);
       if (j === "24h" || j === "7d" || j === "30d") setJanela(j);
     } catch {
-      /* sem storage */
+      /* no storage */
     }
   }, []);
 
@@ -64,7 +64,7 @@ export function MetricasResumo() {
     try {
       window.localStorage.setItem(CHAVE_JANELA, j);
     } catch {
-      /* sem storage */
+      /* no storage */
     }
   }
 

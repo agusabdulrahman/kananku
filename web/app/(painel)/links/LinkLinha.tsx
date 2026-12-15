@@ -3,7 +3,7 @@
 import { Avatar, Badge, BotaoConfirmar, Button, Icone, Select } from "@/app/components/ui";
 import { type Executor, type LinkEntry, type ModoAgente, ROTULO_TIPO } from "./tipos";
 
-/** Um link: conversa, repositório e GitHub; agente de triagem e executor; editar e excluir. */
+/** A link: conversation, repository and GitHub; triage agent and executor; edit and delete. */
 export function LinkLinha({
   nome,
   entrada,
@@ -23,7 +23,7 @@ export function LinkLinha({
   aoExecutor: (v: Executor) => void;
   aoEditar: () => void;
   aoExcluir: () => Promise<void>;
-  /** Este link está aberto no formulário. */
+  /** This link is open in the form. */
   editando: boolean;
 }) {
   return (

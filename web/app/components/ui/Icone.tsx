@@ -2,9 +2,9 @@ import type { ReactNode, SVGProps } from "react";
 import { cn } from "./cn";
 
 /**
- * Ícones de traço do WACrew (grade 24, traço 1,75), um só conjunto para o app inteiro. Os nomes
- * e desenhos seguem o sprite do protótipo; os que ele não tem vêm no mesmo estilo. Sempre
- * decorativos: quem precisa de nome acessível coloca o texto ao lado ou o aria-label no botão.
+ * WACrew stroke icons (24 grid, 1.75 stroke), one set for the whole app. The names
+ * and drawings follow the prototype sprite; those it does not have come in the same style. Always
+ * decorative: whoever needs an accessible name puts the text beside it or the aria-label on the button.
  */
 const DESENHOS = {
   sun: (
@@ -160,7 +160,7 @@ const DESENHOS = {
     </>
   ),
   doc: <path d="M9 12h6M9 16h6M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z" />,
-  // Fora do sprite do protótipo, no mesmo traço.
+  // Outside the prototype sprite, in the same stroke.
   pause: (
     <>
       <rect x="6" y="4" width="4" height="16" rx="1" />
@@ -249,7 +249,7 @@ const DESENHOS = {
 
 export type NomeIcone = keyof typeof DESENHOS;
 
-/** Desenhados por preenchimento, não por traço: tocar e pausar do áudio. */
+/** Drawn by fill, not by stroke: audio play and pause. */
 const CHEIOS: ReadonlySet<NomeIcone> = new Set<NomeIcone>(["play", "pause"]);
 
 export function Icone({

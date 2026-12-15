@@ -100,7 +100,7 @@ export function useOfficeAssets(
 
     async function boot() {
       try {
-        // Caminho ultra-rápido se já estiver em memória na sessão
+        // Ultra-fast path if it is already in memory in the session
         if (cachedBundle && cachedLayout) {
           setCharacterTemplates(cachedBundle.characters);
           setFloorSprites(cachedBundle.floors);
@@ -118,7 +118,7 @@ export function useOfficeAssets(
         setLoadingProgress(28);
         setLoadingStep('Baixando pacote de sprites e planta do escritório…');
 
-        // Baixa o bundle único pré-compilado (50 KB gzipped) + o layout em paralelo!
+        // Downloads the single precompiled bundle (50 KB gzipped) + the layout in parallel!
         const [bundleRes, layoutPromise] = await Promise.all([
           cachedBundle ? Promise.resolve(null) : fetch('/assets/office-sprites-bundle.json'),
           reloadLayout(),
@@ -139,7 +139,7 @@ export function useOfficeAssets(
           if (bundle.walls?.length) setWallSprites(bundle.walls);
           buildDynamicCatalog({ catalog: bundle.catalog, sprites: bundle.sprites });
           setLoadedAssets({ catalog: bundle.catalog, sprites: bundle.sprites });
-          // Reconstrói as instâncias de móveis após o catálogo dinâmico estar pronto
+        // Rebuilds the furniture instances after the dynamic catalog is ready
           const os = getOfficeState();
           os.rebuildFromLayout(os.getLayout());
         }
@@ -148,7 +148,7 @@ export function useOfficeAssets(
         setLoadingProgress(100);
         setLoadingStep('Posicionando projetos nas baias…');
 
-        // Pequena transição suave para o usuário ver a barra completar em 100%
+        // A small smooth transition for the user to see the bar complete to 100%
         await new Promise((r) => setTimeout(r, 180));
         setLayoutReady(true);
       } catch (err) {

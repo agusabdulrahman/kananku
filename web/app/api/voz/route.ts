@@ -5,10 +5,10 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * GET /api/voz: mede como o dono escreve nas mensagens que ele mesmo digitou e devolve a
- * skill de voz pronta (`skill`), o resumo e a triagem trabalho × pessoal. Só lê.
- * `antes=ISO` limita as mensagens sem origem; `trabalho=a,b` e `pessoal=c,d` corrigem a
- * triagem; `minimo=N` muda o piso de mensagens por chat; `nome` dá nome à skill.
+ * GET /api/voz: measures how the owner writes in the messages they typed themselves and returns the
+ * ready voice skill (`skill`), the summary and the work × personal triage. Read-only.
+ * `antes=ISO` limits the messages without origin; `trabalho=a,b` and `pessoal=c,d` correct the
+ * triage; `minimo=N` changes the per-chat message floor; `nome` names the skill.
  */
 export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;

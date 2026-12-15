@@ -11,7 +11,7 @@ import { Linha, Texto, Vazio } from "./pecas";
 import { useHoje } from "./ProvedorHoje";
 
 const rotas = rotasPainel("dono");
-/** Linhas da agenda que cabem no card, debaixo da faixa do dia. */
+/** Agenda rows that fit in the card, below the day strip. */
 const ITENS_AGENDA = 4;
 const TICKETS_VISIVEIS = 3;
 
@@ -19,7 +19,7 @@ function hora(ms: number): string {
   return hhmm(minutosBrt(ms));
 }
 
-/** O dia das 8 às 20 h com os compromissos e o agora, e a lista do dia. */
+/** The day from 8 to 20 h with the appointments and the now marker, and the day list. */
 export function CardAgenda() {
   const { agoraMs, agenda } = useHoje();
   const dia = agenda.tipo === "ok" ? agendaDoDia(agenda.eventos, agoraMs, ITENS_AGENDA) : null;
@@ -108,13 +108,13 @@ export function CardAgenda() {
   );
 }
 
-/** Um segmento por balão do ticket: os que saíram, o que está sendo digitado e os que faltam. */
+/** One segment per ticket bubble: the ones that went out, the one being typed and the ones left. */
 function Baloes({ enviados, total }: { enviados: number; total: number }) {
   return (
     <span role="img" aria-label={`${enviados} of ${total} bubbles sent`} className="mt-[7px] flex gap-[3px]">
       {Array.from({ length: total }, (_, k) => (
         <i
-          // A posição é a identidade do balão.
+          // The position is the identity of the bubble.
           key={k}
           className={cn(
             "h-1 max-w-14 flex-1 rounded-[2px]",
@@ -139,7 +139,7 @@ function Par({ n, rotulo, primeiro }: { n: number; rotulo: string; primeiro?: bo
   );
 }
 
-/** O que a IA está entregando agora (fila do coletor) e o que ela fez hoje. */
+/** What the AI is delivering now (collector queue) and what it did today. */
 export function CardIa({ ia, chats }: { ia: DadosHoje["ia"]; chats: DadosHoje["chats"] }) {
   const { fila } = useHoje();
   const tickets = fila.tipo === "ok" ? ordenarTickets(fila.tickets) : [];

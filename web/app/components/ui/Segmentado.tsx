@@ -7,9 +7,9 @@ import { cn } from "./cn";
 export interface OpcaoSegmentada<T extends string> {
   valor: T;
   rotulo: ReactNode;
-  /** Contagem discreta ao lado do rótulo ("Esperando 7"). */
+  /** Discreet count beside the label ("Esperando 7"). */
   num?: number | string;
-  /** Com href, a opção é um link (filtro na URL) em vez de botão. */
+  /** With href, the option is a link (filter in the URL) instead of a button. */
   href?: string;
 }
 
@@ -17,7 +17,7 @@ export interface SegmentadoProps<T extends string> {
   opcoes: OpcaoSegmentada<T>[];
   valor: T;
   aoMudar?: (valor: T) => void;
-  /** Nome do grupo para leitor de tela ("Filtrar conversas", "Período"). */
+  /** Group name for the screen reader ("Filtrar conversas", "Período"). */
   rotulo: string;
   className?: string;
 }
@@ -25,7 +25,7 @@ export interface SegmentadoProps<T extends string> {
 const OPCAO =
   "inline-flex h-[26px] items-center gap-1.5 whitespace-nowrap rounded-[6px] px-2.5 text-[12.5px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent";
 
-/** Escolha exclusiva entre poucas vistas: filtro da fila, Tabela/Quadro, período do Painel. */
+/** Exclusive choice among a few views: queue filter, Tabela/Quadro, Painel period. */
 export function Segmentado<T extends string>({ opcoes, valor, aoMudar, rotulo, className }: SegmentadoProps<T>) {
   return (
     <div role="group" aria-label={rotulo} className={cn("inline-flex gap-0.5 self-start rounded-control bg-elevated p-0.5", className)}>

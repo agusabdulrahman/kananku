@@ -7,7 +7,7 @@ import { CONTROL_URL } from "@/lib/paths";
 
 export const runtime = "nodejs";
 
-/** Texto do atendente: sai na hora, como o operador, carimbado com o login. */
+/** Support agent text: goes out right away, like the operator, stamped with the login. */
 export async function POST(req: Request) {
   try {
     const a = await atendenteDoPedido();

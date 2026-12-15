@@ -13,7 +13,7 @@ import { FOCO, Linha, Texto, Vazio } from "./pecas";
 const rotas = rotasPainel("dono");
 const foto = (avatarPath: string | null) => (avatarPath ? rotas.midia(avatarPath) : null);
 
-/** Quem está esperando resposta, o mais antigo primeiro (a mesma régua da Caixa). */
+/** Who is waiting for a reply, oldest first (the same ruler as the Inbox). */
 export function CardEsperando({ esperando }: { esperando: DadosHoje["esperando"] }) {
   return (
     <Card
@@ -76,7 +76,7 @@ async function postarTriagem(action: "resolved" | "muted" | "ignorarSinal", slug
   });
 }
 
-/** Contrato, prazo e silêncio: o que pede uma decisão hoje. */
+/** Contract, deadline and silence: what asks for a decision today. */
 export function CardSinais({ sinais }: { sinais: DadosHoje["sinais"] }) {
   const [itens, setItens] = useState(sinais.itens);
   const [removidos, setRemovidos] = useState(0);
@@ -95,7 +95,7 @@ export function CardSinais({ sinais }: { sinais: DadosHoje["sinais"] }) {
       }
       await postarTriagem("ignorarSinal", s.chave, true);
     } catch {
-      // falha silenciosa na UI otimista
+      // silent failure in the optimistic UI
     }
   }
 
@@ -106,7 +106,7 @@ export function CardSinais({ sinais }: { sinais: DadosHoje["sinais"] }) {
     try {
       await postarTriagem("muted", slug, true);
     } catch {
-      // falha silenciosa na UI otimista
+      // silent failure in the optimistic UI
     }
   }
 
@@ -163,7 +163,7 @@ export function CardSinais({ sinais }: { sinais: DadosHoje["sinais"] }) {
   );
 }
 
-/** Uso dos contratos com limite de mensagens: o âmbar é o que passou do plano. */
+/** Usage of the contracts with message limits: amber is what went past the plan. */
 export function CardLimites({ limites }: { limites: DadosHoje["limites"] }) {
   return (
     <Card

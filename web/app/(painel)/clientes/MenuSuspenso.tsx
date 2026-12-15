@@ -6,8 +6,8 @@ import { cn } from "@/app/components/ui";
 const ITENS = "[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio]";
 
 /**
- * Botão que abre uma lista de opções (visão, filtro, ordem, colunas). Setas movem,
- * Esc fecha e devolve o foco ao botão, Tab e clique fora fecham.
+ * Button that opens a list of options (view, filter, order, columns). Arrows move,
+ * Esc closes and returns focus to the button, Tab and an outside click close.
  */
 export function MenuSuspenso({
   rotulo,
@@ -19,15 +19,15 @@ export function MenuSuspenso({
   className,
   children,
 }: {
-  /** Nome do menu para leitor de tela ("Ordenar clientes"). */
+  /** Menu name for the screen reader ("Ordenar clientes"). */
   rotulo: string;
   conteudoGatilho: ReactNode;
   classeGatilho: string;
   alinhar?: "esquerda" | "direita";
   largura?: string;
-  /** Title do botão, para quando ele mostra só o ícone. */
+  /** Button title, for when it shows only the icon. */
   dica?: string;
-  /** Classes do invólucro (ordem e largura na barra). */
+  /** Wrapper classes (order and width in the bar). */
   className?: string;
   children: (fechar: () => void) => ReactNode;
 }) {
@@ -109,7 +109,7 @@ export function MenuSuspenso({
 const ITEM =
   "flex min-h-9 w-full items-center gap-2.5 rounded-[8px] px-2.5 text-left text-[13px] text-fg outline-none hover:bg-elevated focus-visible:bg-elevated";
 
-/** Opção do menu. Com `marcado` vira item de escolha (rádio) ou de liga/desliga (caixa). */
+/** Menu option. With `marcado` it becomes a choice item (radio) or on/off item (checkbox). */
 export function ItemMenu({
   children,
   aoEscolher,
@@ -121,7 +121,7 @@ export function ItemMenu({
   aoEscolher: () => void;
   marcado?: boolean;
   tipo?: "acao" | "radio" | "caixa";
-  /** Texto menor à direita ou embaixo ("inclui as pessoais"). */
+  /** Smaller text on the right or below ("inclui as pessoais"). */
   dica?: ReactNode;
 }) {
   const role = tipo === "radio" ? "menuitemradio" : tipo === "caixa" ? "menuitemcheckbox" : "menuitem";

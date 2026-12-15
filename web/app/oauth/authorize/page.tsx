@@ -26,8 +26,8 @@ function Moldura({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Tela de consentimento do MCP remoto: um app (ex.: claude.ai) pede para ler
- * e, se o dono permitir, enviar mensagens por este WhatsApp.
+ * Consent screen of the remote MCP: an app (e.g.: claude.ai) asks to read
+ * and, if the owner allows, send messages through this WhatsApp.
  */
 export default async function AutorizarPage({ searchParams }: { searchParams: Promise<Params> }) {
   const sp = await searchParams;

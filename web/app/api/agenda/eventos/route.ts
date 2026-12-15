@@ -19,7 +19,7 @@ async function corpoJson(req: Request): Promise<unknown> {
   }
 }
 
-/** Eventos de uma janela (`de`/`ate`), opcionalmente só de algumas agendas. */
+/** Events of a window (`de`/`ate`), optionally only from some agendas. */
 export async function GET(req: Request) {
   try {
     const q = new URL(req.url).searchParams;
@@ -46,7 +46,7 @@ export async function POST(req: Request) {
   }
 }
 
-/** Edição: `{ agenda, id, ...campos }` no corpo (id de agenda tem `#` e `@`, fora do caminho). */
+/** Edit: `{ agenda, id, ...fields }` in the body (an agenda id has `#` and `@`, out of the path). */
 export async function PATCH(req: Request) {
   try {
     const json = await corpoJson(req);

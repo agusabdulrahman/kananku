@@ -13,8 +13,8 @@ const LIMITE_PADRAO = 100;
 const LIMITE_MAX = 500;
 
 /**
- * Lista os chats. Paginação por deslocamento simples (`offset`): a lista é
- * pequena e reordena por atividade, então cursor por id não ajudaria aqui.
+ * Lists the chats. Pagination by simple offset (`offset`): the list is
+ * small and reorders by activity, so a cursor by id would not help here.
  */
 export const GET = rota("read", async ({ req }) => {
   const url = new URL(req.url);

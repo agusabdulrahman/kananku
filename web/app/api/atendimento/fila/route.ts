@@ -6,7 +6,7 @@ import { listaDaPagina, paginaDoAtendente } from "@/lib/equipe/pagina";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** GET /api/atendimento/fila: a fila de quem atende, só com os chats liberados. */
+/** GET /api/atendimento/fila: the queue of those who handle support, only with the released chats. */
 export async function GET() {
   try {
     await atendenteDoPedido();

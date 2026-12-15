@@ -37,9 +37,9 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        {/* Aplica a escolha de tema salva ANTES da 1ª pintura; sem escolha, segue o sistema. */}
+        {/* Applies the saved theme choice BEFORE the 1st paint; with no choice, follows the system. */}
         <script
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: script estático de tema
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: static theme script
           dangerouslySetInnerHTML={{
             __html:
               'try{var t=localStorage.getItem("wac-tema");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;document.querySelectorAll("meta[name=theme-color]").forEach(function(m){m.content=t==="dark"?"#0a0b0d":"#eef0f3"})}}catch(e){}',

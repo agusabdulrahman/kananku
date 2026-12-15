@@ -14,10 +14,10 @@ interface Contato {
   role: "team" | "client";
 }
 
-/** Acima disso a lista pede busca: conta grande tem milhares de contatos. */
+/** Above this the list asks for a search: a large account has thousands of contacts. */
 const LIMITE = 200;
 
-/** Quem é da equipe nos grupos: separa a resposta de vocês do que o cliente disse nos resumos. */
+/** Who is on the team in the groups: separates your reply from what the client said in the summaries. */
 export function TimeCard({ aoResumir }: { aoResumir: AoResumir }) {
   const { dados, erro, recarregar, definir } = useCarregar<Contato[]>("/api/team");
   const [busca, setBusca] = useState("");

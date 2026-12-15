@@ -61,7 +61,7 @@ export async function GET(
   const type = contentType(absPath);
   const range = req.headers.get('range');
 
-  // Range: necessário para o player buscar (seek) em áudio/vídeo.
+  // Range: needed for the player to seek in audio/video.
   if (range) {
     const parsed = parseRange(range, size);
     if (parsed === 'unsatisfiable') {

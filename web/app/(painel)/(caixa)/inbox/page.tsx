@@ -1,6 +1,6 @@
 import { CentroVazio } from "@/app/components/caixa/CentroVazio";
 
-/** Caixa sem conversa aberta: a fila (no layout) e o centro orientando a escolher uma. */
+/** Inbox with no open conversation: the queue (in the layout) and the center prompting to pick one. */
 export default function InboxPage() {
   return <CentroVazio />;
 }

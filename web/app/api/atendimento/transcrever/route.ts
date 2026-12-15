@@ -12,7 +12,7 @@ export async function POST(req: Request) {
     const slug = typeof body.slug === "string" ? body.slug : "";
     const mediaPath = typeof body.mediaPath === "string" ? body.mediaPath : "";
     exigirChat(a, slug);
-    // A conversa aberta pode mostrar mídia do irmão de DM (telefone × LID): vale se for um deles.
+    // The open conversation may show media from the DM sibling (phone × LID): valid if it is one of them.
     const slugDaMidia = ehCaminhoDeMidia(mediaPath) ? slugDoCaminho(mediaPath) : null;
     if (!slugDaMidia || !(await irmaosLiberados(a, slug)).includes(slugDaMidia)) throw new ErroHttp(404, "não encontrado");
     return transcreverDoDono(
@@ -20,7 +20,7 @@ export async function POST(req: Request) {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ slug: slugDaMidia, mediaPath }),
-        // Cliente que desiste (fechou a conversa) cancela o trabalho do dono também.
+        // A client that gives up (closed the conversation) cancels the owner work too.
         signal: req.signal,
       }),
     );

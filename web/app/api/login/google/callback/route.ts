@@ -15,7 +15,7 @@ import { comCookieDeSessao } from "../../sessao";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Volta do Google: confere o state, troca o código pelo e-mail verificado e, se for do dono, abre a sessão. */
+/** Return from Google: checks the state, exchanges the code for the verified email and, if it is the owner, opens the session. */
 export async function GET(req: NextRequest) {
   const origem = origemPublica(req.headers);
   const params = req.nextUrl.searchParams;

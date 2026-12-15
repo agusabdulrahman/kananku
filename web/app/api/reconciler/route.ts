@@ -10,20 +10,20 @@ export const dynamic = "force-dynamic";
 const STATUS = () => join(DATA_DIR, ".reconciler-status.json");
 const CONFIG = () => join(DATA_DIR, "reconciler.config.json");
 
-/** Status + config da sincronização automática (lido pelo /config e /clientes). */
+/** Status + config of the automatic sync (read by /config and /clientes). */
 export async function GET() {
   let status: unknown = null;
   let intervaloMin = 15;
   try {
     status = JSON.parse(await readFile(STATUS(), "utf8"));
   } catch {
-    /* coletor ainda não rodou um ciclo */
+    /* the collector has not run a cycle yet */
   }
   try {
     const cfg = JSON.parse(await readFile(CONFIG(), "utf8")) as { intervaloMin?: number };
     if (typeof cfg.intervaloMin === "number") intervaloMin = cfg.intervaloMin;
   } catch {
-    /* sem config → default */
+    /* no config → default */
   }
   return NextResponse.json({ status, intervaloMin });
 }
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "corpo inválido" }, { status: 400 });
   }
 
-  // "Sincronizar agora" — repassa pro control server do coletor.
+  // "Sync now" — forwards to the collector control server.
   if (body.acao === "agora") {
     try {
       const res = await fetch(`${CONTROL_URL}/reconcile`, { method: "POST" });

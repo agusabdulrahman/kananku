@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 
 /**
- * fetch + JSON das telas do painel. Falta de rede e resposta fora do 2xx viram Error com a
- * mensagem do servidor (`{ error }`), para a tela dizer o que houve em vez de engolir a falha.
+ * fetch + JSON of the panel screens. A network failure and a non-2xx response become an Error with the
+ * server message (`{ error }`), so the screen says what happened instead of swallowing the failure.
  */
 export async function pedirJson<T>(url: string, opcoes: { metodo?: "GET" | "POST" | "DELETE"; corpo?: unknown } = {}): Promise<T> {
   const temCorpo = opcoes.corpo !== undefined;
@@ -33,8 +33,8 @@ export function mensagemDe(e: unknown): string {
 }
 
 /**
- * Carrega ao montar, com erro e recarga; `definir` troca os dados depois de uma ação. A fonte é
- * uma URL de JSON ou uma função estável (definida fora do componente) que junta mais de uma rota.
+ * Loads on mount, with error and reload; `definir` swaps the data after an action. The source is
+ * a JSON URL or a stable function (defined outside the component) that joins more than one route.
  */
 export function useCarregar<T>(fonte: string | (() => Promise<T>)) {
   const [dados, setDados] = useState<T | null>(null);

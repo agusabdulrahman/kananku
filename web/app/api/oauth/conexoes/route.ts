@@ -5,7 +5,7 @@ import { comEstado, origemPublica } from "@/lib/oauth/store";
 
 export const dynamic = "force-dynamic";
 
-/** Apps conectados ao MCP remoto (concessões OAuth) e a URL para conectar um novo. */
+/** Apps connected to the remote MCP (OAuth grants) and the URL to connect a new one. */
 export async function GET(req: Request) {
   if (!(await ehDono())) return NextResponse.json({ error: "Sem acesso." }, { status: 403 });
   const conexoes = await comEstado(
@@ -24,7 +24,7 @@ export async function GET(req: Request) {
   return NextResponse.json({ url: `${origemPublica(req)}/mcp`, conexoes });
 }
 
-/** Desconecta um app: a concessão e todos os tokens dela deixam de valer na hora. */
+/** Disconnects an app: the grant and all its tokens stop being valid immediately. */
 export async function DELETE(req: Request) {
   if (!(await ehDono())) return NextResponse.json({ error: "Sem acesso." }, { status: 403 });
   const id = new URL(req.url).searchParams.get("id") ?? "";

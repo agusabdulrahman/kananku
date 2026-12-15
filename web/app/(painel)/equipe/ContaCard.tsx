@@ -13,7 +13,7 @@ function mesmoConjunto(a: string[], b: string[]): boolean {
   return a.every((x) => sb.has(x));
 }
 
-/** Uma conta da equipe: dados, nome, senha, ativar/desativar, apagar e as conversas que ela enxerga. */
+/** A team account: data, name, password, activate/deactivate, delete and the conversations it sees. */
 export function ContaCard({
   conta,
   chats,
@@ -25,7 +25,7 @@ export function ContaCard({
 }: {
   conta: UsuarioPublico;
   chats: ChatLiberavel[];
-  /** Conversas marcadas e não salvas; null quando bate com o que está salvo. */
+  /** Conversations marked and not saved; null when it matches what is saved. */
   rascunho: string[] | null;
   aoMudarRascunho: (lista: string[] | null) => void;
   rodar: RodarComando;
@@ -105,7 +105,7 @@ export function ContaCard({
             <Field label="Nome" htmlFor="conta-nome">
               <Input
                 id="conta-nome"
-                // biome-ignore lint/a11y/noAutofocus: o campo só aparece depois do clique em Renomear
+                // biome-ignore lint/a11y/noAutofocus: the field only appears after the click on Renomear
                 autoFocus
                 value={nome}
                 onChange={(e) => setNome(e.target.value)}
@@ -208,7 +208,7 @@ function ConversasLiberadas({
     [chats, busca, etiqueta],
   );
   const conjunto = new Set(marcados);
-  // Conta só o que está na lista: slug liberado de conversa que sumiu continua salvo, mas não aparece.
+  // Counts only what is in the list: a released slug of a vanished conversation stays saved, but does not appear.
   const total = chats.filter((c) => conjunto.has(c.slug)).length;
 
   function alternar(slug: string) {

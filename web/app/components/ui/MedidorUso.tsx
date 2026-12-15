@@ -3,21 +3,21 @@ import { medidaDoUso } from "@/lib/aparencia";
 import { cn } from "./cn";
 
 export interface MedidorUsoProps {
-  /** O que está sendo medido ("Mensagens em 30 dias") ou o nome do cliente. */
+  /** What is being measured ("Mensagens em 30 dias") or the client name. */
   rotulo?: ReactNode;
-  /** Avatar antes do rótulo, quando a linha é um cliente. */
+  /** Avatar before the label, when the row is a client. */
   avatar?: ReactNode;
   valor: number;
-  /** Sem limite (cliente sem contrato), mostra só o texto "sem limite". */
+  /** No limit (client without a contract), shows only the text "sem limite". */
   limite: number | null;
-  /** Texto para leitor de tela; padrão: rótulo em texto ou "Uso do contrato". */
+  /** Text for the screen reader; default: the label as text or "Uso do contrato". */
   rotuloAcessivel?: string;
-  /** "compacto": sem margem e com o topo mais junto, para caber numa célula de tabela. */
+  /** "compacto": no margin and with the top closer, to fit in a table cell. */
   compacto?: boolean;
   className?: string;
 }
 
-/** Uso contra um limite: azul até o limite, âmbar no que passa dele e a marca do limite na trilha. */
+/** Usage against a limit: blue up to the limit, amber for what goes past it and the limit mark on the track. */
 export function MedidorUso({ rotulo, avatar, valor, limite, rotuloAcessivel, compacto, className }: MedidorUsoProps) {
   if (limite === null || !(limite > 0)) {
     return <span className={cn("text-[12.5px] text-fg-faint", className)}>sem limite</span>;
@@ -28,7 +28,7 @@ export function MedidorUso({ rotulo, avatar, valor, limite, rotuloAcessivel, com
     <div className={cn("min-w-0", className)}>
       <div
         className={cn(
-          // Com avatar, centraliza: a linha de base de uma foto é a borda de baixo da imagem.
+          // With an avatar, centers: the baseline of a photo is the bottom edge of the image.
           "flex justify-between gap-2 text-[12.5px] text-fg-dim",
           avatar ? "items-center" : "items-baseline",
           compacto ? "mb-1" : "mb-[7px]",
@@ -43,7 +43,7 @@ export function MedidorUso({ rotulo, avatar, valor, limite, rotuloAcessivel, com
           ) : (
             <span className="min-w-0 truncate">{rotulo}</span>
           ))}
-        {/* Com rótulo, o número vai para a direita; sozinho (célula de tabela), fica no início. */}
+        {/* With a label, the number goes to the right; alone (table cell), it stays at the start. */}
         <span className={cn("whitespace-nowrap font-mono tabular-nums text-fg-faint", rotulo !== undefined && "ml-auto")}>
           <b className="font-medium text-fg">{valor}</b> de {limite}
         </span>

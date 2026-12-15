@@ -5,9 +5,9 @@ import { GET as midiaDoPainel } from "@/app/api/media/[...path]/route";
 export const runtime = "nodejs";
 
 /**
- * Serve o arquivo de mídia referenciado por `mediaPath` das mensagens.
- * Autentica por Bearer e delega ao handler do painel, que já cuida de
- * content-type, range e proteção contra travessia de caminho.
+ * Serves the media file referenced by the messages `mediaPath`.
+ * Authenticates by Bearer and delegates to the panel handler, which already handles
+ * content-type, range and path traversal protection.
  */
 export const GET = rota("read", async ({ req }) => {
   const partes = new URL(req.url).pathname.split("/").filter(Boolean);

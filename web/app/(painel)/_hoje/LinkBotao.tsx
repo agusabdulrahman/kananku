@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/app/components/ui";
 import { FOCO } from "./pecas";
 
-/** Mesmas variantes do `Button` (tinta para a ação principal, borda para a comum), para navegação. */
+/** Same variants as `Button` (ink for the main action, border for the common one), for navigation. */
 const VARIANTES = {
   tinta: "border border-ink bg-ink text-on-ink hover:bg-ink/85",
   comum: "border border-line-2 bg-surface text-fg hover:border-fg-mute hover:bg-elevated",
@@ -43,7 +43,7 @@ export function LinkBotao({
   );
 }
 
-/** Link do rodapé do card ("Ver na caixa"): acento, à direita. */
+/** Card footer link ("Ver na caixa"): accent, on the right. */
 export function LinkRodape({ href, children }: { href: string; children: ReactNode }) {
   return (
     <Link href={href} className={cn("ml-auto shrink-0 rounded-[4px] font-medium text-accent hover:underline", FOCO)}>

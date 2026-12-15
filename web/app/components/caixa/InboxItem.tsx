@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import { type EstadoIa, type LinhaFila, quandoCurto } from "@/lib/caixa";
 import { AnelEspera, Avatar, Badge, Contador, Etiqueta, cn, Icone } from "../ui";
 
-/** Estado da IA na linha: o rótulo em texto e os números em mono ("entregando 1/2"). */
+/** AI state on the row: the label in text and the numbers in mono ("entregando 1/2"). */
 export function EstadoDaIa({ ia, className }: { ia: EstadoIa; className?: string }) {
   const partes: Array<[string, boolean]> =
     ia.tipo === "entregando"
@@ -31,9 +31,9 @@ export function EstadoDaIa({ ia, className }: { ia: EstadoIa; className?: string
 }
 
 /**
- * Uma linha da fila: avatar, nome com uma etiqueta (ou "menção"), espera ou
- * estado da IA, prévia "Fulano: texto" e não lidas. A conversa aberta ganha a
- * barra de acento; a linha do cursor do teclado ganha o fundo de hover.
+ * One queue row: avatar, name with a tag (or "menção"), wait or
+ * AI state, "Fulano: texto" preview and unread. The open conversation gets the
+ * accent bar; the keyboard cursor row gets the hover background.
  */
 export function InboxItem({
   linha,
@@ -48,13 +48,13 @@ export function InboxItem({
   href: string;
   fotoUrl: string | null;
   agoraMs: number;
-  /** Conversa aberta agora. */
+  /** Conversation open now. */
   atual?: boolean;
-  /** Linha onde está o cursor do J/K. */
+  /** Row where the J/K cursor is. */
   cursor?: boolean;
   onCursor?: () => void;
 }) {
-  // Pede atenção (espera, IA ou não lidas): nome forte. O resto fica mais leve.
+  // Asks for attention (wait, AI or unread): strong name. The rest stays lighter.
   const lida = linha.naoLidas === 0 && !linha.esperaDesde && !linha.ia;
   return (
     <Link

@@ -96,8 +96,8 @@ export function createCharacter(
 }
 
 /**
- * Deslocamento vertical (px do mundo, negativo = pra cima) do pulo de reação
- * a mensagem nova: dois quiques em arco, parados pra quem prefere menos movimento.
+ * Vertical offset (world px, negative = up) of the reaction jump
+ * to a new message: two arc bounces, still for those who prefer less motion.
  */
 export function offsetPuloPx(ch: Character): number {
   const r = ch.reacaoMensagem;

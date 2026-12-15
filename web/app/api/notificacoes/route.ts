@@ -6,8 +6,8 @@ export const dynamic = 'force-dynamic';
 
 /**
  * GET /api/notificacoes
- * Lista inicial de notificações recentes (mensagens recebidas e atividades da
- * fila de entregas da IA nas conversas não silenciadas).
+ * Initial list of recent notifications (received messages and AI delivery
+ * queue activity in non-muted conversations).
  */
 export async function GET() {
   const agoraMs = Date.now();

@@ -95,7 +95,7 @@ export function OfficeCanvas({
   const isEraseDraggingRef = useRef(false);
   // Zoom scroll accumulator for trackpad pinch sensitivity
   const zoomAccumulatorRef = useRef(0);
-  // Iluminação ambiente dinâmica (dia / tarde / noite)
+  // Dynamic ambient lighting (day / afternoon / night)
   const faseIluminacaoRef = useRef(faseIluminacao);
   faseIluminacaoRef.current = faseIluminacao;
   const natalAtivoRef = useRef(natalAtivo);

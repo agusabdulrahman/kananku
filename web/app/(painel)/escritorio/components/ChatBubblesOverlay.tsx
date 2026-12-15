@@ -17,7 +17,7 @@ export interface ChatBubbleInfo {
   waitingMs?: number;
   urgente?: boolean;
   presenca?: PresenceView;
-  /** Mensagem recém-chegada: balão em destaque até `ate` (epoch ms), depois volta ao normal */
+  /** Newly arrived message: highlighted bubble until `ate` (epoch ms), then back to normal */
   flash?: { autor?: string; texto: string; ate: number };
 }
 
@@ -73,7 +73,7 @@ export function ChatBubblesOverlay({
   const agora = Date.now();
   const flashAtivo = (b: ChatBubbleInfo) => Boolean(b.flash && b.flash.ate > agora);
 
-  // Um único anúncio pro leitor de tela com as mensagens recém-chegadas (não um por NPC)
+  // A single announcement for the screen reader with the newly arrived messages (not one per NPC)
   const anuncios = Object.values(bubbles)
     .filter(flashAtivo)
     .map((b) => `${b.nome}: ${b.flash?.autor ? `${b.flash.autor}: ` : ''}${b.flash?.texto}`);
@@ -96,11 +96,11 @@ export function ChatBubblesOverlay({
         const isHovered = hoveredId === id;
         const isAguardando = Boolean(b.aguardando);
 
-        // Exibe o balão sempre que:
-        // 1. Cliente está aguardando resposta (balão vermelho de alerta fica visível até responder!)
-        // 2. Cliente está digitando ou gravando áudio agora
-        // 3. Cliente está selecionado (clicado) ou com cursor em cima (hover)
-        // 4. Acabou de chegar mensagem (flash em destaque por alguns segundos)
+        // Shows the bubble whenever:
+        // 1. The client is awaiting a reply (the red alert bubble stays visible until answered!)
+        // 2. The client is typing or recording audio right now
+        // 3. The client is selected (clicked) or hovered
+        // 4. A message just arrived (highlight flash for a few seconds)
         const deveExibir =
           (isAguardando || isTyping || isRecording || isSelected || isHovered || isFlash) &&
           (isTyping || isRecording || hasText);
@@ -109,13 +109,13 @@ export function ChatBubblesOverlay({
 
         const sittingOffset = ch.state === CharacterState.TYPE ? CHARACTER_SITTING_OFFSET_PX : 0;
         const screenX = (deviceOffsetX + ch.x * zoom) / dpr;
-        // Posicionado logo acima do nome do personagem
+        // Positioned right above the character name
         const screenY = (deviceOffsetY + (ch.y + sittingOffset + offsetPuloPx(ch) - 24) * zoom) / dpr - (isMobile ? 36 : 46);
 
         const isUrgente = isFlash || (b.urgente ?? false);
         const autor = isFlash ? b.flash?.autor : b.autor;
 
-        // Limita o texto do balão
+        // Limits the bubble text
         const maxLen = isMobile ? 32 : 55;
         let preview = (isFlash ? b.flash?.texto : b.texto) ?? '';
         if (preview.length > maxLen) {
@@ -151,11 +151,11 @@ export function ChatBubblesOverlay({
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              // Mensagem recém-chegada entra com um pop curto; o resto só aparece
+              // A newly arrived message enters with a short pop; the rest only appears
               animation: isFlash ? 'pop-in 220ms var(--ease-out-quint) both' : 'fadeIn 0.2s ease-out',
             }}
           >
-            {/* Caixa do Balão Pixel-Art */}
+            {/* Pixel-Art Bubble Box */}
             <div
               className="group transition-all hover:scale-105"
               style={{
@@ -223,7 +223,7 @@ export function ChatBubblesOverlay({
               )}
             </div>
 
-            {/* Rabinho do balão apontando para o NPC */}
+            {/* Bubble tail pointing at the NPC */}
             <div
               style={{
                 width: 0,

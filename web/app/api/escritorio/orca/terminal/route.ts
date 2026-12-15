@@ -18,17 +18,17 @@ const VALIDADE_WATCH_MS = 30_000;
 
 /**
  * GET /api/escritorio/orca/terminal?terminal=<handle>[&slug=<slug>]
- * Stream SSE da tela de um terminal do Orca. A cada 1 s lê a tela (CLI local,
- * ou o último snapshot sincronizado quando a rota roda na nuvem) e emite
- * `event: screen` com `{tail, status, draft, seq}` só quando o conteúdo mudou;
- * `event: ping` a cada 15 s mantém a conexão viva. Na nuvem, renova o registro
- * de "terminal assistido" para o relay do Mac ler esse terminal a cada ciclo.
- * Fecha quando o navegador desconecta (`req.signal`).
+ * SSE stream of an Orca terminal screen. Every 1 s it reads the screen (local CLI,
+ * or the last synced snapshot when the route runs in the cloud) and emits
+ * `event: screen` with `{tail, status, draft, seq}` only when the content changed;
+ * `event: ping` every 15 s keeps the connection alive. In the cloud, it renews the
+ * "watched terminal" record for the Mac relay to read that terminal every cycle.
+ * Closes when the browser disconnects (`req.signal`).
  */
 export async function GET(req: Request) {
-  // Só o próprio painel abre o stream: cada conexão custa um spawn da CLI por
-  // segundo, e o painel local roda sem autenticação. `sec-fetch-site` ausente
-  // (cliente não navegador, ex.: curl) passa.
+  // Only the panel itself opens the stream: each connection costs a CLI spawn per
+  // second, and the local panel runs without authentication. A missing `sec-fetch-site`
+  // (a non-browser client, e.g.: curl) passes.
   if (!origemDoProprioSite(req.headers)) {
     return NextResponse.json({ error: 'Pedido de outro site recusado' }, { status: 403 });
   }
@@ -88,7 +88,7 @@ export async function GET(req: Request) {
             emitir('ping', { t: ultimoPing });
           }
         } catch {
-          // Leitura falhou nesta passada; a próxima tenta de novo.
+          // The read failed on this pass; the next one tries again.
         } finally {
           lendo = false;
         }
@@ -102,7 +102,7 @@ export async function GET(req: Request) {
         try {
           controller.close();
         } catch {
-          /* já fechado pelo runtime */
+          /* already closed by the runtime */
         }
       };
 

@@ -16,12 +16,12 @@ function idDaUrl(req: Request): string {
 interface CorpoReacao {
   chat?: string;
   emoji?: string;
-  /** Autor da mensagem reagida — necessário em grupo. */
+  /** Author of the reacted message — needed in a group. */
   participant?: string;
   fromMe?: boolean;
 }
 
-/** PUT porque reagir é idempotente: define a reação, não acumula. Emoji vazio remove. */
+/** PUT because reacting is idempotent: it sets the reaction, it does not accumulate. Empty emoji removes it. */
 export const PUT = rota("write", async ({ req }) => {
   const id = idDaUrl(req);
   const corpo = await corpoJson<CorpoReacao>(req);

@@ -9,8 +9,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Pede um código por e-mail. A resposta é a mesma para e-mail com e sem acesso
- * (com a mesma demora), para a tela não revelar quem pode entrar.
+ * Requests a code by email. The response is the same for an email with and without access
+ * (with the same delay), so the screen does not reveal who can sign in.
  */
 export async function POST(req: Request) {
   if (!pedidoDoProprioSite(req.headers)) return NextResponse.json({ ok: false, error: "request refused" }, { status: 403 });

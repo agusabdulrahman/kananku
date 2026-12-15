@@ -16,8 +16,8 @@ const ITEM =
   "flex h-9 w-full items-center gap-2.5 rounded-[8px] px-3 text-left text-[13.5px] text-fg outline-none hover:bg-elevated focus-visible:bg-elevated focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent";
 
 /**
- * Menu da conta (avatar no trilho, "Mais" na barra do celular): seções secundárias,
- * tema e sair. Setas movem, Esc fecha e devolve o foco a quem abriu, clique fora fecha.
+ * Account menu (avatar in the rail, "Mais" in the mobile bar): secondary sections,
+ * theme and sign out. Arrows move, Esc closes and returns focus to whoever opened it, an outside click closes.
  */
 export function MenuConta({
   usuario,
@@ -30,7 +30,7 @@ export function MenuConta({
   aberto: boolean;
   onFechar: () => void;
   ancora: "trilho" | "barra";
-  /** Botão que abre o menu: clicar nele com o menu aberto é "fechar", não "clique fora". */
+  /** Button that opens the menu: clicking it with the menu open is "close", not "outside click". */
   gatilho?: RefObject<HTMLElement | null>;
 }) {
   const ref = useRef<HTMLDivElement>(null);

@@ -11,9 +11,9 @@ function ehCampo(el: HTMLElement | null): boolean {
 }
 
 /**
- * Bloqueia os atalhos de uma letra quando o foco está num campo, há um diálogo
- * aberto ou a tecla já foi tratada por quem estava embaixo (a paleta ⌘K fecha
- * no próprio Enter, antes de a tecla chegar aqui).
+ * Blocks single-letter shortcuts when focus is in a field, a dialog is
+ * open or the key was already handled by whoever was underneath (the ⌘K palette closes
+ * on its own Enter, before the key reaches here).
  */
 export function atalhoBloqueado(e?: KeyboardEvent): boolean {
   if (e?.defaultPrevented || ehCampo(e?.target as HTMLElement | null)) return true;
@@ -22,16 +22,16 @@ export function atalhoBloqueado(e?: KeyboardEvent): boolean {
 }
 
 /**
- * useListNav: navegação por teclado da fila da Caixa.
+ * useListNav: keyboard navigation of the Inbox queue.
  *
- * Atalhos:
- *   j / ↓  próxima conversa
- *   k / ↑  conversa anterior
- *   Enter  abre a conversa do cursor
- *   u      pula para a próxima conversa com não lidas (cicla)
+ * Shortcuts:
+ *   j / ↓  next conversation
+ *   k / ↑  previous conversation
+ *   Enter  opens the cursor conversation
+ *   u      jumps to the next conversation with unread (cycles)
  *
- * O cursor começa na conversa aberta (`atual`), para o J levar à seguinte.
- * Não age com o foco num campo nem com a paleta ⌘K aberta.
+ * The cursor starts on the open conversation (`atual`), so J takes to the next one.
+ * It does not act with focus in a field or with the ⌘K palette open.
  */
 export function useListNav(
   itens: Array<{ slug: string; naoLidas: number }>,
@@ -43,14 +43,14 @@ export function useListNav(
   const [navIndex, setNavIndex] = useState<number>(-1);
   const ultimoAtual = useRef<string | null>(null);
 
-  // Abriu outra conversa (clique, J/K + Enter, trilho): o cursor vai para ela.
+  // Opened another conversation (click, J/K + Enter, rail): the cursor goes to it.
   useEffect(() => {
     if (atual === ultimoAtual.current) return;
     ultimoAtual.current = atual;
     setNavIndex(atual ? itens.findIndex((i) => i.slug === atual) : -1);
   }, [atual, itens]);
 
-  // A lista encolheu (filtro, vista): o cursor não pode ficar fora dela.
+  // The list shrank (filter, view): the cursor cannot stay outside it.
   useEffect(() => {
     setNavIndex((idx) => (idx >= itens.length ? itens.length - 1 : idx));
   }, [itens.length]);
@@ -82,7 +82,7 @@ export function useListNav(
     (e: KeyboardEvent) => {
       if (atalhoBloqueado(e)) return;
       const alvo = itens[navIndex];
-      // Enter num botão ou link fora da fila é do próprio elemento; numa linha da fila, vale o cursor.
+      // Enter on a button or link outside the queue belongs to the element itself; on a queue row, the cursor applies.
       const foco = document.activeElement as HTMLElement | null;
       const livre = !foco || foco === document.body || foco.hasAttribute("data-nav-item");
       if (!alvo || !livre) return;

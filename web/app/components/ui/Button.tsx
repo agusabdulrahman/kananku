@@ -8,11 +8,11 @@ type Variant = "primary" | "ghost" | "subtle" | "danger";
 type Size = "sm" | "md";
 
 /**
- * Variantes:
- *   primary: tinta (preta no claro, branca no escuro). A ação principal de cada tela, uma só.
- *   subtle:  borda forte e fundo do card. Ação comum.
- *   ghost:   sem borda nem fundo até o hover. Ação de apoio.
- *   danger:  fundo vermelho claro. Ação destrutiva.
+ * Variants:
+ *   primary: ink (black on light, white on dark). The main action of each screen, only one.
+ *   subtle:  strong border and card background. A common action.
+ *   ghost:   no border or background until hover. A supporting action.
+ *   danger:  light red background. A destructive action.
  */
 const VARIANTS: Record<Variant, string> = {
   primary: "border border-ink bg-ink text-on-ink hover:bg-ink/85 active:translate-y-px",
@@ -45,7 +45,7 @@ export function Button({
 }: ButtonProps) {
   return (
     <button
-      // biome-ignore lint/a11y/useButtonType: type vem da prop com default seguro
+      // biome-ignore lint/a11y/useButtonType: type comes from the prop with a safe default
       type={type}
       disabled={disabled || loading}
       className={cn(
@@ -56,7 +56,7 @@ export function Button({
         "duration-[120ms] [transition-timing-function:cubic-bezier(0.23,1,0.32,1)]",
         "disabled:cursor-not-allowed disabled:opacity-40 disabled:pointer-events-none",
         "focus:outline-none",
-        // motion-reduce: sem translate
+        // motion-reduce: no translate
         "motion-reduce:active:translate-y-0",
         VARIANTS[variant],
         SIZES[size],

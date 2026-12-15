@@ -32,7 +32,7 @@ function SeparadorDia({ iso, agora }: { iso: string; agora: number }) {
   );
 }
 
-/** Aviso da fila de envio (entrega interrompida ou cancelada), como linha de sistema. */
+/** Send queue notice (interrupted or cancelled delivery), as a system line. */
 function AvisoLine({ aviso }: { aviso: AvisoEntrega }) {
   return (
     <div
@@ -45,7 +45,7 @@ function AvisoLine({ aviso }: { aviso: AvisoEntrega }) {
   );
 }
 
-/** Chamada vira uma linha de sistema no meio da conversa, não um balão. */
+/** A call becomes a system line in the middle of the conversation, not a bubble. */
 function CallLine({ m }: { m: MessageView }) {
   const call = m.call;
   if (!call) return null;
@@ -71,8 +71,8 @@ function CallLine({ m }: { m: MessageView }) {
   );
 }
 
-// Tempo que a MINHA última mensagem precisa ficar sem resposta para sugerir acompanhamento.
-// (Espelha COPILOT_FOLLOWUP_AFTER_MIN do servidor; a rota revalida.)
+// Time that MY last message must stay unanswered to suggest a follow-up.
+// (Mirrors COPILOT_FOLLOWUP_AFTER_MIN on the server; the route revalidates.)
 const FOLLOWUP_AFTER_MS = 60 * 60_000;
 
 const ROTULO_TIPO: Record<string, string> = {
@@ -87,9 +87,9 @@ const ROTULO_TIPO: Record<string, string> = {
 export interface CabecalhoConversa {
   avatarPath: string | null;
   tipo: "grupo" | "dm";
-  /** Quantas pessoas (fora a própria conta) escreveram na conversa. */
+  /** How many people (besides the account itself) wrote in the conversation. */
   pessoas: number;
-  /** Ações à direita: modo de envio, silenciar, resolver, painel. */
+  /** Actions on the right: send mode, mute, resolve, panel. */
   acoes?: ReactNode;
 }
 
@@ -107,29 +107,29 @@ export function Timeline({
   slug: string;
   groupName: string;
   messages: MessageView[];
-  /** Total real do chat (a lista inicial é só a janela final, paginada). */
+  /** Real total of the chat (the initial list is just the final window, paginated). */
   total?: number;
-  /** Relógio do servidor, para "hoje"/"ontem" saírem iguais no servidor e no navegador. */
+  /** Server clock, so "hoje"/"ontem" come out the same on the server and in the browser. */
   agoraInicial: number;
-  /** Login do dono no painel: separa "você pelo painel" de alguém da equipe. */
+  /** Owner login in the panel: separates "you through the panel" from someone on the team. */
   donoLogin?: string | null;
   cabecalho: CabecalhoConversa;
-  /** Rascunho do copiloto do painel para o compositor. */
+  /** Panel copilot draft for the composer. */
   draft?: { text: string; nonce: number } | null;
-  /** O botão da IA no compositor abre o copiloto quando ele está desligado neste chat. */
+  /** The AI button in the composer opens the copilot when it is off in this chat. */
   onAbrirCopiloto?: () => void;
 }) {
   const [messages, setMessages] = useState<MessageView[]>(initial);
   const [totalCount, setTotalCount] = useState(total ?? initial.length);
   const [loadingOlder, setLoadingOlder] = useState(false);
-  // Há mais histórico acima? (some quando uma paginação volta vazia ou incompleta)
+  // Is there more history above? (disappears when a pagination comes back empty or incomplete)
   const [hasMore, setHasMore] = useState((total ?? initial.length) > initial.length);
   const [teamIds, setTeamIds] = useState<Set<string>>(new Set());
   const [copilotOn, setCopilotOn] = useState(false);
   const [showJump, setShowJump] = useState(false);
   const [mediaFilter, setMediaFilter] = useState("all");
   const [filtroAberto, setFiltroAberto] = useState(false);
-  // Pedido explícito de rascunho (botão da IA): vale para a mensagem que era a última no clique.
+  // Explicit draft request (AI button): applies to the message that was last at the click.
   const [pedidoRascunho, setPedidoRascunho] = useState<{ id: string; n: number } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -146,9 +146,9 @@ export function Timeline({
     [messages, mediaFilter],
   );
 
-  // Preso ao fim: enquanto a pessoa não sobe, o que cresce (imagem, áudio, mensagem nova) mantém o fim à vista.
-  // Só um gesto da pessoa (roda, toque, tecla) solta o fim; a rolagem que o próprio
-  // conteúdo provoca ao crescer não conta.
+  // Pinned to the end: while the person does not scroll up, whatever grows (image, audio, new message) keeps the end in view.
+  // Only a gesture by the person (wheel, touch, key) releases the end; the scrolling the content
+  // itself causes by growing does not count.
   const presoNoFim = useRef(true);
   const ultimoGesto = useRef(0);
   const conteudoRef = useRef<HTMLDivElement>(null);
@@ -170,7 +170,7 @@ export function Timeline({
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: comportamentoDeRolagem() });
   }, []);
 
-  // Pagina o histórico para cima (como no WhatsApp), preservando a posição.
+  // Paginates the history upward (as on WhatsApp), preserving the position.
   const loadOlder = useCallback(async () => {
     const first = messages.find((m) => m.type !== "call");
     if (!first || loadingOlder) return;
@@ -190,21 +190,21 @@ export function Timeline({
       const prevHeight = el?.scrollHeight ?? 0;
       setMessages((cur) => fundirMensagens([older, cur]));
       if (older.filter((m) => m.type !== "call").length < 150) setHasMore(false);
-      // Reancora a rolagem depois que o bloco novo pintar acima.
+      // Re-anchors the scroll after the new block paints above.
       requestAnimationFrame(() => {
         if (el) el.scrollTop += el.scrollHeight - prevHeight;
       });
     } catch {
-      /* rede ou reinício: tenta de novo no próximo clique */
+      /* network or restart: tries again on the next click */
     } finally {
       setLoadingOlder(false);
     }
   }, [messages, slug, loadingOlder, rotas]);
 
-  // Ids do carregamento inicial: só anima a entrada do que chegar depois.
+  // Ids of the initial load: only animates the entrance of what arrives later.
   const initialIds = useRef(new Set(initial.map((m) => m.id)));
 
-  // Quem é do time (para marcar e separar de cliente).
+  // Who is on the team (to mark and separate from the client).
   useEffect(() => {
     if (!rotas.recursos.time) return;
     fetch("/api/team", { cache: "no-store" })
@@ -215,7 +215,7 @@ export function Timeline({
       .catch(() => {});
   }, [rotas]);
 
-  // Copiloto ligado neste chat: sem ele, nenhum rascunho é pedido.
+  // Copilot on in this chat: without it, no draft is requested.
   useEffect(() => {
     let alive = true;
     setCopilotOn(false);
@@ -228,7 +228,7 @@ export function Timeline({
         })
         .catch(() => {});
     void ler();
-    // O painel do cliente liga e desliga o copiloto: acompanha sem recarregar.
+    // The client panel turns the copilot on and off: follows without reloading.
     window.addEventListener("copiloto:mudou", ler);
     return () => {
       alive = false;
@@ -236,7 +236,7 @@ export function Timeline({
     };
   }, [slug, rotas]);
 
-  // Marca a conversa como vista ao abrir e atualiza a fila (zera as não lidas).
+  // Marks the conversation as seen on open and updates the queue (zeroes the unread).
   useEffect(() => {
     const v = rotas.visto(slug, new Date().toISOString());
     fetch(v.url, {
@@ -251,7 +251,7 @@ export function Timeline({
       .catch(() => {});
   }, [slug, router, rotas]);
 
-  // Mapa de id → nome (de quem já mandou mensagem) e os ids que são "você".
+  // Map of id → name (of who already sent a message) and the ids that are "you".
   const contacts = useMemo<Contacts>(() => {
     const names = new Map<string, string>();
     const mine = new Set<string>();
@@ -263,13 +263,13 @@ export function Timeline({
     return { names, mine, team: teamIds };
   }, [messages, teamIds]);
 
-  // Entregas da IA nesta conversa (só no painel do dono): numeram os balões e avisam o que não saiu.
+  // AI deliveries in this conversation (owner panel only): number the bubbles and warn about what did not go out.
   const [eventos, setEventos] = useState<EventoEntrega[]>([]);
   const primeiraTs = messages[0]?.timestamp ?? "";
   useEffect(() => {
     if (rotas.modo !== "dono") return;
     let vivo = true;
-    // Uma hora antes da primeira mensagem carregada: pega a entrega que começou um pouco antes.
+    // One hour before the first loaded message: catches a delivery that started a little earlier.
     const desde = primeiraTs ? new Date(Date.parse(primeiraTs) - 3_600_000).toISOString() : "";
     const ler = async () => {
       if (document.visibilityState !== "visible") return;
@@ -279,7 +279,7 @@ export function Timeline({
         const d = (await res.json()) as { eventos?: EventoEntrega[] };
         if (vivo) setEventos(d.eventos ?? []);
       } catch {
-        /* painel reiniciando: fica o que já havia */
+        /* panel restarting: keeps what was there */
       }
     };
     void ler();
@@ -290,8 +290,8 @@ export function Timeline({
     };
   }, [slug, rotas, primeiraTs]);
 
-  // Relógio da tela: começa no do servidor (sem diferença na hidratação) e anda a cada minuto,
-  // para "hoje"/"ontem" virarem e o acompanhamento amadurecer sem recarregar.
+  // Screen clock: starts on the server one (no hydration mismatch) and ticks every minute,
+  // so "hoje"/"ontem" roll over and the follow-up matures without reloading.
   const [agora, setAgora] = useState(agoraInicial);
   useEffect(() => {
     setAgora(Date.now());
@@ -299,10 +299,10 @@ export function Timeline({
     return () => clearInterval(t);
   }, []);
 
-  // Alvo do rascunho automático (um por turno; mensagem antiga nunca dispara):
-  //  - última mensagem RECEBIDA → sugerir resposta;
-  //  - última mensagem MINHA parada há FOLLOWUP_AFTER_MS ou mais → sugerir acompanhamento.
-  // O botão da IA pede de novo para a última mensagem, mesmo fora dessas regras.
+  // Target of the automatic draft (one per turn; an old message never fires):
+  //  - last RECEIVED message → suggest a reply;
+  //  - last message MINE stalled for FOLLOWUP_AFTER_MS or more → suggest a follow-up.
+  // The AI button asks again for the last message, even outside these rules.
   const suggest = useMemo<{ id: string; followup: boolean } | null>(() => {
     if (!copilotOn) return null;
     const last = messages[messages.length - 1];
@@ -325,8 +325,8 @@ export function Timeline({
     setPedidoRascunho((p) => ({ id: last.id, n: (p?.n ?? 0) + 1 }));
   }, [copilotOn, messages, onAbrirCopiloto]);
 
-  // Busca mensagens novas a cada 3 s (a tela atualiza sozinha). Só mexe no estado
-  // quando a resposta muda de verdade: compara o corpo cru antes de parsear.
+  // Fetches new messages every 3 s (the screen updates on its own). Only touches the state
+  // when the response really changes: compares the raw body before parsing.
   const lastBodyRef = useRef<string>("");
   const poll = useCallback(async () => {
     try {
@@ -336,7 +336,7 @@ export function Timeline({
       if (body === lastBodyRef.current) return;
       lastBodyRef.current = body;
       const tail = JSON.parse(body) as MessageView[];
-      // Preserva o histórico paginado acima e troca só a cauda (o que veio agora, por id).
+      // Preserves the paginated history above and swaps only the tail (what came now, by id).
       setMessages((cur) => {
         const ids = new Set(tail.map((m) => m.id));
         const kept = cur.filter((m) => !ids.has(m.id));
@@ -347,7 +347,7 @@ export function Timeline({
         return next;
       });
     } catch {
-      /* coletor ou painel reiniciando */
+      /* collector or panel restarting */
     }
   }, [slug, rotas]);
 
@@ -356,16 +356,16 @@ export function Timeline({
     return () => clearInterval(id);
   }, [poll]);
 
-  // Ao abrir ou trocar de conversa, vai direto para o fim e acompanha o que crescer depois.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: rola ao abrir/trocar
+  // On opening or switching conversation, goes straight to the end and follows what grows afterwards.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scrolls on open/switch
   useEffect(() => {
     const el = scrollRef.current;
     const conteudo = conteudoRef.current;
     if (!el || !conteudo) return;
     presoNoFim.current = true;
     el.scrollTop = el.scrollHeight;
-    // Observa o conteúdo (imagem que carrega, mensagem nova) e a própria janela
-    // (o compositor cresce com o rascunho da IA e encolhe a área da conversa).
+    // Observes the content (an image loading, a new message) and the window itself
+    // (the composer grows with the AI draft and shrinks the conversation area).
     const obs = new ResizeObserver(() => {
       if (presoNoFim.current) el.scrollTop = el.scrollHeight;
     });
@@ -381,7 +381,7 @@ export function Timeline({
 
   const entregas = useMemo(() => ligarEntregas(messages, eventos, agora), [messages, eventos, agora]);
 
-  // Mensagens e avisos da fila numa linha só, na ordem do tempo (os avisos só na vista completa).
+  // Messages and queue notices on a single line, in time order (the notices only in the full view).
   const itens = useMemo(() => {
     type Item = { tipo: "msg"; m: MessageView } | { tipo: "aviso"; a: AvisoEntrega };
     const lista: Item[] = shown.map((m) => ({ tipo: "msg", m }));
@@ -392,7 +392,7 @@ export function Timeline({
     return lista.sort((x, y) => ts(x).localeCompare(ts(y)));
   }, [shown, entregas.avisos, mediaFilter]);
 
-  // Quem continua o bloco da mensagem anterior e o rótulo de cada bloco da IA.
+  // Who continues the previous message block and the label of each AI block.
   const blocos = useMemo(() => blocosDaConversa(itens, entregas.baloes, donoLogin), [itens, entregas.baloes, donoLogin]);
 
   const contagem = new Intl.NumberFormat("pt-BR").format(totalCount);

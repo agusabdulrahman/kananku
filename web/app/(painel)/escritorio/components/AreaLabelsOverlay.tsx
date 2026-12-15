@@ -13,7 +13,7 @@ interface AreaZone {
 }
 
 const DEFAULT_ZONES: AreaZone[] = [
-  // Exterior world zones (as salas internas já possuem placas nativas nas paredes norte estilo AIOffice)
+  // Exterior world zones (the interior rooms already have native signs on the north walls AIOffice style)
   { id: 'vila-norte', label: '☀️ Horizonte & Parque Norte', col: 25, row: -4.2, color: '#fef08a' },
   { id: 'riacho-oeste', label: '🌊 Riacho & Bosque Oeste', col: -6.5, row: 17, color: '#7dd3fc' },
   { id: 'deck-leste', label: '☂️ Jardim & Pátio Leste', col: 55.5, row: 12, color: '#fcd34d' },

@@ -1,6 +1,6 @@
 import { cn } from "./cn";
 
-/** Spinner pequeno em mono-acento, pra estados de loading. */
+/** Small mono-accent spinner, for loading states. */
 export function Spinner({ className = "" }: { className?: string }) {
   return (
     <span

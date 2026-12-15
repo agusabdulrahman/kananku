@@ -26,13 +26,13 @@ async function lerConfig() {
   }
 }
 
-/** Status + config do radar de sem-resposta (fonte única de "pendência"). */
+/** Status + config of the no-reply radar (single source of "pending"). */
 export async function GET() {
   let status: unknown = null;
   try {
     status = JSON.parse(await readFile(STATUS(), "utf8"));
   } catch {
-    /* coletor ainda não rodou um tick */
+    /* the collector has not run a tick yet */
   }
   return NextResponse.json({ status, config: await lerConfig() });
 }
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "corpo inválido" }, { status: 400 });
   }
 
-  // "Varrer agora" — repassa pro control server do coletor.
+  // "Scan now" — forwards to the collector control server.
   if (body.acao === "agora") {
     try {
       const res = await fetch(`${CONTROL_URL}/radar`, { method: "POST" });

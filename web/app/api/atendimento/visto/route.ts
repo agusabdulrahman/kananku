@@ -10,7 +10,7 @@ export async function POST(req: Request) {
     const body = (await req.json().catch(() => ({}))) as { slug?: unknown };
     const slug = typeof body.slug === "string" ? body.slug : "";
     exigirChat(a, slug);
-    // A conversa aberta junta os irmãos de DM liberados: todos ficam vistos.
+    // The open conversation joins the released DM siblings: all of them are marked seen.
     const agora = new Date().toISOString();
     for (const s of await irmaosLiberados(a, slug)) await marcarVisto(a.usuario.login, s, agora);
     return NextResponse.json({ ok: true });

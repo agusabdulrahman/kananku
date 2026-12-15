@@ -10,7 +10,7 @@ export interface FieldProps {
   children: ReactNode;
 }
 
-/** Wrapper de campo: rótulo em texto normal + controle + dica (ou erro, que toma o lugar da dica). */
+/** Field wrapper: label in normal text + control + hint (or error, which takes the hint place). */
 export function Field({ label, hint, error, htmlFor, className = "", children }: FieldProps) {
   return (
     <div className={cn("block min-w-0", className)}>

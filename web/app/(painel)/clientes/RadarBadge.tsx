@@ -9,14 +9,14 @@ interface Pendencia {
   horas: number;
 }
 
-/** Pílula âmbar com quantos clientes o radar vê sem resposta (fonte: /api/radar); filtra quem espera. */
+/** Amber pill with how many clients the radar sees without a reply (source: /api/radar); filters whoever is waiting. */
 export function RadarBadge({ onClick }: { onClick?: () => void }) {
   const [pendencias, setPendencias] = useState<Pendencia[]>([]);
   const [ativo, setAtivo] = useState(false);
 
   useEffect(() => {
     let vivo = true;
-    // A 1ª carga roda sempre; só o refresh periódico pausa com a aba escondida.
+    // The 1st load always runs; only the periodic refresh pauses with the tab hidden.
     async function carregar(inicial = false) {
       if (!inicial && document.hidden) return;
       try {
