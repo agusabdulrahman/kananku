@@ -4,6 +4,23 @@ Rencana bertahap untuk mengubah nama file, fungsi, variabel, komentar, dan kontr
 dari bahasa Portugis ke bahasa Inggris. Urutannya dari yang **paling aman (internal)** ke yang
 **paling berisiko (kontrak yang dipakai dari luar / data yang sudah tersimpan)**.
 
+## Progres (diperbarui 2026-12-15)
+
+| Area | Selesai | Total | Status |
+|---|---|---|---|
+| Komentar `src/` (file non-test) | 51 | 51 | selesai |
+| Komentar `src/` (file `*.test.ts`) | 0 | 45 | belum |
+| Komentar `web/lib/` | 2 | ? | baru mulai (`sla.ts`, `clientes-tabela.ts`) |
+| Komentar `web/app/`, `scripts/`, docs | 0 | ? | belum |
+| Rename file/identifier (Fase 2 dst.) | 0 | - | belum |
+
+Catatan: yang diterjemahkan sejauh ini hanya komentar. String runtime (pesan error, log, label
+seperti `Você`) sengaja dibiarkan karena test dan data bisa bergantung pada teksnya.
+Ukur sisa dengan: `grep -rlP "[àáâãçéêíóôõú]" src --include=*.ts` (jalankan dengan `LC_ALL=C.UTF-8`).
+
+Known issue (sudah ada sebelum refactor): 6 test di `src/app/despacho.test.ts` gagal
+(`ok N` tidak dieksekusi). Gagal juga di commit `0b162da`; belum diselidiki.
+
 ## Aturan main (berlaku di setiap fase)
 
 - [ ] Satu fase / satu modul = satu branch + satu PR kecil. Jangan campur dengan perubahan fitur.
@@ -28,18 +45,26 @@ dari bahasa Portugis ke bahasa Inggris. Urutannya dari yang **paling aman (inter
 
 ## Fase 0: Persiapan
 
-- [ ] Commit/bersihkan perubahan yang masih menggantung (`web/lib/sla.ts`,
-      `web/lib/clientes-tabela.ts` + test-nya).
+- [x] Commit/bersihkan perubahan yang masih menggantung (`web/lib/sla.ts`,
+      `web/lib/clientes-tabela.ts` + test-nya). Commit `08af6fc`.
 - [ ] Pastikan baseline hijau: `npm test`, `npx tsc --noEmit`, build panel.
 - [ ] Tulis glosarium Portugis → Inggris di bagian bawah file ini (lengkapi saat jalan).
-- [ ] Putuskan bahasa komentar & pesan log: semua Inggris.
+- [x] Putuskan bahasa komentar & pesan log: semua Inggris. (Komentar sudah dijalankan; pesan log/error belum, masuk Fase 2 dan 8.)
 - [ ] Putuskan apakah teks UI panel ikut diterjemahkan sekarang atau nanti (lihat Fase 8).
 
 ## Fase 1: Komentar & dokumentasi internal (risiko nol)
 
 Tidak mengubah perilaku sama sekali, cocok untuk pemanasan.
 
-- [ ] Terjemahkan komentar/JSDoc di `src/` (mulai dari `src/core/`, `src/storage/`).
+- [ ] Terjemahkan komentar/JSDoc di `src/` (51 file non-test selesai, 45 file test belum):
+  - [x] `src/core/` (`e8622ea`)
+  - [x] `src/storage/` (`210ca97`)
+  - [x] `src/humano/` (`c910be5`)
+  - [x] `src/config/`, `src/logger.ts`, `src/index.ts` (`ae7308f`)
+  - [x] `src/whatsapp/` (`c12d6d6`)
+  - [x] `src/control/` (`435aaaa`)
+  - [x] `src/app/` (`8020d83`)
+  - [ ] Nama tes dan komentar di 45 file `src/**/*.test.ts`
 - [ ] Terjemahkan komentar/JSDoc di `web/lib/`.
 - [ ] Terjemahkan komentar di `web/app/` dan `web/app/components/`.
 - [ ] Terjemahkan komentar di `scripts/` (termasuk `.sh`).
