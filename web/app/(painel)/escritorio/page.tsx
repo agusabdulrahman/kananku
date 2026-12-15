@@ -1,17 +1,7 @@
-import { obterEstadoEscritorioImediato } from '@/lib/escritorio-estado';
-import { EscritorioView } from './EscritorioView';
+import { redirect } from 'next/navigation';
 
-export const dynamic = 'force-dynamic';
-
+// Virtual office is hidden for now. The full page lives on branch
+// `feature/virtual-office` (restore it from there with `git checkout feature/virtual-office -- <path>`).
 export default function EscritorioPage() {
-  const estado = obterEstadoEscritorioImediato();
-
-  return (
-    <EscritorioView
-      clientesIniciais={estado.clientes}
-      presencasIniciais={estado.presencas}
-      autonomoInicial={estado.autonomo}
-      notasIniciais={estado.notas}
-    />
-  );
+  redirect('/');
 }
