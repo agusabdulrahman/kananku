@@ -1,8 +1,8 @@
 /**
- * Perfil de cadência por chat, aprendido do jeito que o OPERADOR escreve ali —
- * só de mensagens que ele mesmo digitou (celular/web, ou anteriores à
- * automação), nunca do que o coletor mandou. Cache em
- * data/<slug>/.perfil-envio.json (versão 2, TTL 24 h). Falha → PERFIL_DEFAULT.
+ * Per-chat cadence profile, learned from how the OPERATOR writes there,
+ * only from messages they typed themselves (phone/web, or prior to
+ * automation), never from what the collector sent. Cache at
+ * data/<slug>/.perfil-envio.json (version 2, TTL 24 h). Failure → PERFIL_DEFAULT.
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -31,7 +31,7 @@ const GAP_BALAO_MAX_S = 90;
 const GAP_BALAO_MIN_S = 1;
 const LATENCIA_MAX_S = 4 * 3600;
 const ULTIMOS_PARES = 50;
-/** Antes disto, toda msg fromMe era digitada à mão (sem `origem`). */
+/** Before this, every fromMe message was typed by hand (no `origem`). */
 export const PRE_AUTOMACAO = '2026-06-01';
 
 export function elegivelParaPerfil(m: MsgHistorico): boolean {
@@ -58,7 +58,7 @@ export function calcularPerfil(msgs: MsgHistorico[]): PerfilEnvio | null {
   const tamanhos = minhas.map((m) => (m.text as string).trim().length);
   const media = tamanhos.reduce((a, b) => a + b, 0) / tamanhos.length;
 
-  // Pares de balões consecutivos do operador (gap 1–90 s): velocidade e pausa.
+  // Pairs of consecutive operator bubbles (gap 1–90 s): speed and pause.
   const cps: number[] = [];
   const pausas: number[] = [];
   for (let i = 1; i < ordenadas.length; i++) {
@@ -71,7 +71,7 @@ export function calcularPerfil(msgs: MsgHistorico[]): PerfilEnvio | null {
     pausas.push(gap);
   }
 
-  // Latências: cliente → 1ª resposta do operador; operador → próxima do cliente.
+  // Latencies: client → operator's 1st reply; operator → client's next one.
   const latOp: number[] = [];
   const latCli: number[] = [];
   let ultimaDele: MsgHistorico | null = null;
@@ -107,7 +107,7 @@ export function calcularPerfil(msgs: MsgHistorico[]): PerfilEnvio | null {
   };
 }
 
-/** Última mensagem recebida (não fromMe) de quem não é da equipe. */
+/** Last received message (not fromMe) from someone outside the team. */
 export function ultimaDoCliente(
   msgs: MsgHistorico[],
   equipe: Set<string> = new Set(),
@@ -124,7 +124,7 @@ export function ultimaDoCliente(
   return null;
 }
 
-/** Mensagens do cliente desde a última resposta da conta: o que ainda falta assistir/ler. */
+/** Client messages since the account's last reply: what is still left to watch/read. */
 export function pendentesDoCliente(
   msgs: MsgHistorico[],
   equipe: Set<string> = new Set(),
@@ -153,13 +153,13 @@ export async function lerHistorico(dataDir: string, slug: string): Promise<MsgHi
       if (!l) continue;
       try {
         const m = JSON.parse(l) as MsgHistorico;
-        // Recebida em DM pode vir com `sender` vazio: quem escreveu é o outro lado.
+        // A message received in a DM may come with an empty `sender`: the author is the other side.
         if (!m.fromMe && !m.sender && /@(s\.whatsapp\.net|lid)$/.test(m.groupJid ?? '')) {
           m.sender = m.groupJid;
         }
         if (typeof m.timestamp === 'string') out.push(m);
       } catch {
-        /* linha quebrada */
+        /* broken line */
       }
     }
     return out;
@@ -186,11 +186,11 @@ export async function loadPerfilEnvio(
       return cache.perfil;
     }
   } catch {
-    /* sem cache — calcula */
+    /* no cache: compute */
   }
   try {
     const perfil = calcularPerfil(await lerHistorico(dataDir, slug));
-    // Só grava cache com msgs suficientes: gravar o default prenderia um chat novo 24 h nele.
+    // Only caches with enough messages: caching the default would pin a new chat to it for 24 h.
     if (perfil) {
       await writeFile(
         cachePath,

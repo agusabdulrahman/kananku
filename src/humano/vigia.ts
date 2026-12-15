@@ -1,8 +1,8 @@
 /**
- * Reage ao que chega no chat enquanto um ticket está vivo: cliente falou
- * (adia; no meio da entrega, interrompe), operador respondeu na mão
- * (interrompe), cliente digitando (segura). Puro sobre o EstadoFila; quem
- * aborta o AbortController e persiste é o worker.
+ * Reacts to what arrives in the chat while a ticket is alive: client spoke
+ * (postpones; mid-delivery, interrupts), operator replied by hand
+ * (interrupts), client typing (holds). Pure over EstadoFila; whoever
+ * aborts the AbortController and persists is the worker.
  */
 import type { InboundMessage, InboundPresence } from '../core/message.js';
 import {
@@ -31,8 +31,8 @@ export function aoReceberMensagem(
   const vivo = ticketVivo(e, jid);
   if (!vivo) return null;
   if (msg.fromMe) {
-    // Pessoa respondeu (celular, web ou painel): o agente sai da frente.
-    // Eco dos balões da própria fila não tem `ator`, então não se interrompe.
+    // A person replied (phone, web or panel): the agent steps aside.
+    // The echo of the queue's own bubbles has no `ator`, so it does not interrupt.
     const humano = msg.origem === 'celular' || msg.origem === 'web' || msg.ator === 'painel';
     if (!humano) return null;
     const t = interromper(e, { jid }, 'operador_respondeu', agora);

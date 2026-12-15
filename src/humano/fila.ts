@@ -1,9 +1,9 @@
 /**
- * Worker da fila de entregas: agenda o visto e a digitação de cada ticket,
- * roda a entrega pelo gateway com um AbortController próprio, persiste o
- * estado em data/.fila-envio.json (retomado no boot) e registra cada
- * transição em data/.entregas.jsonl (o SSE do painel faz tail dele). Emite
- * 'entrega' com o ticket a cada transição.
+ * Delivery queue worker: schedules the read receipt and typing of each ticket,
+ * runs the delivery through the gateway with its own AbortController, persists the
+ * state in data/.fila-envio.json (resumed on boot) and records each
+ * transition in data/.entregas.jsonl (the panel's SSE tails it). Emits
+ * 'entrega' with the ticket on every transition.
  */
 import { randomUUID } from 'node:crypto';
 import { EventEmitter } from 'node:events';
@@ -62,7 +62,7 @@ export interface PedidoEnvio {
   origem: OrigemTicket;
   decorrido_s?: number;
   latenciaMaxima_s?: number;
-  /** Estimativa do agente de quanto uma pessoa levaria para chegar a esta resposta. */
+  /** Agent's estimate of how long a person would take to reach this reply. */
   tempoHumano_s?: number;
 }
 
@@ -104,7 +104,7 @@ export type ResumoTicket = ReturnType<typeof resumoTicket>;
 
 export interface ResultadoEnfileirar {
   ticket: Ticket;
-  /** Balões do pedido que repetiam mensagem recente e não entraram no ticket. */
+  /** Bubbles in the request that repeated a recent message and did not enter the ticket. */
   descartados: string[];
   substituiu?: string;
   substituiu_enviados?: number;
@@ -118,7 +118,7 @@ export class FilaEnvio extends EventEmitter {
   private readonly presenca: Presenca;
   private equipe: { ids: Set<string>; lidoEm: number } = { ids: new Set(), lidoEm: 0 };
   private parado = false;
-  /** Gravações encadeadas: duas no mesmo instante colidiriam no nome do tmp. */
+  /** Chained writes: two at the same instant would collide on the tmp name. */
   private gravacao: Promise<void> = Promise.resolve();
   private readonly agora: () => number;
   private readonly rng: () => number;
@@ -144,7 +144,7 @@ export class FilaEnvio extends EventEmitter {
       ) as EstadoFila;
       if (raw?.versao === 1 && Array.isArray(raw.tickets)) f.estado = { ...novoEstado(), ...raw };
     } catch {
-      /* primeiro boot ou arquivo inválido: fila vazia */
+      /* first boot or invalid file: empty queue */
     }
     const agora = f.agora();
     const estavamEntregando = f.estado.tickets.filter((t) => t.estado === 'entregando');
@@ -177,9 +177,9 @@ export class FilaEnvio extends EventEmitter {
     if (!rascunho.length) throw new RecusaEnvio('nada a enviar');
 
     const historico = p.slug ? await lerHistorico(this.deps.dataDir, p.slug) : [];
-    // Trava contra a mesma mensagem duas vezes: o que a conta já mandou há pouco
-    // (histórico) e o que o ticket vivo deste chat já entregou (o eco pode ainda
-    // não estar gravado) não saem de novo, venha o pedido de onde vier.
+    // Guard against the same message twice: what the account sent a moment ago
+    // (history) and what this chat's live ticket already delivered (the echo may not yet
+    // be recorded) do not go out again, wherever the request comes from.
     const vivo = ticketVivo(this.estado, p.jid);
     const recentes = [
       ...historico
@@ -280,7 +280,7 @@ export class FilaEnvio extends EventEmitter {
     return t;
   }
 
-  /** Resolve quando o ticket chega a um estado terminal; abortar o sinal cancela o ticket. */
+  /** Resolves when the ticket reaches a terminal state; aborting the signal cancels the ticket. */
   aguardar(id: string, signal?: AbortSignal): Promise<Ticket> {
     return new Promise((resolve) => {
       const t = this.status({ ticket: id });
@@ -320,7 +320,7 @@ export class FilaEnvio extends EventEmitter {
     if (aoPresenca(this.estado, p, this.agora())) this.reagendar();
   }
 
-  /** Para timers e entregas em andamento; resolve quando a última gravação terminar. */
+  /** Stops timers and in-flight deliveries; resolves when the last write finishes. */
   parar(): Promise<void> {
     this.parado = true;
     if (this.timer) clearTimeout(this.timer);
@@ -330,12 +330,12 @@ export class FilaEnvio extends EventEmitter {
     return this.gravacao;
   }
 
-  // ---- internos ----
+  // ---- internals ----
 
   /**
-   * Um timer só: acorda no próximo visto/digitação, no fim do intervalo entre
-   * chats ou quando o cliente parar de digitar. Travado só pelo cap de
-   * simultâneas, não agenda nada — o fim de uma entrega reagenda.
+   * A single timer: wakes at the next read receipt/typing, at the end of the interval between
+   * chats or when the client stops typing. If blocked only by the cap on
+   * concurrent deliveries, it schedules nothing; the end of a delivery reschedules.
    */
   private reagendar(): void {
     if (this.parado) return;
@@ -380,8 +380,8 @@ export class FilaEnvio extends EventEmitter {
     let t: Ticket | null = proximo(this.estado, agora);
     while (t) {
       if (t.mensagensNovas > 0) {
-        // O cliente falou depois que a resposta foi escrita: não sai nada,
-        // o agente regenera com o contexto novo.
+        // The client spoke after the reply was written: nothing goes out,
+        // the agent regenerates with the new context.
         interromper(this.estado, { ticket: t.id }, 'mensagem_nova', agora);
         this.emitir(t);
         t = proximo(this.estado, agora);
@@ -396,7 +396,7 @@ export class FilaEnvio extends EventEmitter {
       }
       this.emitir(t);
       void this.executar(t);
-      break; // intervalo entre chats: o próximo tick decide
+      break; // interval between chats: the next tick decides
     }
     podar(this.estado, agora);
     await this.persistir();
@@ -420,8 +420,8 @@ export class FilaEnvio extends EventEmitter {
         rng: this.rng,
       });
       this.presenca.aoEntregar();
-      // Contagem atualizada a cada balão: quem cancela ou interrompe no meio
-      // (e o status) vê o que já saiu, sem esperar a entrega terminar.
+      // Count updated on every bubble: whoever cancels or interrupts midway
+      // (and the status) sees what has already gone out, without waiting for the delivery to finish.
       const r = await this.deps.gateway.entregarHumano(t.jid, plano, ac.signal, (enviados) => {
         marcarProgresso(this.estado, t.id, enviados, this.agora());
         void this.persistir();
@@ -440,8 +440,8 @@ export class FilaEnvio extends EventEmitter {
     } finally {
       this.controllers.delete(t.id);
       this.presenca.aoTerminar();
-      // Fechado por fora (cancelar/interromper) já foi emitido na hora, com a
-      // contagem certa; repetir aqui daria dois fechamentos pro mesmo ticket.
+      // Closed from outside (cancel/interrupt) was already emitted at once, with the
+      // right count; repeating here would give two closings for the same ticket.
       if (!fechadoFora) this.emitir(t);
       await this.persistir();
       this.reagendar();

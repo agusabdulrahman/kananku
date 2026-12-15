@@ -1,37 +1,37 @@
 /**
- * Quanto esperar antes de ler e antes de digitar, como uma pessoa que trabalha
- * e responde no WhatsApp: regime ativo (conversa em curso) ou frio (mensagem
- * parada), reciprocidade com o ritmo do cliente, hora do dia, expediente.
- * Puro, rng injetável — todo número vem da pesquisa citada na spec.
+ * How long to wait before reading and before typing, like a person who works
+ * and replies on WhatsApp: active regime (ongoing conversation) or cold (idle
+ * message), reciprocity with the client's pace, time of day, business hours.
+ * Pure, injectable rng; every number comes from the research cited in the spec.
  */
 import type { Regime, Urgencia } from './fila-core.js';
 
 export interface EntradaLatencia {
-  /** Segundos desde a última mensagem do cliente; null = nenhuma conhecida. */
+  /** Seconds since the client's last message; null = none known. */
   gapDesdeCliente_s: number | null;
-  /** Hora local (0–23) e dia da semana (0 = domingo) no fuso do expediente. */
+  /** Local hour (0–23) and weekday (0 = Sunday) in the business-hours timezone. */
   hora: number;
   diaSemana: number;
   latenciaClienteMediana_s: number | null;
   latenciaOperadorMediana_s: number | null;
   foraDoExpediente: boolean;
-  /** Segundos até a próxima abertura do expediente (só com `segurarEnvios`). */
+  /** Seconds until the next business-hours opening (only with `segurarEnvios`). */
   segurarPor_s: number | null;
   urgencia: Urgencia;
-  /** Segundos que o agente já gastou desde que leu a mensagem. */
+  /** Seconds the agent has already spent since reading the message. */
   decorrido_s: number;
   latenciaMaxima_s: number;
-  /** Segundos para assistir/ouvir/ler o que o cliente mandou (ver `estimarConsumo`). */
+  /** Seconds to watch/listen/read what the client sent (see `estimarConsumo`). */
   consumo_s?: number;
   /**
-   * Quanto uma pessoa levaria entre ler e mandar ESTA resposta (estimativa do agente:
-   * um "blz" são segundos; corrigir um bug e subir, dezenas de minutos). Só uma fração
-   * vira espera, e o tempo que o agente já gastou desconta.
+   * How long a person would take between reading and sending THIS reply (agent's estimate:
+   * an "ok" is seconds; fixing a bug and shipping it, tens of minutes). Only a fraction
+   * becomes wait, and the time the agent already spent is discounted.
    */
   tempoHumano_s?: number | null;
 }
 
-/** O que conta para o tempo de consumo: cada mensagem do cliente ainda sem resposta. */
+/** What counts toward consumption time: each client message not yet answered. */
 export interface MsgConsumo {
   type?: string;
   text?: string;
@@ -51,7 +51,7 @@ export const LATENCIA = {
   ativaSigma: 0.9,
   ativaMin_s: 5,
   ativaMax_s: 240,
-  /** [de_s, ate_s, fração] — 56 % em 1 min, 12 % até 5 min, 18 % até 1 h, 12 % até 4 h. */
+  /** [from_s, to_s, fraction]: 56 % within 1 min, 12 % up to 5 min, 18 % up to 1 h, 12 % up to 4 h. */
   faixasFrias: [
     [5, 60, 0.56],
     [60, 300, 0.12],
@@ -66,12 +66,12 @@ export const LATENCIA = {
   lerFracao: 0.4,
   lerSigma: 0.5,
   lerPisoAtiva_s: 2,
-  /** Teto do piso de consumo/tempo humano: um pouco mais lento que hoje, nunca 20 min parado. */
+  /** Ceiling of the consumption/human-time floor: slightly slower than today, never 20 min idle. */
   pisoTeto_s: 240,
-  /** Tempo humano t vira ~ pisoBase_s·√(t/60) de espera: 20 min → ~2,2 min; 5 s → ~9 s. */
+  /** Human time t becomes ~ pisoBase_s·√(t/60) of wait: 20 min → ~2.2 min; 5 s → ~9 s. */
   pisoBase_s: 30,
   pisoSigma: 0.35,
-  /** Vídeo: pula trecho ou volta (0,6–1,3×); áudio: às vezes acelerado (0,5–1,1×). */
+  /** Video: skips a part or goes back (0.6–1.3×); audio: sometimes sped up (0.5–1.1×). */
   consumoVideo: [0.6, 1.3] as const,
   consumoAudio: [0.5, 1.1] as const,
   consumoVideoPadrao_s: 45,
@@ -80,11 +80,11 @@ export const LATENCIA = {
   consumoDocPaginasPadrao: 2,
   consumoDocTeto_s: 300,
   consumoImagemMediana_s: 4,
-  /** Leitura de texto ~200 palavras/min. */
+  /** Text reading ~200 words/min. */
   leituraCharsPorS: 17,
 };
 
-/** Normal padrão por Box-Muller (com seno: rng constante 0,5 dá z = 0, a mediana exata). */
+/** Standard normal via Box-Muller (with sine: constant rng 0.5 gives z = 0, the exact median). */
 function normal(rng: () => number): number {
   const u1 = Math.min(Math.max(rng(), 1e-12), 1 - 1e-12);
   const u2 = rng();
@@ -107,7 +107,7 @@ function sortearFria(rng: () => number): number {
   for (const [de, ate, frac] of LATENCIA.faixasFrias) {
     acc += frac;
     if (u < acc) {
-      // log-uniforme dentro da faixa: a massa fica perto do começo, como no dado real
+      // log-uniform within the range: the mass stays near the start, as in real data
       const v = rng();
       return Math.exp(Math.log(de) + v * (Math.log(ate) - Math.log(de)));
     }
@@ -117,7 +117,7 @@ function sortearFria(rng: () => number): number {
 
 const uniforme = (de: number, ate: number, rng: () => number): number => de + rng() * (ate - de);
 
-/** Tempo, sorteado a cada chamada, para consumir o que o cliente mandou desde a última resposta. */
+/** Time, drawn on each call, to consume what the client sent since the last reply. */
 export function estimarConsumo(msgs: MsgConsumo[], rng: () => number = Math.random): number {
   let total = 0;
   for (const m of msgs) {
@@ -140,7 +140,7 @@ export function estimarConsumo(msgs: MsgConsumo[], rng: () => number = Math.rand
   return total;
 }
 
-/** Fração do tempo humano que vira espera: cresce com a raiz, então tarefa longa pesa pouco. */
+/** Fraction of human time that becomes wait: grows with the square root, so a long task weighs little. */
 function pisoTempoHumano(t: number, rng: () => number): number {
   return lognormal(LATENCIA.pisoBase_s * Math.sqrt(t / 60), LATENCIA.pisoSigma, rng);
 }
@@ -154,12 +154,12 @@ export function calcularLatencia(
   e: EntradaLatencia,
   rng: () => number = Math.random,
 ): SaidaLatencia {
-  // Consumo começa quando a mensagem chega: o que já passou desde ela não espera de novo.
+  // Consumption starts when the message arrives: what has already elapsed since then does not wait again.
   const pisoConsumo = Math.max(0, (e.consumo_s ?? 0) - Math.max(0, e.gapDesdeCliente_s ?? 0));
   const tetoChat = Math.max(LATENCIA.janelaCancelamento_s, e.latenciaMaxima_s);
 
   if (e.urgencia === 'agora') {
-    // "Cliente esperando um ok" não pula o tempo de assistir o vídeo que ele mandou.
+    // "Client waiting for an ok" does not skip the time to watch the video they sent.
     const piso = Math.min(pisoConsumo, LATENCIA.pisoTeto_s, tetoChat);
     return {
       esperaAteLer_s: 0,
@@ -205,7 +205,7 @@ export function calcularLatencia(
   espera = Math.min(espera, tetoChat);
 
   let ler = Math.min(espera, lognormal(LATENCIA.lerFracao * espera, LATENCIA.lerSigma, rng));
-  // O visto sai antes de assistir/ler: o consumo fica entre o visto e o digitando.
+  // The read receipt goes out before watching/reading: consumption sits between the receipt and typing.
   if (pisoConsumo > 0) ler = Math.min(ler, Math.max(0, espera - pisoConsumo));
   if (ativa) ler = Math.max(ler, Math.min(espera, LATENCIA.lerPisoAtiva_s));
 

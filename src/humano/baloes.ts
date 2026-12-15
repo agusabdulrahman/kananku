@@ -1,17 +1,17 @@
 /**
- * Quebra o texto da IA em 1-3 balões, como um humano digitando pensamentos.
- * Puro (sem I/O) pra ser testável. Regras: curto não quebra; parágrafo é a
- * quebra natural; parágrafo único longo quebra por sentença mirando o
- * tamanho-alvo do perfil; máximo 3 balões (excedente funde no último).
+ * Splits the AI text into 1-3 bubbles, like a human typing out thoughts.
+ * Pure (no I/O) so it is testable. Rules: short text is not split; a paragraph is the
+ * natural break; a single long paragraph splits by sentence aiming at the
+ * profile's target size; max 3 bubbles (the excess merges into the last one).
  */
 export interface PerfilEnvio {
   tamanhoMedioBalao: number;
-  /** Velocidade de digitação medida (chars/s); null = usar o default do plano. */
+  /** Measured typing speed (chars/s); null = use the plan default. */
   charsPorSegundo: number | null;
   pausaEntreBaloes_s: number | null;
-  /** Mediana msg do cliente → 1ª resposta do operador. */
+  /** Median client message → operator's 1st reply. */
   latenciaMediana_s: number | null;
-  /** Mediana msg do operador → próxima do cliente. */
+  /** Median operator message → client's next one. */
   latenciaClienteMediana_s: number | null;
 }
 
@@ -39,14 +39,14 @@ export function quebrarEmBaloes(texto: string, perfil: PerfilEnvio = PERFIL_DEFA
     paragrafos.length > 1 ? paragrafos : quebrarPorSentenca(t, perfil.tamanhoMedioBalao);
 
   if (partes.length <= MAX_BALOES) return partes;
-  // O excedente vira UM balão só, mas cada parte segue sendo um parágrafo: colar
-  // com espaço produziria um bloco corrido com frases emendadas umas nas outras.
+  // The excess becomes ONE bubble, but each part stays a paragraph: joining
+  // with a space would produce a run-on block with sentences glued together.
   return [...partes.slice(0, MAX_BALOES - 1), partes.slice(MAX_BALOES - 1).join('\n\n')];
 }
 
-/** Junta sentenças até chegar perto do alvo; nunca corta no meio de uma sentença.
- * Fim de sentença = pontuação seguida de ESPAÇO (ou fim do texto) — ponto colado
- * em outro caractere (versão 2.1.0, decimal 3.75, URL) não é fronteira. */
+/** Joins sentences until close to the target; never cuts mid-sentence.
+ * Sentence end = punctuation followed by a SPACE (or end of text); a period attached
+ * to another character (version 2.1.0, decimal 3.75, URL) is not a boundary. */
 function quebrarPorSentenca(texto: string, alvo: number): string[] {
   if (texto.length <= alvo * 1.5) return [texto];
   const sentencas = texto.split(/(?<=[.!?])\s+/);
@@ -64,7 +64,7 @@ function quebrarPorSentenca(texto: string, alvo: number): string[] {
   return baloes.flatMap((b) => (b.length > alvo * 2 ? quebrarPorPalavra(b, alvo) : [b]));
 }
 
-/** Último recurso pra texto sem pontuação: quebra por palavra perto do alvo. */
+/** Last resort for text without punctuation: splits by word near the target. */
 function quebrarPorPalavra(texto: string, alvo: number): string[] {
   const palavras = texto.split(' ');
   const out: string[] = [];

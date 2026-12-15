@@ -1,8 +1,8 @@
 /**
- * Partitura da entrega: dado os balões, a sequência de pausas, digitação e
- * envios que o gateway toca. Sem "visto" (o worker lê antes, na hora certa) e
- * sem teto curto: quem limita o tempo é a latência humana. Puro, rng injetável;
- * o realismo vem da irregularidade (jitter, log-normal, pausas de pensar).
+ * Delivery score: given the bubbles, the sequence of pauses, typing and
+ * sends the gateway plays. No "seen" (the worker reads beforehand, at the right time) and
+ * no short ceiling: human latency is what limits the time. Pure, injectable rng;
+ * realism comes from irregularity (jitter, log-normal, thinking pauses).
  */
 import type { PerfilEnvio } from './baloes.js';
 import { PERFIL_DEFAULT } from './baloes.js';
@@ -15,7 +15,7 @@ export type Passo =
 export interface CtxEntrega {
   typos?: boolean;
   msgRecebidaChars?: number;
-  /** id da mensagem recebida a citar (só o 1º balão). */
+  /** id of the received message to quote (1st bubble only). */
   citar?: string;
   rng?: () => number;
 }
@@ -23,7 +23,7 @@ export interface CtxEntrega {
 export const CPS_PADRAO = 3.0;
 const CPS_MIN = 1.8;
 const CPS_MAX = 5.5;
-/** Só protege contra bug (balão gigante × perfil lento); não é ritmo. */
+/** Only guards against bugs (giant bubble × slow profile); it is not pacing. */
 export const TETO_SEGURANCA_MS = 6 * 60_000;
 const TYPO_CHANCE = 0.03;
 const TYPO_MIN_PALAVRAS = 4;
@@ -35,7 +35,7 @@ const LEITURA_TETO_MS = 6000;
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 
-/** N(0,1) por Box-Muller (com seno: rng constante 0,5 dá 0). */
+/** N(0,1) via Box-Muller (with sine: constant rng 0.5 gives 0). */
 function normal(rng: () => number): number {
   const u1 = clamp(rng(), 1e-12, 1 - 1e-12);
   return Math.sqrt(-2 * Math.log(u1)) * Math.sin(2 * Math.PI * rng());
@@ -49,7 +49,7 @@ export function planoDeEntrega(
   const rng = ctx.rng ?? Math.random;
   const passos: Passo[] = [];
 
-  // Leitura: 0,5–1,5 s + 30 ms/char da msg recebida (teto 6 s).
+  // Reading: 0.5–1.5 s + 30 ms/char of the received message (ceiling 6 s).
   const leitura =
     500 +
     rng() * 1000 +
@@ -76,7 +76,7 @@ export function planoDeEntrega(
     });
 
     if (typo) {
-      // Erro visivelmente corrigido: balão "*palavra" um pouco depois, nunca edição.
+      // Visibly corrected error: a "*word" bubble shortly after, never an edit.
       passos.push({ tipo: 'pausa', ms: Math.round(2000 + rng() * 3000) });
       passos.push({
         tipo: 'digitando',
@@ -89,7 +89,7 @@ export function planoDeEntrega(
   return capar(passos, TETO_SEGURANCA_MS);
 }
 
-/** Digitação em janelas de 40 chars; entre janelas, com p = 0,3, uma pausa de pensar (0,8–3,5 s). */
+/** Typing in 40-char windows; between windows, with p = 0.3, a thinking pause (0.8–3.5 s). */
 function digitar(texto: string, cps: number, rng: () => number): Passo[] {
   const janelas = Math.max(1, Math.ceil(texto.length / PENSAR_JANELA_CHARS));
   const out: Passo[] = [];
@@ -112,7 +112,7 @@ function pausaEntreBaloes(perfil: PerfilEnvio, rng: () => number): number {
   if (perfil.pausaEntreBaloes_s) {
     return Math.round(clamp(perfil.pausaEntreBaloes_s * Math.exp(0.5 * normal(rng)), 1, 15) * 1000);
   }
-  return Math.round(1000 + Math.exp(rng() * 2.1) * 800); // ~1,8 s..7,5 s com cauda
+  return Math.round(1000 + Math.exp(rng() * 2.1) * 800); // ~1.8 s..7.5 s with a tail
 }
 
 export function duracaoPlano(plano: Passo[]): number {
@@ -128,7 +128,7 @@ function capar(passos: Passo[], teto: number): Passo[] {
   );
 }
 
-/** Typo plausível: troca duas letras adjacentes no meio de uma palavra ≥ 4 letras. */
+/** Plausible typo: swaps two adjacent letters in the middle of a word ≥ 4 letters. */
 export function injetarTypo(
   texto: string,
   rng: () => number,

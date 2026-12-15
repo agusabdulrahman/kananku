@@ -1,7 +1,7 @@
 /**
- * Sleep abortável: resolve no timeout OU na hora em que o sinal aborta — quem
- * chama decide o que fazer (o executor da entrega checa `signal.aborted` e para).
- * Não rejeita: cancelar entrega é fluxo normal, não erro.
+ * Abortable sleep: resolves on timeout OR the moment the signal aborts; whoever
+ * calls decides what to do (the delivery executor checks `signal.aborted` and stops).
+ * Does not reject: cancelling a delivery is a normal flow, not an error.
  */
 export function dormir(ms: number, signal?: AbortSignal): Promise<void> {
   return new Promise((resolve) => {

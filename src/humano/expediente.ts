@@ -1,9 +1,9 @@
 /**
- * Versão mínima (e independente) da lógica de expediente do
- * `scripts/lib/expediente.ts` — reimplementada aqui porque `scripts/` fica
- * fora do `rootDir`/`include` do tsconfig (src) e importar de lá quebraria o
- * `tsc`. Só o suficiente pra decidir dentro/fora; NUNCA lança (falha vira
- * "dentro do expediente", ou seja, sem duplicar o multiplicador de leitura).
+ * Minimal (and independent) version of the business-hours logic of
+ * `scripts/lib/expediente.ts`, reimplemented here because `scripts/` sits
+ * outside the tsconfig `rootDir`/`include` (src) and importing from there would break
+ * `tsc`. Just enough to decide inside/outside; NEVER throws (failure becomes
+ * "inside business hours", i.e. without doubling the reading multiplier).
  */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -16,9 +16,9 @@ export interface ExpedienteConfig {
   dias: Partial<Record<DiaSemana, [string, string]>>;
   recado_dentro: string;
   recado_fora: string;
-  /** Represa entregas até a próxima abertura (default false = só atrasa). */
+  /** Holds deliveries until the next opening (default false = only delays). */
   segurarEnvios?: boolean;
-  /** available/unavailable em volta da entrega (default true). */
+  /** available/unavailable around the delivery (default true). */
   presencaCoerente?: boolean;
 }
 
@@ -39,7 +39,7 @@ function hhmmEmMin(s: string): number {
   return (h || 0) * 60 + (m || 0);
 }
 
-/** True se `agora` (no fuso de `cfg`) cai FORA da faixa configurada pro dia. */
+/** True if `agora` (in `cfg`'s timezone) falls OUTSIDE the range configured for the day. */
 export function foraDaFaixa(agora: Date, cfg: ExpedienteConfig): boolean {
   const fmt = new Intl.DateTimeFormat('en-US', {
     timeZone: cfg.timezone,
@@ -52,7 +52,7 @@ export function foraDaFaixa(agora: Date, cfg: ExpedienteConfig): boolean {
   const wd = parts.find((p) => p.type === 'weekday')?.value ?? 'Sun';
   let hh = Number(parts.find((p) => p.type === 'hour')?.value ?? '0');
   const mm = Number(parts.find((p) => p.type === 'minute')?.value ?? '0');
-  if (hh === 24) hh = 0; // Intl pode devolver '24' à meia-noite em alguns ambientes
+  if (hh === 24) hh = 0; // Intl may return '24' at midnight in some environments
   const dia = DIA_POR_WEEKDAY[wd] ?? 'dom';
   const minutos = hh * 60 + mm;
 
@@ -74,7 +74,7 @@ function isExpedienteConfig(v: unknown): v is ExpedienteConfig {
   );
 }
 
-/** Hora (0–23) e dia da semana (0 = domingo) de `agora` no fuso. Fuso inválido → UTC. */
+/** Hour (0–23) and weekday (0 = Sunday) of `agora` in the timezone. Invalid timezone → UTC. */
 export function horaLocal(agora: Date, timezone: string): { hora: number; diaSemana: number } {
   try {
     const parts = new Intl.DateTimeFormat('en-US', {
@@ -92,7 +92,7 @@ export function horaLocal(agora: Date, timezone: string): { hora: number; diaSem
   }
 }
 
-/** Offset (ms) do fuso em `instante`: local − UTC. */
+/** Timezone offset (ms) at `instante`: local − UTC. */
 function offsetMs(instante: Date, timezone: string): number {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: timezone,
@@ -111,8 +111,8 @@ function offsetMs(instante: Date, timezone: string): number {
 }
 
 /**
- * Próximo instante em que o expediente abre, ou null se `agora` já está dentro
- * (ou nenhum dia configurado nos próximos 7). Caminha dia a dia no fuso.
+ * Next instant when business hours open, or null if `agora` is already inside
+ * (or no day configured in the next 7). Walks day by day in the timezone.
  */
 export function proximaAbertura(agora: Date, cfg: ExpedienteConfig): Date | null {
   if (!foraDaFaixa(agora, cfg)) return null;
@@ -133,7 +133,7 @@ export function proximaAbertura(agora: Date, cfg: ExpedienteConfig): Date | null
   return null;
 }
 
-/** Config crua (validada) ou null: arquivo ausente/inválido. Nunca lança. */
+/** Raw (validated) config or null: file missing/invalid. Never throws. */
 export async function lerExpediente(dataDir: string): Promise<ExpedienteConfig | null> {
   try {
     const cfg: unknown = JSON.parse(await readFile(join(dataDir, 'expediente.json'), 'utf8'));
@@ -144,9 +144,9 @@ export async function lerExpediente(dataDir: string): Promise<ExpedienteConfig |
 }
 
 /**
- * True se, agora, o chat está fora do expediente configurado em
- * `<dataDir>/expediente.json`. Arquivo ausente, JSON inválido ou
- * `ativo !== true` → false (nunca lança).
+ * True if, right now, the chat is outside the business hours configured in
+ * `<dataDir>/expediente.json`. Missing file, invalid JSON or
+ * `ativo !== true` → false (never throws).
  */
 export async function foraDoExpediente(
   dataDir: string,

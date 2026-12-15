@@ -1,7 +1,7 @@
 /**
- * Presença coerente com a entrega: online ao ler e enquanto digita, offline
- * um pouco depois do último balão. Nada fora de uma entrega — presença
- * "fantasma" pra quem não está em conversa fica de fora de propósito.
+ * Presence consistent with the delivery: online while reading and typing, offline
+ * shortly after the last bubble. Nothing outside a delivery: "ghost"
+ * presence for someone not in a conversation is left out on purpose.
  */
 export interface PortaPresenca {
   sendPresence(estado: 'available' | 'unavailable'): Promise<void>;

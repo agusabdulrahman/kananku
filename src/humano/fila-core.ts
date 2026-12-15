@@ -1,7 +1,7 @@
 /**
- * Estado da fila de entregas humanizadas. Puro: relógio e rng entram por
- * parâmetro, nada de timer nem I/O — o worker (fila.ts) é quem agenda e
- * persiste. Um ticket vivo por chat; transições registram `atualizadoEm`.
+ * State of the humanized delivery queue. Pure: clock and rng come in as
+ * parameters, no timers or I/O; the worker (fila.ts) is what schedules and
+ * persists. One live ticket per chat; transitions record `atualizadoEm`.
  */
 export type EstadoTicket = 'agendado' | 'entregando' | 'entregue' | 'cancelado' | 'interrompido';
 export type MotivoTicket =
@@ -31,9 +31,9 @@ export interface Ticket {
   opts: OptsTicket;
   origem: OrigemTicket;
   criadoEm: number;
-  /** Quando o visto sai (ms epoch). */
+  /** When the read receipt goes out (ms epoch). */
   lerEm: number;
-  /** Quando a digitação começa (ms epoch). */
+  /** When typing starts (ms epoch). */
   entregarEm: number;
   estado: EstadoTicket;
   motivo?: MotivoTicket;
@@ -41,9 +41,9 @@ export interface Ticket {
   previsao_s: number;
   enviados: number;
   total: number;
-  /** Estimativa de quanto a entrega leva depois que começa a digitar (s). */
+  /** Estimate of how long the delivery takes once typing starts (s). */
   duracao_s: number;
-  /** Quando começou a digitar (ms epoch); ausente enquanto agendado. */
+  /** When typing started (ms epoch); absent while scheduled. */
   iniciadoEm?: number;
   mensagensNovas: number;
   tentativas: number;
@@ -51,17 +51,17 @@ export interface Ticket {
   atualizadoEm: number;
 }
 
-/** Pedido recusado antes de virar ticket (nada a enviar, tudo repetido): erro do chamador, não do coletor. */
+/** Request refused before becoming a ticket (nothing to send, everything repeated): the caller's error, not the collector's. */
 export class RecusaEnvio extends Error {
   override name = 'RecusaEnvio';
 }
 
-/** Balão igual a uma mensagem da conta enviada há menos que isso não sai de novo. */
+/** A bubble equal to an account message sent less than this ago does not go out again. */
 export const JANELA_REPETIDO_MS = 30 * 60_000;
 const CPS_ESTIMATIVA = 3;
 const PAUSA_ESTIMADA_S = 3;
 
-/** Compara balões ignorando caixa, espaços e pontuação final. */
+/** Compares bubbles ignoring case, spaces and trailing punctuation. */
 export function normalizarBalao(t: string): string {
   return t
     .toLowerCase()
@@ -71,9 +71,9 @@ export function normalizarBalao(t: string): string {
 }
 
 /**
- * Separa o que ainda não foi dito: balão idêntico (normalizado) a um texto
- * recente da conta é descartado, para nenhum chamador conseguir mandar a
- * mesma mensagem duas vezes.
+ * Separates what has not been said yet: a bubble identical (normalized) to a recent
+ * account text is discarded, so no caller can send the
+ * same message twice.
  */
 export function filtrarRepetidos(
   baloes: string[],
@@ -86,7 +86,7 @@ export function filtrarRepetidos(
   return { mantidos, descartados };
 }
 
-/** Digitação no ritmo dado mais uma pausa por balão, em segundos inteiros. */
+/** Typing at the given pace plus a pause per bubble, in whole seconds. */
 export function estimarDuracao(baloes: string[], cps: number = CPS_ESTIMATIVA): number {
   const chars = baloes.reduce((a, b) => a + b.length, 0);
   return Math.round(chars / Math.max(cps, 0.5) + baloes.length * PAUSA_ESTIMADA_S);
@@ -95,9 +95,9 @@ export function estimarDuracao(baloes: string[], cps: number = CPS_ESTIMATIVA): 
 export interface EstadoFila {
   versao: 1;
   tickets: Ticket[];
-  /** jid → { ate, desde }: cliente digitando (composing), renovado a cada passo. */
+  /** jid → { ate, desde }: client typing (composing), renewed at each step. */
   clienteDigitando: Record<string, { ate: number; desde: number }>;
-  /** Último início de entrega (anti-metralhadora entre chats). */
+  /** Last delivery start (anti-machine-gun across chats). */
   ultimoInicio: number;
 }
 
@@ -132,7 +132,7 @@ export function novoTicket(p: {
   lerEm: number;
   entregarEm: number;
   regime: Regime;
-  /** Ritmo de digitação do perfil do chat, pra estimativa de duração. */
+  /** Typing pace from the chat profile, for the duration estimate. */
   cps?: number;
 }): Ticket {
   const { cps, ...resto } = p;
@@ -158,7 +158,7 @@ export function ticketVivo(e: EstadoFila, jid: string): Ticket | undefined {
   return e.tickets.find((t) => t.jid === jid && !terminal(t));
 }
 
-/** Por id, ou o ticket VIVO do jid (o mais recente terminal se não houver vivo). */
+/** By id, or the jid's LIVE ticket (the most recent terminal one if none is live). */
 export function acharTicket(e: EstadoFila, ref: RefTicket): Ticket | undefined {
   if (ref.ticket) return e.tickets.find((t) => t.id === ref.ticket);
   if (!ref.jid) return undefined;
@@ -191,16 +191,16 @@ function clienteQuieto(e: EstadoFila, jid: string, agora: number): boolean {
   const d = e.clienteDigitando[jid];
   if (!d) return true;
   if (d.ate <= agora) return true;
-  // Digitando há mais que o teto: entrega mesmo assim.
+  // Typing for longer than the ceiling: delivers anyway.
   return agora - d.desde > CONFIG_FILA.tetoEsperaDigitando_ms;
 }
 
-/** Tickets agendados cujo visto já pode sair. */
+/** Scheduled tickets whose read receipt can go out now. */
 export function proximosParaLer(e: EstadoFila, agora: number): Ticket[] {
   return e.tickets.filter((t) => t.estado === 'agendado' && !t.lido && t.lerEm <= agora);
 }
 
-/** O próximo ticket a começar a digitar, ou null se nenhum pode agora. */
+/** The next ticket to start typing, or null if none can right now. */
 export function proximo(e: EstadoFila, agora: number): Ticket | null {
   const entregando = e.tickets.filter((t) => t.estado === 'entregando').length;
   if (entregando >= CONFIG_FILA.maxSimultaneas) return null;
@@ -213,7 +213,7 @@ export function proximo(e: EstadoFila, agora: number): Ticket | null {
   return prontos[0] ?? null;
 }
 
-/** True se há agendado vencido que só espera o cap/intervalo/cliente — o worker precisa reavaliar em breve. */
+/** True if there is an overdue scheduled ticket only waiting on the cap/interval/client; the worker needs to re-evaluate soon. */
 export function haPendenteVencido(e: EstadoFila, agora: number): boolean {
   return e.tickets.some((t) => t.estado === 'agendado' && t.entregarEm <= agora);
 }
@@ -227,8 +227,8 @@ export function adiar(e: EstadoFila, jid: string, ate: number): Ticket | null {
 }
 
 /**
- * Cliente falou no chat: agendado adia (e conta; o worker interrompe na hora de
- * entregar se `mensagensNovas > 0`), entregando interrompe já.
+ * Client spoke in the chat: a scheduled ticket postpones (and counts; the worker interrupts at
+ * delivery time if `mensagensNovas > 0`), a delivering one interrupts right away.
  */
 export function registrarMensagemNova(
   e: EstadoFila,
@@ -289,7 +289,7 @@ export function marcarEntregando(e: EstadoFila, id: string, agora: number): Tick
   return t;
 }
 
-/** Um balão saiu: a contagem fica certa mesmo se o ticket for fechado antes do fim. */
+/** A bubble went out: the count stays right even if the ticket is closed before the end. */
 export function marcarProgresso(e: EstadoFila, id: string, enviados: number, agora: number): void {
   const t = e.tickets.find((x) => x.id === id);
   if (!t) return;
@@ -301,7 +301,7 @@ export function marcarEntregue(e: EstadoFila, id: string, enviados: number, agor
   const t = e.tickets.find((x) => x.id === id);
   if (!t) return;
   t.enviados = enviados;
-  // Interrompido/cancelado no meio já fechou com o motivo certo: só atualiza a contagem.
+  // Interrupted/cancelled midway already closed with the right reason: only updates the count.
   if (t.estado === 'entregando') fechar(t, 'entregue', undefined, agora);
   else t.atualizadoEm = agora;
 }
@@ -343,7 +343,7 @@ export function aoReiniciar(e: EstadoFila, agora: number): void {
   }
 }
 
-/** Próximo instante em que o worker precisa acordar (ms epoch), ou null. */
+/** Next instant the worker needs to wake up (ms epoch), or null. */
 export function proximoDisparo(e: EstadoFila): number | null {
   let min: number | null = null;
   for (const t of e.tickets) {
