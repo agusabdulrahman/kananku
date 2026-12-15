@@ -12,7 +12,8 @@ dari bahasa Portugis ke bahasa Inggris. Urutannya dari yang **paling aman (inter
 | Judul tes + komentar `src/` (file `*.test.ts`) | 44 | 45 | selesai (1 file tanpa teks Portugis) |
 | Komentar `web/lib/` (file non-test) | 141 | 141 | selesai (`752108f`, `92dfc4f`, `a26baf5`) |
 | Judul tes + komentar `web/lib/**/*.test.ts` | 0 | 127 | belum (±1.300 baris) |
-| Komentar `web/app/`, `scripts/`, docs | 0 | ? | belum |
+| Komentar `web/app/` (halaman, komponen, rute API) | 238 | 238 | selesai (`f09c635`) |
+| Komentar `scripts/`, dokumen `.md` | 0 | ? | belum |
 | Rename file/identifier (Fase 2 dst.) | 0 | - | belum |
 
 Catatan: yang diterjemahkan sejauh ini hanya komentar. String runtime (pesan error, log, label
@@ -72,7 +73,7 @@ Tidak mengubah perilaku sama sekali, cocok untuk pemanasan.
 - [ ] Terjemahkan komentar/JSDoc di `web/lib/`:
   - [x] 141 file non-test (commit `752108f`, `92dfc4f`, `a26baf5`; tidak ada baris kode yang berubah)
   - [ ] 127 file `*.test.ts` (judul `describe`/`it` + komentar)
-- [ ] Terjemahkan komentar di `web/app/` dan `web/app/components/`.
+- [x] Terjemahkan komentar di `web/app/` dan `web/app/components/` (238 file non-test, commit `f09c635`; teks UI yang tampil ke pengguna sengaja tidak diubah, itu Fase 8).
 - [ ] Terjemahkan komentar di `scripts/` (termasuk `.sh`).
 - [ ] Terjemahkan `CONTRIBUTING.md`, `AGENTS.md`, `PRODUCT.md`, `docs/*.md`.
 - [ ] `CLAUDE.md` proyek ke bahasa Inggris (dikerjakan terakhir di fase ini, karena dipakai agen).
