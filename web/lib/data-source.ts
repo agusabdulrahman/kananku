@@ -22,16 +22,16 @@ import type { EntradaEvento, EstadoAgenda, Evento, PatchEvento } from './google/
 import { CONTROL_URL } from './paths';
 
 /**
- * Fachada de acesso a dados do MCP. Em modo LOCAL (default) delega às libs de
- * hoje (passthrough — comportamento intocado). Em modo REMOTO (mcpRemote())
- * busca os MESMOS dados via HTTP no painel da nuvem; a lógica de domínio
- * (compact, selectNew, resolveDestino...) continua rodando no MCP.
+ * Facade for MCP data access. In LOCAL mode (default) it delegates to the
+ * existing libs (passthrough — behavior untouched). In REMOTE mode (mcpRemote())
+ * it fetches the SAME data over HTTP from the cloud panel; the domain logic
+ * (compact, selectNew, resolveDestino...) keeps running in the MCP.
  */
 
 export async function dsGroupMessages(slug: string): Promise<MessageView[]> {
-  // all=1: o histórico INTEIRO, como o modo local lê do disco. A rota pagina por
-  // default (janela do painel), e uma janela silenciosa aqui fazia buscar, desde,
-  // msgId de editar/reagir e o lote de transcrição enxergarem só as últimas 150.
+  // all=1: the WHOLE history, as local mode reads it from disk. The route paginates by
+  // default (panel window), and a silent window here made search, since,
+  // the msgId of edit/react and the transcription batch see only the last 150.
   if (mcpRemote()) return cloudJson(`/api/messages?slug=${encodeURIComponent(slug)}&all=1`);
   return readGroupMessages(slug);
 }
@@ -46,7 +46,7 @@ export async function dsTriage(): Promise<TriageState> {
   return readTriage();
 }
 
-/** Shape cru do /api/contacts/raw (Map/Set viram arrays no fio). */
+/** Raw shape of /api/contacts/raw (Map/Set become arrays on the wire). */
 interface ContactsRaw {
   names: [string, string][];
   ownIds: string[];
@@ -71,9 +71,9 @@ export async function dsContacts(): Promise<Contacts> {
 
 export async function dsGroupsConfig(): Promise<GroupEntry[]> {
   if (!mcpRemote()) return readGroupsConfig();
-  // No remoto, a fonte é o /api/groups (config real): o `id` é o JID @g.us — o
-  // responder usa esse id como DESTINO do envio, então slug no lugar quebra o
-  // envio (Baileys não conhece slug). O matchGrupo casa slug slugificando o name.
+  // In remote mode, the source is /api/groups (real config): the `id` is the @g.us JID — the
+  // responder uses this id as the send DESTINATION, so a slug in its place breaks the
+  // send (Baileys does not know slugs). matchGrupo matches a slug by slugifying the name.
   return cloudJson<GroupEntry[]>('/api/groups');
 }
 
@@ -135,25 +135,25 @@ export interface SendOpts {
   slug?: string;
   typos?: boolean;
   umBalao?: boolean;
-  /** Balões explícitos (um item = um balão, na ordem) — quem chama já decidiu a quebra. */
+  /** Explicit bubbles (one item = one bubble, in order) — the caller already decided the split. */
   baloes?: string[];
   urgencia?: 'agora' | 'normal' | 'calma';
-  /** id de mensagem recebida a citar no 1º balão. */
+  /** id of the received message to quote in the 1st bubble. */
   citar?: string;
-  /** true = segura até a entrega terminar (formato v1). Default: ticket na hora. */
+  /** true = holds until delivery finishes (v1 format). Default: ticket right away. */
   aguardar?: boolean;
-  /** Segundos que o agente já gastou desde que leu o chat (desconta da latência). */
+  /** Seconds the agent has already spent since it read the chat (discounted from latency). */
   decorrido_s?: number;
   latenciaMaxima_s?: number;
-  /** Quanto uma pessoa levaria para chegar a esta resposta (só uma fração vira espera). */
+  /** How long a person would take to arrive at this reply (only a fraction becomes wait). */
   tempoHumano_s?: number;
 }
 
 /**
- * Resultado de um envio humanizado. Por padrão vem um `ticket` (entrega
- * agendada, sai com latência humana); com `aguardar` vem o resultado final:
- * `cancelado` quando a entrega foi interrompida, `enviados` diz quantos
- * balões saíram, `baloes` é o total planejado.
+ * Result of a humanized send. By default a `ticket` comes back (scheduled
+ * delivery, goes out with human latency); with `aguardar` the final result comes back:
+ * `cancelado` when the delivery was interrupted, `enviados` says how many
+ * bubbles went out, `baloes` is the planned total.
  */
 export interface SendResult {
   ticket?: string;
@@ -161,15 +161,15 @@ export interface SendResult {
   estado?: string;
   entregarEm?: string;
   regime?: string;
-  /** Estimativa de quanto a entrega leva depois que começa a digitar (s). */
+  /** Estimate of how long delivery takes after it starts typing (s). */
   duracao_s?: number;
   substituiu?: string;
-  /** Do ticket substituído: quantos balões já tinham saído, e quais. */
+  /** Of the replaced ticket: how many bubbles had already gone out, and which. */
   substituiu_enviados?: number;
   substituiu_baloes_enviados?: string[];
-  /** Balões do pedido descartados por repetir mensagem recente da conta. */
+  /** Request bubbles dropped for repeating a recent message of the account. */
   descartados?: string[];
-  /** JID em que a entrega foi de fato agendada, e o pedido quando o WhatsApp corrigiu (ex.: nono dígito). */
+  /** JID on which the delivery was actually scheduled, and the request when WhatsApp corrected it (e.g. ninth digit). */
   jid?: string;
   jid_corrigido_de?: string;
   cancelado: boolean;
@@ -192,17 +192,17 @@ export interface EntregaResumo {
   regime: string;
   mensagensNovas: number;
   origem: string;
-  /** Estimativa de duração da digitação (s) e quando ela começou (null se ainda agendado). */
+  /** Estimate of typing duration (s) and when it started (null if still scheduled). */
   duracao_s?: number;
   iniciadoEm?: string | null;
 }
 
 export interface SendExtra {
-  /** Cancelamento vindo de quem chama (o `extra.signal` da tool MCP). */
+  /** Cancellation coming from the caller (the `extra.signal` of the MCP tool). */
   signal?: AbortSignal;
 }
 
-/** Recusa do coletor com o status HTTP dele (4xx = pedido inválido, 5xx = falha). */
+/** Collector refusal with its HTTP status (4xx = invalid request, 5xx = failure). */
 export class ErroColetor extends Error {
   constructor(message: string, readonly status: number) {
     super(message);
@@ -256,7 +256,7 @@ export async function dsSend(
   };
 }
 
-/** Estado de uma entrega humanizada por ticket ou por chat (null = nenhuma registrada). */
+/** State of a humanized delivery by ticket or by chat (null = none recorded). */
 export async function dsStatusEntrega(ref: { jid?: string; ticket?: string }): Promise<EntregaResumo | null> {
   const q = ref.ticket ? `ticket=${encodeURIComponent(ref.ticket)}` : `jid=${encodeURIComponent(ref.jid ?? '')}`;
   let res: Response;
@@ -264,7 +264,7 @@ export async function dsStatusEntrega(ref: { jid?: string; ticket?: string }): P
     try {
       res = await cloudFetch(`/api/entregas?${q}`);
     } catch (e) {
-      // cloudFetch lança em qualquer status ≠ 2xx; 404 aqui é "ticket desconhecido".
+      // cloudFetch throws on any status ≠ 2xx; a 404 here is "unknown ticket".
       if (e instanceof Error && /HTTP 404/.test(e.message)) return null;
       throw e;
     }
@@ -281,7 +281,7 @@ export async function dsStatusEntrega(ref: { jid?: string; ticket?: string }): P
   return data.entrega ?? null;
 }
 
-/** Cancela a entrega humanizada agendada ou em andamento (o que já saiu fica). */
+/** Cancels the scheduled or in-progress humanized delivery (what already went out stays). */
 export async function dsCancelarEnvio(
   ref: { jid?: string; ticket?: string },
 ): Promise<{ cancelado: boolean; ticket?: string; enviados?: number }> {
@@ -301,7 +301,7 @@ export async function dsCancelarEnvio(
   };
 }
 
-/** Libera o envio automático num chat bloqueado pelo anti-flood ("todos" libera tudo). */
+/** Releases automatic sending in a chat blocked by anti-flood ("todos" releases everything). */
 export async function dsLiberarAntiFlood(
   alvo: string,
 ): Promise<{ liberados: string[]; bloqueados: Array<{ jid: string; slug?: string; desde: number }> }> {
@@ -322,7 +322,7 @@ export async function dsLiberarAntiFlood(
   return { liberados: data.liberados ?? [], bloqueados: data.bloqueados ?? [] };
 }
 
-/** Edita mensagem PRÓPRIA já enviada. */
+/** Edits an OWN message already sent. */
 export async function dsEditMessage(jid: string, msgId: string, texto: string): Promise<void> {
   if (mcpRemote()) { await cloudPost('/api/edit-message', { jid, msgId, text: texto }); return; }
   const res = await fetch(`${CONTROL_URL}/edit`, {
@@ -334,7 +334,7 @@ export async function dsEditMessage(jid: string, msgId: string, texto: string): 
   if (!res.ok || !data.ok) throw new Error(data.error ?? 'falha na edição');
 }
 
-/** Reage (emoji) a uma mensagem; emoji vazio remove. */
+/** Reacts (emoji) to a message; an empty emoji removes it. */
 export async function dsReact(
   jid: string,
   msgId: string,
@@ -362,11 +362,11 @@ interface SendMediaArgs {
   mimetype?: string;
 }
 /**
- * Caminho que o `responder_midia` manda pro `dsSendMedia`. Absoluto passa como veio.
- * Relativo (mediaPath): `resolveLocal` roda sempre (é ele que recusa caminho fora do
- * DATA_DIR). Local: devolve o absoluto, como antes. Remoto: absoluto só se o arquivo
- * existir aqui; senão segue relativo, pra nuvem resolver no DATA_DIR dela (mídia
- * recebida, ainda só na nuvem).
+ * Path that `responder_midia` sends to `dsSendMedia`. Absolute passes as it came.
+ * Relative (mediaPath): `resolveLocal` always runs (it is what refuses a path outside
+ * DATA_DIR). Local: returns the absolute, as before. Remote: absolute only if the file
+ * exists here; otherwise it stays relative, for the cloud to resolve in its DATA_DIR (received
+ * media, still only in the cloud).
  */
 export function caminhoEnvioMidia(
   path: string,
@@ -381,10 +381,10 @@ export function caminhoEnvioMidia(
 
 export async function dsSendMedia(args: SendMediaArgs, extra: SendExtra = {}): Promise<void> {
   if (mcpRemote()) {
-    // A nuvem não enxerga o disco local. Se o arquivo existe aqui (arquivo novo do
-    // operador, ou mídia já baixada), sobe os BYTES via multipart (sem inflar em
-    // base64/JSON — importante pra vídeo); senão encaminha o path como mediaPath
-    // residente na nuvem (reenvio de mídia sincronizada).
+    // The cloud does not see the local disk. If the file exists here (a new file from the
+    // operator, or already-downloaded media), it uploads the BYTES via multipart (without inflating into
+    // base64/JSON — important for video); otherwise it forwards the path as a mediaPath
+    // resident in the cloud (resend of synced media).
     if (existsSync(args.path)) {
       const bytes = await readFile(args.path);
       const form = new FormData();
@@ -456,8 +456,8 @@ export async function dsFeatures(filtro: { slug?: string; desde?: string } = {})
   }
   return listarFeatures(filtro);
 }
-// cloudPost usa Basic Auth do painel; /api/v1/features exige Bearer. Por isso o
-// remoto chama a rota do PAINEL (/api/features, POST abaixo), não a v1.
+// cloudPost uses the panel Basic Auth; /api/v1/features requires a Bearer. So the
+// remote mode calls the PANEL route (/api/features, POST below), not v1.
 export async function dsRegistrarFeature(entrada: EntradaFeature): Promise<{ feature: Feature; duplicada: boolean }> {
   if (mcpRemote()) {
     const res = await cloudPost('/api/features', entrada);
@@ -485,7 +485,7 @@ export async function dsCaixaEntrada(opts: OpcoesCaixa = {}): Promise<CaixaEntra
   return caixaDeEntrada(opts);
 }
 
-/** Skill de voz medida no histórico (remoto: o coletor da nuvem mede; local: mede aqui). */
+/** Voice skill measured from the history (remote: the cloud collector measures; local: measures here). */
 export async function dsGerarVoz(opts: import('./voz/gerar').OpcoesVoz = {}): Promise<import('./voz/gerar').ResultadoVoz> {
   if (mcpRemote()) {
     const q = new URLSearchParams();
@@ -500,7 +500,7 @@ export async function dsGerarVoz(opts: import('./voz/gerar').OpcoesVoz = {}): Pr
   return gerarVoz(opts);
 }
 
-/** A agenda só existe na nuvem: o token do Google mora no volume do painel. */
+/** The agenda only exists in the cloud: the Google token lives on the panel volume. */
 function exigirNuvem(): void {
   if (!mcpRemote()) throw new Error('a agenda mora na nuvem: ligue WAC_MCP_REMOTE=1 com WAC_CLOUD_* configurado');
 }

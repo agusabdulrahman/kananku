@@ -9,12 +9,12 @@ interface Leitor {
 const PADRAO: Leitor = { registros: readGroupRecords, mensagens: readGroupMessages };
 
 /**
- * Janela de mensagens de uma conversa que pode estar em vários slugs (DM
- * partida em telefone × LID). Com um slug só, é a leitura de sempre. Com
- * irmãos, cada um contribui com as suas últimas `limit` antes do corte, as
- * listas são fundidas por id e ficam as últimas `limit` por timestamp. O
- * `before` (id) vira corte de tempo: no irmão que tem a âncora vale o id, nos
- * outros vale o timestamp dela. Âncora em nenhum irmão = fim da paginação.
+ * Message window of a conversation that may be in several slugs (a DM
+ * split into phone × LID). With a single slug, it is the usual read. With
+ * siblings, each contributes its last `limit` before the cut, the
+ * lists are merged by id and the last `limit` by timestamp remain. The
+ * `before` (id) becomes a time cut: in the sibling that has the anchor the id applies, in the
+ * others its timestamp applies. An anchor in no sibling = end of pagination.
  */
 export async function janelaDaConversa(
   slugs: string[],
@@ -51,7 +51,7 @@ export async function janelaDaConversa(
   return fundirMensagens(listas).slice(-o.limit);
 }
 
-/** Total de mensagens únicas da conversa (mesmo id em dois irmãos conta uma vez). */
+/** Total unique messages of the conversation (the same id in two siblings counts once). */
 export async function totalDaConversa(slugs: string[], ler: Pick<Leitor, 'registros'> = PADRAO): Promise<number> {
   if (slugs.length <= 1) return (await ler.registros(slugs[0] ?? '')).length;
   const ids = new Set<string>();

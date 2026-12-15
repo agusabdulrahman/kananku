@@ -1,8 +1,8 @@
 /**
- * Assistir vídeo com o Gemini pela OpenRouter: imagem e áudio juntos, numa chamada,
- * com resposta em texto e tempos. Link do YouTube vai direto; o resto (anexo do
- * WhatsApp, Instagram, TikTok) vai em base64 no corpo, comprimido se precisar.
- * Sem import com alias: este módulo é usado pelo MCP, que roda sob tsx.
+ * Watch a video with Gemini through OpenRouter: image and audio together, in one call,
+ * with a text response and timings. A YouTube link goes straight through; the rest (WhatsApp
+ * attachment, Instagram, TikTok) goes as base64 in the body, compressed if needed.
+ * No aliased import: this module is used by the MCP, which runs under tsx.
  */
 import { execFile } from 'node:child_process';
 import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
@@ -14,9 +14,9 @@ const pexec = promisify(execFile);
 
 const ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 const MODELO_PADRAO = 'gemini-4-argon';
-/** Corpo da requisição precisa caber; acima disso o vídeo é comprimido. */
+/** The request body must fit; above this the video is compressed. */
 export const LIMITE_BYTES = 18_000_000;
-/** Vídeo mais longo que isso é recusado antes de gastar crédito. */
+/** A video longer than this is refused before spending credit. */
 export const DURACAO_MAX_S = 20 * 60;
 
 const YOUTUBE = /^https?:\/\/(?:(?:www\.|m\.|music\.)?youtube\.com\/(?:watch\?\S*\bv=|shorts\/|live\/)|youtu\.be\/)\S+$/i;
@@ -75,7 +75,7 @@ export function erroOpenRouter(status: number, corpo: string): string {
   try {
     detalhe = (JSON.parse(corpo) as { error?: { message?: string } }).error?.message ?? corpo;
   } catch {
-    // corpo não é JSON: usa como veio
+    // body is not JSON: use it as it came
   }
   detalhe = detalhe.slice(0, 300);
   if (status === 402) return `sem saldo na OpenRouter (HTTP 402): coloque crédito em openrouter.ai/settings/credits. ${detalhe}`;
@@ -112,7 +112,7 @@ async function baixarComYtDlp(url: string, dir: string): Promise<string> {
   return join(dir, arq);
 }
 
-/** Reduz o vídeo até caber no corpo: 360p e, se ainda passar, 240p a 10 fps. */
+/** Shrinks the video until it fits in the body: 360p and, if it still goes over, 240p at 10 fps. */
 async function comprimirSePreciso(arquivo: string, dir: string, limite: number): Promise<string> {
   if ((await stat(arquivo)).size <= limite) return arquivo;
   for (const [i, vf] of ['scale=-2:360', 'scale=-2:240,fps=10'].entries()) {

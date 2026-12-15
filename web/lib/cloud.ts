@@ -1,11 +1,11 @@
-// Acesso READ-ONLY à instância da nuvem (sync de texto + mídia sob demanda).
+// READ-ONLY access to the cloud instance (text sync + on-demand media).
 
 import { erroAntiFlood } from './anti-flood-feedback';
 import { contaAtiva } from './contas';
 
-/** Base da nuvem (sem barra final). Lida NA HORA da chamada, não no carregamento do
- * módulo: o MCP server carrega o .env no boot, então este módulo pode ser importado
- * antes das envs existirem. Vazio = recursos de nuvem desligados. */
+/** Cloud base (no trailing slash). Read AT CALL TIME, not at module load:
+ * the MCP server loads the .env at boot, so this module may be imported
+ * before the envs exist. Empty = cloud features off. */
 export function cloudUrl(): string {
   return (contaAtiva()?.url ?? '').replace(/\/+$/, '');
 }
@@ -22,9 +22,9 @@ function authHeaders(): Record<string, string> {
   return { Authorization: `Basic ${Buffer.from(`${user}:${pass}`).toString('base64')}` };
 }
 
-/** GET num caminho da nuvem (ex.: "/api/sync/manifest"). Lança se !ok. Timeout 120s
- * (Tailscale userspace é lento; o texto vai gzipado, mas mídia sob demanda pode ser
- * maior). */
+/** GET on a cloud path (e.g. "/api/sync/manifest"). Throws if !ok. 120s timeout
+ * (Tailscale userspace is slow; the text goes gzipped, but on-demand media may be
+ * larger). */
 export async function cloudFetch(path: string): Promise<Response> {
   const base = cloudUrl();
   if (!base) throw new Error('WAC_CLOUD_URL não configurado');
@@ -36,7 +36,7 @@ export async function cloudFetch(path: string): Promise<Response> {
   return res;
 }
 
-/** Mensagem amigável pra status HTTP da nuvem. Nunca inclui credenciais. */
+/** Friendly message for a cloud HTTP status. Never includes credentials. */
 function mensagemHttp(path: string, status: number): string {
   const base = `nuvem ${path} -> HTTP ${status}`;
   if (status === 401 || status === 403) {
@@ -48,8 +48,8 @@ function mensagemHttp(path: string, status: number): string {
   return base;
 }
 
-/** Interruptor do modo remoto do MCP. Só liga se a flag estiver em '1' E a nuvem
- * configurada (cinto de segurança: remoto sem URL cairia em erro). Lido na hora. */
+/** Switch for the MCP remote mode. Only turns on if the flag is '1' AND the cloud is
+ * configured (safety belt: remote without a URL would fall into an error). Read on the spot. */
 export function mcpRemote(): boolean {
   return process.env.WAC_MCP_REMOTE === '1' && cloudEnabled();
 }
@@ -68,9 +68,9 @@ export async function cloudJson<T>(path: string): Promise<T> {
   }
 }
 
-/** Monta o erro de uma resposta não-2xx incluindo o corpo `{error}` da rota, quando
- * houver — senão só o status. Sem isso, o "HTTP 400" chega ao operador sem a causa
- * (ex.: "arquivo não encontrado"). */
+/** Builds the error of a non-2xx response including the route `{error}` body, when
+ * there is one — otherwise only the status. Without this, the "HTTP 400" reaches the operator without the cause
+ * (e.g. "arquivo não encontrado"). */
 async function cloudHttpError(path: string, res: Response): Promise<Error> {
   const body = (await res.json().catch(() => null)) as { error?: unknown } | null;
   const detail = typeof body?.error === 'string' && body.error ? `: ${body.error}` : '';
@@ -78,35 +78,35 @@ async function cloudHttpError(path: string, res: Response): Promise<Error> {
   return erroAntiFlood(res.status, body, message) ?? new Error(message);
 }
 
-/** POST autenticado com corpo JSON. cloudFetch é GET-only, então fazemos aqui o
- * fetch com método POST reusando o mesmo header de auth e timeout.
+/** Authenticated POST with a JSON body. cloudFetch is GET-only, so we do the
+ * fetch with the POST method here, reusing the same auth header and timeout.
  *
- * PREMISSA: só lança em HTTP não-2xx — NÃO inspeciona o `ok` do corpo. Toda rota
- * /api/* que este helper chama DEVE mapear falha lógica para status não-2xx (e
- * não devolver `200 {ok:false}`), senão a escrita remota engoliria o erro em
- * silêncio. As rotas atuais (/api/send, /api/send-media-json, /api/profile,
- * /api/triage, /api/edit-message, /api/react) respeitam isso. */
+ * ASSUMPTION: it only throws on non-2xx HTTP — it does NOT inspect the body `ok`. Every
+ * /api/* route this helper calls MUST map a logical failure to a non-2xx status (and
+ * not return `200 {ok:false}`), otherwise the remote write would swallow the error
+ * silently. The current routes (/api/send, /api/send-media-json, /api/profile,
+ * /api/triage, /api/edit-message, /api/react) respect this. */
 export interface CloudReqOpts {
-  /** Sinal de quem chama (ex.: o cancelamento da tool MCP): aborta a chamada
-   *  junto com o timeout. É o que faz o Esc do agente chegar até o coletor. */
+  /** Signal of the caller (e.g. the MCP tool cancellation): aborts the call
+   *  together with the timeout. It is what makes the agent Esc reach the collector. */
   signal?: AbortSignal;
 }
 
-/** Timeout da chamada combinado com o sinal de quem chama, se houver. */
+/** Call timeout combined with the caller signal, if any. */
 function sinalDaChamada(opts: CloudReqOpts): AbortSignal {
   const timeout = AbortSignal.timeout(120_000);
   return opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout;
 }
 
-/** Um coletor na nuvem (URL + Basic Auth). A conta ativa (`contas.ts`) é o destino padrão;
- * quem precisa falar com outro coletor (ex.: o pessoal) monta o seu e usa `cloudPostTo`. */
+/** A collector in the cloud (URL + Basic Auth). The active account (`contas.ts`) is the default destination;
+ * whoever needs to talk to another collector (e.g. the personal one) builds its own and uses `cloudPostTo`. */
 export interface CloudDestino {
   url: string;
   user?: string;
   pass?: string;
 }
 
-/** Destino da conta ativa (null se a nuvem está desligada). */
+/** Destination of the active account (null if the cloud is off). */
 export function cloudDestinoDoEnv(): CloudDestino | null {
   const url = cloudUrl();
   if (!url) return null;
@@ -121,7 +121,7 @@ function authHeadersDe(destino: CloudDestino): Record<string, string> {
   };
 }
 
-/** `cloudPost` com destino explícito (mesma auth/timeout/premissa de erro). */
+/** `cloudPost` with an explicit destination (same auth/timeout/error assumption). */
 export async function cloudPostTo(
   destino: CloudDestino,
   path: string,
@@ -146,9 +146,9 @@ export async function cloudPost(path: string, body: unknown, opts: CloudReqOpts 
   return cloudPostTo(destino, path, body, opts);
 }
 
-/** POST multipart (upload de bytes). NÃO seta Content-Type: o fetch define o
- * boundary sozinho. Mesma auth/timeout/premissa de erro do cloudPost. Usado pra
- * subir arquivo novo do operador (imagem/vídeo) sem inflar em base64/JSON. */
+/** Multipart POST (byte upload). Does NOT set Content-Type: fetch sets the
+ * boundary by itself. Same auth/timeout/error assumption as cloudPost. Used to
+ * upload a new file from the operator (image/video) without inflating into base64/JSON. */
 export async function cloudPostForm(
   path: string,
   form: FormData,
@@ -166,9 +166,9 @@ export async function cloudPostForm(
   return res;
 }
 
-/** Chamada autenticada com qualquer método (a agenda usa PATCH e DELETE). Mesma
- *  auth, timeout e premissa de erro do cloudPost: lança em HTTP não-2xx com o
- *  `{error}` da rota na mensagem. */
+/** Authenticated call with any method (the agenda uses PATCH and DELETE). Same
+ *  auth, timeout and error assumption as cloudPost: throws on non-2xx HTTP with the
+ *  route `{error}` in the message. */
 export async function cloudRequest(
   metodo: 'GET' | 'POST' | 'PATCH' | 'DELETE',
   path: string,

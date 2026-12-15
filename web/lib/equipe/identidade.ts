@@ -2,15 +2,15 @@ import { readdir, stat } from 'node:fs/promises';
 import { type Contacts, readContactSidecar } from '../contacts';
 import { CONTACTS_FILE, DATA_DIR } from '../paths';
 
-/** Teto de vida de qualquer leitura em cache, mesmo com a chave igual. */
+/** Lifetime cap of any cached read, even with an equal key. */
 const TTL_MS = 15_000;
 
 /**
- * Cache de módulo para leituras que toda requisição da área repete. Relê
- * quando a chave muda (mtime/tamanho do arquivo) ou quando o TTL vence — o
- * mtime pode repetir, então o TTL é o teto. Chamadas simultâneas dividem a
- * mesma consulta (chave + leitura), registrada antes de qualquer espera;
- * leitura que falhou não fica guardada.
+ * Module cache for reads that every request in the area repeats. Re-reads
+ * when the key changes (file mtime/size) or when the TTL expires — the
+ * mtime may repeat, so the TTL is the cap. Simultaneous calls share the
+ * same query (key + read), registered before any wait;
+ * a read that failed is not stored.
  */
 export function cacheComChave<T>(o: {
   chave: () => Promise<string | null>;
@@ -55,9 +55,9 @@ async function chaveDeStat(caminho: string): Promise<string | null> {
 }
 
 /**
- * Contatos que a autorização usa: só o mapa LID ↔ telefone do sidecar do
- * coletor (é o que decide os irmãos de DM e o destino). Não varre as
- * mensagens de todos os chats, ao contrário do `buildContacts` completo.
+ * Contacts the authorization uses: only the LID ↔ phone map from the
+ * collector sidecar (it is what decides the DM siblings and the destination). It does not scan the
+ * messages of all chats, unlike the full `buildContacts`.
  */
 export const contatosDeIdentidade: () => Promise<Contacts> = cacheComChave({
   chave: () => chaveDeStat(CONTACTS_FILE),
@@ -68,7 +68,7 @@ export const contatosDeIdentidade: () => Promise<Contacts> = cacheComChave({
   ttlMs: TTL_MS,
 });
 
-/** Diretórios de chat do coletor; a chave é o mtime da pasta (muda quando um chat nasce). */
+/** Collector chat directories; the key is the folder mtime (changes when a chat is born). */
 export const slugsExistentes: () => Promise<ReadonlySet<string>> = cacheComChave({
   chave: () => chaveDeStat(DATA_DIR),
   ler: async () => {

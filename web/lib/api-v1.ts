@@ -6,13 +6,13 @@ import { ErroAntiFlood } from "@/lib/anti-flood-feedback";
 import { DATA_DIR } from "@/lib/paths";
 
 /**
- * Núcleo da API pública v1: autenticação por Bearer com escopo, CORS opcional,
- * limite de taxa, idempotência de escrita e formato único de resposta.
+ * Core of the public v1 API: Bearer authentication with scope, optional CORS,
+ * rate limiting, write idempotency and a single response format.
  *
- * Por que existir, se o painel já tem rotas: as rotas do painel nasceram para o
- * próprio painel — autenticam por Basic/cookie, têm nomes de verbo (`/api/send`,
- * `/api/edit-message`) e formatos que mudam conforme a tela precisou. Isto aqui é
- * a superfície estável para consumo externo, com contrato versionado.
+ * Why it exists, if the panel already has routes: the panel routes were born for the
+ * panel itself — they authenticate by Basic/cookie, have verb names (`/api/send`,
+ * `/api/edit-message`) and formats that change as the screen needed. This is
+ * the stable surface for external consumption, with a versioned contract.
  */
 
 export type Escopo = "read" | "write";
@@ -20,7 +20,7 @@ export type Escopo = "read" | "write";
 interface TokenRegistrado {
   id: string;
   nome: string;
-  /** sha256 do token em hex — o valor cru só existe no momento em que é gerado. */
+  /** sha256 of the token in hex — the raw value only exists at the moment it is generated. */
   hash: string;
   escopos: Escopo[];
   criadoEm: string;
@@ -29,9 +29,9 @@ interface TokenRegistrado {
 
 const ARQUIVO_TOKENS = join(DATA_DIR, "api-tokens.json");
 
-// Cache dos tokens com invalidação por conteúdo: reler o arquivo a cada request
-// seria I/O à toa, mas segurar em memória para sempre faria uma revogação só
-// valer no próximo deploy.
+// Token cache with content-based invalidation: re-reading the file on every request
+// would be pointless I/O, but holding it in memory forever would make a revocation only
+// take effect on the next deploy.
 let cacheTokens: { emMs: number; lista: TokenRegistrado[] } | null = null;
 const TTL_CACHE_MS = 10_000;
 
@@ -45,7 +45,7 @@ async function carregarTokens(): Promise<TokenRegistrado[]> {
     };
     lista = (bruto.tokens ?? []).filter((t) => !t.revogadoEm);
   } catch {
-    lista = []; // sem arquivo = nenhuma credencial válida (fail closed)
+    lista = []; // no file = no valid credential (fail closed)
   }
   cacheTokens = { emMs: agora, lista };
   return lista;
@@ -55,7 +55,7 @@ export function hashDeToken(cru: string): string {
   return createHash("sha256").update(cru, "utf8").digest("hex");
 }
 
-/** Comparação em tempo constante — evita distinguir tokens pelo tempo de resposta. */
+/** Constant-time comparison — avoids telling tokens apart by response time. */
 function iguais(a: string, b: string): boolean {
   const ba = Buffer.from(a, "utf8");
   const bb = Buffer.from(b, "utf8");
@@ -74,9 +74,9 @@ async function autenticar(req: Request): Promise<TokenRegistrado | null> {
   return null;
 }
 
-// ── Limite de taxa ────────────────────────────────────────────────────────────
-// Janela fixa por token, em memória. Suficiente para conter cliente com laço
-// desgovernado; não pretende ser defesa contra abuso distribuído.
+// ── Rate limit ────────────────────────────────────────────────────────────
+// Fixed window per token, in memory. Enough to contain a client with a runaway
+// loop; it does not aim to be a defense against distributed abuse.
 const JANELA_MS = 60_000;
 export const TETO_PADRAO_REQUISICOES = 120;
 
@@ -87,9 +87,9 @@ function inteiroPositivo(raw: string | undefined): number | null {
 }
 
 /**
- * Lê `WAC_API_RATE_LIMIT`. Ausente, vazio, não numérico ou < 1 cai no padrão (120):
- * sem isso `Number("abc")` dá NaN (todo request depois do primeiro leva 429) e
- * `Number("")` dá 0.
+ * Reads `WAC_API_RATE_LIMIT`. Absent, empty, non-numeric or < 1 falls back to the default (120):
+ * without this `Number("abc")` gives NaN (every request after the first gets a 429) and
+ * `Number("")` gives 0.
  */
 export function parseRateLimit(raw: string | undefined): number {
   return inteiroPositivo(raw) ?? TETO_PADRAO_REQUISICOES;
@@ -97,7 +97,7 @@ export function parseRateLimit(raw: string | undefined): number {
 
 function lerTeto(raw: string | undefined): number {
   const teto = parseRateLimit(raw);
-  // Roda no carregamento do módulo, então o aviso sai uma vez só.
+  // Runs on module load, so the warning comes out only once.
   if (raw !== undefined && inteiroPositivo(raw) === null) {
     console.warn(
       `[api-v1] WAC_API_RATE_LIMIT=${JSON.stringify(raw)} inválido, usando ${teto} requisições/min`,
@@ -124,17 +124,17 @@ function dentroDoLimite(tokenId: string): { ok: boolean; restante: number; reset
   };
 }
 
-// ── Idempotência ──────────────────────────────────────────────────────────────
-// Envio duplicado é o erro caro desta API: um retry cego coloca a mesma mensagem
-// duas vezes no chat de um cliente. Com Idempotency-Key, a segunda chamada
-// devolve a resposta da primeira em vez de enviar de novo.
+// ── Idempotency ───────────────────────────────────────────────────────────
+// A duplicate send is the costly mistake of this API: a blind retry puts the same message
+// twice in a client's chat. With Idempotency-Key, the second call
+// returns the response of the first instead of sending again.
 const TTL_IDEMPOTENCIA_MS = 24 * 60 * 60_000;
 const respostasIdempotentes = new Map<string, { emMs: number; corpo: unknown; status: number }>();
-// Requisições com a chave ainda em andamento. Uma segunda chamada concorrente
-// (duplo clique, retry por timeout) espera esta promise e replica a resposta.
+// Requests whose key is still in flight. A second concurrent call
+// (double click, retry on timeout) waits for this promise and replicates the response.
 const emAndamento = new Map<string, Promise<void>>();
-// Limite da espera por uma execução em voo. Se ela não terminar, a requisição
-// executa por conta própria (como antes desta fila), em vez de ficar presa.
+// Limit on waiting for an in-flight execution. If it does not finish, the request
+// runs on its own (as before this queue), instead of getting stuck.
 const ESPERA_IDEMPOTENCIA_MS = 30_000;
 
 function limparIdempotencia(agora: number): void {
@@ -144,8 +144,8 @@ function limparIdempotencia(agora: number): void {
 }
 
 // ── CORS ──────────────────────────────────────────────────────────────────────
-// Desligado por padrão. Só faz sentido quando o consumidor é front puro chamando
-// direto do navegador; com backend próprio no meio, CORS não entra na conta.
+// Off by default. It only makes sense when the consumer is a pure front end calling
+// straight from the browser; with a backend of its own in the middle, CORS does not enter the picture.
 function origensPermitidas(): string[] {
   return (process.env.WAC_API_CORS_ORIGINS ?? "")
     .split(",")
@@ -204,7 +204,7 @@ export function respostaErro(codigo: CodigoErro, message: string, detalhes?: unk
   );
 }
 
-/** Envelope de sucesso. Lista sempre em `data`; paginação em `page`. */
+/** Success envelope. A list always in `data`; pagination in `page`. */
 export function respostaOk(
   data: unknown,
   extra?: { page?: { next: string | null; hasMore: boolean } },
@@ -217,13 +217,13 @@ export function respostaOk(
 export interface Contexto {
   req: Request;
   token: TokenRegistrado;
-  /** Chave de idempotência da requisição, quando enviada. */
+  /** Idempotency key of the request, when sent. */
   chaveIdempotencia: string | null;
 }
 
 /**
- * Embrulha um handler com autenticação, escopo, limite de taxa, CORS e
- * tratamento de erro. Handlers só cuidam da regra de negócio.
+ * Wraps a handler with authentication, scope, rate limit, CORS and
+ * error handling. Handlers only deal with the business rule.
  */
 export function rota(
   escopoExigido: Escopo,
@@ -251,14 +251,14 @@ export function rota(
       const chave = req.headers.get("idempotency-key");
       const chaveIdem = chave && escopoExigido === "write" ? `${token.id}:${chave}` : null;
       let concluir: () => void = () => {};
-      // Só a requisição dona da chave em voo a remove ao terminar. Quem
-      // desistiu de esperar (timeout) executa sem ser dono.
+      // Only the request that owns the in-flight key removes it when it finishes. One that
+      // gave up waiting (timeout) runs without being the owner.
       let dona = false;
       if (chaveIdem) {
         limparIdempotencia(Date.now());
-        // Espera a execução em voo com a mesma chave. Se ela terminar sem
-        // resposta cacheada (erro ou status >= 400), esta requisição executa.
-        // Sem await entre o get e o set abaixo, só uma fica como dona.
+        // Waits for the in-flight execution with the same key. If it finishes without a
+        // cached response (error or status >= 400), this request runs.
+        // With no await between the get and the set below, only one ends up as the owner.
         while (true) {
           const anterior = respostasIdempotentes.get(chaveIdem);
           if (anterior) {
@@ -321,19 +321,19 @@ export function rota(
   };
 }
 
-/** Responde ao preflight do navegador. Sem CORS configurado, vira 204 sem headers. */
+/** Answers the browser preflight. Without configured CORS, it becomes a 204 with no headers. */
 export function preflight(req: Request): NextResponse {
   return aplicarCors(req, new NextResponse(null, { status: 204 }));
 }
 
-/** Valida slug de chat — o mesmo formato aceito pelas rotas do painel. */
+/** Validates a chat slug — the same format accepted by the panel routes. */
 export function slugValido(slug: string): boolean {
   return /^[A-Za-z0-9._-]{1,120}$/.test(slug);
 }
 
 /**
- * Resolve o slug de um chat no jid usado para enviar. Grupo vem do
- * groups.config (slug estável por jid); DM é derivada do próprio slug.
+ * Resolves a chat's slug to the jid used to send. A group comes from
+ * groups.config (stable slug per jid); a DM is derived from the slug itself.
  */
 export async function jidDoSlug(slug: string): Promise<string | null> {
   const dm = /^dm-(\d+)$/.exec(slug);

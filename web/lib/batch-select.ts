@@ -1,25 +1,25 @@
-/** Teto padrão de itens num lote de transcrição por chamada. Evita que uma única
- * chamada MCP fique presa baixando/transcrevendo dezenas de mídias (o que travava
- * silenciosamente). Locais são rápidos; os da nuvem baixam em paralelo, mas com
- * teto baixo pra não estourar. */
+/** Default cap of items in a transcription batch per call. Prevents a single
+ * MCP call from getting stuck downloading/transcribing dozens of media (which used to hang
+ * silently). Local ones are fast; cloud ones download in parallel, but with a
+ * low cap so as not to blow up. */
 export const BATCH_LIMIT = 8;
 
 export interface BatchPlan {
-  /** mediaPaths a processar nesta chamada: todos os locais + os da nuvem até o
-   * teto total. Locais primeiro (são rápidos), depois os da nuvem. */
+  /** mediaPaths to process in this call: all the local ones + the cloud ones up to the
+   * total cap. Local first (they are fast), then the cloud ones. */
   processar: string[];
-  /** Quantos sobraram além do teto (a IA chama de novo pra continuar). */
+  /** How many were left over beyond the cap (the AI calls again to continue). */
   restantes: number;
-  /** Dos `processar`, quantos virão da nuvem (baixam sob demanda, em paralelo). */
+  /** Of the `processar`, how many will come from the cloud (download on demand, in parallel). */
   daNuvem: number;
 }
 
 /**
- * Decide o que um lote de transcrição processa, SEM I/O. Inclui os da nuvem
- * (baixam sob demanda), mas com teto: prioriza locais (rápidos), completa com os
- * da nuvem até `limite` no total. O travamento original vinha de processar TODOS
- * sem teto e em série; aqui o teto + o download paralelo (no transcribeBatch)
- * evitam isso. `locais` é o conjunto já no disco (checado via isMediaLocal).
+ * Decides what a transcription batch processes, WITH NO I/O. Includes the cloud ones
+ * (download on demand), but with a cap: prioritizes local ones (fast), fills in with the
+ * cloud ones up to `limite` in total. The original hang came from processing ALL
+ * with no cap and in series; here the cap + the parallel download (in transcribeBatch)
+ * prevent that. `locais` is the set already on disk (checked via isMediaLocal).
  */
 export function selectBatch(
   mediaPaths: string[],

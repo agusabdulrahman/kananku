@@ -4,9 +4,9 @@ import { writeJsonAtomic } from './json-store';
 import { DATA_DIR } from './paths';
 
 /**
- * Fila de decisões do operador ("despacho"): um arquivo por passada da triagem,
- * itens numerados globalmente pra ele responder `ok N` no WhatsApp. O painel
- * grava; o coletor envia e executa. Contrato compartilhado com `src/app/despacho-core.ts`.
+ * Operator decision queue ("despacho"): one file per triage pass,
+ * globally numbered items for them to reply `ok N` on WhatsApp. The panel
+ * writes; the collector sends and executes. Contract shared with `src/app/despacho-core.ts`.
  */
 export type TipoItem = 'issue' | 'pergunta' | 'bug' | 'info';
 export type AcaoItem = 'nenhuma' | 'label' | 'enviar';
@@ -44,7 +44,7 @@ export interface ArquivoDespacho {
   criadoEm: string;
   enviadoEm: string | null;
   itens: ItemDespacho[];
-  /** true quando gravarDespacho devolveu o arquivo já existente em vez de gravar. */
+  /** true when gravarDespacho returned the already-existing file instead of writing. */
   jaExistia?: boolean;
 }
 
@@ -63,7 +63,7 @@ function acaoPadrao(tipo: TipoItem): AcaoItem {
   return 'label';
 }
 
-/** Valida um item vindo do worker. Lança com mensagem legível pro operador. */
+/** Validates an item coming from the worker. Throws with a message readable by the operator. */
 export function validarItem(raw: unknown): Required<ItemDespachoEntrada> {
   if (!raw || typeof raw !== 'object') throw new Error('item deve ser objeto');
   const r = raw as Record<string, unknown>;
@@ -104,9 +104,9 @@ function parseArquivo(raw: string): ArquivoDespacho | null {
 }
 
 /**
- * Despachos gravados, do mais antigo pro mais novo. Com `desde` (no formato da
- * passada), lê só os arquivos a partir dela: o nome do arquivo é a passada, então
- * a ordem do nome é a do tempo e os antigos nem são abertos.
+ * Stored dispatches, from oldest to newest. With `desde` (in the pass
+ * format), reads only the files from it on: the file name is the pass, so
+ * name order is time order and the old ones are not even opened.
  */
 export async function listarDespachos(opts: { desde?: string } = {}): Promise<ArquivoDespacho[]> {
   let nomes: string[];
@@ -124,12 +124,12 @@ export async function listarDespachos(opts: { desde?: string } = {}): Promise<Ar
 }
 
 /**
- * Grava a passada com numeração global (continua do maior `n` já existente).
- * Idempotente por `passada`: se `despacho/<passada>.json` já existe e é
- * válido, devolve ele sem tocar no disco — um workflow que re-roda (retry,
- * painel reiniciado no meio) manda a mesma passada de novo, e sobrescrever
- * resetaria `enviadoEm`/`executadoEm`, reabrindo pro operador decisão que
- * ele já tomou e podendo reenviar uma pergunta pro cliente duas vezes.
+ * Writes the pass with global numbering (continues from the largest existing `n`).
+ * Idempotent by `passada`: if `despacho/<passada>.json` already exists and is
+ * valid, returns it without touching the disk — a workflow that re-runs (retry,
+ * panel restarted midway) sends the same pass again, and overwriting
+ * would reset `enviadoEm`/`executadoEm`, reopening for the operator a decision
+ * they already made and possibly resending a question to the client twice.
  */
 export async function gravarDespacho(
   passada: string,

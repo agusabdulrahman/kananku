@@ -1,9 +1,9 @@
 import { posix } from 'node:path';
 
 /**
- * O que pode sair pelas rotas de mídia: arquivo dentro de uma pasta de mídia de
- * um chat, ou a foto do chat. Histórico, estado do painel, tokens e qualquer
- * coisa com segmento começando em ponto ficam de fora.
+ * What may leave through the media routes: a file inside a chat media folder,
+ * or the chat photo. History, panel state, tokens and anything
+ * with a segment starting with a dot are left out.
  */
 export const PASTAS_DE_MIDIA: ReadonlySet<string> = new Set([
   'audio',
@@ -32,9 +32,9 @@ export function slugDoCaminho(rel: string): string {
 }
 
 /**
- * Caminho absoluto local: `/x` (POSIX) ou `C:\x` (Windows com letra de unidade).
- * UNC (`\\servidor\x`) NÃO conta: cai na checagem de DATA_DIR e é recusado, para
- * o servidor não abrir compartilhamento de rede. Relativo (mediaPath) não casa.
+ * Local absolute path: `/x` (POSIX) or `C:\x` (Windows with a drive letter).
+ * UNC (`\\servidor\x`) does NOT count: it falls into the DATA_DIR check and is refused, so
+ * the server does not open a network share. Relative (mediaPath) does not match.
  */
 export function ehCaminhoAbsoluto(p: string): boolean {
   return posix.isAbsolute(p) || /^[A-Za-z]:[\\/]/.test(p);

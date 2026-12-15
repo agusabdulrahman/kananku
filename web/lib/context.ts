@@ -22,47 +22,47 @@ import {
 } from "./contacts";
 import type { MessageView, Origem } from "./data";
 
-/** Versão compacta de uma mensagem (com papel e menções resolvidas), pronta pra IA consumir. */
+/** Compact version of a message (with role and resolved mentions), ready for the AI to consume. */
 export type CompactMsg = {
-  /** id da mensagem — é o msgId que `editar_mensagem`/`reagir` esperam receber. */
+  /** message id — it is the msgId that `editar_mensagem`/`reagir` expect to receive. */
   id: string;
   timestamp: string;
-  /** Hora local de Brasília (BRT) já formatada — o `timestamp` é UTC (sufixo Z),
-   * e ler UTC como se fosse local foi fonte de confusão (msg das 22h BRT lida
-   * como "01h"). Este campo dá a hora certa pronta, sem a IA precisar converter. */
+  /** Local Brasília time (BRT) already formatted — the `timestamp` is UTC (Z suffix),
+   * and reading UTC as if it were local was a source of confusion (a 22h BRT msg read
+   * as "01h"). This field gives the right time ready-made, with no need for the AI to convert. */
   hora_brt: string;
   de: string;
   papel: ReturnType<typeof roleOf>;
   tipo: MessageView["type"];
-  /** Texto de uma mensagem de TEXTO. Mutuamente exclusivo com `legenda`. */
+  /** Text of a TEXT message. Mutually exclusive with `legenda`. */
   texto?: string;
-  /** Texto que veio JUNTO com uma mídia (caption do vídeo/imagem/documento) — é a
-   * descrição DAQUELA mídia, não uma mensagem solta. Distinguir os dois evita a IA
-   * confundir "ele mandou vídeo e escreveu na legenda" com "mandou vídeo e DEPOIS
-   * mandou um texto à parte". */
+  /** Text that came TOGETHER with a media (video/image/document caption) — it is the
+   * description of THAT media, not a loose message. Distinguishing the two avoids the AI
+   * confusing "he sent a video and wrote in the caption" with "sent a video and THEN
+   * sent a separate text". */
   legenda?: string;
   citacao?: string;
   citacao_de?: string;
   reacoes?: string;
   transcricao?: string;
   midia?: string;
-  /** true quando é mídia (vídeo/imagem/áudio/doc) mas o arquivo não está no disco
-   * local. Com a nuvem ligada (WAC_CLOUD_*), isso é NORMAL — o arquivo está na
-   * nuvem e ver_imagem/transcrever/etc. baixam sob demanda; NÃO é erro, pode ver
-   * normalmente. Só em setup 100% local é que significa "mídia não capturada". */
+  /** true when it is media (video/image/audio/doc) but the file is not on the local
+   * disk. With the cloud on (WAC_CLOUD_*), this is NORMAL — the file is in the
+   * cloud and ver_imagem/transcrever/etc. download on demand; it is NOT an error, you can look at it
+   * normally. Only in a 100% local setup does it mean "media not captured". */
   midia_pendente?: true;
-  /** Só em mensagem da própria conta: `coletor` (este agente/MCP/painel mandou),
-   * `celular`/`web` (o operador respondeu na mão) ou `ia_meta` (IA da Meta em nome
-   * da conta). Diz quem de fato escreveu um "Você"; ausente = recebida ou antiga. */
+  /** Only on a message from the account itself: `coletor` (this agent/MCP/panel sent it),
+   * `celular`/`web` (the operator replied by hand) or `ia_meta` (Meta AI on behalf
+   * of the account). Says who actually wrote a "Você"; absent = received or old. */
   origem?: Origem;
-  /** Envio de uma pessoa pelo painel; `usuario` é o login dela. */
+  /** Send by a person through the panel; `usuario` is their login. */
   ator?: 'painel';
   usuario?: string;
 };
 
-/** Formata um timestamp UTC ISO como data+hora local de Brasília (America/Sao_Paulo).
- * Ex.: "2026-06-26T01:11:00.000Z" → "25/06 22:11" (a msg da noite de quinta, BRT).
- * Usa Intl, que aplica o offset (-3h) corretamente. Cai pro ISO cru se a data for inválida. */
+/** Formats an ISO UTC timestamp as Brasília local date+time (America/Sao_Paulo).
+ * E.g.: "2026-06-26T01:11:00.000Z" → "25/06 22:11" (Thursday night msg, BRT).
+ * Uses Intl, which applies the offset (-3h) correctly. Falls back to the raw ISO if the date is invalid. */
 export function horaBRT(isoUtc: string): string {
   const d = new Date(isoUtc);
   if (Number.isNaN(d.getTime())) return isoUtc;
@@ -76,7 +76,7 @@ export function horaBRT(isoUtc: string): string {
   }).format(d);
 }
 
-/** Resolve um jid para um rótulo legível: "você", o nome do contato, ou o número cru. */
+/** Resolves a jid to a readable label: "você", the contact name, or the raw number. */
 export function label(c: Contacts, jid: string | null | undefined): string | undefined {
   if (!jid) return undefined;
   const num = numberFromJid(jid);
@@ -85,16 +85,16 @@ export function label(c: Contacts, jid: string | null | undefined): string | und
 }
 
 /**
- * Versão compacta de uma mensagem para a IA consumir (com papel e menções resolvidas).
- * Usada tanto pelo MCP (`mcp/server.ts`) quanto pelo copiloto in-app (`lib/copilot.ts`).
+ * Compact version of a message for the AI to consume (with role and resolved mentions).
+ * Used both by the MCP (`mcp/server.ts`) and by the in-app copilot (`lib/copilot.ts`).
  */
 export function compact(m: MessageView, c: Contacts): CompactMsg {
   const reacoes = m.reactions.length
     ? m.reactions.map((r) => `${r.emoji} (${r.fromMe ? "você" : r.by})`).join(", ")
     : undefined;
-  // Texto que veio numa mensagem de MÍDIA é legenda (descreve a mídia); numa
-  // mensagem de texto é `texto` (mensagem solta). O Baileys já entrega a caption
-  // do vídeo/imagem/doc no mesmo `text`, então a distinção é só pelo tipo.
+  // Text that came in a MEDIA message is a caption (describes the media); in a
+  // text message it is `texto` (loose message). Baileys already delivers the caption
+  // of the video/image/doc in the same `text`, so the distinction is by type only.
   const textoResolvido = m.text ? resolveMentions(m.text, c) : undefined;
   const ehMidia = m.type !== "text";
   return {
@@ -111,7 +111,7 @@ export function compact(m: MessageView, c: Contacts): CompactMsg {
     reacoes,
     transcricao: m.transcript || undefined,
     midia: m.mediaPath || undefined,
-    // Tipo com arquivo mas sem path local = pendente (na nuvem, baixa sob demanda).
+    // A type with a file but no local path = pending (in the cloud, downloads on demand).
     ...(TIPOS_COM_ARQUIVO.has(m.type) && !m.mediaPath ? { midia_pendente: true as const } : {}),
     ...(m.origem ? { origem: m.origem } : {}),
     ...(m.ator ? { ator: m.ator } : {}),
@@ -119,5 +119,5 @@ export function compact(m: MessageView, c: Contacts): CompactMsg {
   };
 }
 
-/** Tipos cujo conteúdo é um arquivo no disco (têm mediaPath quando baixados). */
+/** Types whose content is a file on disk (they have a mediaPath when downloaded). */
 const TIPOS_COM_ARQUIVO = new Set(["audio", "video", "image", "gif", "sticker", "document"]);

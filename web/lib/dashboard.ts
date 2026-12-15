@@ -5,15 +5,15 @@ import type { Feature } from './features';
 import type { EntradaMetrica } from './metricas';
 
 /**
- * Cruza atividade (30 d), contrato e entregas por cliente e aponta os sinais que
- * pedem decisão do operador. Puro: relógio e dados vêm do chamador.
+ * Crosses activity (30 d), contract and deliveries per client and points out the signals that
+ * call for an operator decision. Pure: clock and data come from the caller.
  */
 
 /**
- * Cópia local do padrão de contrato (igual a CONTRATO_PADRAO de `./contratos`).
- * Importa só o TIPO de `./contratos` no topo do arquivo, nunca valor: este módulo
- * é consumido também por componente client (DashboardView), e `./contratos` carrega
- * `node:fs/promises` — importar um valor de lá quebraria o bundle do navegador.
+ * Local copy of the default contract (same as CONTRATO_PADRAO in `./contratos`).
+ * Imports only the TYPE from `./contratos` at the top of the file, never a value: this module
+ * is also consumed by a client component (DashboardView), and `./contratos` loads
+ * `node:fs/promises` — importing a value from there would break the browser bundle.
  */
 const CONTRATO_PADRAO_LOCAL: Contrato = {
   estado: 'sem',
@@ -54,7 +54,7 @@ export interface Dashboard {
 
 const D_MS = 24 * 60 * 60_000;
 const JANELA_MS = 30 * D_MS;
-/** Chat "ativo" para os sinais: pelo menos este número de mensagens de cliente em 30 d. */
+/** An "active" chat for the signals: at least this number of client messages in 30 d. */
 export const ATIVO_MIN_MSGS = 5;
 
 const FRASES: Record<Sinal, string> = {
@@ -71,14 +71,14 @@ export function explicarSinal(s: Sinal): string {
 }
 
 /**
- * Demanda do cliente: mensagem que não é minha nem de alguém do time. Sem papel
- * informado, o que não é meu conta como cliente (a leitura de antes do papel).
+ * Client demand: a message that is neither mine nor from someone on the team. With no role
+ * given, whatever is not mine counts as client (the pre-role reading).
  */
 export function ehDoCliente(m: { fromMe?: boolean; papel?: Role }): boolean {
   return !m.fromMe && (m.papel ?? 'client') === 'client';
 }
 
-/** Contrato cuja data de fim já passou (comparação de string YYYY-MM-DD, sem fuso). */
+/** A contract whose end date has passed (string comparison YYYY-MM-DD, no timezone). */
 function encerradoPorFim(contrato: Contrato, hoje: string): boolean {
   return contrato.fim !== null && contrato.fim < hoje;
 }
@@ -90,7 +90,7 @@ export function montarDashboard(
   agoraMs: number,
 ): Dashboard {
   const inicio = agoraMs - JANELA_MS;
-  // O dia é o de Brasília: às 22 h do último dia o contrato ainda vale, como em Clientes.
+  // The day is Brasília: at 22 h on the last day the contract is still valid, as in Clientes.
   const hoje = diaBrt(agoraMs);
   const em30d = diaBrt(agoraMs + JANELA_MS);
   const porSlug = new Map<string, Feature[]>();
@@ -114,9 +114,9 @@ export function montarDashboard(
     const recentes = fs.filter((f) => Date.parse(f.em) >= inicio && Date.parse(f.em) <= agoraMs);
     const ultima = fs.reduce<string | null>((max, f) => (max === null || f.em > max ? f.em : max), null);
     const ativo = msgsCliente30d >= ATIVO_MIN_MSGS;
-    // Data de fim vencida só encerra um contrato que existia: em 'sem' e 'pausado'
-    // a data é resquício, e o sinal certo é o do próprio estado — juntar os dois
-    // mandaria o operador cobrar renovação de contrato que nunca esteve valendo.
+    // An expired end date only closes a contract that existed: in 'sem' and 'pausado'
+    // the date is a leftover, and the right signal is the state itself — combining the two
+    // would make the operator chase renewal of a contract that was never in force.
     const encerrado =
       contrato.estado === 'encerrado' || (contrato.estado === 'ativo' && encerradoPorFim(contrato, hoje));
     const sinais: Sinal[] = [];
@@ -125,7 +125,7 @@ export function montarDashboard(
     if (contrato.estado === 'pausado' && ativo) sinais.push('pausado-ativo');
     if (contrato.estado === 'ativo' && !encerrado && contrato.fim !== null && contrato.fim <= em30d) sinais.push('renovacao-30d');
     if (contrato.estado === 'ativo' && !encerrado && ativo && recentes.length === 0) sinais.push('sem-entrega-30d');
-    // O limite conta só o que o cliente mandou (a demanda dele), não as respostas.
+    // The limit counts only what the client sent (their demand), not the replies.
     if (contrato.estado === 'ativo' && !encerrado && contrato.limiteMensagens !== null && msgsCliente30d > contrato.limiteMensagens) {
       sinais.push('acima-do-contrato');
     }
@@ -151,8 +151,8 @@ export function montarDashboard(
     linhas,
     totais: {
       clientes: linhas.length,
-      // "ativo" no total é a mesma leitura dos sinais: estado ativo E ainda dentro
-      // do prazo. Contrato ativo com fim vencido conta como encerrado nos dois lugares.
+      // "active" in the total is the same reading as the signals: active state AND still within
+      // the term. An active contract with an expired end counts as closed in both places.
       ativos: linhas.filter((l) => l.contrato.estado === 'ativo' && !encerradoPorFim(l.contrato, hoje)).length,
       encerrados: linhas.filter((l) => l.contrato.estado === 'encerrado' || (l.contrato.estado === 'ativo' && encerradoPorFim(l.contrato, hoje))).length,
       features30d: linhas.reduce((s, l) => s + l.features30d, 0),

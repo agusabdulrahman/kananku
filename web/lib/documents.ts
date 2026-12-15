@@ -3,25 +3,25 @@ import { dirname, extname } from 'node:path';
 import { ensureLocalMedia } from './cloud-media';
 import { safeDataPath } from './paths';
 
-/** Acima disso truncamos para não estourar o contexto da IA. */
+/** Above this we truncate so as not to blow up the AI context. */
 const MAX_CHARS = 100_000;
 
-/** Resultado da extração de texto de um documento. */
+/** Result of extracting the text of a document. */
 export interface DocumentText {
-  /** Texto extraído (já truncado se preciso). Vazio se não há camada de texto. */
+  /** Extracted text (already truncated if needed). Empty if there is no text layer. */
   text: string;
-  /** Nº de páginas, quando a extração conhece (PDF). */
+  /** Number of pages, when the extraction knows it (PDF). */
   pages?: number;
-  /** true se o texto foi cortado em MAX_CHARS. */
+  /** true if the text was cut at MAX_CHARS. */
   truncated?: boolean;
-  /** Aviso quando não há texto extraível (ex.: PDF escaneado). */
+  /** Warning when there is no extractable text (e.g. a scanned PDF). */
   note?: string;
 }
 
-/** Extensões que lemos como texto puro (UTF-8). */
+/** Extensions we read as plain text (UTF-8). */
 const PLAIN_EXTS = new Set(['.txt', '.csv', '.md', '.json', '.log', '.tsv']);
 
-/** Lê o sidecar de texto já extraído, se existir (dedup). */
+/** Reads the already-extracted text sidecar, if it exists (dedup). */
 async function cached(sidecar: string): Promise<string | null> {
   try {
     await access(sidecar);
@@ -31,13 +31,13 @@ async function cached(sidecar: string): Promise<string | null> {
   }
 }
 
-/** Corta em MAX_CHARS e sinaliza. */
+/** Cuts at MAX_CHARS and flags it. */
 function clamp(text: string): { text: string; truncated: boolean } {
   if (text.length <= MAX_CHARS) return { text, truncated: false };
   return { text: text.slice(0, MAX_CHARS), truncated: true };
 }
 
-/** Extrai texto de um PDF via unpdf (PDF.js serverless embutido, ESM). */
+/** Extracts text from a PDF via unpdf (embedded serverless PDF.js, ESM). */
 async function extractPdf(absPath: string): Promise<DocumentText> {
   const { extractText, getDocumentProxy } = await import('unpdf');
   const buf = await readFile(absPath);
@@ -58,7 +58,7 @@ async function extractPdf(absPath: string): Promise<DocumentText> {
   return { text: clamped, pages: totalPages, truncated };
 }
 
-/** Extrai texto de um .docx via mammoth (se instalado). */
+/** Extracts text from a .docx via mammoth (if installed). */
 async function extractDocx(absPath: string): Promise<DocumentText> {
   let mammoth: typeof import('mammoth');
   try {
@@ -76,12 +76,12 @@ async function extractDocx(absPath: string): Promise<DocumentText> {
 }
 
 /**
- * Extrai o texto de um documento já baixado pelo coletor e cacheia o resultado
- * num sidecar `<arquivo>.extracted.txt` ao lado do original. Em chamadas
- * seguintes o sidecar é reaproveitado (não reprocessa).
+ * Extracts the text of a document already downloaded by the collector and caches the result
+ * in a `<file>.extracted.txt` sidecar next to the original. On subsequent
+ * calls the sidecar is reused (no reprocessing).
  *
- * `relPath` é relativo a DATA_DIR, ex.: "acme/document/2026-..._contrato.pdf".
- * Suporta .pdf, .docx e texto puro (.txt/.csv/.md/.json/...).
+ * `relPath` is relative to DATA_DIR, e.g.: "acme/document/2026-..._contrato.pdf".
+ * Supports .pdf, .docx and plain text (.txt/.csv/.md/.json/...).
  */
 export async function extractDocumentText(relPath: string): Promise<DocumentText> {
   const absPath = await ensureLocalMedia(relPath);
@@ -107,7 +107,7 @@ export async function extractDocumentText(relPath: string): Promise<DocumentText
     throw new Error(`tipo não suportado: ${ext || '(sem extensão)'}`);
   }
 
-  // Cacheia mesmo texto vazio: evita reprocessar PDF escaneado a cada chamada.
+  // Caches even empty text: avoids reprocessing a scanned PDF on every call.
   await mkdir(dirname(sidecar), { recursive: true });
   await writeFile(sidecar, result.text, 'utf8');
   return result;

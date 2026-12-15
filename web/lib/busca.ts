@@ -1,13 +1,13 @@
 /**
- * Busca das listas do painel (grupos, pessoas, conversas, contatos): sem acento e sem
- * caixa, por trecho em qualquer lugar do texto. Puro, para a tela importar direto.
+ * Search of the panel lists (groups, people, conversations, contacts): accent- and
+ * case-insensitive, by fragment anywhere in the text. Pure, for the screen to import directly.
  */
 
 export function normalizarBusca(s: string): string {
   return s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
-/** Consulta vazia casa com tudo; com vários textos, basta um conter o trecho. */
+/** An empty query matches everything; with several texts, one containing the fragment is enough. */
 export function casaBusca(textos: string | string[], consulta: string): boolean {
   const q = normalizarBusca(consulta.trim());
   if (!q) return true;
@@ -16,8 +16,8 @@ export function casaBusca(textos: string | string[], consulta: string): boolean 
 }
 
 /**
- * Busca textual do MCP (`buscar`): casa `termo` sem acento nem caixa no texto
- * ou na transcrição da mensagem. Termo vazio ou só espaços nunca casa.
+ * MCP text search (`buscar`): matches `termo` without accents or case in the text
+ * or in the message transcription. An empty or whitespace-only term never matches.
  */
 export function casaMensagemBusca(
   msg: { text: string; transcript?: string | null },

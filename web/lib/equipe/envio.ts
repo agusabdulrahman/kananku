@@ -2,7 +2,7 @@ import { bloqueiosDe } from '../estilo/revisar';
 
 const JANELA_MS = 30 * 60_000;
 
-/** Textos que a conta mandou no chat nos últimos 30 min (base da trava de repetição). */
+/** Texts the account sent in the chat in the last 30 min (basis of the repetition lock). */
 export function recentesDaConta(
   records: { fromMe?: boolean; timestamp: string; text: string }[],
   agora: number,
@@ -13,16 +13,16 @@ export function recentesDaConta(
 }
 
 /**
- * Registros de todos os slugs da mesma conversa (DM partida em telefone × LID):
- * o balão mandado por um dos lados também conta como repetição no outro.
+ * Records of all the slugs of the same conversation (DM split into phone × LID):
+ * a bubble sent by one side also counts as a repeat on the other.
  */
 export async function registrosDaConversa<T>(slugs: string[], ler: (slug: string) => Promise<T[]>): Promise<T[]> {
   return (await Promise.all(slugs.map(ler))).flat();
 }
 
 /**
- * O atendente escreve como o operador: valem os bloqueios da revisão, não o
- * score (calibrado pra IA). Devolve a mensagem pro composer, ou null se passa.
+ * The support agent writes like the operator: the review blocks apply, not the
+ * score (calibrated for the AI). Returns the message to the composer, or null if it passes.
  */
 export function motivoDeRecusa(texto: string, recentes: string[]): string | null {
   const b = bloqueiosDe([texto], recentes);

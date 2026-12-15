@@ -1,6 +1,6 @@
 /**
- * Colunas da tabela de clientes e o que o menu Colunas liga ou desliga. A coluna
- * Cliente é fixa e fica de fora: não dá para escondê-la. Puro, para o navegador.
+ * Columns of the clients table and what the Columns menu turns on or off. The
+ * Cliente column is fixed and left out: it cannot be hidden. Pure, for the browser.
  */
 import type { ChaveOrdem } from './clientes-tabela';
 
@@ -22,11 +22,11 @@ export type ColunaId =
 
 export interface DefColuna {
   id: ColunaId;
-  /** Nome inteiro, no menu Colunas e no title do cabeçalho. */
+  /** Full name, in the Columns menu and in the header title. */
   rotulo: string;
-  /** Cabeçalho mais curto, para a tabela caber na tela. */
+  /** Shorter header, so the table fits on the screen. */
   cabecalho?: string;
-  /** "largo": aparece sozinha só em tela de 1600 px ou mais; "oculta": só quando ligada em Colunas. */
+  /** "largo": appears on its own only on screens of 1600 px or more; "oculta": only when turned on in Columns. */
   padrao: 'sempre' | 'largo' | 'oculta';
   direita?: boolean;
   ordem?: ChaveOrdem;
@@ -49,7 +49,7 @@ export const COLUNAS: DefColuna[] = [
   { id: 'nota', rotulo: 'Nota', padrao: 'oculta' },
 ];
 
-/** Escolha feita no menu Colunas; null = o padrão de cada coluna. */
+/** Choice made in the Columns menu; null = each column default. */
 export type EscolhaColunas = Partial<Record<ColunaId, boolean>> | null;
 
 export function colunaVisivel(c: DefColuna, escolha: EscolhaColunas, telaLarga: boolean): boolean {
@@ -57,19 +57,19 @@ export function colunaVisivel(c: DefColuna, escolha: EscolhaColunas, telaLarga: 
   return c.padrao === 'sempre' || (c.padrao === 'largo' && telaLarga);
 }
 
-/** Sem escolha, a coluna "largo" some só por CSS: o HTML do servidor e o do navegador batem. */
+/** With no choice, the "largo" column disappears only through CSS: the server HTML and the browser one match. */
 export function classeDaColuna(c: DefColuna, escolha: EscolhaColunas): string {
   return c.padrao === 'largo' && (!escolha || escolha[c.id] === undefined) ? 'max-[1599px]:hidden' : '';
 }
 
-/** Colunas que vão para o HTML: as "largo" do padrão entram e a classe as esconde em tela menor. */
+/** Columns that go into the HTML: the default "largo" ones go in and the class hides them on a smaller screen. */
 export function colunasDoHtml(escolha: EscolhaColunas): DefColuna[] {
   return COLUNAS.filter((c) => (escolha && escolha[c.id] !== undefined ? escolha[c.id] : c.padrao !== 'oculta'));
 }
 
 /**
- * Liga ou desliga uma coluna a partir do que está na tela agora: a primeira escolha
- * fixa todas as colunas como estão, para nada mudar de lugar além da clicada.
+ * Turns a column on or off from what is on screen right now: the first choice
+ * pins all the columns as they are, so nothing moves apart from the clicked one.
  */
 export function alternarColuna(
   escolha: EscolhaColunas,

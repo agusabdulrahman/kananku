@@ -9,16 +9,16 @@ import { lerAvisosDeSaude } from './saude-ia';
 import { readTriage } from './triage';
 
 /**
- * Caixa de entrada consultável de fora (MCP, Hub, resumo agendado): quem está
- * esperando resposta e de qual projeto, sem abrir o WhatsApp. Só lê: não marca
- * visto nem avança checkpoint de ninguém. O "quem espera" é o mesmo da fila do
- * painel (`buildInbox`); aqui entram o projeto do `links.json` e o modo "tudo
- * que se mexeu desde X".
+ * Inbox queryable from outside (MCP, Hub, scheduled summary): who is
+ * waiting for a reply and for which project, without opening WhatsApp. Read-only: it does not mark
+ * seen nor advance anyone's checkpoint. The "who is waiting" is the same as the panel
+ * queue (`buildInbox`); here come the `links.json` project and the "everything
+ * that moved since X" mode.
  */
 
 export interface ProjetoDoChat {
   cliente: string;
-  /** Nome da pasta do repositório (o que o Hub de projetos usa). */
+  /** Name of the repository folder (what the project Hub uses). */
   repo: string;
   github: string | null;
 }
@@ -27,11 +27,11 @@ export interface EsperaDoChat {
   motivo: 'cliente_esperando' | 'mencao';
   de: string;
   previa: string;
-  /** Início da espera (1ª fala do cliente sem resposta). */
+  /** Start of the wait (the client's 1st utterance without a reply). */
   desde: string;
   desde_brt: string;
   ha: string;
-  /** Última fala do cliente, em Brasília, e quanto tempo faz. */
+  /** Last client utterance, in Brasília, and how long ago. */
   ultima_brt: string;
   ultima_ha: string;
   faixa: InboxItem['band'];
@@ -41,9 +41,9 @@ export interface ItemCaixaEntrada {
   grupo: string;
   nome: string;
   projeto: ProjetoDoChat | null;
-  /** null = ninguém esperando resposta nesse chat. */
+  /** null = nobody waiting for a reply in this chat. */
   esperando: EsperaDoChat | null;
-  /** Mensagens de cliente desde `desde` (só no modo todos). */
+  /** Client messages since `desde` (only in all mode). */
   do_cliente_desde: number | null;
   ultima: { previa: string | null; quando: string | null };
 }
@@ -57,28 +57,28 @@ export interface EsperaAntiga {
 }
 
 export interface CaixaEntrada {
-  /** Serviço de IA falhando (chave recusada, sem saldo, fora do ar): vai no topo da resposta. */
+  /** AI service failing (key refused, no balance, down): goes at the top of the response. */
   avisos?: string[];
-  /** Agora em Brasília, pra comparar com os horários dos itens. */
+  /** Now in Brasília, to compare with the item times. */
   agora_brt: string;
   modo: 'pendentes' | 'todos';
   desde: string | null;
   total: number;
   itens: ItemCaixaEntrada[];
-  /** Cliente fechou a conversa ("ok", "combinado", "valeu"): teve a última palavra, mas não espera nada. */
+  /** Client closed the conversation ("ok", "combinado", "valeu"): had the last word, but is not waiting for anything. */
   encerrados: number;
-  /** Esperando, mas a última fala do cliente é mais velha que `dias`: só o essencial, pra não sumir. */
+  /** Waiting, but the client last utterance is older than `dias`: only the essentials, so it does not vanish. */
   antigos: EsperaAntiga[];
 }
 
 export interface OpcoesCaixa {
-  /** false (default) = só quem espera resposta; true = também o que se mexeu desde `desde`. */
+  /** false (default) = only those waiting for a reply; true = also what moved since `desde`. */
   todos?: boolean;
-  /** ISO; só vale no modo todos. */
+  /** ISO; only applies in all mode. */
   desde?: string;
-  /** Restringe a estes chats. */
+  /** Restricts to these chats. */
   grupos?: string[];
-  /** Espera cuja última fala do cliente passou disso vai para `antigos` (default 7). */
+  /** A wait whose last client utterance is past this goes to `antigos` (default 7). */
   dias?: number;
 }
 
@@ -110,7 +110,7 @@ const normalizar = (t: string) =>
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
 
-/** Palavras de quem só confirma, agradece ou fecha o assunto. */
+/** Words of someone who only confirms, thanks or closes the topic. */
 const VOCAB_FECHO = new Set(
   (
     'ok okay okey oks blz beleza valeu vlw obrigado obrigada obrigados obg brigado brigada grato grata agradeco ' +
@@ -123,29 +123,29 @@ const VOCAB_FECHO = new Set(
     .split(/\s+/),
 );
 const AGRADECE = /\b(obrigad|brigad|agradec|valeu|vlw|obg|grat[oa]\b)/;
-/** Agradecimento que ainda carrega problema ou pedido não fecha nada. */
+/** A thank-you that still carries a problem or request closes nothing. */
 const AINDA_PEDE = /\b(mas|porem|ainda|nao|erro|problema|bug|preciso|precisa|urgente|quando|cade|consegue|poderia)\b/;
 
 /**
- * true quando a última fala do cliente só fecha o assunto: confirmação curta,
- * agradecimento sem pedido ou figurinha. Pergunta nunca fecha. Regra simples de
- * propósito: na dúvida, o chat continua na lista.
+ * true when the client last utterance only closes the topic: a short confirmation,
+ * a thank-you without a request or a sticker. A question never closes. A simple rule on
+ * purpose: when in doubt, the chat stays on the list.
  */
 export function encerramento(previa: string): boolean {
   if (previa === '[figurinha]') return true;
-  // Áudio, imagem, documento: não dá pra saber o que diz, então continua esperando.
+  // Audio, image, document: we cannot know what it says, so it keeps waiting.
   if (/^\[[^\]]+\]$/.test(previa)) return false;
   if (previa.includes('?') || previa.length > 80) return false;
   const t = normalizar(previa);
   const palavras = t.match(/[a-z]+/g) ?? [];
   if (palavras.length === 0) return /^[\p{Extended_Pictographic}\s\u200d\ufe0f]+$/u.test(previa);
   const desconhecidas = palavras.filter((p) => !VOCAB_FECHO.has(p));
-  // Uma palavra fora do vocabulário em frase curta é quase sempre o nome de quem recebe ("Ok Tadeu").
+  // A word outside the vocabulary in a short sentence is almost always the name of the recipient ("Ok Tadeu").
   if (desconhecidas.length === 0 || (desconhecidas.length === 1 && previa.length <= 25)) return true;
   return AGRADECE.test(t) && !AINDA_PEDE.test(t);
 }
 
-/** Separa a fila em recentes, antigos (pela última fala do cliente) e encerrados. */
+/** Splits the queue into recent, old (by the client last utterance) and closed. */
 export function separarEspera(
   inbox: InboxItem[],
   dias: number,
@@ -163,7 +163,7 @@ export function separarEspera(
   return { recentes, antigos, encerrados };
 }
 
-/** Quantas mensagens de cliente o chat recebeu desde um instante. */
+/** How many client messages the chat received since an instant. */
 export function contarDoCliente(
   msgs: Array<{ timestamp: string; fromMe?: boolean; sender: string }>,
   desde: string,
@@ -178,9 +178,9 @@ export function contarDoCliente(
 }
 
 /**
- * Junta a fila de espera com a lista de chats. Pendentes vêm primeiro, na
- * ordem da fila (quem espera há mais tempo no topo); no modo todos, os chats
- * só movimentados seguem pela última atividade.
+ * Joins the wait queue with the chat list. Pending ones come first, in
+ * queue order (whoever has waited longest on top); in all mode, chats that
+ * only moved follow by last activity.
  */
 export function montarCaixa(
   inbox: InboxItem[],
@@ -216,7 +216,7 @@ export function montarCaixa(
 export async function caixaDeEntrada(opts: OpcoesCaixa = {}): Promise<CaixaEntrada> {
   const filtro = opts.grupos?.length ? new Set(opts.grupos) : null;
   const [todosGrupos, links, triage] = await Promise.all([listGroups(), readLinks(), readTriage()]);
-  // Silenciado some da fila do painel; aqui também, nos dois modos.
+  // Muted disappears from the panel queue; here too, in both modes.
   const grupos = todosGrupos.filter((g) => (!filtro || filtro.has(g.slug)) && !triage.muted[g.slug]);
   const fila = await buildInbox({ grupos, ...(filtro ? { slugs: filtro } : {}) });
   const agora = Date.now();

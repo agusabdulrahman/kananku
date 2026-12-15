@@ -1,7 +1,7 @@
 /**
- * Contas da Caixa (fila, conversa e painel do cliente). Puras, sem `node:*`:
- * servem ao servidor, ao cliente e aos testes. Datas sempre no fuso de Brasília,
- * para o HTML do servidor bater com o do navegador.
+ * Inbox computations (queue, conversation and client panel). Pure, no `node:*`:
+ * they serve the server, the client and the tests. Dates always in the Brasília timezone,
+ * so the server HTML matches the browser one.
  */
 import type { Contrato } from './contratos';
 import type { Sinal } from './dashboard';
@@ -28,24 +28,24 @@ const DIA_MS = 24 * 60 * 60_000;
 
 export type VistaFila = 'esperando' | 'ia' | 'todas';
 
-/** Quem espera resposta: o recorte serializável do item da caixa de entrada. */
+/** Who is waiting for a reply: the serializable slice of the inbox item. */
 export interface EsperaFila {
   slug: string;
   nome: string;
   motivo: 'client-waiting' | 'mentioned';
-  /** Quem escreveu a mensagem que abriu a espera. */
+  /** Who wrote the message that opened the wait. */
   de: string;
   previa: string;
-  /** ISO do começo da espera. */
+  /** ISO of the start of the wait. */
   desde: string;
 }
 
-/** Uma conversa da lista completa: o recorte serializável do resumo do chat. */
+/** A conversation from the full list: the serializable slice of the chat summary. */
 export interface ConversaFila {
   slug: string;
   nome: string;
   avatarPath: string | null;
-  /** "Quem: texto" da última mensagem. */
+  /** "Who: text" of the last message. */
   previa: string | null;
   ultimaEm: string | null;
   naoLidas: number;
@@ -55,33 +55,33 @@ export interface ConversaFila {
   etiquetas: string[];
 }
 
-/** Entrega viva da fila de envio humanizado (agendada ou saindo). */
+/** Live delivery of the humanized send queue (scheduled or going out). */
 export interface EntregaViva {
   ticket: string;
   slug: string;
   estado: string;
   enviados: number;
   total: number;
-  /** ISO de quando a digitação começa. */
+  /** ISO of when typing starts. */
   entregarEm: string;
 }
 
-/** Pergunta que a triagem preparou e que espera o "ok N" do operador. */
+/** Question that triage prepared and that awaits the operator "ok N". */
 export interface AguardandoOk {
   slug: string;
   n: number;
   texto: string;
-  /** ISO de quando a passada da triagem gravou a pergunta. */
+  /** ISO of when the triage pass recorded the question. */
   desde: string;
 }
 
-/** O que a fila recebe do servidor (na montagem e a cada atualização). */
+/** What the queue receives from the server (on mount and on every update). */
 export interface DadosFila {
   esperando: EsperaFila[];
   conversas: ConversaFila[];
   entregas: EntregaViva[];
   aguardandoOk: AguardandoOk[];
-  /** Relógio do servidor: a primeira pintura usa ele, sem diferença na hidratação. */
+  /** Server clock: the first paint uses it, with no hydration mismatch. */
   geradoEm: number;
 }
 
@@ -95,13 +95,13 @@ export interface LinhaFila {
   nome: string;
   tipo: 'grupo' | 'dm';
   avatarPath: string | null;
-  /** A primeira etiqueta do chat (a linha mostra uma só). */
+  /** The first tag of the chat (the row shows only one). */
   etiqueta: string | null;
   mencao: boolean;
-  /** ISO do começo da espera; o anel é calculado com o relógio de quem mostra. */
+  /** ISO of the start of the wait; the ring is computed with the clock of whoever displays it. */
   esperaDesde: string | null;
   ia: EstadoIa | null;
-  /** Na linha de Esperando: número da pergunta da triagem que ainda espera o "ok N". */
+  /** On the Waiting row: number of the triage question still awaiting the "ok N". */
   aguardaOk: number | null;
   previa: { de: string | null; texto: string } | null;
   naoLidas: number;
@@ -115,25 +115,25 @@ export interface SecaoFila {
   id: IdSecao;
   titulo: string;
   linhas: LinhaFila[];
-  /** Quantas conversas a seção tem, mesmo recolhida. */
+  /** How many conversations the section has, even collapsed. */
   total: number;
-  /** Arquivadas e paradas: fechadas até abrir ou filtrar. */
+  /** Archived and idle: closed until opened or filtered. */
   recolhida?: boolean;
 }
 
 export interface Fila {
   secoes: SecaoFila[];
-  /** Totais das vistas, sem filtro (vão no seletor). */
+  /** Totals of the views, without a filter (they go in the selector). */
   contagens: { esperando: number; ia: number };
-  /** Esperando você mais com a IA. */
+  /** Waiting for you plus with the AI. */
   abertas: number;
-  /** Slugs das linhas visíveis, na ordem da tela (J/K andam nela). */
+  /** Slugs of the visible rows, in screen order (J/K move through it). */
   ordem: string[];
 }
 
-/** Pergunta da triagem mais velha que isso não prende mais a conversa na seção da IA. */
+/** A triage question older than this no longer keeps the conversation in the AI section. */
 export const OK_VALIDO_MS = 7 * DIA_MS;
-/** Espera sem resposta há mais que isso sai do topo de Esperando: vai para "Paradas", recolhida. */
+/** A wait without a reply for longer than this leaves the top of Waiting: it goes to "Paradas", collapsed. */
 export const ESPERA_PARADA_MS = 7 * DIA_MS;
 
 const TITULO: Record<IdSecao, string> = {
@@ -153,12 +153,12 @@ export function normalizar(texto: string): string {
     .trim();
 }
 
-/** Mídia na prévia vem como "[áudio]": mostra só "áudio". */
+/** Media in the preview comes as "[áudio]": shows only "áudio". */
 function semColchetes(texto: string): string {
   return texto.replace(/^\[([^\]]+)\]$/, '$1');
 }
 
-/** "Fulano: texto" (a prévia da lista de conversas) → quem e o quê. */
+/** "Fulano: texto" (the conversation list preview) → who and what. */
 export function dividirPrevia(previa: string | null | undefined): { de: string | null; texto: string } | null {
   if (!previa) return null;
   const i = previa.indexOf(': ');
@@ -209,7 +209,7 @@ export function montarFila(
     };
   };
 
-  // Pergunta da triagem que ainda espera o "ok N" (a mais nova por chat, dentro da validade).
+  // Triage question still awaiting the "ok N" (the newest per chat, within validity).
   const okPorSlug = new Map<string, AguardandoOk>();
   for (const ok of entrada.aguardandoOk) {
     if (opts.agoraMs !== undefined && opts.agoraMs - Date.parse(ok.desde) > OK_VALIDO_MS) continue;
@@ -218,8 +218,8 @@ export function montarFila(
   }
   const esperaPorSlug = new Map(entrada.esperando.map((e) => [e.slug, e]));
 
-  // Com a IA: entrega saindo ou agendada, ou pergunta esperando o OK. Pergunta mais antiga que
-  // a espera ficou para trás (o cliente escreveu depois): a conversa não está com a IA.
+  // With the AI: a delivery going out or scheduled, or a question awaiting the OK. A question older than
+  // the wait fell behind (the client wrote afterwards): the conversation is not with the AI.
   const ia = new Map<string, LinhaFila>();
   for (const e of entrada.entregas) {
     const estado = estadoDaEntrega(e);
@@ -239,9 +239,9 @@ export function montarFila(
     return 0;
   });
 
-  // Esperando você: só a entrega viva (a resposta já está saindo) tira a conversa daqui. Com
-  // pergunta da triagem pendente, a linha fica e ganha a marca do OK. Mais antigo primeiro, mas
-  // só o que ainda dá para salvar: espera de mais de 7 dias vai para "Paradas", recolhida no fim.
+  // Waiting for you: only a live delivery (the reply is already going out) takes the conversation off here. With
+  // a pending triage question, the row stays and gets the OK mark. Oldest first, but
+  // only what can still be saved: a wait of more than 7 days goes to "Paradas", collapsed at the end.
   const comEntrega = new Set(entrada.entregas.filter((e) => estadoDaEntrega(e)).map((e) => e.slug));
   const esperaViva = entrada.esperando.filter((e) => !comEntrega.has(e.slug));
   const parada = (e: EsperaFila) => opts.agoraMs !== undefined && opts.agoraMs - Date.parse(e.desde) > ESPERA_PARADA_MS;
@@ -271,7 +271,7 @@ export function montarFila(
     const visiveis = linhas.filter(casa);
     secoes.push({ id, titulo: TITULO[id], linhas: visiveis, total: visiveis.length });
   };
-  /** Seção que fica fechada até abrir ou filtrar; sem nenhuma conversa, nem aparece. */
+  /** Section that stays closed until opened or filtered; with no conversation at all, it does not even appear. */
   const recolhivel = (id: IdSecao, linhas: LinhaFila[], aberta: boolean | undefined) => {
     const visiveis = linhas.filter(casa);
     if (visiveis.length === 0) return;
@@ -284,8 +284,8 @@ export function montarFila(
     recolhivel('paradas', linhasParadas, opts.paradasAbertas);
   } else if (opts.vista === 'ia') secao('ia', linhasIa);
   else {
-    // Todas: a lista do WhatsApp, pela última mensagem, com a espera (até a parada) e a IA na
-    // própria linha. Fixadas em cima; arquivadas recolhidas no fim.
+    // All: the WhatsApp list, by last message, with the wait (up to idle) and the AI on the
+    // row itself. Pinned on top; archived collapsed at the end.
     const esperaPorSlugViva = new Map(esperaViva.map((e) => [e.slug, e]));
     const completa = (slug: string, nomeReserva?: string): LinhaFila => {
       const linha = base(slug, nomeReserva);
@@ -301,7 +301,7 @@ export function montarFila(
     const naLista = new Set(entrada.conversas.map((c) => c.slug));
     const foraDaLista = [...new Set([...esperaViva.map((e) => e.slug), ...ia.keys()])]
       .filter((slug) => !naLista.has(slug))
-      // Conversa que não veio na lista (raro): entra na linha do tempo pela espera.
+    // A conversation that was not in the list (rare): enters the timeline by the wait.
       .map((slug) => {
         const e = esperaPorSlugViva.get(slug);
         return { ...completa(slug, e?.nome), ultimaEm: e?.desde ?? null };
@@ -310,7 +310,7 @@ export function montarFila(
     secao('fixadas', ativas.filter((c) => c.fixada).map((c) => completa(c.slug)).sort(recente));
     secao('conversas', [...ativas.filter((c) => !c.fixada).map((c) => completa(c.slug)), ...foraDaLista].sort(recente));
     recolhivel('arquivadas', entrada.conversas.filter((c) => c.arquivada).map((c) => completa(c.slug)).sort(recente), opts.arquivadasAbertas);
-    // Seção sem nenhuma conversa (ou sem resultado no filtro) some.
+    // A section with no conversation (or no filter result) disappears.
     for (let i = secoes.length - 1; i >= 0; i--) {
       const s = secoes[i] as SecaoFila;
       if (s.total === 0) secoes.splice(i, 1);
@@ -336,12 +336,12 @@ export interface Autoria {
 }
 
 /**
- * Quem escreveu uma mensagem da própria conta. `ator: painel` é envio pelo
- * painel (o operador, quando o login é o dele, ou alguém da equipe); a origem
- * diz se saiu do celular, do WhatsApp Web ou da IA da Meta. O que o coletor
- * mandou só é da IA quando a mensagem está ligada a uma entrega da fila
- * (`daEntrega`): sem isso pode ser envio antigo do painel ou da API, e fica
- * neutro, como "Você".
+ * Who wrote a message from the account itself. `ator: painel` is a send through the
+ * panel (the operator, when the login is theirs, or someone on the team); the origin
+ * says whether it came from the phone, WhatsApp Web or Meta AI. What the collector
+ * sent is only the AI when the message is tied to a queue delivery
+ * (`daEntrega`): without that it may be an old send from the panel or the API, and it stays
+ * neutral, like "Você".
  */
 export function autoria(
   m: { fromMe?: boolean; origem?: string; ator?: string; usuario?: string },
@@ -369,7 +369,7 @@ function chaveAutor(m: Encadeavel, donoLogin: string | null): string {
   return a ? `eu:${a.id}:${a.quem}` : `de:${m.sender}`;
 }
 
-/** A mensagem `b` continua o bloco de `a` (mesmo autor, mesmo dia, menos de 5 min)? */
+/** Does message `b` continue the block of `a` (same author, same day, under 5 min)? */
 export function continuaSequencia(a: Encadeavel | undefined, b: Encadeavel, donoLogin: string | null): boolean {
   if (!a || a.type === 'call' || b.type === 'call') return false;
   if (chaveDia(a.timestamp) !== chaveDia(b.timestamp)) return false;
@@ -391,7 +391,7 @@ export function agruparReacoes(
   return [...porEmoji.values()];
 }
 
-/** Transição de uma entrega da fila de envio humanizado (uma linha do registro de entregas). */
+/** Transition of a humanized send queue delivery (one line of the deliveries record). */
 export interface EventoEntrega {
   ts: string;
   ticket: string;
@@ -416,7 +416,7 @@ export interface AvisoEntrega {
 }
 
 const TERMINAIS = new Set(['entregue', 'interrompido', 'cancelado']);
-/** Folga entre o relógio do coletor e o horário que o WhatsApp dá à mensagem. */
+/** Slack between the collector clock and the time WhatsApp gives the message. */
 const FOLGA_ANTES_MS = 5_000;
 const FOLGA_DEPOIS_MS = 10_000;
 
@@ -443,9 +443,9 @@ function textoDoAviso(e: EventoEntrega): string | null {
 }
 
 /**
- * Liga as mensagens da IA (origem do próprio coletor, fora do painel) às
- * entregas da fila: cada balão ganha "n de total" pela ordem dentro da janela
- * da entrega, e entrega interrompida ou cancelada vira um aviso na conversa.
+ * Links the AI messages (origin from the collector itself, outside the panel) to the
+ * queue deliveries: each bubble gets "n of total" by order within the window
+ * of the delivery, and an interrupted or cancelled delivery becomes a notice in the conversation.
  */
 export function ligarEntregas(
   mensagens: Array<{ id: string; timestamp: string; fromMe?: boolean; origem?: string; ator?: string }>,
@@ -488,7 +488,7 @@ export function ligarEntregas(
   return { baloes, avisos };
 }
 
-/** Rótulo de um bloco de balões seguidos da mesma entrega: "1 de 3 balões" ou "1–3 de 3 balões". */
+/** Label of a block of consecutive bubbles from the same delivery: "1 de 3 balões" or "1–3 de 3 balões". */
 export function rotuloDosBaloes(bloco: BalaoDaIa[]): string {
   const primeiro = bloco[0];
   const ultimo = bloco.at(-1);
@@ -499,9 +499,9 @@ export function rotuloDosBaloes(bloco: BalaoDaIa[]): string {
 }
 
 /**
- * Blocos da linha do tempo: quem continua o bloco da mensagem anterior (sem
- * nome nem avatar) e, no começo de cada bloco da IA, o rótulo da entrega. Um
- * aviso no meio quebra o bloco; balão de outra entrega abre bloco novo.
+ * Blocks of the timeline: who continues the previous message block (without
+ * name or avatar) and, at the start of each AI block, the delivery label. A
+ * notice in the middle breaks the block; a bubble from another delivery opens a new block.
  */
 export function blocosDaConversa(
   itens: Array<{ tipo: 'msg'; m: Encadeavel & { id: string } } | { tipo: 'aviso' }>,
@@ -538,7 +538,7 @@ export function blocosDaConversa(
   return { continua, rotulos };
 }
 
-/** Jid para responder: o da última mensagem que tem um (a chamada sintética vem sem). */
+/** Jid to reply to: the one from the last message that has one (the synthetic call comes without). */
 export function ultimoGroupJid(mensagens: Array<{ groupJid?: string | null }>): string | null {
   for (let i = mensagens.length - 1; i >= 0; i--) {
     const jid = mensagens[i]?.groupJid;
@@ -547,7 +547,7 @@ export function ultimoGroupJid(mensagens: Array<{ groupJid?: string | null }>): 
   return null;
 }
 
-// ── Painel do cliente ────────────────────────────────────────────────────
+// ── Client panel ─────────────────────────────────────────────────────────
 
 export interface Pessoa {
   id: string;
@@ -557,7 +557,7 @@ export interface Pessoa {
   ultimaEm: string;
 }
 
-/** Quem escreveu na conversa (fora a própria conta), mais ativo primeiro. */
+/** Who wrote in the conversation (besides the account itself), most active first. */
 export function pessoasDaConversa(
   registros: Array<{ sender: string; senderName: string; timestamp: string; fromMe?: boolean }>,
   opts: { papel: (id: string) => Pessoa['papel']; nome: (senderName: string, id: string) => string },
@@ -623,7 +623,7 @@ function reais(valor: number): string {
     .replace(/ /g, ' ');
 }
 
-/** Dias entre duas datas puras (YYYY-MM-DD), sem fuso no meio. */
+/** Days between two pure dates (YYYY-MM-DD), with no timezone in between. */
 function diasEntre(de: string, ate: string): number {
   return Math.round((Date.parse(`${ate}T00:00:00Z`) - Date.parse(`${de}T00:00:00Z`)) / DIA_MS);
 }
@@ -636,7 +636,7 @@ function mesAno(ymd: string): string {
   return `${MESES[Number(ymd.slice(5, 7)) - 1] ?? ''} ${ymd.slice(0, 4)}`;
 }
 
-/** Quanto falta para a data: "em 23 dias", "amanhã", "vence hoje", "venceu há 3 dias". */
+/** How long until the date: "em 23 dias", "amanhã", "vence hoje", "venceu há 3 dias". */
 function falta(fim: string, hoje: string): string {
   const d = diasEntre(hoje, fim);
   if (d === 0) return 'due today';
@@ -658,7 +658,7 @@ export function resumoContrato(
   };
 }
 
-/** O sinal do painel em poucas palavras, para o chip do cliente. */
+/** The panel signal in a few words, for the client chip. */
 export function rotuloSinal(s: Sinal, c: Contrato | null, hoje: string): { texto: string; tom: Tom } {
   switch (s) {
     case 'encerrado-ativo':
@@ -680,7 +680,7 @@ export function rotuloSinal(s: Sinal, c: Contrato | null, hoje: string): { texto
   }
 }
 
-/** "cliente desde mar 2025" pelo contrato; sem início, "conversa desde" a primeira mensagem. */
+/** "cliente desde mar 2025" from the contract; with no start, "conversa desde" the first message. */
 export function desdeQuando(c: Contrato | null, primeiraMensagem: string | null): string | null {
   if (c?.inicio) return `client since ${mesAno(c.inicio)}`;
   if (!primeiraMensagem) return null;
@@ -688,12 +688,12 @@ export function desdeQuando(c: Contrato | null, primeiraMensagem: string | null)
   return dia ? `chatting since ${mesAno(dia)}` : null;
 }
 
-// ── Datas (Brasília) ─────────────────────────────────────────────────────
+// ── Dates (Brasília) ─────────────────────────────────────────────────────
 
 const FMT_DIA = new Intl.DateTimeFormat('en-CA', { timeZone: FUSO, year: 'numeric', month: '2-digit', day: '2-digit' });
 const FMT_HORA = new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, hour: '2-digit', minute: '2-digit', hour12: false });
 
-/** YYYY-MM-DD do instante em Brasília ("" se inválido). */
+/** YYYY-MM-DD of the instant in Brasília ("" if invalid). */
 export function chaveDia(iso: string): string {
   const t = Date.parse(iso);
   return Number.isNaN(t) ? '' : FMT_DIA.format(t);
@@ -705,7 +705,7 @@ export function horaCurta(iso: string | null | undefined): string {
   return Number.isNaN(t) ? '' : FMT_HORA.format(t);
 }
 
-/** Hora se for hoje, "ontem", ou a data curta (com ano se não for o ano corrente). */
+/** The time if it is today, "ontem", or the short date (with the year if not the current year). */
 export function quandoCurto(iso: string | null | undefined, agoraMs: number): string {
   if (!iso) return '';
   const dia = chaveDia(iso);
@@ -728,13 +728,13 @@ export function rotuloDia(iso: string, agoraMs: number): string {
   return dia.slice(0, 4) === hoje.slice(0, 4) ? base : `${base}, ${dia.slice(0, 4)}`;
 }
 
-// ── Dados do painel do cliente (montados no servidor) ────────────────────
+// ── Client panel data (built on the server) ───────────────────────────
 
 export interface SinalCliente {
   id: Sinal;
   texto: string;
   tom: Tom;
-  /** A frase inteira do painel, para o title do chip. */
+  /** The whole sentence of the panel, for the chip title. */
   explicacao: string;
 }
 
@@ -743,11 +743,11 @@ export interface PainelCliente {
   nome: string;
   tipo: 'grupo' | 'dm';
   avatarPath: string | null;
-  /** "cliente desde mar 2025" ou "conversa desde ago 2026". */
+  /** "cliente desde mar 2025" or "conversa desde ago 2026". */
   desde: string | null;
   pessoas: Pessoa[];
   midia: { total: number; recentes: MidiaResumo[] };
-  /** O que só o dono vê: organização, contrato e sinais. Nulo na área da equipe. */
+  /** What only the owner sees: organization, contract and signals. Null in the team area. */
   dono: null | {
     etiquetas: string[];
     conhecidas: string[];
@@ -755,11 +755,11 @@ export interface PainelCliente {
     contrato: Contrato | null;
     resumo: ReturnType<typeof resumoContrato>;
     entregas: { d30: number; total: number };
-    /** Mensagens do cliente em 30 dias (o que o limite do plano conta). */
+  /** Client messages in 30 days (what the plan limit counts). */
     mensagensCliente30d: number;
-    /** Limite de mensagens do cliente em 30 dias no contrato; null = sem limite. */
+  /** Client message limit in 30 days in the contract; null = no limit. */
     limiteMensagens: number | null;
-    /** Contas da equipe com este chat liberado. */
+  /** Team accounts with this chat released. */
     equipe: Array<{ login: string; nome: string }>;
     autonomo: boolean;
     silenciado: boolean;

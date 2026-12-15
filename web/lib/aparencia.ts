@@ -1,13 +1,13 @@
 /**
- * Contas da aparência do WACrew: matiz por nome, iniciais e a régua de espera.
- * Puras e sem dependência de React, para servir ao servidor, ao cliente e aos testes.
+ * Computations for the WACrew appearance: hue by name, initials and the wait ruler.
+ * Pure and with no React dependency, to serve the server, the client and the tests.
  */
 
 export type Matiz = 'red' | 'orange' | 'amber' | 'green' | 'teal' | 'sky' | 'indigo' | 'violet' | 'pink';
 
 export const MATIZES: readonly Matiz[] = ['red', 'orange', 'amber', 'green', 'teal', 'sky', 'indigo', 'violet', 'pink'];
 
-/** O mesmo nome cai sempre no mesmo matiz, então o cliente tem a mesma cor em todas as telas. */
+/** The same name always lands on the same hue, so the client has the same color on every screen. */
 export function matizDoNome(nome: string): Matiz {
   let h = 7;
   for (const ch of nome.trim().toLocaleLowerCase('pt-BR')) {
@@ -20,7 +20,7 @@ export function corDoMatiz(m: Matiz): string {
   return `var(--color-hue-${m})`;
 }
 
-/** Etiquetas do dia a dia têm cor fixa; qualquer outra usa o matiz pelo nome. */
+/** Everyday tags have a fixed color; any other uses the hue by name. */
 const MATIZ_ETIQUETA: Record<string, Matiz> = {
   bug: 'red',
   contrato: 'indigo',
@@ -35,8 +35,8 @@ export function matizDaEtiqueta(nome: string): Matiz {
 
 const TRATAMENTOS = new Set(['dr', 'dra', 'sr', 'sra', 'srta', 'prof', 'profa']);
 
-/** Até duas letras. Telefone, emoji ou vazio viram "#" para o avatar nunca sair em branco.
- *  NFKC transforma letras estilizadas de perfil (𝓐, 𝐁) nas letras normais. */
+/** Up to two letters. A phone, emoji or empty becomes "#" so the avatar never comes out blank.
+ *  NFKC turns stylized profile letters (𝓐, 𝐁) into normal letters. */
 export function iniciais(nome: string): string {
   const palavras = nome
     .normalize('NFKC')
@@ -61,13 +61,13 @@ const LIMITE_URGENTE = 4 * 60 * MIN;
 
 export type NivelEspera = 'neutro' | 'atencao' | 'urgente';
 
-/** Régua de espera: neutro até 30 min, âmbar até 4 h, vermelho depois. */
+/** Wait ruler: neutral up to 30 min, amber up to 4 h, red afterwards. */
 export function nivelEspera(ms: number): NivelEspera {
   if (!(ms >= LIMITE_ATENCAO)) return 'neutro';
   return ms <= LIMITE_URGENTE ? 'atencao' : 'urgente';
 }
 
-/** Número e unidade separados: o número vai em mono e a unidade na fonte de texto. */
+/** Number and unit separated: the number goes in mono and the unit in the text font. */
 export function formatarEspera(ms: number): { valor: string; unidade: string }[] {
   const total = Number.isFinite(ms) && ms > 0 ? Math.floor(ms / MIN) : 0;
   if (total < 60) return [{ valor: String(total), unidade: 'min' }];
@@ -83,16 +83,16 @@ export function formatarEspera(ms: number): { valor: string; unidade: string }[]
   ];
 }
 
-/** Quanto do anel de espera está cheio: enche até 4 h. */
+/** How full the wait ring is: it fills up to 4 h. */
 export function fracaoAnel(ms: number): number {
   if (!Number.isFinite(ms) || ms <= 0) return 0;
   return Math.min(1, ms / LIMITE_URGENTE);
 }
 
 /**
- * Posições do medidor de uso, em % da trilha. A trilha vai até 10% além do
- * maior entre valor e limite, para a marca do limite nunca encostar no fim.
- * Até o limite a barra é azul; o que passa dele vira o trecho âmbar.
+ * Positions of the usage meter, in % of the track. The track goes up to 10% beyond the
+ * larger of value and limit, so the limit mark never touches the end.
+ * Up to the limit the bar is blue; what goes past it becomes the amber stretch.
  */
 export function medidaDoUso(valor: number, limite: number): { cheio: number; excesso: number; marca: number } {
   const v = Number.isFinite(valor) && valor > 0 ? valor : 0;
@@ -107,9 +107,9 @@ export function medidaDoUso(valor: number, limite: number): { cheio: number; exc
 }
 
 /**
- * Minibarras de atividade (uma por dia): a maior ocupa a altura toda, e dia
- * sem mensagem fica com 2 px para a série não ter buracos. Com limite diário,
- * o dia que passa 15% dele fica marcado.
+ * Activity mini-bars (one per day): the largest takes the full height, and a day
+ * with no messages gets 2 px so the series has no gaps. With a daily limit,
+ * a day that passes 15% of it is marked.
  */
 export function barrasDaAtividade(
   valores: number[],

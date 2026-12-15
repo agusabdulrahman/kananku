@@ -1,12 +1,12 @@
-/** Resultado de copiar um texto para a área de transferência. */
+/** Result of copying a text to the clipboard. */
 export type ResultadoCopia = "copiado" | "sem-clipboard" | "recusado";
 
-/** Subconjunto da Clipboard API usado aqui (`navigator.clipboard`). */
+/** Subset of the Clipboard API used here (`navigator.clipboard`). */
 export type ClipboardLike = { writeText(texto: string): Promise<void> } | null | undefined;
 
 /**
- * Copia o texto e diz o que aconteceu. Fora de origem segura (http sem TLS, IP da LAN)
- * `navigator.clipboard` não existe: isso vira "sem-clipboard", em vez de falhar calado.
+ * Copies the text and says what happened. Outside a secure origin (http without TLS, LAN IP)
+ * `navigator.clipboard` does not exist: this becomes "sem-clipboard", instead of failing silently.
  */
 export async function copiarTexto(texto: string, clipboard: ClipboardLike): Promise<ResultadoCopia> {
   if (!clipboard?.writeText) return "sem-clipboard";
@@ -18,12 +18,12 @@ export async function copiarTexto(texto: string, clipboard: ClipboardLike): Prom
   }
 }
 
-/** Quanto tempo o feedback fica visível: confirmação curta, aviso de falha mais longo para dar para ler. */
+/** How long the feedback stays visible: a short confirmation, a longer failure notice so it can be read. */
 export function duracaoAvisoMs(r: ResultadoCopia): number {
   return r === "copiado" ? 2000 : 5000;
 }
 
-/** Texto mostrado no balão para cada resultado. */
+/** Text shown in the bubble for each result. */
 export function textoCopia(r: ResultadoCopia): string {
   if (r === "copiado") return "Copiado";
   if (r === "sem-clipboard") return "Não copiou: sem https neste endereço. Selecione o texto.";

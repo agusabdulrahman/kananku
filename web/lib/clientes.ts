@@ -9,50 +9,50 @@ import { type GroupVerdict, evaluateGroup } from './inbox';
 import { type SlaBand, type SlaInfo, aguardandoValido, buildSlaInfo, relativeLabel } from './sla';
 import { readTriage } from './triage';
 
-/** Card da visão CRM (/clientes): um chat monitorado com seu estado de conversa. */
+/** Card of the CRM view (/clientes): a monitored chat with its conversation state. */
 export interface ClienteCard {
   slug: string;
   nome: string;
   tipo: 'grupo' | 'dm';
   avatarPath: string | null;
-  /** Prévia da última mensagem, já formatada ("Fulano: texto" / "Você: [áudio]"). */
+  /** Preview of the last message, already formatted ("Fulano: texto" / "Você: [áudio]"). */
   ultimaPreview: string | null;
   ultimaTimestamp: string | null;
-  /** Rótulo relativo da última atividade: "há 5min", "há 2 dias". */
+  /** Relative label of the last activity: "há 5min", "há 2 dias". */
   atividadeLabel: string | null;
   mensagens: number;
-  /** Primeira linha das notas de triagem (mini-CRM), se houver. */
+  /** First line of the triage notes (mini-CRM), if any. */
   nota: string | null;
   silenciado: boolean;
-  /** Mensagens de terceiros desde a última visita (badge de conversa nova). */
+  /** Third-party messages since the last visit (new-conversation badge). */
   naoLidas: number;
-  /** true se o WhatsApp conhece atividade mais nova que a última msg local. */
+  /** true if WhatsApp knows activity newer than the last local msg. */
   desatualizado: boolean;
-  /** Etiquetas do chat (empresa/contrato), definidas pelo operador ou pela IA. */
+  /** Chat tags (company/contract), set by the operator or the AI. */
   etiquetas: string[];
-  /** true se a última palavra é do cliente (sem resposta sua depois). */
+  /** true if the last word is the client's (with no reply from you afterwards). */
   aguardando: boolean;
   waitingMs: number;
   band: SlaBand | null;
-  /** Rótulo do tempo de espera ("há 26h") quando aguardando. */
+  /** Wait-time label ("há 26h") when waiting. */
   waitingLabel: string | null;
 }
 
-/** O que a tabela de clientes mostra além da conversa: atividade, contrato, entregas e equipe. */
+/** What the clients table shows beyond the conversation: activity, contract, deliveries and team. */
 export interface NegocioDoChat {
-  /** Mensagens do cliente por dia de Brasília nos últimos 30 dias, do mais antigo para hoje. */
+  /** Client messages per Brasília day over the last 30 days, oldest to today. */
   atividade30d: number[];
-  /** Mensagens do cliente em 30 dias, a mesma conta do painel e do sinal "acima do contrato". */
+  /** Client messages in 30 days, the same count as the panel and the "above contract" signal. */
   msgsCliente30d: number;
   contrato: Contrato;
-  /** Mensagens do cliente em 30 dias que o contrato comporta; null = sem limite. */
+  /** Client messages in 30 days that the contract allows; null = no limit. */
   limite: number | null;
   entregas30d: number;
   entregasTotal: number;
   msgsPorEntrega: number | null;
   valorPorEntrega: number | null;
   sinais: Sinal[];
-  /** Quem da equipe tem o chat liberado (nome, ou o login quando não há nome). */
+  /** Who on the team has the chat released (name, or the login when there is no name). */
   equipe: string[];
 }
 
@@ -62,8 +62,8 @@ const NOTA_MAX = 80;
 const MS_7D = 7 * 24 * 60 * 60 * 1000;
 
 /**
- * Rótulo de tempo pro card: relativo enquanto comunica urgência (até 7 dias),
- * data absoluta dd/mm/aa quando é histórico — "há 27 dias" não informa nada.
+ * Time label for the card: relative while it conveys urgency (up to 7 days),
+ * absolute dd/mm/yy date when it is history — "há 27 dias" tells nothing.
  */
 export function rotuloTempo(iso: string | null, agoraMs: number): string | null {
   if (!iso) return null;
@@ -77,7 +77,7 @@ export function rotuloTempo(iso: string | null, agoraMs: number): string | null 
   return `${dd}/${mm}/${aa}`;
 }
 
-/** Primeira linha não vazia de uma nota, truncada; null se não sobra nada. */
+/** First non-empty line of a note, truncated; null if nothing is left. */
 export function primeiraLinha(nota: string | undefined, max = NOTA_MAX): string | null {
   if (!nota) return null;
   const linha = nota
@@ -88,7 +88,7 @@ export function primeiraLinha(nota: string | undefined, max = NOTA_MAX): string 
   return linha.length > max ? `${linha.slice(0, max - 1)}…` : linha;
 }
 
-/** DMs usam slug `dm-<id>`; qualquer outro diretório é grupo. */
+/** DMs use the slug `dm-<id>`; any other directory is a group. */
 export function tipoDoSlug(slug: string): 'grupo' | 'dm' {
   return slug.startsWith('dm-') ? 'dm' : 'grupo';
 }
@@ -102,10 +102,10 @@ interface Ordenavel {
 }
 
 /**
- * Ordena os cards para a grade:
- *   1. quem aguarda resposta, mais tempo de espera primeiro;
- *   2. em dia, atividade mais recente primeiro;
- *   3. silenciados por último (mesma ordenação interna).
+ * Sorts the cards for the grid:
+ *   1. those awaiting a reply, longest wait first;
+ *   2. up to date, most recent activity first;
+ *   3. muted last (same internal ordering).
  */
 export function ordenarCards<T extends Ordenavel>(cards: T[]): T[] {
   const ts = (c: T) => (c.ultimaTimestamp ? new Date(c.ultimaTimestamp).getTime() : 0);
@@ -118,9 +118,9 @@ export function ordenarCards<T extends Ordenavel>(cards: T[]): T[] {
 }
 
 /**
- * Espera do cliente com a régua da Caixa: o chat pede atenção (cliente esperando ou
- * menção), não foi resolvido na Caixa depois da mensagem-gatilho e a espera não é
- * histórico morto. null = em dia.
+ * Client wait with the Inbox ruler: the chat asks for attention (client waiting or
+ * mention), was not resolved in the Inbox after the trigger message and the wait is not
+ * dead history. null = up to date.
  */
 export function esperaDoChat(
   verdict: Pick<GroupVerdict, 'reason' | 'waitingSince' | 'timestamp'> | null,
@@ -134,9 +134,9 @@ export function esperaDoChat(
 }
 
 /**
- * Contrato, entregas, equipe e atividade de um chat. Os sinais e as contas por
- * entrega vêm do mesmo cálculo do painel, para as duas telas dizerem o mesmo.
- * A atividade conta só o que o cliente mandou (sem a equipe): é a régua do limite.
+ * Contract, deliveries, team and activity of a chat. The signals and the per-delivery
+ * computations come from the same calculation as the panel, so both screens say the same thing.
+ * Activity counts only what the client sent (without the team): it is the limit ruler.
  */
 export function negocioDoChat(
   chat: { slug: string; nome: string; mensagens: ReadonlyArray<{ timestamp: string; fromMe?: boolean; papel?: Role }> },
@@ -174,7 +174,7 @@ export function negocioDoChat(
   };
 }
 
-/** Monta os cards de todos os chats monitorados, já ordenados para a grade. */
+/** Builds the cards of all monitored chats, already sorted for the grid. */
 export async function buildClientes(): Promise<ClienteLinha[]> {
   const now = Date.now();
   const [groups, contacts, triage, contratos, features, equipe] = await Promise.all([
@@ -191,7 +191,7 @@ export async function buildClientes(): Promise<ClienteLinha[]> {
       const messages = await readGroupRecords(g.slug);
       const sla = esperaDoChat(evaluateGroup(messages, contacts), triage.resolved[g.slug], now);
       const aguardando = sla !== null;
-      // Papel de quem mandou: a equipe conversando no grupo não é demanda do cliente.
+      // Role of the sender: the team talking in the group is not client demand.
       const comPapel = messages.map((m) => ({
         timestamp: m.timestamp,
         fromMe: Boolean(m.fromMe),

@@ -9,14 +9,14 @@ import { dataCurta } from './formatar-data';
 
 const DIA_MS = 86_400_000;
 const OFFSET_MS = 3 * 3_600_000;
-/** Dias da coluna de atividade e da janela de uso do contrato. */
+/** Days of the activity column and of the contract usage window. */
 export const DIAS_ATIVIDADE = 30;
-/** Contrato que vence até este número de dias pede renovação (mesma régua do painel). */
+/** A contract expiring within this number of days asks for renewal (same ruler as the panel). */
 const DIAS_RENOVACAO = 30;
 const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
-/** O que as contas da tabela leem de cada cliente. */
+/** What the table computations read from each client. */
 export interface LinhaCliente {
   slug: string;
   nome: string;
@@ -26,16 +26,16 @@ export interface LinhaCliente {
   waitingMs: number;
   silenciado: boolean;
   ultimaTimestamp: string | null;
-  /** Mensagens do cliente nos últimos 30 dias: o que o limite do contrato mede. */
+  /** Client messages in the last 30 days: what the contract limit measures. */
   msgsCliente30d: number;
-  /** Mensagens do cliente em 30 dias que o contrato comporta; null = sem limite. */
+  /** Client messages in 30 days that the contract allows; null = no limit. */
   limite: number | null;
   entregas30d: number;
   entregasTotal: number;
   contrato: Contrato;
 }
 
-/** Dias desde a época, contados na meia-noite de Brasília. */
+/** Days since the epoch, counted at Brasília midnight. */
 function diaNum(ms: number): number {
   return Math.floor((ms - OFFSET_MS) / DIA_MS);
 }
@@ -243,7 +243,7 @@ function valorDaOrdem(l: LinhaCliente, chave: ChaveOrdem): number | null {
   }
 }
 
-/** Ordena sem mexer na lista original; quem não tem o valor fica no fim nos dois sentidos. */
+/** Sorts without touching the original list; whoever has no value goes to the end in both directions. */
 export function ordenarLinhas<T extends LinhaCliente>(linhas: T[], o: Ordem): T[] {
   if (o.chave === 'espera') return [...linhas];
   if (o.chave === 'nome') return [...linhas].sort((a, b) => (o.desc ? -1 : 1) * NOMES.compare(a.nome, b.nome));

@@ -6,24 +6,24 @@ import { remetenteDaLinha } from "./remetente";
 export type Role = "me" | "team" | "client";
 
 export interface Contacts {
-  /** id (LID/número) -> nome. */
+  /** id (LID/number) -> name. */
   names: Map<string, string>;
-  /** ids que são "você" (detectados pelas mensagens fromMe). */
+  /** ids that are "you" (detected from the fromMe messages). */
   ownIds: Set<string>;
-  /** ids marcados como time. */
+  /** ids marked as team. */
   teamIds: Set<string>;
   /**
-   * user-part (LID OU telefone) -> telefone real (só dígitos), do sidecar
-   * `.contacts.json` do coletor. Vazio se o sidecar não existir (coletor antigo).
+   * user-part (LID OR phone) -> real phone (digits only), from the collector
+   * `.contacts.json` sidecar. Empty if the sidecar does not exist (old collector).
    */
   phones: Map<string, string>;
-  /** user-parts que o sidecar conhece como LID (id de privacidade, não telefone). */
+  /** user-parts the sidecar knows as LID (privacy id, not a phone). */
   lids: Set<string>;
-  /** True se o sidecar `.contacts.json` foi carregado (coletor novo). */
+  /** True if the `.contacts.json` sidecar was loaded (new collector). */
   hasSidecar: boolean;
 }
 
-/** Entrada do sidecar de contatos escrito pelo coletor. */
+/** Entry of the contacts sidecar written by the collector. */
 interface SidecarEntry {
   phone?: string;
   lid?: string;
@@ -35,8 +35,8 @@ interface ContactSidecar {
 }
 
 /**
- * Lê o sidecar `.contacts.json` (mapa LID↔telefone↔nome). Retorna mapas vazios
- * se o arquivo não existir/estiver corrompido — o painel segue funcionando.
+ * Reads the `.contacts.json` sidecar (LID↔phone↔name map). Returns empty maps
+ * if the file does not exist/is corrupted — the panel keeps working.
  */
 export async function readContactSidecar(): Promise<{
   phones: Map<string, string>;
@@ -53,53 +53,53 @@ export async function readContactSidecar(): Promise<{
     for (const [key, entry] of Object.entries(data.contacts ?? {})) {
       if (entry.phone) phones.set(key, entry.phone);
       if (entry.name) names.set(key, entry.name);
-      // A chave é um LID quando o coletor a registrou como tal (entry.lid === key).
+      // The key is a LID when the collector registered it as such (entry.lid === key).
       if (entry.lid && entry.lid === key) lids.add(key);
     }
     return { phones, names, lids, hasSidecar: true };
   } catch {
-    /* sem sidecar (coletor antigo) ou JSON inválido — fallback silencioso */
+    /* no sidecar (old collector) or invalid JSON — silent fallback */
     return { phones, names, lids, hasSidecar: false };
   }
 }
 
-/** Telefone real (user-part) de um id, ou null se desconhecido. */
+/** Real phone (user-part) of an id, or null if unknown. */
 export function phoneOf(c: Contacts, id: string): string | null {
   return c.phones.get(id) ?? null;
 }
 
 /**
- * JID de DM pronto para envio (`<telefone>@s.whatsapp.net`), ou null quando o
- * telefone real não é conhecido (id é só um LID sem mapeamento). Nunca devolve
- * um jid com LID embutido — isso geraria um destino inválido.
+ * DM JID ready to send (`<phone>@s.whatsapp.net`), or null when the
+ * real phone is not known (the id is only a LID with no mapping). Never returns
+ * a jid with an embedded LID — that would produce an invalid destination.
  */
 export function dmJidOf(c: Contacts, id: string): string | null {
-  // 1) Telefone real conhecido pelo sidecar (cobre id=LID e id=telefone).
+  // 1) Real phone known by the sidecar (covers id=LID and id=phone).
   const mapped = c.phones.get(id);
   if (mapped) return `${mapped}@s.whatsapp.net`;
-  // 2) Sidecar diz que esse id é um LID sem telefone resolvido → sem DM.
+  // 2) Sidecar says this id is a LID with no resolved phone → no DM.
   if (c.lids.has(id)) return null;
-  // 3) Sem sidecar (coletor antigo): mantém o comportamento anterior (id = número).
-  //    Com sidecar mas id desconhecido: assume telefone só se parecer número.
+  // 3) No sidecar (old collector): keeps the previous behavior (id = number).
+  //    With a sidecar but an unknown id: assumes a phone only if it looks like a number.
   if (!c.hasSidecar) return /^\d{6,}$/.test(id) ? `${id}@s.whatsapp.net` : null;
   return /^\d{6,}$/.test(id) ? `${id}@s.whatsapp.net` : null;
 }
 
-/** user-part de um jid: 250...@lid -> 250..., 55..:12@s.. -> 55.. */
+/** user-part of a jid: 250...@lid -> 250..., 55..:12@s.. -> 55.. */
 export function numberFromJid(jid: string): string {
   return (jid.split("@")[0] ?? "").split(":")[0] ?? "";
 }
 
 /**
- * jid para ENVIAR uma DM, resolvendo o user-part pelo sidecar — usado pelo
- * `responder` do MCP. Crítico: um LID (ex.: `100000000000001`) NÃO é telefone;
- * montar `<lid>@s.whatsapp.net` gera destino inexistente (a mensagem some sem erro).
- *  - telefone real conhecido (LID mapeado ou já-telefone) → `<phone>@s.whatsapp.net`;
- *  - LID conhecido sem telefone                            → `<lid>@lid` (destino válido);
- *  - só dígitos, sem nada no sidecar                       → `<num>@s.whatsapp.net`;
- *  - senão                                                 → null (não envia às cegas).
- * Difere de `dmJidOf` (conservador, nunca devolve `@lid`); aqui o `@lid` é um
- * destino de envio válido e comprovado.
+ * jid to SEND a DM, resolving the user-part through the sidecar — used by the
+ * MCP `responder`. Critical: a LID (e.g. `100000000000001`) is NOT a phone;
+ * building `<lid>@s.whatsapp.net` produces a nonexistent destination (the message vanishes with no error).
+ *  - real phone known (mapped LID or already a phone) → `<phone>@s.whatsapp.net`;
+ *  - known LID without a phone                         → `<lid>@lid` (valid destination);
+ *  - digits only, nothing in the sidecar               → `<num>@s.whatsapp.net`;
+ *  - otherwise                                         → null (does not send blindly).
+ * Differs from `dmJidOf` (conservative, never returns `@lid`); here `@lid` is a
+ * valid, proven send destination.
  */
 export function sendableDmJid(c: Contacts, userPart: string): string | null {
   const phone = c.phones.get(userPart);
@@ -115,33 +115,33 @@ export function roleOf(c: Contacts, id: string): Role {
   return "client";
 }
 
-// ---------- Meu time: uma pessoa, vários ids ----------
+// ---------- My team: one person, several ids ----------
 
 /**
- * Chave da pessoa: o telefone que o sidecar liga ao id, ou o próprio id. O
- * WhatsApp identifica a mesma pessoa pelo LID e pelo telefone, conforme o
- * momento; os dois dão a mesma chave.
+ * Person key: the phone the sidecar links to the id, or the id itself. The
+ * WhatsApp identifies the same person by the LID and by the phone, depending on the
+ * moment; both give the same key.
  */
 export function pessoaDe(c: Pick<Contacts, "phones">, id: string): string {
   return c.phones.get(id) ?? id;
 }
 
-/** Todos os ids conhecidos das pessoas dadas: a própria chave e os ids que o sidecar liga a ela. */
+/** All the known ids of the given people: the key itself and the ids the sidecar links to it. */
 function idsDasPessoas(c: Pick<Contacts, "phones">, pessoas: ReadonlySet<string>): Set<string> {
   const ids = new Set(pessoas);
   for (const [id, tel] of c.phones) if (pessoas.has(tel)) ids.add(id);
   return ids;
 }
 
-/** Ids marcados expandidos para todos os ids das mesmas pessoas. */
+/** Marked ids expanded to all the ids of the same people. */
 function timeExpandido(c: Pick<Contacts, "phones">, marcados: readonly string[]): Set<string> {
   return idsDasPessoas(c, new Set(marcados.map((id) => pessoaDe(c, id))));
 }
 
 /**
- * O que gravar no `.team.json` ao marcar ou desmarcar `id`: todos os ids
- * conhecidos de cada pessoa que fica no time. A fila do coletor compara o id
- * exato do remetente, então a pessoa vai inteira para o arquivo.
+ * What to write to `.team.json` when marking or unmarking `id`: all the known
+ * ids of each person who stays on the team. The collector queue compares the exact
+ * id of the sender, so the person goes into the file whole.
  */
 export function timeAlternado(
   c: Pick<Contacts, "phones">,
@@ -156,21 +156,21 @@ export function timeAlternado(
 }
 
 export interface PessoaDoTime {
-  /** Chave da pessoa (telefone quando conhecido); é o que a tela manda ao marcar. */
+  /** Person key (phone when known); it is what the screen sends when marking. */
   id: string;
-  /** Todos os ids com que ela aparece nas conversas. */
+  /** All the ids under which they appear in conversations. */
   ids: string[];
   name: string;
   role: "team" | "client";
 }
 
-/** Nome legível da pessoa: o primeiro que não é só número. */
+/** Readable name of the person: the first one that is not just a number. */
 function nomeDaPessoa(c: Contacts, ids: readonly string[]): string {
   const nomes = ids.map((id) => c.names.get(id) ?? id);
   return nomes.find((n) => !/^\d+$/.test(n)) ?? nomes[0] ?? "";
 }
 
-/** Uma linha por pessoa (LID e telefone juntos), sem você. */
+/** One row per person (LID and phone together), without you. */
 export function pessoasDoTime(c: Contacts): PessoaDoTime[] {
   const grupos = new Map<string, string[]>();
   for (const id of c.names.keys()) {
@@ -181,7 +181,7 @@ export function pessoasDoTime(c: Contacts): PessoaDoTime[] {
   }
   const linhas: PessoaDoTime[] = [];
   for (const [chave, todos] of grupos) {
-    // Só o id que conta como você sai; a pessoa segue pelos outros.
+    // Only the id that counts as you leaves; the person continues through the other ones.
     const ids = todos.filter((id) => !c.ownIds.has(id));
     if (ids.length === 0) continue;
     const noTime = c.teamIds.has(chave) || ids.some((id) => c.teamIds.has(id));
@@ -194,7 +194,7 @@ export function nameOf(c: Contacts, id: string): string {
   return c.names.get(id) ?? id;
 }
 
-/** Troca @id -> @você / @nome no texto (para o que a IA lê). */
+/** Swaps @id -> @você / @nome in the text (for what the AI reads). */
 export function resolveMentions(text: string, c: Contacts): string {
   return text.replace(/@(\d{6,})/g, (_full, num: string) =>
     c.ownIds.has(num) ? "@você" : `@${c.names.get(num) ?? num}`,
@@ -202,14 +202,14 @@ export function resolveMentions(text: string, c: Contacts): string {
 }
 
 /**
- * Varre todos os grupos e monta o mapa de contatos: id->nome, quem é você
- * (fromMe) e quem está no time (config). Base para papel (me/team/client).
+ * Scans all groups and builds the contacts map: id->name, who is you
+ * (fromMe) and who is on the team (config). Basis for role (me/team/client).
  */
 let memo: { assinatura: string; valor: Contacts } | null = null;
 
 /**
- * Retrato dos arquivos que entram no mapa (mtime e tamanho de cada um). Igual
- * ao da última montagem = nada mudou: o mapa guardado vale, sem reler os chats.
+ * Snapshot of the files that go into the map (mtime and size of each one). Same
+ * as the last build = nothing changed: the stored map is valid, without re-reading the chats.
  */
 async function assinaturaDosArquivos(slugs: string[]): Promise<string> {
   const caminhos = [...slugs.map((s) => safeDataPath(s, "messages.jsonl")), CONTACTS_FILE, TEAM_FILE];
@@ -233,10 +233,10 @@ export async function buildContacts(): Promise<Contacts> {
       .filter((d) => d.isDirectory())
       .map((d) => d.name);
   } catch {
-    /* sem dados ainda */
+    /* no data yet */
   }
 
-  // Quem chama só lê o mapa: o mesmo objeto pode voltar enquanto os arquivos não mudam.
+  // Whoever calls only reads the map: the same object may come back while the files do not change.
   const assinatura = await assinaturaDosArquivos(slugs);
   if (memo?.assinatura === assinatura) return memo.valor;
 
@@ -261,11 +261,11 @@ export async function buildContacts(): Promise<Contacts> {
           groupJid?: string;
         };
         const jid = remetenteDaLinha(m) ?? "";
-        // Ignora remetentes que caíram no jid do grupo (não são pessoas).
+        // Ignores senders that fell onto the group jid (they are not people).
         if (jid.endsWith("@g.us")) continue;
         const num = numberFromJid(jid);
         if (!num) continue;
-        // Nome real tem prioridade sobre "Você"/número.
+        // Real name takes priority over "Você"/number.
         if (m.senderName && m.senderName !== "Você") names.set(num, m.senderName);
         else if (!names.has(num)) names.set(num, m.senderName ?? num);
         if (m.fromMe) ownIds.add(num);
@@ -275,15 +275,15 @@ export async function buildContacts(): Promise<Contacts> {
     }
   }
 
-  // Enriquece com o sidecar do coletor (telefone real + nome melhor).
+  // Enriches with the collector sidecar (real phone + better name).
   const sidecar = await readContactSidecar();
-  // Nomes do sidecar têm prioridade (vêm de name/notify/verifiedName do WhatsApp).
+  // Sidecar names take priority (they come from WhatsApp name/notify/verifiedName).
   for (const [id, name] of sidecar.names) {
     if (name && name !== "Você") names.set(id, name);
     else if (!names.has(id)) names.set(id, name);
   }
 
-  // Quem foi marcado por um id só (o LID, por exemplo) também é do time pelo outro.
+  // Someone marked by a single id (the LID, for instance) is also on the team through the other.
   const teamIds = timeExpandido(sidecar, await readTeam());
   const valor: Contacts = {
     names,
@@ -297,40 +297,40 @@ export async function buildContacts(): Promise<Contacts> {
   return valor;
 }
 
-/** Formata telefone BR (55 + DDD + número) como +55 DD 9XXXX-XXXX; outros saem com "+". */
+/** Formats a BR phone (55 + area code + number) as +55 DD 9XXXX-XXXX; others come out with "+". */
 export function formatPhoneBR(digits: string): string {
   const m = digits.match(/^55(\d{2})(\d{4,5})(\d{4})$/);
   if (m) return `+55 ${m[1]} ${m[2]}-${m[3]}`;
   return `+${digits}`;
 }
 
-/** true se o texto parece um id numérico cru (LID/telefone), não um nome. */
+/** true if the text looks like a raw numeric id (LID/phone), not a name. */
 function looksLikeRawId(s: string): boolean {
   return /^\d{6,}$/.test(s.trim());
 }
 
-/** true se o texto serve como nome de exibição (não é placeholder nem id). */
+/** true if the text serves as a display name (it is neither a placeholder nor an id). */
 function isNomeLegivel(s: string | undefined | null): s is string {
   const t = s?.trim() ?? '';
   return t.length > 0 && t !== 'desconhecido' && !looksLikeRawId(t);
 }
 
 /**
- * Nome de exibição que NUNCA vaza id cru nem "desconhecido" pra UI:
- * senderName legível → nome do índice de contatos → telefone formatado →
- * "Contato". Usar em card, preview e sidebar.
+ * Display name that NEVER leaks a raw id nor "desconhecido" to the UI:
+ * readable senderName → name from the contacts index → formatted phone →
+ * "Contato". Use in card, preview and sidebar.
  */
 export function displayNameOf(c: Contacts, senderName: string, id: string): string {
   if (isNomeLegivel(senderName)) return senderName.trim();
 
-  // O índice é montado das mensagens — pode estar contaminado com o mesmo
-  // placeholder/id cru que estamos evitando; valida antes de usar.
+  // The index is built from messages — it may be contaminated with the same
+  // placeholder/raw id we are avoiding; validate before using.
   const known = c.names.get(id);
   if (isNomeLegivel(known)) return known;
 
   const phone = c.phones.get(id);
   if (phone) return formatPhoneBR(phone);
-  // id que já é um telefone plausível (não LID): mostra formatado.
+  // id that is already a plausible phone (not a LID): shows it formatted.
   if (looksLikeRawId(id) && !c.lids.has(id) && id.length >= 10 && id.length <= 15) {
     return formatPhoneBR(id);
   }

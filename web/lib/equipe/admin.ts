@@ -24,7 +24,7 @@ function senhaOuGerada(senha: string | undefined): { senha: string; gerada?: str
 
 const ACOES = new Set(['criar', 'editar', 'senha', 'ativo', 'chats', 'apagar']);
 
-/** O corpo vem da rede: confere o formato antes de tocar em qualquer campo. */
+/** The body comes from the network: checks the format before touching any field. */
 function validarComando(c: unknown): asserts c is Comando {
   const ok = (() => {
     if (!c || typeof c !== 'object' || Array.isArray(c)) return false;
@@ -50,9 +50,9 @@ function validarComando(c: unknown): asserts c is Comando {
 }
 
 /**
- * Versão inicial de uma conta: o relógio, nunca um número fixo. Um login
- * apagado e recriado não pode repetir a versão da conta anterior, senão os
- * cookies dela voltariam a valer.
+ * Initial version of an account: the clock, never a fixed number. A login
+ * deleted and recreated must not repeat the version of the previous account, otherwise the
+ * its cookies would become valid again.
  */
 let ultimaVersao = 0;
 function versaoInicial(): number {
@@ -114,7 +114,7 @@ export async function executar(
     try {
       await apagarVisto(login);
     } catch (e) {
-      // A conta já saiu; o visto órfão não deve virar erro de uma remoção feita.
+      // The account is already gone; the orphan "seen" must not turn into an error of a removal already done.
       console.error('apagar conta: visto não removido', e);
     }
     return {};

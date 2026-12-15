@@ -18,11 +18,11 @@ export class ErroHttp extends Error {
 
 export interface Atendente {
   usuario: Usuario;
-  /** Slugs liberados já com os irmãos de DM (telefone × LID). */
+  /** Released slugs already with their DM siblings (phone × LID). */
   chats: Set<string>;
 }
 
-/** O WhatsApp às vezes parte o privado da mesma pessoa em telefone e LID: os dois valem. */
+/** WhatsApp sometimes splits the same person private chat into phone and LID: both count. */
 export function chatsEfetivos(chats: string[], c: Contacts, existentes: ReadonlySet<string>): Set<string> {
   const out = new Set<string>();
   for (const slug of chats) for (const s of slugsIrmaosDeDm(slug, c, existentes)) out.add(s);
@@ -30,7 +30,7 @@ export function chatsEfetivos(chats: string[], c: Contacts, existentes: Readonly
   return out;
 }
 
-/** Slugs da mesma conversa (DM partida em telefone × LID) que o atendente pode ver, o próprio incluído. */
+/** Slugs of the same conversation (DM split into phone × LID) that the agent may see, itself included. */
 export function irmaosPermitidos(
   chats: ReadonlySet<string>,
   slug: string,
@@ -42,9 +42,9 @@ export function irmaosPermitidos(
 }
 
 /**
- * Slug que representa a conversa entre irmãos de DM: o do telefone (não é
- * LID conhecido e não aponta pra outro número), senão o menor — o mesmo
- * resultado em qualquer ordem.
+ * Slug that represents the conversation among DM siblings: the phone one (it is not a
+ * known LID and does not point to another number), otherwise the smallest — the same
+ * result in any order.
  */
 export function slugCanonico(irmaos: string[], c: Contacts): string {
   for (const s of irmaos) {
@@ -70,8 +70,8 @@ async function atendentePeloToken(token: string | undefined): Promise<Atendente 
 }
 
 /**
- * Rotas da área revalidam a sessão por conta própria (não confiam só no
- * proxy). O cookie sai de `cookies()`, o mesmo leitor do proxy e das páginas.
+ * Area routes revalidate the session on their own (they do not rely only on the
+ * proxy). The cookie comes from `cookies()`, the same reader as the proxy and the pages.
  */
 export async function atendenteDoPedido(): Promise<Atendente> {
   const a = await atendentePeloToken((await cookies()).get(SESSION_COOKIE)?.value);
@@ -79,18 +79,18 @@ export async function atendenteDoPedido(): Promise<Atendente> {
   return a;
 }
 
-/** Layout e página da mesma renderização dividem a mesma checagem. */
+/** Layout and page of the same render share the same check. */
 export const atendenteDaPagina = cache(async (): Promise<Atendente | null> => {
   return atendentePeloToken((await cookies()).get(SESSION_COOKIE)?.value);
 });
 
-/** `irmaosPermitidos` com contatos e diretórios do coletor (em cache); grupo não paga a leitura. */
+/** `irmaosPermitidos` with contacts and collector directories (cached); a group does not pay for the read. */
 export async function irmaosLiberados(a: Atendente, slug: string): Promise<string[]> {
   if (!/^dm-\d+$/.test(slug)) return [slug];
   return irmaosPermitidos(a.chats, slug, await contatosDeIdentidade(), await slugsExistentes());
 }
 
-/** Chat fora da lista responde como inexistente. */
+/** A chat outside the list answers as nonexistent. */
 export function exigirChat(a: Atendente, slug: string): void {
   if (!a.chats.has(slug)) throw new ErroHttp(404, 'não encontrado');
 }
@@ -101,7 +101,7 @@ export function respostaDeErro(e: unknown): Response {
   return Response.json({ error: 'erro interno' }, { status: 500 });
 }
 
-/** Slug canônico de cada chat liberado (agrupa a DM partida na lista e no aguardando). */
+/** Canonical slug of each released chat (groups the split DM in the list and in awaiting). */
 export async function canonicoDoAtendente(a: Atendente): Promise<(slug: string) => string> {
   if (![...a.chats].some((s) => s.startsWith('dm-'))) return (s) => s;
   const [c, existentes] = await Promise.all([contatosDeIdentidade(), slugsExistentes()]);

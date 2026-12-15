@@ -2,15 +2,15 @@ import type { Contacts } from "./contacts";
 import type { MessageView } from "./data";
 
 /**
- * Uma DM pode existir em DOIS diretórios: `dm-<telefone>` e `dm-<lid>` (o
- * WhatsApp identifica o mesmo contato pelos dois, conforme o momento). O
- * reconciliador do coletor funde isso com o tempo, mas até lá quem lê um só
- * dos slugs perde metade da conversa. Aqui a leitura enxerga os dois.
+ * A DM can exist in TWO directories: `dm-<phone>` and `dm-<lid>` (the
+ * WhatsApp identifies the same contact by both, depending on the moment). The
+ * collector reconciler merges this over time, but until then whoever reads just one
+ * of the slugs loses half the conversation. Here the read sees both.
  */
 
 const DM = /^dm-(\d+)$/;
 
-/** Telefone canônico de um user-part: mapeado no sidecar, ou o próprio id se não for LID. */
+/** Canonical phone of a user-part: mapped in the sidecar, or the id itself if it is not a LID. */
 function telefoneDe(c: Contacts, userPart: string): string | null {
   const p = c.phones.get(userPart);
   if (p) return p;
@@ -19,9 +19,9 @@ function telefoneDe(c: Contacts, userPart: string): string | null {
 }
 
 /**
- * Slugs de DM que são a MESMA pessoa que `slug` (telefone primeiro), limitados
- * aos que existem no coletor. Grupo, LID sem telefone conhecido ou slug sem
- * irmão devolvem só o próprio slug.
+ * DM slugs that are the SAME person as `slug` (phone first), limited
+ * to those that exist in the collector. A group, a LID with no known phone or a slug with no
+ * sibling return only the slug itself.
  */
 export function slugsIrmaosDeDm(
   slug: string,
@@ -38,7 +38,7 @@ export function slugsIrmaosDeDm(
   return out.length ? out : [slug];
 }
 
-/** Junta várias listas por id (sem duplicar) e ordena por timestamp. */
+/** Joins several lists by id (without duplicating) and sorts by timestamp. */
 export function fundirMensagens<T extends Pick<MessageView, 'id' | 'timestamp'>>(listas: T[][]): T[] {
   const porId = new Map<string, T>();
   for (const lista of listas) for (const m of lista) if (!porId.has(m.id)) porId.set(m.id, m);

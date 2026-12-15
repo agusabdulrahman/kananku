@@ -8,7 +8,7 @@ export interface GroupEntry {
   id: string;
   name: string;
   watch: boolean;
-  /** Slug estável persistido pelo coletor — preservar em toda reescrita. */
+  /** Stable slug persisted by the collector — preserve on every rewrite. */
   slug?: string;
 }
 
@@ -47,7 +47,7 @@ async function readTags(): Promise<Record<string, string[]>> {
   }
 }
 
-/** Grupos com tags anexadas (ordenados por nome). */
+/** Groups with attached tags (sorted by name). */
 export async function readGroupsWithTags(): Promise<GroupWithTags[]> {
   const [groups, tags] = await Promise.all([readGroupsConfig(), readTags()]);
   return groups
@@ -55,12 +55,12 @@ export async function readGroupsWithTags(): Promise<GroupWithTags[]> {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** Liga/desliga o monitoramento de um grupo e persiste (escrita atômica). */
+/** Turns the monitoring of a group on/off and persists (atomic write). */
 export async function setGroupWatch(id: string, watch: boolean): Promise<GroupWithTags[]> {
   return setManyWatch([id], watch);
 }
 
-/** Liga/desliga o monitoramento de vários grupos de uma vez. */
+/** Turns the monitoring of several groups on/off at once. */
 export async function setManyWatch(ids: string[], watch: boolean): Promise<GroupWithTags[]> {
   const groups = await readGroupsConfig();
   const set = new Set(ids);
@@ -72,7 +72,7 @@ export async function setManyWatch(ids: string[], watch: boolean): Promise<Group
   return readGroupsWithTags();
 }
 
-/** Define as tags de um grupo (arquivo separado, o coletor não toca). */
+/** Sets a group tags (separate file, the collector does not touch it). */
 export async function setGroupTags(id: string, tagList: string[]): Promise<GroupWithTags[]> {
   const tags = await readTags();
   const clean = [...new Set(tagList.map((t) => t.trim().toLowerCase()).filter(Boolean))];
@@ -82,7 +82,7 @@ export async function setGroupTags(id: string, tagList: string[]): Promise<Group
   return readGroupsWithTags();
 }
 
-// ---------- Status do coletor ----------
+// ---------- Collector status ----------
 
 export interface CollectorStatus {
   connection: 'open' | 'connecting' | 'qr' | 'close' | 'logged_out' | 'unknown' | 'offline';
@@ -113,7 +113,7 @@ export async function readStatus(): Promise<CollectorStatus> {
   }
 }
 
-// ---------- Preferências de transcrição ----------
+// ---------- Transcription preferences ----------
 
 export interface PanelSettings {
   model: string;
@@ -148,9 +148,9 @@ export async function writeSettings(patch: Partial<PanelSettings>): Promise<Pane
   return next;
 }
 
-// ---------- Time (nós vs cliente) ----------
+// ---------- Team (us vs client) ----------
 
-/** Ids marcados como "meu time" (data/.team.json). */
+/** Ids marked as "my team" (data/.team.json). */
 export async function readTeam(): Promise<string[]> {
   try {
     const parsed = JSON.parse(await readFile(TEAM_FILE, 'utf8')) as unknown;

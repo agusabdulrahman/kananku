@@ -6,9 +6,9 @@ import { DATA_DIR } from '../paths';
 import { emailValido } from './login-externo';
 
 /**
- * Entrada por código de 6 dígitos mandado por e-mail. O código só existe no e-mail:
- * aqui fica o HMAC dele, a validade, as tentativas e quando foi pedido. Os erros
- * somam por 24 h, atravessando códigos novos: pedir outro código não zera o limite.
+ * Sign-in by a 6-digit code sent by email. The code only exists in the email:
+ * here we keep its HMAC, the validity, the attempts and when it was requested. The errors
+ * add up over 24 h, across new codes: requesting another code does not reset the limit.
  */
 
 export const VALIDADE_MS = 10 * 60_000;
@@ -20,7 +20,7 @@ const JANELA_ENVIOS_MS = 10 * 60_000;
 const DIA_MS = 24 * 60 * 60_000;
 
 export interface EntradaCodigo {
-  /** null depois que o código foi usado. */
+  /** null after the code was used. */
   hash: string | null;
   expira: number;
   tentativas: number;
@@ -45,14 +45,14 @@ function iguais(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-/** Só a entrada própria do e-mail: "constructor" e afins não acham nada no protótipo. */
+/** Only the email own entry: "constructor" and the like find nothing on the prototype. */
 function entradaDe(estado: EstadoCodigos, email: string): EntradaCodigo | undefined {
   return Object.hasOwn(estado, email) ? estado[email] : undefined;
 }
 
 const recentes = (lista: number[], agora: number, janela: number) => lista.filter((t) => agora - t < janela);
 
-/** Tira o que passou de 24 h: pedidos e erros velhos não pesam mais. */
+/** Drops what is past 24 h: old requests and errors no longer weigh. */
 function limpar(estado: EstadoCodigos, agora: number): EstadoCodigos {
   const out: EstadoCodigos = {};
   for (const [email, e] of Object.entries(estado)) {
@@ -63,7 +63,7 @@ function limpar(estado: EstadoCodigos, agora: number): EstadoCodigos {
   return out;
 }
 
-/** Guarda um código novo no lugar do anterior, respeitando os tetos de envio e de erro. */
+/** Stores a new code in place of the previous one, respecting the send and error caps. */
 export function registrarCodigo(
   estado: EstadoCodigos,
   email: string,
@@ -94,7 +94,7 @@ export function registrarCodigo(
   };
 }
 
-/** Confere o código: certo, ele é gasto; errado, conta uma tentativa. */
+/** Checks the code: right, it is spent; wrong, it counts an attempt. */
 export function conferirCodigo(
   estado: EstadoCodigos,
   email: string,
@@ -110,7 +110,7 @@ export function conferirCodigo(
   if (e.tentativas >= MAX_TENTATIVAS) return { ok: false, motivo: 'tentativas', estado };
   const limpo = codigo.replace(/\s+/g, '');
   if (/^\d{6}$/.test(limpo) && iguais(hashDoCodigo(email, limpo, chave), e.hash)) {
-    // Gasto: o código some, mas os envios e erros do dia continuam contando.
+    // Spent: the code goes away, but the day sends and errors keep counting.
     return { ok: true, estado: { ...estado, [email]: { ...e, hash: null, expira: 0, tentativas: 0, falhas } } };
   }
   return {
@@ -122,7 +122,7 @@ export function conferirCodigo(
 
 const numeros = (v: unknown): v is number[] => Array.isArray(v) && v.every((n) => typeof n === 'number' && Number.isFinite(n));
 
-/** Estado lido do disco: só e-mails válidos com entrada bem formada; o resto é descartado. */
+/** State read from disk: only valid emails with a well-formed entry; the rest is discarded. */
 export function estadoDoArquivo(bruto: unknown): EstadoCodigos {
   const out: EstadoCodigos = {};
   if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) return out;
@@ -166,7 +166,7 @@ export function emailDoCodigo(codigo: string, remetente: string, para: string): 
   return { from: remetente, to: [para], subject: `${codigo} é o seu código do WACrew`, text, html };
 }
 
-/** Manda pelo Resend; true quando o Resend aceitou o e-mail. */
+/** Sends through Resend; true when Resend accepted the email. */
 export async function enviarPeloResend(email: EmailDeCodigo, apiKey: string): Promise<boolean> {
   try {
     const res = await fetch('https://api.resend.com/emails', {
@@ -181,7 +181,7 @@ export async function enviarPeloResend(email: EmailDeCodigo, apiKey: string): Pr
   }
 }
 
-/** Configuração do envio: sem chave ou remetente, o código por e-mail fica desligado. */
+/** Send configuration: without a key or sender, the email code is turned off. */
 export function configDoEnvio(env: Partial<NodeJS.ProcessEnv> = process.env): { apiKey: string; remetente: string } | null {
   const apiKey = env.RESEND_API_KEY?.trim();
   const remetente = env.RESEND_FROM?.trim();
@@ -191,14 +191,14 @@ export function configDoEnvio(env: Partial<NodeJS.ProcessEnv> = process.env): { 
 const ARQUIVO = () => join(DATA_DIR, '.login-codigos.json');
 let fila: Promise<unknown> = Promise.resolve();
 
-/** Lê, altera e grava o estado dos códigos, um pedido de cada vez. */
+/** Reads, changes and writes the code state, one request at a time. */
 export function comCodigos<T>(fn: (estado: EstadoCodigos) => { estado: EstadoCodigos; resultado: T }): Promise<T> {
   const vez = fila.then(async () => {
     let estado: EstadoCodigos = {};
     try {
       estado = estadoDoArquivo(JSON.parse(await readFile(ARQUIVO(), 'utf8')));
     } catch {
-      // arquivo ausente ou corrompido: começa vazio
+      // missing or corrupted file: starts empty
     }
     const { estado: novo, resultado } = fn(estado);
     await writeJsonAtomic(ARQUIVO(), novo, { mode: 0o600 });

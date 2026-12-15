@@ -7,19 +7,19 @@ import { contatosDeIdentidade } from './identidade';
 interface Deps {
   contatos(): Promise<Contacts>;
   grupos(): Promise<GroupRef[]>;
-  /** Registros gravados no diretório do chat. */
+  /** Records written in the chat directory. */
   registros(slug: string): Promise<Array<{ groupJid: string; timestamp: string }>>;
 }
 
 const PADRAO: Deps = { contatos: contatosDeIdentidade, grupos: readGroupsConfig, registros: readGroupRecords };
 
 /**
- * Jid de envio a partir do slug — o atendente nunca informa número nem jid.
- * DM: mesma regra do MCP (LID vira o telefone conhecido). Grupo: o jid de
- * grupo do registro mais novo gravado no próprio diretório (a identidade do
- * chat, como no composer do dono); o slug derivado do nome pode coincidir com
- * outro grupo. Só sem registros vale o groups.config, pelo slug persistido ou
- * derivado; se mais de um grupo tiver esse slug, nada sai.
+ * Send jid from the slug — the support agent never provides a number or jid.
+ * DM: same rule as the MCP (a LID becomes the known phone). Group: the group jid
+ * of the newest record written in the directory itself (the chat identity,
+ * as in the owner composer); the slug derived from the name may coincide with
+ * another group. Only with no records does groups.config apply, by the persisted slug or
+ * derived; if more than one group has this slug, nothing goes out.
  */
 export async function destinoDoSlug(slug: string, deps: Deps = PADRAO): Promise<string | null> {
   const dm = /^dm-(\d+)$/.exec(slug);

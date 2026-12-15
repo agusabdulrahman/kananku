@@ -4,11 +4,11 @@ import { writeJsonAtomic } from './json-store';
 import { DATA_DIR } from './paths';
 
 /**
- * Checkpoint do AGENTE (o Claude/Codex que consome o MCP): até quando ele já viu
- * as mensagens de cada chat. Separado do `lastSeen` da triagem, que é a última
- * visita pelo PAINEL — são consumidores diferentes e não devem colidir.
+ * Checkpoint of the AGENT (the Claude/Codex that consumes the MCP): up to when it has already seen
+ * the messages of each chat. Separate from the triage `lastSeen`, which is the last
+ * visit through the PANEL — they are different consumers and must not collide.
  *
- * `slug -> ISO timestamp da última mensagem já entregue ao agente via `novidades`.
+ * `slug -> ISO timestamp of the last message already delivered to the agent via `novidades`.
  */
 const AGENT_SEEN_FILE = join(DATA_DIR, '.agent-seen.json');
 
@@ -25,7 +25,7 @@ export async function readAgentSeen(): Promise<Record<string, string>> {
   }
 }
 
-/** Aplica vários avanços de checkpoint de uma vez (merge sobre o estado atual). */
+/** Applies several checkpoint advances at once (merge over the current state). */
 export async function setAgentSeenMany(updates: Record<string, string>): Promise<void> {
   if (Object.keys(updates).length === 0) return;
   const current = await readAgentSeen();

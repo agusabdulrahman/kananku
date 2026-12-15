@@ -1,7 +1,7 @@
 /**
- * Semana da agenda em horário de Brasília: dias, janela de busca, cabeçalho, layout
- * da grade, painel do evento e o rascunho do formulário. Puro: roda no navegador,
- * no servidor e no MCP.
+ * Agenda week in Brasília time: days, search window, header, grid
+ * layout, event panel and the form draft. Pure: runs in the browser,
+ * on the server and in the MCP.
  */
 import { type EntradaEvento, type Evento, OFFSET_BRT, somarDias } from './google/evento';
 
@@ -27,7 +27,7 @@ const MESES = [
   'Novembro',
   'Dezembro',
 ];
-/** Nome de chat mais curto que isto não liga evento a conversa: "Ana" casaria com tudo. */
+/** A chat name shorter than this does not link an event to a conversation: "Ana" would match everything. */
 const NOME_MINIMO = 5;
 
 export function diaBrt(ms: number): string {
@@ -42,7 +42,7 @@ export function hhmm(min: number): string {
   return `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
 }
 
-/** Segunda-feira da semana do dia. */
+/** Monday of the week of the day. */
 export function inicioDaSemana(dia: string): string {
   const diaDaSemana = new Date(`${dia}T00:00:00Z`).getUTCDay();
   return somarDias(dia, -((diaDaSemana + 6) % 7));
@@ -67,7 +67,7 @@ export function rotuloDaSemana(dias: string[]): string {
   return `${a.slice(8, 10)}/${a.slice(5, 7)} – ${b.slice(8, 10)}/${b.slice(5, 7)}/${b.slice(0, 4)}`;
 }
 
-/** Número da semana ISO 8601: a semana pertence ao ano em que cai a quinta-feira. */
+/** ISO 8601 week number: the week belongs to the year in which Thursday falls. */
 export function numeroDaSemana(dia: string): number {
   const ms = Date.parse(`${dia}T00:00:00Z`);
   const desdeSegunda = (new Date(ms).getUTCDay() + 6) % 7;
@@ -78,7 +78,7 @@ export function numeroDaSemana(dia: string): number {
 
 const maiuscula = (s: string) => s.charAt(0).toLocaleUpperCase('pt-BR') + s.slice(1);
 
-/** Título da semana: "Outubro 2026", "Set – Out 2026" ou "Dez 2026 – Jan 2027". */
+/** Week title: "Outubro 2026", "Set – Out 2026" or "Dez 2026 – Jan 2027". */
 export function rotuloDoMes(dias: string[]): string {
   const a = dias[0] ?? '';
   const b = dias[dias.length - 1] ?? '';
@@ -96,7 +96,7 @@ function diaPorExtenso(dia: string): string {
   return `${semana}, ${Number(dia.slice(8, 10))} ${MESES_CURTOS[Number(dia.slice(5, 7)) - 1]}`;
 }
 
-/** Quando, para o painel do evento: "qua, 7 out · 11:00–12:00". */
+/** When, for the event panel: "qua, 7 out · 11:00–12:00". */
 export function rotuloDoEvento(ev: Evento): string {
   if (ev.diaInteiro) {
     const ultimo = somarDias(ev.fim, -1);
@@ -118,7 +118,7 @@ export interface ChatDaAgenda {
   nome: string;
 }
 
-/** Sem acento, sem caixa e com pontuação e emoji virando espaço. */
+/** No accents, no case, and punctuation and emoji turning into spaces. */
 function normalizarNome(s: string): string {
   return s
     .normalize('NFD')
@@ -131,9 +131,9 @@ function normalizarNome(s: string): string {
 const escaparRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
- * A conversa de que o evento trata, para abrir dali: primeiro o slug escrito no texto
- * (os lembretes do radar levam o slug na descrição), depois o nome do chat como
- * palavras inteiras no título, na descrição ou no local. Entre nomes, o mais longo ganha.
+ * The conversation the event is about, to open from there: first the slug written in the text
+ * (the radar reminders carry the slug in the description), then the chat name as
+ * whole words in the title, description or location. Among names, the longest wins.
  */
 export function conversaDoEvento<T extends ChatDaAgenda>(
   ev: Pick<Evento, 'titulo' | 'descricao' | 'local'>,
@@ -160,7 +160,7 @@ export function conversaDoEvento<T extends ChatDaAgenda>(
   return achado;
 }
 
-/** O evento que o painel abre sozinho: o que está acontecendo, senão o próximo. Dia inteiro não conta. */
+/** The event the panel opens on its own: the one happening now, otherwise the next. An all-day event does not count. */
 export function eventoEmFoco(eventos: Evento[], agoraMs: number): Evento | null {
   let agora: Evento | null = null;
   let proximo: Evento | null = null;
@@ -178,7 +178,7 @@ export function eventoEmFoco(eventos: Evento[], agoraMs: number): Evento | null 
   return agora ?? proximo;
 }
 
-/** Quando, em texto curto de Brasília (para o MCP e a grade). */
+/** When, in short Brasília text (for the MCP and the grid). */
 export function rotuloBrt(ev: Evento): string {
   if (ev.diaInteiro) {
     const ultimo = somarDias(ev.fim, -1);
@@ -196,7 +196,7 @@ export function rotuloBrt(ev: Evento): string {
 }
 
 export interface Bloco {
-  /** `${agenda}|${id}` — liga o bloco ao evento. */
+  /** `${agenda}|${id}` — links the block to the event. */
   chave: string;
   dia: string;
   topoMin: number;
@@ -206,7 +206,7 @@ export interface Bloco {
   rotuloHora: string;
 }
 
-/** Eventos que se sobrepõem dividem a largura do dia em colunas. */
+/** Overlapping events share the day width in columns. */
 function distribuir(blocos: Bloco[]): void {
   blocos.sort((a, b) => a.topoMin - b.topoMin || b.fimMin - a.fimMin);
   let grupo: Bloco[] = [];
@@ -273,7 +273,7 @@ export function blocosDaSemana(
   return { blocos, diaInteiro };
 }
 
-/** Texto legível sobre a cor da agenda. */
+/** Readable text over the agenda color. */
 export function corDoTexto(hex: string): string {
   const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
   if (!m) return '#ffffff';
@@ -281,7 +281,7 @@ export function corDoTexto(hex: string): string {
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? '#111827' : '#ffffff';
 }
 
-/** Estado do formulário de evento. Dia inteiro mostra o fim inclusivo. */
+/** State of the event form. All-day shows the inclusive end. */
 export interface Rascunho {
   id?: string;
   agenda: string;
@@ -293,13 +293,13 @@ export interface Rascunho {
   horaFim: string;
   local: string;
   descricao: string;
-  /** E-mails separados por vírgula, espaço ou ponto e vírgula. */
+  /** Emails separated by comma, space or semicolon. */
   convidados: string;
   meet: boolean;
   linkMeet?: string;
   link?: string;
   editavel: boolean;
-  /** Quem organizou, quando foi outra pessoa: o formulário abre só para ver. */
+  /** Who organized it, when it was someone else: the form opens read-only. */
   organizador?: string;
   recorrente: boolean;
 }
@@ -364,7 +364,7 @@ export function entradaDoRascunho(r: Rascunho): EntradaEvento {
       };
 }
 
-/** Evento no formato das tools de agenda do MCP (horário de Brasília em `hora_brt`). */
+/** Event in the format of the MCP calendar tools (Brasília time in `hora_brt`). */
 export function resumoParaIa(ev: Evento, nomeDaAgenda?: string): Record<string, unknown> {
   return {
     agenda: ev.agenda,

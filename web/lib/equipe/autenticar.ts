@@ -16,14 +16,14 @@ export function credenciaisDoDono(env: Partial<NodeJS.ProcessEnv> = process.env)
   return env.PANEL_USER && env.PANEL_PASS ? { user: env.PANEL_USER, pass: env.PANEL_PASS } : null;
 }
 
-/** Comparação em tempo constante, mesmo com tamanhos diferentes (compara digests). */
+/** Constant-time comparison, even with different lengths (compares digests). */
 export function igualSeguro(a: string, b: string): boolean {
   const da = createHash('sha256').update(a).digest();
   const db = createHash('sha256').update(b).digest();
   return timingSafeEqual(da, db) && a.length === b.length;
 }
 
-/** Basic Auth por header: só o dono (MCP remoto, plantão, sync, CI). */
+/** Basic Auth by header: only the owner (remote MCP, on-call, sync, CI). */
 export function donoPorBasic(header: string | null, cred: Credenciais): boolean {
   const [scheme, encoded] = (header ?? '').split(' ');
   if (scheme !== 'Basic' || !encoded) return false;
@@ -52,10 +52,10 @@ export async function quemPelaSessao(
 }
 
 /**
- * Carimbo do envio que o dono faz pelo painel (cookie de sessão do dono): o
- * coletor grava `ator: "painel"` e o plantão/vigia tratam como resposta
- * manual. Pedido com Basic Auth é máquina (MCP, plantão, sync) e não leva
- * carimbo, nem se também trouxer o cookie.
+ * Stamp of the send the owner makes through the panel (owner session cookie): the
+ * collector records `ator: "painel"` and the on-call/watcher treat it as a manual
+ * reply. A request with Basic Auth is a machine (MCP, on-call, sync) and carries no
+ * stamp, even if it also brings the cookie.
  */
 export function metaDoPainel(
   cookieToken: string | undefined,

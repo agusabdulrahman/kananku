@@ -13,7 +13,7 @@ export class ErroAntiFlood extends Error {
   }
 }
 
-/** Preserva a decisão do coletor sem confundir 429 de outros serviços com anti-flood. */
+/** Preserves the collector decision without confusing a 429 from other services with anti-flood. */
 export function erroAntiFlood(status: number, body: unknown, message: string): ErroAntiFlood | undefined {
   if (status !== 429 || !body || typeof body !== 'object' || !('anti_flood' in body)) return;
   const feedback = body.anti_flood;

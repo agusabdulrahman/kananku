@@ -1,9 +1,9 @@
 /**
- * Quem alcança cada rota e página. Rota nova sem linha aqui quebra o teste:
- * é assim que ela não nasce aberta pra equipe por esquecimento.
- *  - dono: só o operador (e MCP/sync/CI pelo Basic Auth);
- *  - atendimento: a área da equipe (o proxy deixa o atendente passar);
- *  - publico: fora do login (login, API v1 e control com Bearer próprio).
+ * Who reaches each route and page. A new route without a line here breaks the test:
+ * that is how it does not get born open to the team by oversight.
+ *  - dono: only the operator (and MCP/sync/CI via Basic Auth);
+ *  - atendimento: the team area (the proxy lets the support agent through);
+ *  - publico: outside the login (login, API v1 and control with their own Bearer).
  */
 export const CLASSIFICACAO: Record<string, 'dono' | 'atendimento' | 'publico'> = {
   '(painel)/(caixa)/g/[slug]/page.tsx': 'dono',

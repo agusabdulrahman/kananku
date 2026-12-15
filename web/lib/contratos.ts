@@ -5,19 +5,19 @@ import { DATA_DIR } from './paths';
 import { slugify } from './slug';
 
 /**
- * Estado comercial de cada chat: o que o dashboard cruza com a atividade para
- * apontar cliente ativo demais para o contrato, renovação próxima e custo por entrega.
+ * Commercial state of each chat: what the dashboard crosses with activity to
+ * point out a client too active for the contract, an upcoming renewal and cost per delivery.
  */
 export type EstadoContrato = 'ativo' | 'encerrado' | 'pausado' | 'sem';
 
 export interface Contrato {
   estado: EstadoContrato;
-  /** YYYY-MM-DD ou null. */
+  /** YYYY-MM-DD or null. */
   inicio: string | null;
   fim: string | null;
-  /** Valor mensal em reais, ou null quando não informado. */
+  /** Monthly amount in reais, or null when not provided. */
   valorMensal: number | null;
-  /** Mensagens do cliente em 30 dias que o plano comporta; null = sem limite. */
+  /** Client messages in 30 days that the plan allows; null = no limit. */
   limiteMensagens: number | null;
   nota: string;
 }
@@ -42,7 +42,7 @@ function dataOuNull(v: unknown, campo: string): string | null | undefined {
   return v;
 }
 
-/** Valida um patch parcial vindo de fora (rota, MCP). Lança com mensagem em pt-BR. */
+/** Validates a partial patch coming from outside (route, MCP). Throws with a pt-BR message. */
 export function validarPatch(patch: unknown): Partial<Contrato> {
   if (!patch || typeof patch !== 'object') throw new Error('patch deve ser objeto');
   const p = patch as Record<string, unknown>;
@@ -93,8 +93,8 @@ function contratoValido(v: unknown): v is Contrato {
 }
 
 /**
- * Lê todos os contratos; entradas inválidas são ignoradas, arquivo ausente vira {}.
- * Contrato gravado antes de um campo existir ganha o padrão dele (ex.: sem limite).
+ * Reads all the contracts; invalid entries are ignored, a missing file becomes {}.
+ * A contract written before a field existed gets its default (e.g. no limit).
  */
 export async function readContratos(): Promise<Record<string, Contrato>> {
   try {
@@ -107,7 +107,7 @@ export async function readContratos(): Promise<Record<string, Contrato>> {
   }
 }
 
-/** Mescla o patch sobre o contrato atual (ou o padrão) e persiste. */
+/** Merges the patch over the current contract (or the default) and persists. */
 export async function setContrato(slug: string, patch: Partial<Contrato>): Promise<Contrato> {
   const key = slugify(slug);
   const todos = await readContratos();

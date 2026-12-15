@@ -1,6 +1,6 @@
 import type { AgenteExecutor, AgenteModo } from './triage';
 
-/** Sem checkpoint, a primeira passada olha só as últimas 24h — não o histórico todo. */
+/** Without a checkpoint, the first pass looks only at the last 24h — not the whole history. */
 export const JANELA_INICIAL_MS = 24 * 60 * 60_000;
 
 export interface FilaEntrada {
@@ -10,7 +10,7 @@ export interface FilaEntrada {
   brainDir?: string;
   agente: AgenteModo;
   executor: AgenteExecutor;
-  /** Checkpoint da triagem (ISO) ou null na primeira vez. */
+  /** Triage checkpoint (ISO) or null the first time. */
   seen: string | null;
   mensagens: Array<{ timestamp: string; fromMe: boolean }>;
 }
@@ -28,9 +28,9 @@ export interface ItemFila {
 }
 
 /**
- * Decide quais chats o workflow processa nesta passada: agente ligado, repo
- * conhecido e pelo menos uma mensagem de terceiro depois do checkpoint.
- * Puro — o chamador injeta o relógio.
+ * Decides which chats the workflow processes in this pass: agent on, repo
+ * known and at least one third-party message after the checkpoint.
+ * Pure — the caller injects the clock.
  */
 export function selecionarFila(entradas: FilaEntrada[], agoraMs: number, teto = 10): ItemFila[] {
   const itens: ItemFila[] = [];

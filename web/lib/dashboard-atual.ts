@@ -16,7 +16,7 @@ const FEATURES_FILE = () => join(DATA_DIR, 'features.jsonl');
 
 let cache: { emMs: number; contratosMtime: number; featuresMtime: number; valor: Dashboard } | null = null;
 
-/** mtime do arquivo em ms; ausente ou ilegível → 0 (o cache trata como "ainda não existe"). */
+/** mtime of the file in ms; absent or unreadable → 0 (the cache treats it as "does not exist yet"). */
 async function mtime(path: string): Promise<number> {
   try {
     return (await stat(path)).mtimeMs;
@@ -25,7 +25,7 @@ async function mtime(path: string): Promise<number> {
   }
 }
 
-/** Mensagens com o papel de quem mandou: a equipe conversando no grupo não é demanda do cliente. */
+/** Messages with the sender role: the team talking in the group is not client demand. */
 function comPapel(registros: MessageRecord[], contatos: Contacts): EntradaMetrica['mensagens'] {
   return registros.map((r) => ({
     timestamp: r.timestamp,
@@ -34,7 +34,7 @@ function comPapel(registros: MessageRecord[], contatos: Contacts): EntradaMetric
   }));
 }
 
-/** Um chat sem contrato nem entrega não tem nada de negócio pra mostrar no dashboard. */
+/** A chat with no contract or delivery has no business data to show on the dashboard. */
 function temNegocio(contrato: Contrato | undefined, entregas: number): boolean {
   if (entregas > 0) return true;
   if (!contrato) return false;
@@ -48,14 +48,14 @@ function temNegocio(contrato: Contrato | undefined, entregas: number): boolean {
 }
 
 /**
- * Monta o dashboard a partir dos grupos monitorados; cache de 60 s em memória.
- * Exportado à parte da rota (`web/app/api/dashboard/route.ts`) e da fachada
- * (`dsDashboard` em `data-source.ts`) pra ambas importarem sem uma depender da outra.
+ * Builds the dashboard from the monitored groups; 60 s in-memory cache.
+ * Exported apart from the route (`web/app/api/dashboard/route.ts`) and from the facade
+ * (`dsDashboard` in `data-source.ts`) so both import it without depending on each other.
  *
- * O TTL existe porque remontar relê as mensagens de todos os chats — caro. Mas o
- * cache é chaveado TAMBÉM pelo mtime dos dois arquivos de negócio (contratos e
- * entregas), então qualquer escrita — painel, MCP ou workflow — aparece na hora;
- * só a contagem de mensagens é que pode ficar até 60 s atrás.
+ * The TTL exists because rebuilding re-reads the messages of every chat — expensive. But the
+ * cache is keyed ALSO by the mtime of the two business files (contracts and
+ * deliveries), so any write — panel, MCP or workflow — shows up right away;
+ * only the message count may lag up to 60 s behind.
  */
 export async function montarDashboardAtual(): Promise<Dashboard> {
   const agora = Date.now();
@@ -82,17 +82,17 @@ export async function montarDashboardAtual(): Promise<Dashboard> {
 
   const [contratos, features] = await Promise.all([readContratos(), listarFeatures()]);
 
-  // Cliente atendido por DM não aparece no groups.config (que só lista grupos),
-  // mas o contrato e as entregas dele existem — então entra no dashboard assim
-  // que houver um dos dois. DM sem nada de negócio continua de fora.
+  // A client served by DM does not appear in groups.config (which only lists groups),
+  // but their contract and deliveries exist — so they enter the dashboard as soon
+  // as there is one of the two. A DM with no business data stays out.
   const entregasPorSlug = new Map<string, number>();
   for (const f of features) entregasPorSlug.set(f.slug, (entregasPorSlug.get(f.slug) ?? 0) + 1);
   const candidatos = new Set<string>([...Object.keys(contratos), ...entregasPorSlug.keys()]);
   for (const slug of candidatos) {
     if (!slug.startsWith('dm-') || vistos.has(slug)) continue;
     if (!temNegocio(contratos[slug], entregasPorSlug.get(slug) ?? 0)) continue;
-    // readGroupRecords devolve [] quando o diretório não existe; o catch cobre só
-    // um slug malformado que o safeDataPath recuse — a linha ainda vale pelo contrato.
+    // readGroupRecords returns [] when the directory does not exist; the catch covers only
+    // a malformed slug that safeDataPath refuses — the row still counts for the contract.
     const registros = await readGroupRecords(slug).catch(() => []);
     entradas.push({
       slug,

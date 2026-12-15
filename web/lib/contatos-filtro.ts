@@ -1,10 +1,10 @@
 import type { Role } from "./contacts";
 
 /**
- * Filtro do `listar_contatos`. Uma conta com history sync tem milhares de
- * contatos — listar tudo estoura o contexto de quem chama. Aqui: busca por
- * nome ou número, colapso de telefone+LID da mesma pessoa numa linha (com o
- * slug da DM pronto pra `ler_mensagens`) e teto com aviso de truncado.
+ * Filter of `listar_contatos`. An account with history sync has thousands of
+ * contacts — listing everything blows up the caller context. Here: search by
+ * name or number, collapse of phone+LID of the same person into one row (with the
+ * DM slug ready for `ler_mensagens`) and a cap with a truncated warning.
  */
 
 export interface ContatoLinha {
@@ -18,14 +18,14 @@ export interface ContatoAgrupado {
   nome: string;
   papel: Role;
   dmJid: string | null;
-  /** Slug da DM (`dm-<telefone>`) pra ler direto; null quando não há telefone. */
+  /** DM slug (`dm-<phone>`) to read directly; null when there is no phone. */
   slug: string | null;
-  /** Todos os ids (telefone e/ou LID) que apontam pra esta pessoa. */
+  /** All the ids (phone and/or LID) that point to this person. */
   ids: string[];
 }
 
 export interface ContatosFiltrados {
-  /** Quantas pessoas casaram com a busca (antes do teto). */
+  /** How many people matched the search (before the cap). */
   total: number;
   mostrados: ContatoAgrupado[];
   truncado: boolean;
@@ -46,9 +46,9 @@ function soDigitos(s: string): string {
 }
 
 /**
- * Formas equivalentes de um número BR: o WhatsApp guarda celulares antigos SEM o
- * nono dígito (55 + DDD + 8), e o operador digita COM (55 + DDD + 9 + 8). Casar as
- * duas evita "não achei" por causa de um 9.
+ * Equivalent forms of a BR number: WhatsApp stores old mobiles WITHOUT the
+ * ninth digit (55 + area code + 8), and the operator types WITH it (55 + area code + 9 + 8). Matching
+ * both avoids a "not found" because of a 9.
  */
 function variantesBr(digitos: string): string[] {
   const out = new Set([digitos]);
@@ -64,7 +64,7 @@ export function filtrarContatos(
   busca?: string,
   limite: number = LIMITE_PADRAO,
 ): ContatosFiltrados {
-  // Agrupa por dmJid (telefone e LID da mesma pessoa); sem dmJid, cada id é uma linha.
+  // Groups by dmJid (phone and LID of the same person); without a dmJid, each id is a row.
   const grupos = new Map<string, ContatoAgrupado>();
   for (const c of lista) {
     const chave = c.dmJid ?? `id:${c.id}`;

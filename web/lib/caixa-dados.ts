@@ -16,11 +16,11 @@ import { buildInbox, type InboxItem } from './inbox';
 import { CONTROL_URL, DATA_DIR } from './paths';
 
 /**
- * Dados da Caixa lidos no servidor (layout e rota). A parte pura mora em
- * `./caixa`; aqui só se junta o que vem do disco e do coletor.
+ * Inbox data read on the server (layout and route). The pure part lives in
+ * `./caixa`; here we only join what comes from disk and from the collector.
  */
 
-/** Lista de conversas uma vez por renderização: o trilho e a fila dividem a mesma leitura. */
+/** Conversation list once per render: the rail and the queue share the same read. */
 export const conversasDaRequisicao = cache(() => listGroups());
 
 export function paraEspera(i: InboxItem): EsperaFila {
@@ -47,7 +47,7 @@ export interface IaDaCaixa {
   aguardandoOk: AguardandoOk[];
 }
 
-/** Coletor fora do ar não pode segurar a tela: a fila da IA some, o resto aparece. */
+/** A collector that is down must not hold up the screen: the AI queue disappears, the rest shows. */
 const ESPERA_COLETOR_MS = 1500;
 
 async function entregasVivas(): Promise<EntregaViva[]> {
@@ -70,10 +70,10 @@ async function entregasVivas(): Promise<EntregaViva[]> {
   }
 }
 
-/** Um dia de folga além da validade da pergunta: a passada vem no fuso do operador, não em UTC. */
+/** One day of slack beyond the question validity: the pass comes in the operator timezone, not UTC. */
 const JANELA_DESPACHO_MS = OK_VALIDO_MS + 24 * 60 * 60_000;
 
-/** Perguntas da triagem para o cliente que ainda esperam o "ok N" do operador (só as recentes). */
+/** Triage questions for the client still waiting for the operator "ok N" (only the recent ones). */
 async function perguntasPendentes(): Promise<AguardandoOk[]> {
   const out: AguardandoOk[] = [];
   const desde = `${new Date(Date.now() - JANELA_DESPACHO_MS).toISOString().slice(0, 10)}T0000`;
@@ -83,11 +83,11 @@ async function perguntasPendentes(): Promise<AguardandoOk[]> {
       out.push({ slug: item.slug, n: item.n, texto: item.texto ?? item.titulo, desde: arquivo.criadoEm });
     }
   }
-  // A mais nova primeiro: a fila mostra uma linha por chat.
+  // Newest first: the queue shows one line per chat.
   return out.sort((a, b) => b.desde.localeCompare(a.desde));
 }
 
-/** Fila do dono: quem espera, as conversas e o que a IA está fazendo. */
+/** Owner queue: who is waiting, the conversations and what the AI is doing. */
 export async function filaDoDono(): Promise<DadosFila> {
   const [inbox, grupos, ia] = await Promise.all([buildInbox(), conversasDaRequisicao(), iaDaCaixa()]);
   return {
@@ -100,8 +100,8 @@ export async function filaDoDono(): Promise<DadosFila> {
 }
 
 /**
- * Fila de quem atende: só os chats liberados. O "silenciado" é organização do
- * dono e não tira ninguém da fila; a DM partida em telefone × LID é uma conversa só.
+ * Queue of those who handle support: only the released chats. "Muted" is the owner's
+ * organization and does not take anyone off the queue; a DM split into phone × LID is a single conversation.
  */
 export async function filaDaEquipe(
   chats: ReadonlySet<string>,
@@ -112,13 +112,13 @@ export async function filaDaEquipe(
   return { esperando: inbox.map(paraEspera), conversas: lista.map(paraConversa), entregas: [], aguardandoOk: [], geradoEm: Date.now() };
 }
 
-/** O que a IA está fazendo agora: entregas na fila e perguntas esperando o OK. */
+/** What the AI is doing now: deliveries in the queue and questions awaiting the OK. */
 export async function iaDaCaixa(): Promise<IaDaCaixa> {
   const [entregas, aguardandoOk] = await Promise.all([entregasVivas(), perguntasPendentes().catch(() => [])]);
   return { entregas, aguardandoOk };
 }
 
-/** O registro de entregas só cresce: lê o fim dele (o bastante para semanas de conversa). */
+/** The deliveries record only grows: reads its end (enough for weeks of conversation). */
 const TETO_REGISTRO = 4 * 1024 * 1024;
 
 async function fimDoRegistro(caminho: string, tamanho: number): Promise<string> {
@@ -128,7 +128,7 @@ async function fimDoRegistro(caminho: string, tamanho: number): Promise<string> 
     const buf = Buffer.alloc(tamanho - inicio);
     await h.read(buf, 0, buf.length, inicio);
     const texto = buf.toString('utf8');
-    // Começou no meio de uma linha: descarta o pedaço.
+    // Started mid-line: drop the fragment.
     return inicio > 0 ? texto.slice(texto.indexOf('\n') + 1) : texto;
   } finally {
     await h.close();
@@ -150,14 +150,14 @@ function paraEvento(linha: string): EventoEntrega | null {
       iniciadoEm: typeof e.iniciadoEm === 'string' ? e.iniciadoEm : null,
     };
   } catch {
-    return null; // linha cortada no meio da escrita
+    return null; // line cut mid-write
   }
 }
 
-/** Leitura guardada até o registro mudar de tamanho ou de data: a conversa consulta a cada 10 s. */
+/** Read cached until the record changes size or date: the conversation polls every 10 s. */
 let registro: { mtimeMs: number; size: number; eventos: EventoEntrega[] } | null = null;
 
-/** Transições das entregas da IA numa conversa, desde um instante (o registro que o coletor grava). */
+/** Transitions of the AI deliveries in a conversation, since an instant (the record the collector writes). */
 export async function eventosDaConversa(slug: string, desde = ''): Promise<EventoEntrega[]> {
   const caminho = join(DATA_DIR, '.entregas.jsonl');
   try {

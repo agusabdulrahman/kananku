@@ -4,49 +4,49 @@ import { readGroupMessages } from "./data";
 import { readBoundMemory, readGroupMemory } from "./memory";
 import { readTriage } from "./triage";
 
-// Este módulo é MODEL-AGNOSTIC de propósito: monta contexto + prompt num shape neutro
-// (NeutralPrompt). A escolha de provedor (OpenRouter/Anthropic/local) e o streaming
-// vivem em lib/llm.ts. Trocar de modelo não toca aqui.
+// This module is MODEL-AGNOSTIC on purpose: it builds context + prompt in a neutral shape
+// (NeutralPrompt). The choice of provider (OpenRouter/Anthropic/local) and streaming
+// live in lib/llm.ts. Switching models does not touch this.
 
-/** Teto de mensagens recentes injetadas no contexto (corte de token). */
+/** Cap of recent messages injected into the context (token cut). */
 export const COPILOT_CONTEXT_LIMIT = 60;
 
-/** Teto de tokens de saída — resumo e rascunho são curtos. */
+/** Output token cap — summary and draft are short. */
 export const COPILOT_MAX_TOKENS = 2048;
 
 export type CopilotAction = "resumir" | "rascunhar" | "sugerir" | "followup";
 
-/** Mensagem de chat trocada com o copiloto (histórico da sessão atual, vindo do cliente). */
+/** Chat message exchanged with the copilot (current session history, coming from the client). */
 export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
 }
 
-/** O copiloto está ligado neste grupo? (opt-in por grupo no `.triage.json`). */
+/** Is the copilot on in this group? (opt-in per group in `.triage.json`). */
 export async function isCopilotEnabled(slug: string): Promise<boolean> {
   const { copilot } = await readTriage();
   return copilot[slug] === true;
 }
 
 export interface GroupContext {
-  /** Memória curada deste cliente (editável no painel). Específica, tem prioridade. */
+  /** Curated memory of this client (editable in the panel). Specific, takes priority. */
   groupMemory: string;
-  /** Memória do Claude Code (compartilhada entre grupos, mantida nas sessões). */
+  /** Claude Code memory (shared across groups, kept across sessions). */
   sharedMemory: string;
   messages: CompactMsg[];
 }
 
 /**
- * Monta o contexto do grupo pro prompt: as duas camadas de memória (compartilhada do
- * Claude Code + curada do grupo) + últimas N mensagens (desde o `lastSeen` se for mais
- * recente e couber em N), compactadas via `compact()`. Só texto + transcrições já
- * feitas — sem mídia, sem transcrever pendentes (custo/token).
+ * Builds the group context for the prompt: the two memory layers (shared from
+ * Claude Code + curated for the group) + the last N messages (since `lastSeen` if more
+ * recent and fits in N), compacted via `compact()`. Only text + transcriptions already
+ * done — no media, no pending transcribing (cost/tokens).
  */
 export async function buildContext(slug: string): Promise<GroupContext> {
   let msgs = await readGroupMessages(slug);
   const triage = await readTriage();
   const since = triage.lastSeen[slug];
-  // Corta por lastSeen só quando isso reduz o conjunto (mantém o teto de N como limite duro).
+  // Cuts by lastSeen only when that reduces the set (keeps the N cap as a hard limit).
   if (since) {
     const recent = msgs.filter((m) => m.timestamp >= since);
     if (recent.length && recent.length <= COPILOT_CONTEXT_LIMIT) msgs = recent;
@@ -57,7 +57,7 @@ export async function buildContext(slug: string): Promise<GroupContext> {
   const [c, groupMemory, sharedMemory] = await Promise.all([
     buildContacts(),
     readGroupMemory(slug),
-    // Se não há fontes vinculadas, sharedMemory fica vazia — sem fallback pra memória deste projeto.
+    // If there are no linked sources, sharedMemory stays empty — no fallback to this project memory.
     boundDirs.length > 0 ? readBoundMemory(boundDirs) : Promise.resolve(""),
   ]);
   return {
@@ -100,27 +100,27 @@ Ações:
 Para chat livre, responda de forma útil e concisa sobre o grupo.`;
 
 export interface BuildPromptArgs {
-  /** Memória curada deste cliente (editável no painel). */
+  /** Curated memory of this client (editable in the panel). */
   groupMemory: string;
-  /** Memória do Claude Code (compartilhada), já formatada como texto. */
+  /** Claude Code memory (shared), already formatted as text. */
   sharedMemory: string;
   messages: CompactMsg[];
   action?: CopilotAction;
   chat: ChatMessage[];
-  /** Timestamp ISO do balão-alvo (ação "sugerir"): marca qual msg do cliente responder. */
+  /** ISO timestamp of the target bubble ("suggest" action): marks which client msg to reply to. */
   targetTimestamp?: string;
 }
 
-/** Bloco de system neutro. `cache` marca o ponto de cache (provedores que suportam usam). */
+/** Neutral system block. `cache` marks the cache point (providers that support it use it). */
 export interface PromptBlock {
   text: string;
   cache?: boolean;
 }
 
 /**
- * Prompt em shape NEUTRO (não específico de provedor). lib/llm.ts adapta isto pro
- * formato de cada provedor (Anthropic = blocos de system + cache_control; OpenAI/
- * OpenRouter = um único system message + messages).
+ * Prompt in a NEUTRAL shape (not provider-specific). lib/llm.ts adapts this to the
+ * format of each provider (Anthropic = system blocks + cache_control; OpenAI/
+ * OpenRouter = a single system message + messages).
  */
 export interface NeutralPrompt {
   system: PromptBlock[];
@@ -128,8 +128,8 @@ export interface NeutralPrompt {
 }
 
 /**
- * Monta o prompt neutro: bloco estável (instrução base + as duas camadas de memória,
- * marcado pra cache) + conteúdo volátil (contexto das mensagens + histórico + ação).
+ * Builds the neutral prompt: a stable block (base instruction + the two memory layers,
+ * marked for cache) + volatile content (message context + history + action).
  */
 export function buildPrompt({
   groupMemory,
