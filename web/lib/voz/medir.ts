@@ -1,7 +1,7 @@
-// Mede como o operador escreve, a partir das mensagens que ele mesmo digitou.
-// Tradução do `extrair-voz.py` (molde voz-do-operador), com duas diferenças: separa
-// sozinho o que foi digitado pela pessoa do que a automação mandou (campo `origem`),
-// e escolhe exemplos reais para cada situação da skill.
+// Measures how the operator writes, from the messages they typed themselves.
+// Translation of `extrair-voz.py` (voz-do-operador template), with two differences: it separates
+// on its own what the person typed from what the automation sent (`origem` field),
+// and it picks real examples for each situation of the skill.
 
 export interface MsgVoz {
   ts: string;
@@ -18,9 +18,9 @@ export interface RegistroVoz {
 }
 
 export interface FiltroHumano {
-  /** Só mensagens anteriores a esta data contam quando não têm `origem` (ISO). */
+  /** Only messages before this date count when they have no `origem` (ISO). */
   antes?: string;
-  /** Login do dono no painel: o envio dele pelo painel também é dele. */
+  /** Owner login in the panel: their send through the panel is also theirs. */
   donoPainel?: string;
 }
 
@@ -36,12 +36,12 @@ const MARCADORES_PESSOAIS = [
 ];
 
 /**
- * Mensagem digitada pela pessoa (e não pela automação). `celular` é sempre dela;
- * `coletor` e `ia_meta` nunca. `web` e sem `origem` só valem antes do primeiro envio
- * automático: outro aparelho conectado na mesma conta (um segundo coletor, uma
- * ferramenta de automação) aparece para o WhatsApp como "web", e numa conta real o
- * que entrou como `web` depois da automação tinha o dobro do tamanho e da vírgula do
- * que a pessoa escreve no celular.
+ * Message typed by the person (and not by the automation). `celular` is always theirs;
+ * `coletor` and `ia_meta` never. `web` and no `origem` only count before the first automatic
+ * send: another device connected to the same account (a second collector, an
+ * automation tool) shows up to WhatsApp as "web", and in a real account what
+ * came in as `web` after the automation had double the size and comma use of
+ * what the person writes on the phone.
  */
 export function digitadaPelaPessoa(r: RegistroVoz, corte: string | null, filtro: FiltroHumano = {}): boolean {
   if (!r.fromMe) return false;
@@ -51,7 +51,7 @@ export function digitadaPelaPessoa(r: RegistroVoz, corte: string | null, filtro:
   return corte === null || r.timestamp < corte;
 }
 
-/** Primeiro envio da automação: daí em diante, `fromMe` sem `origem` é suspeito. */
+/** First send by the automation: from then on, `fromMe` without `origem` is suspect. */
 export function corteAutomatico(registros: RegistroVoz[], filtro: FiltroHumano = {}): string | null {
   let primeiro: string | null = null;
   for (const r of registros) {
@@ -80,9 +80,9 @@ const temRiso = (t: string) => new RegExp(RISO.source, 'i').test(t);
 const temEmoji = (t: string) => new RegExp(EMOJI.source, 'u').test(t);
 
 /**
- * Score alto = informal (risada, gíria, balão curto). Baixo = registro de trabalho.
- * A vírgula pesa contra: com cliente a frase sai inteira, com amigo sai em pedaços. Calibrado
- * num corpus real separado à mão (56 chats): acerta 51, e 97% das mensagens caem no modo certo.
+ * High score = informal (laughter, slang, short bubble). Low = work register.
+ * The comma weighs against: with a client the sentence comes out whole, with a friend it comes in pieces. Calibrated
+ * on a real corpus separated by hand (56 chats): hits 51, and 97% of messages fall in the right mode.
  */
 export function scoreRegistro(textos: string[]): number {
   const n = textos.length || 1;
@@ -101,7 +101,7 @@ export interface LinhaTriagem {
   modo: 'pessoal' | 'trabalho';
 }
 
-/** Separa os chats em trabalho e pessoal pelo score; `forcar` vence o score. */
+/** Separates the chats into work and personal by score; `forcar` beats the score. */
 export function triagem(
   porChat: Record<string, MsgVoz[]>,
   opts: { minimo?: number; limiar?: number; trabalho?: string[]; pessoal?: string[] } = {},
@@ -215,7 +215,7 @@ export function medirPerfil(porChat: Record<string, MsgVoz[]>, minimoFaixa = 25)
   const totalP = [...primeiras.values()].reduce((a, b) => a + b, 0) || 1;
   const [topo, qtdTopo] = [...primeiras.entries()].sort((a, b) => b[1] - a[1])[0] ?? ['', 0];
 
-  // 1º contato = primeira mensagem do chat ou depois de 6 h de silêncio; o resto é continuação.
+  // 1st contact = first message of the chat or after 6 h of silence; the rest is continuation.
   const prim: string[] = [];
   const cont: string[] = [];
   for (const msgs of Object.values(porChat)) {
@@ -287,7 +287,7 @@ export function medirPerfil(porChat: Record<string, MsgVoz[]>, minimoFaixa = 25)
   };
 }
 
-// Exemplo bom é do próprio operador e não expõe dado de terceiro na skill.
+// A good example is the operator own and does not expose third-party data in the skill.
 function exemploSeguro(t: string): boolean {
   if (t.length < 6 || t.length > 420) return false;
   if (/https?:\/\/|www\.|@\w+\.\w+/i.test(t)) return false;
@@ -304,7 +304,7 @@ function escolher(textos: string[], teste: (t: string) => boolean, quantos: numb
     return true;
   });
   if (bons.length <= quantos) return bons;
-  // espalhado ao longo do histórico, não só o começo
+  // spread across the history, not just the beginning
   const passo = bons.length / quantos;
   return Array.from({ length: quantos }, (_, i) => bons[Math.floor(i * passo + passo / 2)]);
 }
@@ -340,7 +340,7 @@ export function escolherExemplos(porChat: Record<string, MsgVoz[]>): Exemplos {
   };
 }
 
-/** Duas rajadas reais (balões seguidos com menos de 90 s). */
+/** Two real bursts (consecutive bubbles with less than 90 s between them). */
 export function rajadasExemplo(porChat: Record<string, MsgVoz[]>, quantas = 2): string[][] {
   const todas: string[][] = [];
   for (const msgs of Object.values(porChat)) {

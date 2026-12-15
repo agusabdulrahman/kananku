@@ -6,18 +6,18 @@ import { type FiltroEventos, passaFiltro } from './sse-filtro';
 import { formatCursor, tailJsonl } from './sse-tail';
 
 /**
- * Núcleo do stream SSE de mensagens novas: acompanha o `messages.jsonl` de uma
- * ou mais conversas, emite cada linha nova como evento com `id:` = cursor de
- * retomada (offset por conversa) e a chave `slug` injetada no JSON. Com cursor
- * de entrada (Last-Event-ID), repõe só o buraco — limitado às últimas
- * `maxReplay` linhas por conversa pra não inundar depois de horas fora.
- * Quem chama decide o transporte (a rota /api/events enfileira os quadros).
+ * Core of the new-messages SSE stream: follows the `messages.jsonl` of one
+ * or more conversations, emits each new line as an event with `id:` = resume
+ * cursor (offset per conversation) and the `slug` key injected into the JSON. With an input cursor
+ * (Last-Event-ID), replays only the gap — limited to the last
+ * `maxReplay` lines per conversation so as not to flood after hours away.
+ * The caller decides the transport (the /api/events route queues the frames).
  */
 
 export interface StreamOpts {
   dataDir: string;
   slugs: string[];
-  /** Offsets de retomada por slug (parseCursor do Last-Event-ID). */
+  /** Resume offsets per slug (parseCursor of Last-Event-ID). */
   cursor: Map<string, number>;
   filtro: FiltroEventos;
   papelDe: (sender: string) => Role;
@@ -25,26 +25,26 @@ export interface StreamOpts {
   heartbeatMs?: number;
   maxReplay?: number;
   /**
-   * Também acompanha `<dataDir>/.entregas.jsonl` (transições da fila de
-   * entregas humanizadas) e emite `event: entrega` para as conversas do
-   * stream. Sem `id:` — não entra no cursor de retomada, começa do fim.
+   * Also follows `<dataDir>/.entregas.jsonl` (transitions of the humanized
+   * delivery queue) and emits `event: entrega` for the conversations of the
+   * stream. No `id:` — it does not enter the resume cursor, it starts from the end.
    */
   entregas?: boolean;
 }
 
 export interface StreamHandle {
   close(): void;
-  /** Espera a inicialização e drena todas as conversas (útil em teste e no replay). */
+  /** Waits for initialization and drains all conversations (useful in tests and in replay). */
   drainAll(): Promise<void>;
 }
 
 interface Conversa {
   slug: string;
   file: string;
-  /** Nome do arquivo vigiado dentro do diretório (fs.watch no diretório). */
+  /** Name of the watched file inside the directory (fs.watch on the directory). */
   arquivo: string;
   tipo: 'mensagem' | 'entrega';
-  /** Offset do primeiro byte ainda não consumido como linha completa. */
+  /** Offset of the first byte not yet consumed as a complete line. */
   base: number;
   carry: Buffer;
   draining: boolean;
@@ -53,8 +53,8 @@ interface Conversa {
 }
 
 const ENTREGAS_FILE = '.entregas.jsonl';
-const POLL_MS = 5_000; // rede de segurança caso o fs.watch perca evento
-const HEARTBEAT_MS = 25_000; // mantém a conexão viva através do proxy
+const POLL_MS = 5_000; // safety net in case fs.watch misses an event
+const HEARTBEAT_MS = 25_000; // keeps the connection alive through the proxy
 const MAX_REPLAY = 200;
 
 export function abrirStreamEventos(
@@ -99,7 +99,7 @@ export function abrirStreamEventos(
     try {
       const size = await tamanho(c);
       if (size < c.base) {
-        // arquivo trocado/truncado (rewrite atômico): sem replay do antigo
+        // file swapped/truncated (atomic rewrite): no replay of the old one
         c.base = size;
         c.carry = Buffer.alloc(0);
         if (c.tipo === 'mensagem') offsets.set(c.slug, size);
@@ -132,7 +132,7 @@ export function abrirStreamEventos(
         try {
           obj = JSON.parse(line) as Record<string, unknown>;
         } catch {
-          continue; // linha corrompida: inútil pro consumidor, segue a vida
+          continue; // corrupted line: useless to the consumer, move on
         }
         if (c.tipo === 'entrega') {
           const slug = typeof obj.slug === 'string' ? obj.slug : '';
@@ -147,7 +147,7 @@ export function abrirStreamEventos(
       }
       if (!linhas.length && c.tipo === 'mensagem') offsets.set(c.slug, c.base);
     } catch {
-      // arquivo pode não existir ainda; o próximo evento/poll tenta de novo
+      // the file may not exist yet; the next event/poll tries again
     } finally {
       c.draining = false;
     }
@@ -161,7 +161,7 @@ export function abrirStreamEventos(
     for (const c of conversas) {
       const size = await tamanho(c);
       const cur = c.tipo === 'mensagem' ? opts.cursor.get(c.slug) : undefined;
-      // Cursor válido retoma de lá; ausente ou além do arquivo começa do fim.
+      // A valid cursor resumes from there; absent or beyond the file starts from the end.
       if (cur !== undefined && cur <= size) {
         c.base = cur;
       } else {
@@ -170,12 +170,12 @@ export function abrirStreamEventos(
       }
       if (c.tipo === 'mensagem') offsets.set(c.slug, c.base);
       try {
-        // No DIRETÓRIO: sobrevive ao rewrite-por-rename do arquivo.
+        // On the DIRECTORY: survives the file rename-rewrite.
         c.watcher = watch(dirname(c.file), (_event, name) => {
           if (name === c.arquivo) void drain(c);
         });
       } catch {
-        // diretório da conversa ainda não existe; o poll cobre
+        // the conversation directory does not exist yet; the poll covers it
       }
     }
     emit(`: conectado slugs=${opts.slugs.join(',')}\n\n`);

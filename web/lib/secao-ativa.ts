@@ -1,13 +1,13 @@
 /**
- * Qual seção de uma página longa está em leitura, para marcar o item certo na
- * navegação lateral (Configurações). É a última seção cujo topo já cruzou a linha
- * de leitura, um pouco abaixo do topo visível. No fim da rolagem vale a última
- * seção, mesmo que ela seja baixa demais para alcançar a linha.
+ * Which section of a long page is being read, to mark the right item in the
+ * side navigation (Configurações). It is the last section whose top has already crossed the reading
+ * line, a bit below the visible top. At the end of scrolling the last
+ * section counts, even if it is too short to reach the line.
  */
 
 export interface PosicaoSecao {
   id: string;
-  /** Distância do topo do conteúdo rolável até o topo da seção, em px. */
+  /** Distance from the top of the scrollable content to the top of the section, in px. */
   topo: number;
 }
 

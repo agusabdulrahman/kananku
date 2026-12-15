@@ -4,36 +4,36 @@ import { writeJsonAtomic } from './json-store';
 import { DATA_DIR } from './paths';
 import { slugify } from './slug';
 
-/** Modo do agente de triagem por chat: ausente = 'off' (não lê). */
+/** Mode of the per-chat triage agent: absent = 'off' (does not read). */
 export type AgenteModo = 'off' | 'issue' | 'pr';
-/** Quem executa a issue quando o operador aprova: ausente = 'claude'. */
+/** Who executes the issue when the operator approves: absent = 'claude'. */
 export type AgenteExecutor = 'claude' | 'copilot';
 
-/** Estado de triagem do painel (slug = grupo). Arquivo do painel; o coletor não toca. */
+/** Triage state of the panel (slug = group). Panel file; the collector does not touch it. */
 const TRIAGE_FILE = join(DATA_DIR, '.triage.json');
 
 export interface TriageState {
-  resolved: Record<string, string>; // slug -> ISO timestamp "resolvido até aqui"
-  muted: Record<string, boolean>; // slug -> silenciado (coleta mas não alerta)
+  resolved: Record<string, string>; // slug -> ISO timestamp "resolved up to here"
+  muted: Record<string, boolean>; // slug -> muted (collects but does not alert)
   notes: Record<string, string>; // slug -> notas livres (mini-CRM)
-  lastSeen: Record<string, string>; // slug -> ISO timestamp da última visita
-  copilot: Record<string, boolean>; // slug -> copiloto de IA ligado (opt-in por grupo)
-  alertar: Record<string, boolean>; // slug -> notificar no Mac quando chega msg (opt-in por chat)
-  autonomo: Record<string, boolean>; // slug -> agente envia sem confirmar (default ausente = confirmar)
-  typos: Record<string, true>; // slug -> typo proposital ligado no envio (opt-in por chat; default ausente = OFF)
-  memorySources: Record<string, string[]>; // slug -> lista de dirs absolutos de memória vinculados
-  etiquetas: Record<string, string[]>; // slug -> etiquetas do chat (empresa/contrato/pessoal)
-  agente: Record<string, AgenteModo>; // slug -> modo do agente de triagem (ausente = off)
-  executor: Record<string, AgenteExecutor>; // slug -> executor da issue (ausente = claude)
-  latenciaMaxima: Record<string, number>; // slug -> teto (s) da latência humana da entrega (ausente = padrão)
-  sinaisIgnorados: Record<string, string>; // chave "${slug}|${tipo}" -> ISO timestamp de quando foi ignorado
+  lastSeen: Record<string, string>; // slug -> ISO timestamp of the last visit
+  copilot: Record<string, boolean>; // slug -> AI copilot on (opt-in per group)
+  alertar: Record<string, boolean>; // slug -> notify on the Mac when a msg arrives (opt-in per chat)
+  autonomo: Record<string, boolean>; // slug -> agent sends without confirming (default absent = confirm)
+  typos: Record<string, true>; // slug -> deliberate typo on when sending (opt-in per chat; default absent = OFF)
+  memorySources: Record<string, string[]>; // slug -> list of absolute linked memory dirs
+  etiquetas: Record<string, string[]>; // slug -> chat tags (company/contract/personal)
+  agente: Record<string, AgenteModo>; // slug -> triage agent mode (absent = off)
+  executor: Record<string, AgenteExecutor>; // slug -> issue executor (absent = claude)
+  latenciaMaxima: Record<string, number>; // slug -> cap (s) of the human delivery latency (absent = default)
+  sinaisIgnorados: Record<string, string>; // key "${slug}|${tipo}" -> ISO timestamp of when it was ignored
 }
 
 function emptyState(): TriageState {
   return { resolved: {}, muted: {}, notes: {}, lastSeen: {}, copilot: {}, alertar: {}, autonomo: {}, typos: {}, memorySources: {}, etiquetas: {}, agente: {}, executor: {}, latenciaMaxima: {}, sinaisIgnorados: {} };
 }
 
-/** Normaliza um objeto cru em Record<string, T>, descartando entradas do tipo errado. */
+/** Normalizes a raw object into Record<string, T>, discarding entries of the wrong type. */
 function pick<T>(raw: unknown, ok: (v: unknown) => v is T): Record<string, T> {
   const out: Record<string, T> = {};
   if (raw && typeof raw === 'object') {
@@ -53,7 +53,7 @@ const isExecutor = (v: unknown): v is AgenteExecutor => v === 'copilot';
 const isStringArray = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((x) => typeof x === 'string');
 
-/** Normaliza Record<string, string[]> descartando entradas inválidas. */
+/** Normalizes Record<string, string[]> discarding invalid entries. */
 function pickArrays(raw: unknown): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   if (raw && typeof raw === 'object') {
@@ -64,7 +64,7 @@ function pickArrays(raw: unknown): Record<string, string[]> {
   return out;
 }
 
-/** Lê o estado de triagem (default vazio se não existir ou estiver corrompido). */
+/** Reads the triage state (default empty if it does not exist or is corrupted). */
 export async function readTriage(): Promise<TriageState> {
   try {
     const parsed = JSON.parse(await readFile(TRIAGE_FILE, 'utf8')) as Record<string, unknown>;
@@ -89,7 +89,7 @@ export async function readTriage(): Promise<TriageState> {
   }
 }
 
-/** Marca resolvido até o timestamp; passe '' para desfazer (remove a entrada). */
+/** Marks resolved up to the timestamp; pass '' to undo (removes the entry). */
 export async function setResolved(slug: string, isoTimestamp: string): Promise<void> {
   const state = await readTriage();
   if (isoTimestamp) state.resolved[slug] = isoTimestamp;
@@ -97,7 +97,7 @@ export async function setResolved(slug: string, isoTimestamp: string): Promise<v
   await writeJsonAtomic(TRIAGE_FILE, state);
 }
 
-/** Silencia/dessilencia um grupo (coleta mas não alerta). */
+/** Mutes/unmutes a group (collects but does not alert). */
 export async function setMuted(slug: string, muted: boolean): Promise<void> {
   const state = await readTriage();
   if (muted) state.muted[slug] = true;
@@ -105,7 +105,7 @@ export async function setMuted(slug: string, muted: boolean): Promise<void> {
   await writeJsonAtomic(TRIAGE_FILE, state);
 }
 
-/** Liga/desliga o copiloto de IA de um grupo (opt-in por grupo; default = ausente = desligado). */
+/** Turns the AI copilot of a group on/off (opt-in per group; default = absent = off). */
 export async function setCopilot(slug: string, enabled: boolean): Promise<void> {
   const state = await readTriage();
   if (enabled) state.copilot[slug] = true;
@@ -113,10 +113,10 @@ export async function setCopilot(slug: string, enabled: boolean): Promise<void> 
   await writeJsonAtomic(TRIAGE_FILE, state);
 }
 
-/** Liga/desliga o alerta (notificação no Mac) de um chat — grupo ou DM (opt-in por conversa).
- * Normaliza a chave com slugify: o notifier faz fs.watch em data/<slug>/, então um nome de
- * grupo cru ("Acme Corp") como chave geraria ENOENT. slugify é idempotente sobre slugs
- * e dm-<id> já válidos, e converte nome→slug (acme-corp), batendo com a pasta real. */
+/** Turns the alert (Mac notification) of a chat on/off — group or DM (opt-in per conversation).
+ * Normalizes the key with slugify: the notifier does fs.watch on data/<slug>/, so a raw group
+ * name ("Acme Corp") as the key would produce ENOENT. slugify is idempotent over slugs
+ * and already-valid dm-<id>, and converts name→slug (acme-corp), matching the real folder. */
 export async function setAlert(slug: string, enabled: boolean): Promise<void> {
   const key = slugify(slug);
   const state = await readTriage();
@@ -125,10 +125,10 @@ export async function setAlert(slug: string, enabled: boolean): Promise<void> {
   await writeJsonAtomic(TRIAGE_FILE, state);
 }
 
-/** Liga/desliga o MODO AUTÔNOMO de um chat (o agente envia sem confirmar com o humano).
- * Default ausente = `confirmar` (seguro: a IA mostra o texto e espera OK). Convenção respeitada
- * pela IA + estado persistido — NÃO é trava de código (o handler não recusa envio). Mesma
- * normalização de chave do setAlert (slugify idempotente). */
+/** Turns the AUTONOMOUS MODE of a chat on/off (the agent sends without confirming with the human).
+ * Default absent = `confirmar` (safe: the AI shows the text and waits for OK). A convention respected
+ * by the AI + persisted state — it is NOT a code lock (the handler does not refuse a send). Same
+ * key normalization as setAlert (idempotent slugify). */
 export async function setAutonomo(slug: string, enabled: boolean): Promise<void> {
   const key = slugify(slug);
   const state = await readTriage();
@@ -137,8 +137,8 @@ export async function setAutonomo(slug: string, enabled: boolean): Promise<void>
   await writeJsonAtomic(TRIAGE_FILE, state);
 }
 
-/** Liga/desliga o TYPO PROPOSITAL de um chat (o motor de entrega humanizada erra de propósito
- * às vezes). Default ausente = OFF. Mesma normalização de chave do setAlert/setAutonomo (slugify
+/** Turns the DELIBERATE TYPO of a chat on/off (the humanized delivery engine errs on purpose
+ * sometimes). Default absent = OFF. Same key normalization as setAlert/setAutonomo (slugify
  * idempotente). */
 export async function setTypos(slug: string, enabled: boolean): Promise<void> {
   const key = slugify(slug);
@@ -148,7 +148,7 @@ export async function setTypos(slug: string, enabled: boolean): Promise<void> {
   await writeJsonAtomic(TRIAGE_FILE, state);
 }
 
-/** Teto (segundos) da latência humana das entregas do chat; null volta ao padrão. */
+/** Cap (seconds) of the human latency of the chat deliveries; null goes back to the default. */
 export async function setLatenciaMaxima(slug: string, segundos: number | null): Promise<void> {
   const key = slugify(slug);
   const state = await readTriage();
@@ -157,7 +157,7 @@ export async function setLatenciaMaxima(slug: string, segundos: number | null): 
   await writeJsonAtomic(TRIAGE_FILE, state);
 }
 
-/** Define a nota livre de um grupo; nota vazia remove a entrada. */
+/** Sets the free note of a group; an empty note removes the entry. */
 export async function setNote(slug: string, note: string): Promise<void> {
   const state = await readTriage();
   const clean = note.trim();
@@ -166,7 +166,7 @@ export async function setNote(slug: string, note: string): Promise<void> {
   await writeJsonAtomic(TRIAGE_FILE, state);
 }
 
-/** Registra a última visita ao grupo; passe '' para limpar. */
+/** Records the last visit to the group; pass '' to clear. */
 export async function setLastSeen(slug: string, isoTimestamp: string): Promise<void> {
   const state = await readTriage();
   if (isoTimestamp) state.lastSeen[slug] = isoTimestamp;
@@ -174,7 +174,7 @@ export async function setLastSeen(slug: string, isoTimestamp: string): Promise<v
   await writeJsonAtomic(TRIAGE_FILE, state);
 }
 
-/** Define as fontes de memória vinculadas ao grupo (lista de dirs absolutos). Lista vazia remove. */
+/** Sets the memory sources linked to the group (list of absolute dirs). An empty list removes it. */
 export async function setMemorySources(slug: string, dirs: string[]): Promise<void> {
   if (!dirs.every((d) => typeof d === 'string')) throw new Error('dirs inválidos');
   const state = await readTriage();
@@ -184,7 +184,7 @@ export async function setMemorySources(slug: string, dirs: string[]): Promise<vo
   await writeJsonAtomic(TRIAGE_FILE, state);
 }
 
-/** Define as etiquetas de um chat (empresa/contrato). Lista vazia remove. */
+/** Sets the tags of a chat (company/contract). An empty list removes it. */
 export async function setEtiquetas(slug: string, etiquetas: string[]): Promise<void> {
   const state = await readTriage();
   const limpas = [...new Set(etiquetas.map((e) => e.trim()).filter(Boolean))];
@@ -193,7 +193,7 @@ export async function setEtiquetas(slug: string, etiquetas: string[]): Promise<v
   await writeJsonAtomic(TRIAGE_FILE, state);
 }
 
-/** Define o modo do agente de triagem do chat. 'off' (default) remove a chave. */
+/** Sets the triage agent mode of the chat. 'off' (default) removes the key. */
 export async function setAgente(slug: string, modo: AgenteModo): Promise<void> {
   const key = slugify(slug);
   const state = await readTriage();
@@ -202,7 +202,7 @@ export async function setAgente(slug: string, modo: AgenteModo): Promise<void> {
   await writeJsonAtomic(TRIAGE_FILE, state);
 }
 
-/** Define quem executa as issues aprovadas do chat. 'claude' (default) remove a chave. */
+/** Sets who executes the approved issues of the chat. 'claude' (default) removes the key. */
 export async function setExecutor(slug: string, executor: AgenteExecutor): Promise<void> {
   const key = slugify(slug);
   const state = await readTriage();
@@ -211,7 +211,7 @@ export async function setExecutor(slug: string, executor: AgenteExecutor): Promi
   await writeJsonAtomic(TRIAGE_FILE, state);
 }
 
-/** Ignora/designora um sinal do dia (chave `${slug}|${tipo}`). */
+/** Ignores/un-ignores a signal of the day (key `${slug}|${tipo}`). */
 export async function setSinalIgnorado(chave: string, ignorado: boolean): Promise<void> {
   const state = await readTriage();
   if (ignorado) state.sinaisIgnorados[chave] = new Date().toISOString();

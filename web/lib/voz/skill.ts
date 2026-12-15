@@ -1,5 +1,5 @@
-// Monta o SKILL.md de voz a partir do que `medir.ts` mediu. A estrutura é a do molde
-// `voz-do-operador`, com números e exemplos reais no lugar dos campos {{...}}.
+// Builds the voice SKILL.md from what `medir.ts` measured. The structure is that of the
+// `voz-do-operador` template, with real numbers and examples in place of the {{...}} fields.
 
 import type { Exemplos, Perfil } from './medir';
 

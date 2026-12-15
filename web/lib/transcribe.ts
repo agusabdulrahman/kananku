@@ -18,8 +18,8 @@ const OR_MODEL = process.env.TRANSCRIBE_OPENROUTER_MODEL ?? "elevenlabs/scribe-v
 type Backend = "mlx" | "openrouter" | "whispercpp";
 
 /**
- * Backend de transcrição. `auto` (default): Apple Silicon (Mac) usa o MLX local;
- * qualquer outro SO (Linux/Windows/nuvem) cai pro OpenRouter STT. Força com a env
+ * Transcription backend. `auto` (default): Apple Silicon (Mac) uses the local MLX;
+ * any other OS (Linux/Windows/cloud) falls back to OpenRouter STT. Forced with the env
  * TRANSCRIBE_BACKEND=mlx|openrouter|whispercpp.
  */
 function pickBackend(): Backend {
@@ -29,8 +29,8 @@ function pickBackend(): Backend {
 }
 
 /**
- * Transcrição na nuvem via OpenRouter STT (endpoint dedicado). Aceita o `.ogg`
- * do WhatsApp direto — sem conversão. Reusa a OPENROUTER_API_KEY do copiloto.
+ * Transcription in the cloud via OpenRouter STT (dedicated endpoint). Accepts WhatsApp
+ * `.ogg` directly — no conversion. Reuses the copilot OPENROUTER_API_KEY.
  */
 async function viaOpenRouter(absPath: string, language: string): Promise<string> {
   const key = process.env.OPENROUTER_API_KEY;
@@ -54,8 +54,8 @@ async function viaOpenRouter(absPath: string, language: string): Promise<string>
 }
 
 /**
- * Fila serial: uma transcrição por vez. Com o serviço morno isso só evita
- * sobreposição; o modelo já fica quente entre chamadas.
+ * Serial queue: one transcription at a time. With the warm service this only avoids
+ * overlap; the model already stays hot between calls.
  */
 let chain: Promise<unknown> = Promise.resolve();
 function enqueue<T>(task: () => Promise<T>): Promise<T> {
@@ -64,7 +64,7 @@ function enqueue<T>(task: () => Promise<T>): Promise<T> {
   return run;
 }
 
-/** Tenta o serviço morno (modelo já carregado). Lança se ele estiver fora. */
+/** Tries the warm service (model already loaded). Throws if it is down. */
 async function viaService(absPath: string, model: string, language: string): Promise<string> {
   const res = await fetch(`${SERVICE_URL}/transcribe`, {
     method: "POST",
@@ -78,7 +78,7 @@ async function viaService(absPath: string, model: string, language: string): Pro
   return data.text;
 }
 
-/** Fallback: roda o mlx_whisper como processo efêmero (recarrega o modelo). */
+/** Fallback: runs mlx_whisper as an ephemeral process (reloads the model). */
 function viaCli(mediaAbsPath: string, model: string, language: string): Promise<string> {
   return (async () => {
     const tmp = await mkdtemp(join(tmpdir(), "wac-tx-"));
@@ -115,7 +115,7 @@ function viaCli(mediaAbsPath: string, model: string, language: string): Promise<
   })();
 }
 
-/** Roda um binário até o fim; código != 0 vira erro com o fim do stderr. */
+/** Runs a binary to completion; a code != 0 becomes an error with the end of stderr. */
 function rodar(cmd: string, args: string[]): Promise<void> {
   return new Promise<void>((resolve, reject) => {
     const child = spawn(cmd, args, {
@@ -134,9 +134,9 @@ function rodar(cmd: string, args: string[]): Promise<void> {
 }
 
 /**
- * whisper.cpp local (binário `whisper-cli`, modelo ggml). O whisper-cli só lê WAV
- * 16 kHz mono sem ffmpeg embutido, e o áudio do WhatsApp é .ogg: converte antes
- * com ffmpeg, grava a saída num txt temporário, como o CLI do MLX.
+ * Local whisper.cpp (`whisper-cli` binary, ggml model). whisper-cli only reads 16 kHz mono
+ * WAV with no built-in ffmpeg, and WhatsApp audio is .ogg: converts first
+ * with ffmpeg, writes the output to a temp txt, like the MLX CLI.
  */
 async function viaWhisperCpp(absPath: string, language: string): Promise<string> {
   const bin = process.env.WAC_WHISPERCPP_BIN ?? "whisper-cli";
@@ -175,12 +175,12 @@ async function runTranscription(absPath: string, model: string, language: string
   try {
     return await viaService(absPath, model, language);
   } catch {
-    // Serviço MLX fora do ar? Cai pro CLI (mais lento, mas funciona).
+    // MLX service down? Falls back to the CLI (slower, but works).
     return viaCli(absPath, model, language);
   }
 }
 
-/** Lê o sidecar se já existir (dedup). */
+/** Reads the sidecar if it already exists (dedup). */
 async function cached(sidecar: string): Promise<string | null> {
   try {
     await access(sidecar);
@@ -190,29 +190,29 @@ async function cached(sidecar: string): Promise<string | null> {
   }
 }
 
-/** Já existe transcrição desta mídia NESTE disco? */
+/** Does a transcription of this media ALREADY exist ON THIS disk? */
 export async function temTranscricaoLocal(slug: string, mediaPath: string): Promise<boolean> {
   return (await cached(transcriptPathFor(slug, mediaPath))) !== null;
 }
 
 /**
- * Em modo remoto, sobe o texto pro sidecar da NUVEM. A transcrição roda aqui
- * (MLX), mas quem responde `ler_mensagens`/pendentes é a nuvem: sem isso ela
- * seguiria listando a mídia como não transcrita e o lote nunca avançaria.
- * Best-effort: falha não derruba a transcrição (o cache local já existe).
+ * In remote mode, uploads the text to the CLOUD sidecar. The transcription runs here
+ * (MLX), but whoever answers `ler_mensagens`/pending ones is the cloud: without this it
+ * would keep listing the media as untranscribed and the batch would never advance.
+ * Best-effort: a failure does not bring down the transcription (the local cache already exists).
  */
 export async function publicarTranscricao(slug: string, mediaPath: string, text: string): Promise<void> {
   if (!mcpRemote()) return;
   try {
     await cloudPost("/api/transcripts", { slug, mediaPath, text });
   } catch {
-    // a nuvem fica desatualizada até a próxima tentativa; o texto já está salvo aqui
+    // the cloud stays stale until the next attempt; the text is already saved here
   }
 }
 
 /**
- * Resolve o mediaPath a partir do id da mensagem (campo `id` de ler_mensagens) —
- * a IA costuma ter o id à mão, não o mediaPath.
+ * Resolves the mediaPath from the message id (the `id` field of ler_mensagens) —
+ * the AI usually has the id at hand, not the mediaPath.
  */
 export function mediaPathPorId(
   msgs: ReadonlyArray<{ id: string; type: string; mediaPath: string | null }>,
@@ -227,7 +227,7 @@ export function mediaPathPorId(
 }
 
 /**
- * Transcreve uma mídia (ou devolve do cache) e grava o sidecar. Serializada.
+ * Transcribes a media file (or returns it from the cache) and writes the sidecar. Serialized.
  */
 export function transcribe(slug: string, mediaPath: string): Promise<string> {
   return enqueue(async () => {
@@ -245,32 +245,32 @@ export function transcribe(slug: string, mediaPath: string): Promise<string> {
 }
 
 export interface BatchResult {
-  /** [mediaPath, texto] dos transcritos nesta chamada. */
+  /** [mediaPath, text] of those transcribed in this call. */
   textos: Array<[string, string]>;
-  /** Quantos pendentes sobraram além do teto (chame de novo pra continuar). */
+  /** How many pending ones were left over beyond the cap (call again to continue). */
   restantes: number;
-  /** Mídias que já tinham transcrição local: não ocupam vaga do lote; em modo
-   *  remoto o texto é (re)publicado na nuvem pra ela parar de listá-las. */
+  /** Media that already had a local transcription: they take no slot in the batch; in
+   *  remote mode the text is (re)published to the cloud so it stops listing them. */
   emCache: string[];
 }
 
 /**
- * Transcreve um lote dos pendentes, COM PROTEÇÃO contra travamento:
- *  - no máximo `limite` por chamada (default BATCH_LIMIT), pra não ficar preso
- *    processando dezenas de uma vez;
- *  - os que só estão na nuvem são BAIXADOS EM PARALELO (não em série, que era o
- *    que pendurava a chamada até somar o timeout de cada cloudFetch);
- *  - a transcrição em si roda em série, mas o serviço já serializa via lock (1
- *    modelo MLX), então paralelizar a transcrição não ajudaria de qualquer forma.
- * Retorna os textos + quanto ficou de fora, pra o chamador avisar.
+ * Transcribes a batch of the pending ones, WITH PROTECTION against hanging:
+ *  - at most `limite` per call (default BATCH_LIMIT), so as not to get stuck
+ *    processing dozens at once;
+ *  - those that are only in the cloud are DOWNLOADED IN PARALLEL (not in series, which is what
+ *    hung the call until the timeouts of each cloudFetch added up);
+ *  - the transcription itself runs in series, but the service already serializes via a lock (1
+ *    MLX model), so parallelizing the transcription would not help anyway.
+ * Returns the texts + how much was left out, so the caller can warn.
  */
 export async function transcribeBatch(
   slug: string,
   mediaPaths: string[],
   limite: number = BATCH_LIMIT,
 ): Promise<BatchResult> {
-  // Já transcritas aqui ficam fora do lote (senão o cache devolvia sempre as
-  // mesmas e as demais nunca chegavam a vez); só (re)publica na nuvem.
+  // Those already transcribed here stay out of the batch (otherwise the cache always returned the
+  // same ones and the others never got their turn); it only (re)publishes to the cloud.
   const cacheFlags = await Promise.all(mediaPaths.map((mp) => temTranscricaoLocal(slug, mp)));
   const emCache = mediaPaths.filter((_, i) => cacheFlags[i]);
   await Promise.allSettled(
@@ -282,9 +282,9 @@ export async function transcribeBatch(
   const locais = new Set(pendentes.filter((_, i) => localFlags[i]));
   const { processar, restantes } = selectBatch(pendentes, locais, limite);
 
-  // Baixa em PARALELO os que estão na nuvem (cacheia no disco). O timeout do
-  // cloudFetch protege cada um; em paralelo o tempo total é ~o do mais lento, não
-  // a soma. Falha de download de um item não derruba os outros.
+  // Downloads IN PARALLEL those that are in the cloud (caches to disk). The
+  // cloudFetch timeout protects each one; in parallel the total time is ~that of the slowest, not
+  // the sum. A download failure of one item does not bring down the others.
   await Promise.allSettled(processar.filter((mp) => !locais.has(mp)).map((mp) => ensureLocalMedia(mp)));
 
   const textos: Array<[string, string]> = [];
@@ -292,7 +292,7 @@ export async function transcribeBatch(
     try {
       textos.push([mp, await transcribe(slug, mp)]);
     } catch {
-      // ignora falha de um item; segue os demais
+      // ignores the failure of one item; carries on with the rest
     }
   }
   return { textos, restantes, emCache };

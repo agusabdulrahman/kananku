@@ -1,8 +1,8 @@
 import { diaBrt } from './agenda-semana';
 
 /**
- * Valida o `data` do `resumo_do_dia`: YYYY-MM-DD de uma data que existe de fato.
- * Devolve o próprio valor, ou lança um erro com a mensagem a mostrar ao cliente MCP.
+ * Validates the `data` of `resumo_do_dia`: YYYY-MM-DD of a date that actually exists.
+ * Returns the value itself, or throws an error with the message to show the MCP client.
  */
 export function validarDataDia(data: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(data);
@@ -14,12 +14,12 @@ export function validarDataDia(data: string): string {
   return data;
 }
 
-/** Dia (YYYY-MM-DD) em Brasília de uma mensagem, a partir do timestamp ISO em UTC. */
+/** Day (YYYY-MM-DD) in Brasília of a message, from the ISO timestamp in UTC. */
 export function diaBrtDaMensagem(timestamp: string): string {
   return diaBrt(Date.parse(timestamp));
 }
 
-/** Mensagens cujo dia em Brasília é `dia`. */
+/** Messages whose Brasília day is `dia`. */
 export function mensagensDoDiaBrt<T extends { timestamp: string }>(msgs: T[], dia: string): T[] {
   return msgs.filter((m) => diaBrtDaMensagem(m.timestamp) === dia);
 }

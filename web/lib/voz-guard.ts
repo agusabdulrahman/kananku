@@ -1,29 +1,29 @@
 /**
- * Guarda de tratamento: o operador trata o interlocutor por "você/vc", nunca
- * por "tu".
+ * Form-of-address guard: the operator addresses the interlocutor as "você/vc", never
+ * as "tu".
  *
- * Não é preferência de estilo — é medida. Nas 2.405 mensagens de trabalho que
- * ele escreveu antes de existir automação, "tu" aparece ZERO vezes contra 187
- * de "vc/você". Quando a automação passou a escrever por ele, "tu/teu/tua/ti"
- * vazou 930 vezes em 30 chats, e foi a primeira coisa que um interlocutor
- * poderia estranhar: o texto some com a pessoa.
+ * It is not a style preference — it is measured. In the 2,405 work messages
+ * they wrote before any automation existed, "tu" appears ZERO times against 187
+ * of "vc/você". When the automation started writing for them, "tu/teu/tua/ti"
+ * leaked 930 times across 30 chats, and it was the first thing an interlocutor
+ * could find strange: the text gives the person away.
  *
- * O falso positivo é o erro caro aqui (bloquearia envio legítimo), então a
- * checagem casa palavra inteira e ignora qualquer palavra que apenas contenha
- * essas letras — situação, atua, tutorial, tudo, estatuto.
+ * A false positive is the costly mistake here (it would block a legitimate send), so the
+ * check matches a whole word and ignores any word that merely contains
+ * those letters — situação, atua, tutorial, tudo, estatuto.
  */
 
 const PRONOMES = ["tu", "teu", "tua", "teus", "tuas", "ti", "contigo", "tigo"] as const;
 
-// \b não basta: precisa de fronteira que respeite acento, senão "atua" casa.
+// \b is not enough: it needs a boundary that respects accents, otherwise "atua" matches.
 const RE = new RegExp(
   `(?<![\\p{L}\\p{N}])(${PRONOMES.join("|")})(?![\\p{L}\\p{N}])`,
   "giu",
 );
 
 /**
- * Devolve os pronomes de segunda pessoa encontrados, na ordem em que
- * aparecem e sem repetir. Lista vazia = tratamento correto.
+ * Returns the second-person pronouns found, in the order in which
+ * they appear and without repeats. An empty list = correct form of address.
  */
 export function tratamentoErrado(texto: string): string[] {
   const achados: string[] = [];
@@ -34,7 +34,7 @@ export function tratamentoErrado(texto: string): string[] {
   return achados;
 }
 
-/** Frase pronta para explicar a recusa a quem tentou enviar. */
+/** Ready-made sentence to explain the refusal to whoever tried to send. */
 export function avisoDeTratamento(achados: string[]): string {
   return (
     `tratamento errado: ${achados.map((a) => `"${a}"`).join(", ")}. ` +

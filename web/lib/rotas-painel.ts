@@ -1,7 +1,7 @@
 /**
- * Rotas que os componentes da conversa chamam. O painel do dono usa as rotas
- * de sempre; a área de atendimento usa as próprias, endereçadas por slug (o
- * atendente nunca informa jid nem número).
+ * Routes that the conversation components call. The owner panel uses the usual
+ * routes; the support area uses its own, addressed by slug (the
+ * support agent never provides a jid or number).
  */
 export type ModoPainel = 'dono' | 'atendimento';
 
@@ -20,9 +20,9 @@ export interface MsgAlvo {
 export interface RotasPainel {
   modo: ModoPainel;
   inicio: string;
-  /** A fila da Caixa (para onde o "voltar" da conversa leva). */
+  /** The Inbox queue (where the conversation "back" goes). */
   caixa: string;
-  /** Dados da fila, para a Caixa se atualizar sem refazer a página. */
+  /** Queue data, so the Inbox updates itself without redoing the page. */
   fila: string;
   chat(slug: string): string;
   status: string;
@@ -36,7 +36,7 @@ export interface RotasPainel {
   enviarMidia(slug: string, jid: string | null): { url: string; campos: Record<string, string> } | null;
   visto(slug: string, iso: string): Pedido;
   recursos: { copiloto: boolean; time: boolean };
-  /** Resposta 401 de uma rota da área manda pro login (sessão vencida ou conta desativada). */
+  /** A 401 response from an area route sends to login (expired session or deactivated account). */
   aoNaoAutenticado: boolean;
 }
 
@@ -99,7 +99,7 @@ export function rotasPainel(modo: ModoPainel): RotasPainel {
   return modo === 'atendimento' ? ATENDIMENTO : DONO;
 }
 
-/** Pra onde ir quando uma rota responde `status`; null = fica onde está. */
+/** Where to go when a route answers `status`; null = stays where it is. */
 export function destinoSemSessao(rotas: RotasPainel, status: number, caminhoAtual: string): string | null {
   if (status !== 401 || !rotas.aoNaoAutenticado) return null;
   return `/login?next=${enc(caminhoAtual)}`;

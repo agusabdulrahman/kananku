@@ -1,5 +1,5 @@
-// Mesma lógica do slug do coletor (src/storage/paths.ts) — precisa bater para
-// abrir a pasta certa do grupo (data/<slug>/).
+// Same logic as the collector slug (src/storage/paths.ts) — it must match in order to
+// open the right group folder (data/<slug>/).
 const COMBINING_MARKS = /[̀-ͯ]/g;
 
 export function slugify(value: string): string {
@@ -8,7 +8,7 @@ export function slugify(value: string): string {
     .replace(COMBINING_MARKS, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "") // depois do passo anterior não sobra "--"
+    .replace(/^-|-$/g, "") // after the previous step no "--" is left
     .slice(0, 80);
   return slug || "sem-nome";
 }

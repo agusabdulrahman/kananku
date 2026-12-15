@@ -1,10 +1,10 @@
 import type { Role } from './contacts';
 
-/** Filtros do stream SSE, decididos no servidor pra não descer o que ninguém quer. */
+/** Filters of the SSE stream, decided on the server so as not to send down what nobody wants. */
 export interface FiltroEventos {
-  /** null = não filtra por fromMe. */
+  /** null = does not filter by fromMe. */
   fromMe: boolean | null;
-  /** Canais a esconder: `coletor` = eco do que o agente/MCP mandou; `painel` = o que uma pessoa mandou pelo painel. */
+  /** Channels to hide: `coletor` = echo of what the agent/MCP sent; `painel` = what a person sent through the panel. */
   ocultar: Set<string>;
   /** Vazio = qualquer papel. */
   papel: Set<Role>;
@@ -19,7 +19,7 @@ function lista(v: string | null): string[] {
     .filter(Boolean);
 }
 
-/** `slug=a,b,c` → ['a','b','c'] sem repetição. */
+/** `slug=a,b,c` → ['a','b','c'] without repeats. */
 export function parseSlugs(q: URLSearchParams): string[] {
   return [...new Set(lista(q.get('slug')))];
 }
@@ -34,7 +34,7 @@ export function parseFiltro(q: URLSearchParams): FiltroEventos {
   };
 }
 
-/** Canal pra filtrar: envio de pessoa no painel vira `painel`, não o `coletor` do agente. */
+/** Channel to filter: a person send in the panel becomes `painel`, not the agent `coletor`. */
 function canal(msg: { origem?: string; ator?: string }): string | undefined {
   return msg.ator === 'painel' ? 'painel' : msg.origem;
 }

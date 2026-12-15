@@ -1,22 +1,22 @@
 /**
- * Núcleo puro do tail incremental de JSONL pro stream SSE (/api/events).
+ * Pure core of the incremental JSONL tail for the SSE stream (/api/events).
  *
- * Opera em Buffer (não string) porque a leitura é por FAIXA DE BYTES do
- * arquivo: um caractere UTF-8 multibyte pode ser cortado no meio entre duas
- * leituras — decodificar cedo corromperia o texto. Só decoda linha COMPLETA
- * (terminada em \n); o resto fica no carry pra próxima rodada.
+ * Works on Buffer (not string) because the read is by BYTE RANGE of the
+ * file: a multibyte UTF-8 character may be cut in the middle between two
+ * reads — decoding early would corrupt the text. It only decodes a COMPLETE line
+ * (ended by \n); the rest stays in the carry for the next round.
  */
 
 export interface LinhaJsonl {
   line: string;
-  /** Offset absoluto no arquivo logo após o `\n` desta linha — o cursor de retomada. */
+  /** Absolute offset in the file right after this line `\n` — the resume cursor. */
   end: number;
 }
 
 /**
- * Divide `carry + chunk` em linhas completas. `base` é o offset, no arquivo, do
- * primeiro byte de `carry`; `consumed` são os bytes que viraram linha completa
- * (o novo base é `base + consumed`).
+ * Splits `carry + chunk` into complete lines. `base` is the offset, in the file, of the
+ * first byte of `carry`; `consumed` are the bytes that became a complete line
+ * (the new base is `base + consumed`).
  */
 export function tailJsonl(
   carry: Buffer,
@@ -40,8 +40,8 @@ export function splitJsonlBuffer(carry: Buffer, chunk: Buffer): { lines: string[
 }
 
 /**
- * Cursor de retomada: `slugA=offsetA;slugB=offsetB`. Viaja no `id:` de cada
- * evento e volta no header `Last-Event-ID`. Pedaço inválido é ignorado.
+ * Resume cursor: `slugA=offsetA;slugB=offsetB`. Travels in the `id:` of each
+ * event and comes back in the `Last-Event-ID` header. An invalid piece is ignored.
  */
 export function parseCursor(s: string | null | undefined): Map<string, number> {
   const out = new Map<string, number>();

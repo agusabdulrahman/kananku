@@ -4,9 +4,9 @@ import { writeJsonAtomic } from './json-store';
 import { DATA_DIR } from './paths';
 
 /**
- * Checkpoint do agente de TRIAGEM (o worker que roda no GitHub): até quando ele
- * já processou cada chat. Separado do `.agent-seen.json`, que pertence ao
- * operador em sessão interativa — consumidores diferentes não podem colidir.
+ * Checkpoint of the TRIAGE agent (the worker that runs on GitHub): up to when it
+ * has processed each chat. Separate from `.agent-seen.json`, which belongs to the
+ * operator in an interactive session — different consumers must not collide.
  */
 const TRIAGEM_SEEN_FILE = join(DATA_DIR, '.triagem-seen.json');
 
@@ -23,7 +23,7 @@ export async function readTriagemSeen(): Promise<Record<string, string>> {
   }
 }
 
-/** Avança o checkpoint do chat. Nunca recua: retorna false se `ate` não é mais novo. */
+/** Advances the chat checkpoint. Never goes backwards: returns false if `ate` is not newer. */
 export async function avancarTriagemSeen(slug: string, ate: string): Promise<boolean> {
   if (Number.isNaN(Date.parse(ate))) throw new Error('ate deve ser um timestamp ISO');
   const atual = await readTriagemSeen();

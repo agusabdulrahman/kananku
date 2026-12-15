@@ -1,5 +1,5 @@
-// Gera a skill de voz a partir do histórico do coletor: lê todos os chats, fica só
-// com o que a pessoa digitou, separa trabalho de pessoal e monta o SKILL.md.
+// Generates the voice skill from the collector history: reads all chats, keeps only
+// what the person typed, separates work from personal and builds the SKILL.md.
 
 import { listGroups, readGroupRecords } from '../data';
 import {
@@ -16,14 +16,14 @@ import {
 import { montarSkill } from './skill';
 
 export interface OpcoesVoz {
-  /** Mensagens sem `origem` só contam antes desta data (ISO). */
+  /** Messages without `origem` only count before this date (ISO). */
   antes?: string;
-  /** Slugs que vão para o modo trabalho ou pessoal, por cima do score. */
+  /** Slugs that go to work or personal mode, on top of the score. */
   trabalho?: string[];
   pessoal?: string[];
-  /** Mínimo de mensagens da pessoa para um chat entrar (default 25). */
+  /** Minimum number of messages from the person for a chat to enter (default 25). */
   minimo?: number;
-  /** Nome da skill gerada (default voz-do-operador). */
+  /** Name of the generated skill (default voz-do-operador). */
   nome?: string;
 }
 

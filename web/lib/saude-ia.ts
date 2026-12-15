@@ -4,17 +4,17 @@ import { horaBRT } from './context';
 import { DATA_DIR } from './paths';
 
 /**
- * Saúde dos serviços de IA que falham em silêncio: a postura deixa a mensagem
- * passar quando a chamada cai, e vídeo e transcrição só aparecem quando alguém
- * pede. Cada lugar que chama anota sucesso e falha aqui; a caixa de entrada
- * mostra o aviso no topo, onde o operador já olha.
+ * Health of the AI services that fail silently: the posture check lets the message
+ * through when the call drops, and video and transcription only show up when someone
+ * asks. Each place that calls records success and failure here; the inbox
+ * shows the warning at the top, where the operator already looks.
  */
 
 export type ServicoIa = 'postura' | 'video' | 'transcricao';
 
 export interface EstadoServico {
   falhasSeguidas: number;
-  /** Primeira falha da sequência atual. */
+  /** First failure of the current streak. */
   desde: string | null;
   ultimoErro: string | null;
   ultimoOk: string | null;
@@ -28,9 +28,9 @@ const NOME: Record<ServicoIa, string> = {
   transcricao: 'transcrição de áudio',
 };
 
-/** Chave recusada, sem saldo ou ausente não melhora sozinho: avisa já na primeira falha. */
+/** A refused, out-of-balance or absent key does not improve on its own: warns right at the first failure. */
 const ERRO_DE_CONTA = /\b(401|402|403)\b|ausente|recusada|sem saldo/i;
-/** Erro passageiro (rede, timeout, 5xx) só vira aviso quando se repete. */
+/** A transient error (network, timeout, 5xx) only becomes a warning when it repeats. */
 export const FALHAS_PRA_AVISAR = 3;
 
 export function registrar(estado: SaudeIa, servico: ServicoIa, erro: string | null, agora: string): SaudeIa {
@@ -65,11 +65,11 @@ async function ler(): Promise<SaudeIa> {
   }
 }
 
-/** Anota o resultado de uma chamada. Nunca lança: saúde não pode derrubar quem chamou. */
+/** Records the result of a call. Never throws: health must not bring down the caller. */
 export async function anotarSaude(servico: ServicoIa, erro: string | null): Promise<void> {
   try {
     const estado = await ler();
-    // Sucesso com o serviço já saudável não muda nada: evita escrever a cada chamada.
+    // Success with the service already healthy changes nothing: avoids writing on every call.
     if (!erro && !estado[servico]?.falhasSeguidas && estado[servico]?.ultimoOk) return;
     const novo = registrar(estado, servico, erro, new Date().toISOString());
     await mkdir(DATA_DIR, { recursive: true });
@@ -77,7 +77,7 @@ export async function anotarSaude(servico: ServicoIa, erro: string | null): Prom
     await writeFile(tmp, JSON.stringify(novo, null, 2));
     await rename(tmp, arquivo());
   } catch {
-    // disco cheio ou sem permissão: segue sem registro
+    // full or permissionless disk: carries on without a record
   }
 }
 
