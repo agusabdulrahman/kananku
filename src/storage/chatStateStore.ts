@@ -2,36 +2,36 @@ import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 /**
- * Sidecar volátil de ESTADO DE CHAT, persistido como JSON em `<DATA_DIR>/.chats.json`.
- * Reflete o que o operador marca no celular: fixado (pinned), silenciado (muted),
- * arquivado (archived) e marcado como não-lido (markedAsUnread).
+ * Volatile CHAT STATE sidecar, persisted as JSON in `<DATA_DIR>/.chats.json`.
+ * Reflects what the operator sets on the phone: pinned, muted,
+ * archived and marked as unread (markedAsUnread).
  *
- * É estado atual, não histórico: o arquivo é sobrescrito atomicamente (tmp + rename)
- * com os dados mais recentes de cada conversa. Indexado pelo `conversationSlug`,
- * mesma chave de `/g/<slug>` no painel.
+ * It is current state, not history: the file is atomically overwritten (tmp + rename)
+ * with the latest data of each conversation. Keyed by `conversationSlug`,
+ * the same key as `/g/<slug>` in the panel.
  *
- * Tolerante a falhas: nada aqui pode derrubar o coletor.
+ * Fault tolerant: nothing here may take the collector down.
  */
 
 const SIDECAR_NAME = '.chats.json';
 
-/** Flags de estado de um chat. */
+/** State flags of a chat. */
 export interface ChatStateEntry {
-  /** true se o chat está fixado no topo (pinned != null && pinned !== 0). */
+  /** true if the chat is pinned to the top (pinned != null && pinned !== 0). */
   pinned: boolean;
-  /** timestamp unix (segundos) do pino — útil p/ ordenar fixados entre si. */
+  /** unix timestamp (seconds) of the pin, useful to order pinned chats among themselves. */
   pinnedAt: number | null;
-  /** true se notificações estão silenciadas (muteEndTime no futuro ou === 0). */
+  /** true if notifications are muted (muteEndTime in the future or === 0). */
   muted: boolean;
-  /** true se o chat está arquivado. */
+  /** true if the chat is archived. */
   archived: boolean;
-  /** true se foi marcado manualmente como não-lido (markedAsUnread). */
+  /** true if manually marked as unread (markedAsUnread). */
   markedAsUnread: boolean;
-  /** Última atividade do chat segundo o WhatsApp (conversationTimestamp, unix s). */
+  /** Last chat activity according to WhatsApp (conversationTimestamp, unix s). */
   lastActivity?: number | null;
 }
 
-/** Formato do arquivo `.chats.json`. */
+/** Format of the `.chats.json` file. */
 export interface ChatStateSidecar {
   version: 1;
   updatedAt: string;
@@ -40,7 +40,7 @@ export interface ChatStateSidecar {
 }
 
 /**
- * Acumula em memória o estado de cada conversa e persiste atomicamente em disco
+ * Accumulates each conversation's state in memory and persists it atomically to disk
  * (debounced). Mantido leve: chats.upsert/update chegam em rajada no boot.
  */
 export class ChatStateStore {
@@ -54,8 +54,8 @@ export class ChatStateStore {
   }
 
   /**
-   * Registra ou atualiza o estado de um chat. Campos opcionais: só os campos
-   * presentes no update são aplicados (merge parcial = idempotente).
+   * Registers or updates a chat's state. Optional fields: only the fields
+   * present in the update are applied (partial merge = idempotent).
    */
   upsert(slug: string, update: Partial<ChatStateEntry>): void {
     const prev = this.bySlug.get(slug) ?? {
@@ -70,12 +70,12 @@ export class ChatStateStore {
     this.scheduleFlush();
   }
 
-  /** Estado atual de um chat (ou undefined se nunca visto). */
+  /** Current state of a chat (or undefined if never seen). */
   get(slug: string): ChatStateEntry | undefined {
     return this.bySlug.get(slug);
   }
 
-  /** Remove o chat do sidecar (chats.delete). */
+  /** Removes the chat from the sidecar (chats.delete). */
   delete(slug: string): void {
     if (this.bySlug.delete(slug)) this.scheduleFlush();
   }
@@ -96,7 +96,7 @@ export class ChatStateStore {
     }, 500);
   }
 
-  /** Grava o sidecar atomicamente (tmp + rename) se houver mudanças pendentes. */
+  /** Writes the sidecar atomically (tmp + rename) if there are pending changes. */
   async flush(): Promise<void> {
     if (!this.dirty) return;
     this.dirty = false;
@@ -106,7 +106,7 @@ export class ChatStateStore {
       await writeFile(tmp, `${JSON.stringify(this.snapshot(), null, 2)}\n`, 'utf8');
       await rename(tmp, this.path);
     } catch {
-      // Falha de escrita não derruba o coletor — tenta de novo no próximo flush.
+      // A write failure does not take the collector down; it retries on the next flush.
       this.dirty = true;
     }
   }

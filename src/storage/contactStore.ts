@@ -2,28 +2,28 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 /**
- * Mapa de contatos LID↔telefone↔nome, persistido como sidecar JSON em
- * `<DATA_DIR>/.contacts.json`. Resolve o problema de contatos derivados de
- * grupo cujo `id` é um LID (`<num>@lid`, ID de privacidade) e não o telefone.
+ * LID↔phone↔name contact map, persisted as a JSON sidecar in
+ * `<DATA_DIR>/.contacts.json`. Solves the problem of contacts derived from
+ * a group whose `id` is a LID (`<num>@lid`, privacy ID) and not the phone.
  *
- * O mapa é indexado pela "user-part" do JID (o pedaço antes do `@`, sem o
- * sufixo de device `:NN`), porque é assim que o painel chaveia contatos
- * (ver `web/lib/contacts.ts#numberFromJid`). Tanto a user-part do LID quanto a
- * do telefone apontam para a MESMA entrada enriquecida, então o painel resolve
- * nome+telefone a partir de qualquer um dos dois.
+ * The map is keyed by the JID "user-part" (the piece before the `@`, without the
+ * device suffix `:NN`), because that is how the panel keys contacts
+ * (see `web/lib/contacts.ts#numberFromJid`). Both the LID user-part and the
+ * phone one point to the SAME enriched entry, so the panel resolves
+ * name+phone from either of them.
  */
 
-/** Uma entrada de contato resolvida. Campos opcionais = ainda não conhecidos. */
+/** A resolved contact entry. Optional fields = not known yet. */
 export interface ContactEntry {
-  /** user-part do telefone real (só dígitos), quando conhecido. */
+  /** user-part of the real phone (digits only), when known. */
   phone?: string;
-  /** user-part do LID (`<num>` de `<num>@lid`), quando conhecido. */
+  /** user-part of the LID (`<num>` of `<num>@lid`), when known. */
   lid?: string;
-  /** Melhor nome conhecido (name salvo > notify/pushName). */
+  /** Best known name (saved name > notify/pushName). */
   name?: string;
 }
 
-/** Formato do arquivo `.contacts.json`. */
+/** Format of the `.contacts.json` file. */
 export interface ContactSidecar {
   version: 1;
   updatedAt: string;
@@ -33,31 +33,31 @@ export interface ContactSidecar {
 
 const SIDECAR_NAME = '.contacts.json';
 
-/** user-part de um jid: `250...@lid` -> `250...`, `55..:12@s..` -> `55..`. */
+/** user-part of a jid: `250...@lid` -> `250...`, `55..:12@s..` -> `55..`. */
 function userPart(jid: string): string {
   return (jid.split('@')[0] ?? '').split(':')[0] ?? '';
 }
 
-/** True se o jid é um LID (`@lid`). */
+/** True if the jid is a LID (`@lid`). */
 function isLid(jid: string): boolean {
   return jid.endsWith('@lid');
 }
 
-/** True se o jid é um telefone real (`@s.whatsapp.net`). */
+/** True if the jid is a real phone (`@s.whatsapp.net`). */
 function isPhone(jid: string): boolean {
   return jid.endsWith('@s.whatsapp.net');
 }
 
 /**
- * Acumula em memória o mapa de contatos e persiste atomicamente em disco.
- * Tolerante a falhas: nada aqui pode derrubar o coletor — erros são engolidos
- * pelo chamador (fire-and-forget). O sidecar é 100% opcional para o painel.
+ * Accumulates the contact map in memory and persists it atomically to disk.
+ * Fault tolerant: nothing here may take the collector down; errors are swallowed
+ * by the caller (fire-and-forget). The sidecar is 100% optional for the panel.
  */
 export class ContactStore {
   private readonly path: string;
-  /** Chave canônica de uma pessoa (preferimos o telefone; senão o LID). */
+  /** Canonical key of a person (we prefer the phone; otherwise the LID). */
   private readonly people = new Map<string, ContactEntry>();
-  /** Alias user-part (lid OU phone) -> chave canônica. */
+  /** Alias user-part (lid OR phone) -> canonical key. */
   private readonly aliasToKey = new Map<string, string>();
   private dirty = false;
   private flushTimer: ReturnType<typeof setTimeout> | null = null;
@@ -66,7 +66,7 @@ export class ContactStore {
     this.path = join(dataDir, SIDECAR_NAME);
   }
 
-  /** Carrega o sidecar existente (se houver) para não perder o que já se sabia. */
+  /** Loads the existing sidecar (if any) so nothing already known is lost. */
   async load(): Promise<void> {
     try {
       const raw = await readFile(this.path, 'utf8');
@@ -77,13 +77,13 @@ export class ContactStore {
         }
       }
     } catch {
-      // Sem sidecar ainda (coletor novo) — começa vazio.
+      // No sidecar yet (new collector): starts empty.
     }
   }
 
   /**
-   * Mescla uma observação de contato. Aceita qualquer combinação de
-   * lid/phone/name; vincula os aliases e funde com o que já se sabe.
+   * Merges a contact observation. Accepts any combination of
+   * lid/phone/name; links the aliases and merges with what is already known.
    */
   merge(obs: { lid?: string; phone?: string; name?: string }): void {
     const lid = obs.lid?.trim() || undefined;
@@ -91,26 +91,26 @@ export class ContactStore {
     const name = obs.name?.trim() || undefined;
     if (!lid && !phone) return;
 
-    // Acha uma chave canônica já existente por qualquer alias.
+    // Finds an already existing canonical key by any alias.
     const existingKey =
       (phone && this.aliasToKey.get(phone)) || (lid && this.aliasToKey.get(lid)) || undefined;
-    // Preferimos o telefone como chave canônica; senão o LID.
+    // We prefer the phone as the canonical key; otherwise the LID.
     const key = existingKey ?? phone ?? (lid as string);
 
     const entry: ContactEntry = this.people.get(key) ?? {};
     if (phone) entry.phone = phone;
     if (lid) entry.lid = lid;
-    // Nome adota quando não havia nenhum, ou quando o novo é "significativo"
-    // (pushName/notify real) e o atual era só um número/placeholder.
+    // Name is adopted when there was none, or when the new one is "meaningful"
+    // (a real pushName/notify) and the current one was just a number/placeholder.
     if (name && (!entry.name || (isMeaningfulName(name) && !isMeaningfulName(entry.name)))) {
       entry.name = name;
     }
     this.people.set(key, entry);
 
-    // (Re)vincula aliases para a chave canônica.
+    // (Re)links aliases to the canonical key.
     if (phone) this.aliasToKey.set(phone, key);
     if (lid) this.aliasToKey.set(lid, key);
-    // Se a chave canônica migrou (ex.: descobrimos o telefone de um LID antes só-LID),
+    // If the canonical key migrated (e.g. we discovered the phone of a previously LID-only contact),
     // reaponta a entrada antiga.
     if (existingKey && existingKey !== key) {
       const old = this.people.get(existingKey);
@@ -125,8 +125,8 @@ export class ContactStore {
   }
 
   /**
-   * Aceita um Contact do Baileys (que pode trazer id, lid, phoneNumber, name,
-   * notify, verifiedName) e o normaliza para uma observação.
+   * Accepts a Baileys Contact (which may carry id, lid, phoneNumber, name,
+   * notify, verifiedName) and normalizes it into an observation.
    */
   mergeContact(c: {
     id?: string;
@@ -147,7 +147,7 @@ export class ContactStore {
     this.merge({ lid, phone, name });
   }
 
-  /** Vincula explicitamente um LID a um telefone (vindo do lid-mapping). */
+  /** Explicitly links a LID to a phone (coming from lid-mapping). */
   mergeLidPn(lidJidOrNum: string, pnJidOrNum: string): void {
     const lid = userPart(lidJidOrNum);
     const phone = userPart(pnJidOrNum);
@@ -155,8 +155,8 @@ export class ContactStore {
     this.merge({ lid, phone });
   }
 
-  /** user-parts de LID dos contatos cujo telefone ainda não foi resolvido. */
-  /** Telefone real conhecido de um user-part (LID ou telefone), ou null. */
+  /** LID user-parts of contacts whose phone has not been resolved yet. */
+  /** Known real phone of a user-part (LID or phone), or null. */
   phoneOf(userPart: string): string | null {
     const key = this.aliasToKey.get(userPart);
     const entry = key ? this.people.get(key) : undefined;
@@ -171,7 +171,7 @@ export class ContactStore {
     return out;
   }
 
-  /** Snapshot serializável (com chaves duplicadas por alias p/ o painel). */
+  /** Serializable snapshot (with keys duplicated per alias for the panel). */
   snapshot(): ContactSidecar {
     const contacts: Record<string, ContactEntry> = {};
     for (const entry of this.people.values()) {
@@ -189,14 +189,14 @@ export class ContactStore {
   private scheduleFlush(): void {
     this.dirty = true;
     if (this.flushTimer) return;
-    // Debounce: agrupa rajadas de updates (ex.: contacts.upsert em massa).
+    // Debounce: batches bursts of updates (e.g. bulk contacts.upsert).
     this.flushTimer = setTimeout(() => {
       this.flushTimer = null;
       void this.flush();
     }, 500);
   }
 
-  /** Grava o sidecar atomicamente (tmp + rename) se houver mudanças. */
+  /** Writes the sidecar atomically (tmp + rename) if there are changes. */
   async flush(): Promise<void> {
     if (!this.dirty) return;
     this.dirty = false;
@@ -206,13 +206,13 @@ export class ContactStore {
       await writeFile(tmp, `${JSON.stringify(this.snapshot(), null, 2)}\n`, 'utf8');
       await rename(tmp, this.path);
     } catch {
-      // Falha de escrita não pode derrubar o coletor; tenta de novo no próximo flush.
+      // A write failure must not take the collector down; it retries on the next flush.
       this.dirty = true;
     }
   }
 }
 
-/** Um nome é "significativo" se não for só dígitos/JID (ex.: pushName real). */
+/** A name is "meaningful" if it is not just digits/JID (e.g. a real pushName). */
 function isMeaningfulName(name: string): boolean {
   return !/^\d+$/.test(name) && name !== 'Você';
 }

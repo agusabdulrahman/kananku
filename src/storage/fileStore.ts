@@ -20,18 +20,18 @@ import type { MessageStore } from '../core/ports.js';
 import { logger } from '../logger.js';
 
 /**
- * receipts.jsonl cresce rápido em grupo grande: cada leitura de cada participante
- * grava uma linha com a lista inteira de quem já leu. Passou deste tamanho, o
- * arquivo é compactado para a última linha de cada mensagem (é o que o leitor usa).
+ * receipts.jsonl grows fast in a large group: each read by each participant
+ * writes a line with the whole list of who has read. Past this size, the
+ * file is compacted to the last line of each message (which is what the reader uses).
  */
 const RECEIPTS_COMPACTAR_BYTES = 64 * 1024 * 1024;
-/** Quanto anexar antes de conferir o tamanho de novo. */
+/** How much to append before checking the size again. */
 const RECEIPTS_CONFERIR_A_CADA = 8 * 1024 * 1024;
 
 /**
- * Grava o stream em `destino` via arquivo `.part` na mesma pasta e só renomeia
- * quando o pipeline termina. Falha no meio: apaga o `.part` e relança o erro,
- * para que nunca fique um arquivo truncado no caminho final (o `hasMedia` daria
+ * Writes the stream to `destino` via a `.part` file in the same folder and only renames
+ * when the pipeline finishes. Failure midway: deletes the `.part` and rethrows the error,
+ * so a truncated file never remains at the final path (`hasMedia` would give
  * por feito numa re-entrega).
  */
 async function gravarAtomico(destino: string, data: Readable): Promise<void> {
@@ -45,7 +45,7 @@ async function gravarAtomico(destino: string, data: Readable): Promise<void> {
   }
 }
 
-/** Reescreve o arquivo só com a última linha de cada targetId, na ordem da última aparição. */
+/** Rewrites the file with only the last line of each targetId, in order of last appearance. */
 export async function compactarReceipts(path: string): Promise<{ antes: number; depois: number }> {
   const ultima = new Map<string, string>();
   const entrada = createInterface({ input: createReadStream(path, 'utf8'), crlfDelay: Infinity });
@@ -74,11 +74,11 @@ export async function compactarReceipts(path: string): Promise<{ antes: number; 
   return { antes, depois: (await stat(path)).size };
 }
 
-/** Persiste conteúdo em disco, organizado por grupo. */
+/** Persists content to disk, organized by group. */
 export class FileStore implements MessageStore {
-  /** Bytes anexados ao receipts.jsonl desde a última conferência de tamanho, por slug. */
+  /** Bytes appended to receipts.jsonl since the last size check, per slug. */
   private readonly receiptsAnexados = new Map<string, number>();
-  /** Fila por slug: compactar e anexar não podem se cruzar. */
+  /** Queue per slug: compacting and appending must not interleave. */
   private readonly receiptsFila = new Map<string, Promise<void>>();
 
   constructor(private readonly dataDir: string) {}
@@ -106,7 +106,7 @@ export class FileStore implements MessageStore {
     await mkdir(dir, { recursive: true });
     const fullPath = join(dir, fileName);
     await gravarAtomico(fullPath, data);
-    // Caminho relativo a DATA_DIR (com separador '/' para ser portável no jsonl).
+    // Path relative to DATA_DIR (with '/' separator to be portable in the jsonl).
     return `${groupSlug}/${kind}/${fileName}`;
   }
 
@@ -139,7 +139,7 @@ export class FileStore implements MessageStore {
     const path = join(dir, 'receipts.jsonl');
     const linha = `${JSON.stringify(receipt)}\n`;
     await appendFile(path, linha, 'utf8');
-    // Primeira gravação do slug neste processo confere na hora (arquivo herdado grande).
+    // The first write of a slug in this process checks right away (large inherited file).
     const anexados =
       (this.receiptsAnexados.get(groupSlug) ?? RECEIPTS_CONFERIR_A_CADA) + linha.length;
     if (anexados < RECEIPTS_CONFERIR_A_CADA) {
@@ -186,14 +186,14 @@ export class FileStore implements MessageStore {
     await appendFile(join(dir, 'deletes.jsonl'), `${JSON.stringify(del)}\n`, 'utf8');
   }
 
-  /** Foto do grupo: cache sobrescrito a cada refresh em <slug>/avatar.jpg. */
+  /** Group picture: cache overwritten on each refresh at <slug>/avatar.jpg. */
   async saveAvatar(groupSlug: string, data: Readable): Promise<void> {
     const dir = this.groupDir(groupSlug);
     await mkdir(dir, { recursive: true });
     await gravarAtomico(join(dir, 'avatar.jpg'), data);
   }
 
-  /** Bloco legível por humano/IA para o log.md cronológico. */
+  /** Human/AI-readable block for the chronological log.md. */
   private renderMarkdown(r: MessageRecord): string {
     const head = `- **${r.timestamp}** · _${r.senderName}_ · \`${r.type}\``;
     const quoted = r.quotedText ? `\n  > ${r.quotedText.replace(/\n/g, '\n  > ')}` : '';

@@ -3,42 +3,42 @@ import { dirname, join } from 'node:path';
 import type { PresenceState } from '../core/message.js';
 
 /**
- * Sidecar volátil de PRESENÇA, persistido como JSON em `<DATA_DIR>/.presence.json`.
- * Presença é efêmera (digitando/online/visto por último), então NÃO há histórico:
- * o arquivo é sobrescrito atomicamente (tmp + rename) com o estado ATUAL de cada
- * conversa. Indexado pelo `conversationSlug` — a mesma chave que o painel usa para
- * abrir um chat (`/g/<slug>`), então `/api/presence?slug=` resolve direto.
+ * Volatile PRESENCE sidecar, persisted as JSON in `<DATA_DIR>/.presence.json`.
+ * Presence is ephemeral (typing/online/last seen), so there is NO history:
+ * the file is atomically overwritten (tmp + rename) with the CURRENT state of each
+ * conversation. Keyed by `conversationSlug`, the same key the panel uses to
+ * open a chat (`/g/<slug>`), so `/api/presence?slug=` resolves directly.
  *
- * Tolerante a falhas: nada aqui pode derrubar o coletor (fire-and-forget).
+ * Fault tolerant: nothing here may take the collector down (fire-and-forget).
  */
 
 const SIDECAR_NAME = '.presence.json';
 
-/** Uma entrada de presença por conversa (estado mais recente). */
+/** One presence entry per conversation (most recent state). */
 export interface PresenceEntry {
-  /** JID do chat (DM = contato; grupo = jid do grupo). */
+  /** Chat JID (DM = contact; group = group jid). */
   chatJid: string;
-  /** Participante cuja presença está refletida (em grupo, o último ativo). */
+  /** Participant whose presence is reflected (in a group, the last active one). */
   participant: string;
   /** Estado atual. */
   state: PresenceState;
-  /** "Visto por último" em ms epoch, quando conhecido; senão null. */
+  /** "Last seen" in ms epoch, when known; otherwise null. */
   lastSeen: number | null;
-  /** Quando observamos esse estado (ms epoch) — base p/ staleness no painel. */
+  /** When we observed this state (ms epoch), the basis for staleness in the panel. */
   updatedAt: number;
 }
 
-/** Formato do arquivo `.presence.json`. */
+/** Format of the `.presence.json` file. */
 export interface PresenceSidecar {
   version: 1;
   updatedAt: string;
-  /** conversationSlug -> presença atual. */
+  /** conversationSlug -> current presence. */
   presences: Record<string, PresenceEntry>;
 }
 
 /**
- * Acumula em memória a presença por conversa e persiste atomicamente em disco
- * (debounced). Mantido leve: presença chega em rajada, então agrupamos flushes.
+ * Accumulates per-conversation presence in memory and persists it atomically to disk
+ * (debounced). Kept light: presence arrives in bursts, so we batch flushes.
  */
 export class PresenceStore {
   private readonly path: string;
@@ -51,9 +51,9 @@ export class PresenceStore {
   }
 
   /**
-   * Registra o estado de presença ATUAL de uma conversa (sobrescreve o anterior).
-   * `state: 'unavailable'` ainda é gravado (vira "visto por último"/offline no
-   * painel) — não removemos a entrada, só a marcamos.
+   * Records the CURRENT presence state of a conversation (overwrites the previous one).
+   * `state: 'unavailable'` is still written (becomes "last seen"/offline in the
+   * panel): we do not remove the entry, only mark it.
    */
   set(entry: {
     conversationSlug: string;
@@ -68,7 +68,7 @@ export class PresenceStore {
       chatJid: entry.chatJid,
       participant: entry.participant,
       state: entry.state,
-      // Preserva o último lastSeen conhecido quando o update não trouxer um novo.
+      // Keeps the last known lastSeen when the update does not bring a new one.
       lastSeen: entry.lastSeen ?? prev?.lastSeen ?? null,
       updatedAt: entry.timestamp,
     });
@@ -84,14 +84,14 @@ export class PresenceStore {
   private scheduleFlush(): void {
     this.dirty = true;
     if (this.flushTimer) return;
-    // Debounce curto: presença chega em rajada (composing→paused→available).
+    // Short debounce: presence arrives in bursts (composing→paused→available).
     this.flushTimer = setTimeout(() => {
       this.flushTimer = null;
       void this.flush();
     }, 400);
   }
 
-  /** Grava o sidecar atomicamente (tmp + rename) se houver mudanças. */
+  /** Writes the sidecar atomically (tmp + rename) if there are changes. */
   async flush(): Promise<void> {
     if (!this.dirty) return;
     this.dirty = false;
@@ -101,7 +101,7 @@ export class PresenceStore {
       await writeFile(tmp, `${JSON.stringify(this.snapshot(), null, 2)}\n`, 'utf8');
       await rename(tmp, this.path);
     } catch {
-      // Falha de escrita não pode derrubar o coletor; tenta de novo no próximo flush.
+      // A write failure must not take the collector down; it retries on the next flush.
       this.dirty = true;
     }
   }

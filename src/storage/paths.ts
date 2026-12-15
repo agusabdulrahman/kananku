@@ -1,23 +1,23 @@
-// Range de diacríticos combinantes (acentos) para normalização de slug.
+// Range of combining diacritics (accents) for slug normalization.
 const COMBINING_MARKS = /[̀-ͯ]/g;
 
-/** Converte um texto livre em slug seguro para nome de pasta/arquivo. */
+/** Converts free text into a slug safe for folder/file names. */
 export function slugify(value: string): string {
   const slug = value
     .normalize('NFKD')
     .replace(COMBINING_MARKS, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '') // depois do passo anterior não sobra "--"
+    .replace(/^-|-$/g, '') // after the previous step no "--" remains
     .slice(0, 80)
-    .replace(/-$/g, ''); // o corte em 80 pode deixar um hífen na ponta
+    .replace(/-$/g, ''); // the cut at 80 may leave a trailing hyphen
   return slug || 'sem-nome';
 }
 
 /**
- * Registro de slugs estáveis por jid (vindos do groups.config.json). Vive aqui
- * — módulo neutro que coletor e mapper já importam — pra toda resolução de
- * conversa usar o slug persistido em vez de derivar do nome atual do grupo.
+ * Registry of stable slugs per jid (from groups.config.json). Lives here
+ * (a neutral module the collector and mapper already import) so every
+ * conversation resolution uses the persisted slug instead of deriving it from the group's current name.
  */
 const groupSlugOverrides = new Map<string, string>();
 
@@ -26,12 +26,12 @@ export function setGroupSlugOverrides(entries: ReadonlyMap<string, string>): voi
   for (const [jid, slug] of entries) groupSlugOverrides.set(jid, slug);
 }
 
-/** Slug da conversa de grupo: o persistido pro jid, ou o derivado do nome. */
+/** Group conversation slug: the one persisted for the jid, or the one derived from the name. */
 export function slugForGroup(jid: string, name: string): string {
   return groupSlugOverrides.get(jid) ?? slugify(name);
 }
 
-/** Timestamp ordenável: 2026-06-22_14-30-05 (hora local). */
+/** Sortable timestamp: 2026-06-22_14-30-05 (local time). */
 export function timestampSlug(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   const d = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
@@ -40,8 +40,8 @@ export function timestampSlug(date: Date): string {
 }
 
 /**
- * Nome de arquivo determinístico: data_hora_remetente_tipo_id.ext.
- * O `id` (key da mensagem) garante unicidade e dedup natural.
+ * Deterministic file name: date_time_sender_type_id.ext.
+ * The `id` (message key) guarantees uniqueness and natural dedup.
  */
 export function mediaFileName(
   date: Date,

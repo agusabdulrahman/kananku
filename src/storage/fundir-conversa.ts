@@ -4,11 +4,11 @@ import { join } from 'node:path';
 import { mergeDedupLines, mergeMessagesById } from './jsonl-merge.js';
 
 /**
- * Funde o diretório de uma conversa duplicada no canônico: .jsonl com merge
- * por id (dedup), mediaPath reescrito pro slug canônico, mídia movida sem
- * sobrescrever, e o duplicado removido. É o núcleo do caso clássico de DM
- * duplicada (mesmo contato visto por LID e por telefone) — usado pelo
- * reconciliador e reutilizável por scripts.
+ * Merges a duplicate conversation's directory into the canonical one: .jsonl with merge
+ * by id (dedup), mediaPath rewritten to the canonical slug, media moved without
+ * overwriting, and the duplicate removed. It is the core of the classic duplicate DM
+ * case (same contact seen by LID and by phone), used by the
+ * reconciler and reusable by scripts.
  */
 export async function fundirConversa(
   dataDir: string,
@@ -38,7 +38,7 @@ export async function fundirConversa(
       continue;
     }
     if (entry.isDirectory()) {
-      // Diretórios de mídia: move arquivo a arquivo, sem sobrescrever existentes.
+      // Media directories: moves file by file, without overwriting existing ones.
       const destDir = join(canonDir, entry.name);
       await mkdir(destDir, { recursive: true });
       for (const arquivo of await readdir(src)) {
@@ -47,7 +47,7 @@ export async function fundirConversa(
       }
       continue;
     }
-    // Arquivos soltos (avatar.jpg, sidecars não-jsonl): só copia se não existir.
+    // Loose files (avatar.jpg, non-jsonl sidecars): only copies if absent.
     const destino = join(canonDir, entry.name);
     if (!existsSync(destino)) await rename(src, destino);
   }

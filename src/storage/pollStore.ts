@@ -2,24 +2,24 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 /**
- * Registro server-side de enquetes, persistido como sidecar JSON em
- * `<DATA_DIR>/.polls.json`. É a ÚNICA cópia do `messageSecret` da enquete — sem
- * ele, `decryptPollVote` não decifra os votos. Por isso o secret fica AQUI e
- * nunca no `polls.jsonl` por grupo (que o painel lê/expõe): este dotfile não é
- * servido pela API do painel.
+ * Server-side poll registry, persisted as a JSON sidecar in
+ * `<DATA_DIR>/.polls.json`. It is the ONLY copy of the poll's `messageSecret`: without
+ * it, `decryptPollVote` cannot decrypt votes. That is why the secret stays HERE and
+ * never in the per-group `polls.jsonl` (which the panel reads/exposes): this dotfile is not
+ * served by the panel API.
  *
- * Indexado pelo id da mensagem de criação (`pollMsgId`), que o voto referencia
- * via `pollCreationMessageKey.id`. Sobrevive a restart: votos que chegam depois
- * de reconectar ainda acham o secret aqui.
+ * Keyed by the creation message id (`pollMsgId`), which the vote references
+ * via `pollCreationMessageKey.id`. Survives restarts: votes arriving after
+ * reconnecting still find the secret here.
  */
 
-/** Uma enquete conhecida (o que a apuração de votos precisa). */
+/** A known poll (what vote tallying needs). */
 export interface PollEntry {
-  /** JID de quem criou a enquete (autor da key de criação). */
+  /** JID of whoever created the poll (author of the creation key). */
   creatorJid: string;
-  /** `messageSecret` (32 bytes) em base64 — chave de decifragem dos votos. */
+  /** `messageSecret` (32 bytes) in base64: the votes' decryption key. */
   secretB64: string;
-  /** hash sha256(optionName) -> nome da opção (para mapear o voto decifrado). */
+  /** hash sha256(optionName) -> option name (to map the decrypted vote). */
   options: Record<string, string>;
 }
 
@@ -32,8 +32,8 @@ interface PollSidecar {
 const SIDECAR_NAME = '.polls.json';
 
 /**
- * Acumula em memória o mapa de enquetes e persiste atomicamente. Tolerante a
- * falhas: nada aqui pode derrubar o coletor (fire-and-forget no chamador).
+ * Accumulates the poll map in memory and persists it atomically. Fault tolerant:
+ * nothing here may take the collector down (fire-and-forget at the caller).
  */
 export class PollStore {
   private readonly path: string;
@@ -45,7 +45,7 @@ export class PollStore {
     this.path = join(dataDir, SIDECAR_NAME);
   }
 
-  /** Carrega o sidecar existente (se houver) — enquetes de execuções anteriores. */
+  /** Loads the existing sidecar (if any): polls from previous runs. */
   async load(): Promise<void> {
     try {
       const raw = await readFile(this.path, 'utf8');
@@ -54,18 +54,18 @@ export class PollStore {
         if (entry?.secretB64 && entry?.creatorJid) this.polls.set(id, entry);
       }
     } catch {
-      // Sem sidecar ainda — começa vazio.
+      // No sidecar yet: starts empty.
     }
   }
 
-  /** Registra (ou atualiza) uma enquete conhecida. Idempotente por pollMsgId. */
+  /** Registers (or updates) a known poll. Idempotent by pollMsgId. */
   set(pollMsgId: string, entry: PollEntry): void {
     if (!pollMsgId || !entry.secretB64 || !entry.creatorJid) return;
     this.polls.set(pollMsgId, entry);
     this.scheduleFlush();
   }
 
-  /** Recupera o que a apuração precisa para um voto, ou undefined se desconhecida. */
+  /** Retrieves what tallying needs for a vote, or undefined if unknown. */
   get(pollMsgId: string): PollEntry | undefined {
     return this.polls.get(pollMsgId);
   }
@@ -79,7 +79,7 @@ export class PollStore {
     }, 500);
   }
 
-  /** Grava o sidecar atomicamente (tmp + rename) se houver mudanças. */
+  /** Writes the sidecar atomically (tmp + rename) if there are changes. */
   async flush(): Promise<void> {
     if (!this.dirty) return;
     this.dirty = false;

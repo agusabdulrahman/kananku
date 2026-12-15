@@ -5,15 +5,15 @@ export type ConnectionState = 'open' | 'connecting' | 'qr' | 'close' | 'logged_o
 
 export interface CollectorStatus {
   connection: ConnectionState;
-  /** String do QR para o painel renderizar; null quando não há pareamento pendente. */
+  /** QR string for the panel to render; null when no pairing is pending. */
   qr: string | null;
   watchedCount: number;
   updatedAt: string;
 }
 
 /**
- * Publica o estado do coletor em `<dataDir>/.collector-status.json`.
- * O painel lê esse arquivo para mostrar conexão e QR no navegador.
+ * Publishes the collector state to `<dataDir>/.collector-status.json`.
+ * The panel reads this file to show connection and QR in the browser.
  */
 export class StatusStore {
   private readonly path: string;
