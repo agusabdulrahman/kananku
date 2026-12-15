@@ -5,15 +5,15 @@ import { request as httpsRequest } from 'node:https';
 import { isIP } from 'node:net';
 
 /**
- * Valida uma URL de origem para download antes de buscá-la (defesa contra SSRF).
- * Exige http(s) e resolve o host: rejeita loopback, redes privadas, link-local,
- * faixas reservadas e o endereço de metadados da nuvem. Senão um chamador com o
- * token faria o coletor buscar de serviços internos (127.0.0.1:4310,
+ * Validates a source URL for download before fetching it (SSRF defense).
+ * Requires http(s) and resolves the host: rejects loopback, private networks, link-local,
+ * reserved ranges and the cloud metadata address. Otherwise a caller with the
+ * token would make the collector fetch from internal services (127.0.0.1:4310,
  * 169.254.169.254, etc.).
  *
- * Só a validação não basta para baixar: use `downloadPublicUrl`, que revalida
- * cada redirect e o IP no momento da conexão (DNS pode mudar entre a checagem
- * e o download).
+ * Validation alone is not enough to download: use `downloadPublicUrl`, which revalidates
+ * every redirect and the IP at connection time (DNS can change between the check
+ * and the download).
  */
 export async function assertPublicHttpUrl(raw: string): Promise<URL> {
   const url = parseHttpUrl(raw);
@@ -39,17 +39,17 @@ function parseHttpUrl(raw: string): URL {
   return url;
 }
 
-/** `URL.hostname` devolve IPv6 literal entre colchetes (`[::1]`); tira os colchetes. */
+/** `URL.hostname` returns a literal IPv6 in brackets (`[::1]`); strips the brackets. */
 function bareHost(url: URL): string {
   const h = url.hostname;
   return h.startsWith('[') && h.endsWith(']') ? h.slice(1, -1) : h;
 }
 
 /**
- * True para qualquer endereço que não seja unicast público: loopback, redes
- * privadas, link-local, CGNAT, multicast, faixas reservadas e de documentação,
- * e IPv6 que embute um desses IPv4 (mapeado, compatível, NAT64, 6to4).
- * Na dúvida (endereço que não parseia), bloqueia.
+ * True for any address that is not public unicast: loopback, private
+ * networks, link-local, CGNAT, multicast, reserved and documentation ranges,
+ * and IPv6 that embeds one of those IPv4s (mapped, compatible, NAT64, 6to4).
+ * When in doubt (an address that does not parse), it blocks.
  */
 export function isBlockedIp(ip: string): boolean {
   if (isIP(ip) === 4) return isBlockedV4(ip.split('.').map(Number));
@@ -64,43 +64,43 @@ function isBlockedV4(o: number[]): boolean {
   const [a, b, c] = o;
   if (o.length !== 4 || o.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return true;
   if (a === undefined || b === undefined || c === undefined) return true;
-  if (a === 0 || a === 10 || a === 127) return true; // "this host" / privada / loopback
+  if (a === 0 || a === 10 || a === 127) return true; // "this host" / private / loopback
   if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT 100.64/10 (Tailscale/Railway)
-  if (a === 169 && b === 254) return true; // link-local + metadados da nuvem
+  if (a === 169 && b === 254) return true; // link-local + cloud metadata
   if (a === 172 && b >= 16 && b <= 31) return true; // 172.16/12
   if (a === 192 && b === 168) return true; // 192.168/16
   if (a === 192 && b === 0 && (c === 0 || c === 2)) return true; // 192.0.0/24 (IETF), 192.0.2/24 (doc)
   if (a === 198 && (b === 18 || b === 19)) return true; // 198.18/15 (benchmark)
   if (a === 198 && b === 51 && c === 100) return true; // doc
   if (a === 203 && b === 0 && c === 113) return true; // doc
-  if (a >= 224) return true; // multicast 224/4, reservada 240/4 e broadcast
+  if (a >= 224) return true; // multicast 224/4, reserved 240/4 and broadcast
   return false;
 }
 
 function isBlockedV6(x: number[]): boolean {
   const zero = (from: number, to: number) => x.slice(from, to).every((n) => n === 0);
   const v4 = (from: number) => x.slice(from, from + 4);
-  // ::/96 (unspecified, loopback e IPv4-compatível) e ::ffff:0:0/96 (IPv4 mapeado)
+  // ::/96 (unspecified, loopback and IPv4-compatible) and ::ffff:0:0/96 (IPv4-mapped)
   if (zero(0, 10) && ((x[10] === 0 && x[11] === 0) || (x[10] === 0xff && x[11] === 0xff))) {
-    if (zero(0, 12)) return true; // :: , ::1 e o legado ::a.b.c.d
+    if (zero(0, 12)) return true; // :: , ::1 and the legacy ::a.b.c.d
     return isBlockedV4(v4(12));
   }
-  // NAT64 64:ff9b::/96 traduz para o IPv4 embutido
+  // NAT64 64:ff9b::/96 translates to the embedded IPv4
   if (x[0] === 0 && x[1] === 0x64 && x[2] === 0xff && x[3] === 0x9b && zero(4, 12)) {
     return isBlockedV4(v4(12));
   }
-  // 6to4 2002::/16 carrega o IPv4 nos bytes 2..5
+  // 6to4 2002::/16 carries the IPv4 in bytes 2..5
   if (x[0] === 0x20 && x[1] === 0x02) return isBlockedV4(v4(2));
   const first = x[0] ?? 0;
   if (first === 0xff) return true; // multicast ff00::/8
   if ((first & 0xfe) === 0xfc) return true; // ULA fc00::/7
   if (first === 0xfe && ((x[1] ?? 0) & 0xc0) === 0x80) return true; // link-local fe80::/10
-  if (first === 0xfe && ((x[1] ?? 0) & 0xc0) === 0xc0) return true; // site-local fec0::/10 (obsoleto)
+  if (first === 0xfe && ((x[1] ?? 0) & 0xc0) === 0xc0) return true; // site-local fec0::/10 (obsolete)
   if (x[0] === 0x20 && x[1] === 0x01 && x[2] === 0x0d && x[3] === 0xb8) return true; // doc 2001:db8::/32
   return false;
 }
 
-/** IPv6 em texto → 16 bytes, ou null se não parsear. Aceita `::` e IPv4 no fim. */
+/** IPv6 text → 16 bytes, or null if it does not parse. Accepts `::` and IPv4 at the end. */
 function parseV6(raw: string): number[] | null {
   let s = raw.toLowerCase();
   const zone = s.indexOf('%');
@@ -132,17 +132,17 @@ function parseV6(raw: string): number[] | null {
 }
 
 export interface DownloadOptions {
-  /** Teto de bytes; passou disso, aborta e lança `DownloadError` com status 413. */
+  /** Byte cap; past it, aborts and throws `DownloadError` with status 413. */
   maxBytes: number;
-  /** Tempo total (conexão + redirects + corpo). Default 30 s. */
+  /** Total time (connection + redirects + body). Default 30 s. */
   timeoutMs?: number;
   /** Default 5. */
   maxRedirects?: number;
-  /** Só para teste: troca a regra de bloqueio de IP. */
+  /** Test only: swaps the IP block rule. */
   isBlocked?: (ip: string) => boolean;
 }
 
-/** Erro de download com o status HTTP que a API de controle deve devolver. */
+/** Download error with the HTTP status the control API should return. */
 export class DownloadError extends Error {
   constructor(
     message: string,
@@ -153,12 +153,12 @@ export class DownloadError extends Error {
 }
 
 /**
- * Baixa uma URL pública com as defesas contra SSRF aplicadas a cada passo:
- * - cada redirect é seguido à mão e o destino é validado de novo;
- * - o IP é checado no `lookup` do socket, o mesmo que a conexão usa, então
- *   trocar o DNS entre a validação e o download não fura a trava;
- * - o corpo é lido em stream e cortado no teto de bytes;
- * - há tempo máximo para a operação inteira.
+ * Downloads a public URL with the SSRF defenses applied at every step:
+ * - each redirect is followed by hand and the destination is validated again;
+ * - the IP is checked in the socket's `lookup`, the same one the connection uses, so
+ *   swapping the DNS between validation and download does not bypass the lock;
+ * - the body is read as a stream and cut at the byte cap;
+ * - there is a maximum time for the whole operation.
  */
 export async function downloadPublicUrl(raw: string, opts: DownloadOptions): Promise<Buffer> {
   const blocked = opts.isBlocked ?? isBlockedIp;

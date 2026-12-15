@@ -16,10 +16,10 @@ import { slugify } from '../storage/paths.js';
 import { criarResolvedorDeJid, NumeroInexistente } from '../whatsapp/jid-canonico.js';
 import { DownloadError, downloadPublicUrl } from './safe-url.js';
 
-/** Teto de download do /send-media-url (16 MB) — evita estourar a RAM do container. */
+/** Download cap of /send-media-url (16 MB) — avoids blowing up the container's RAM. */
 const MAX_MEDIA_URL_BYTES = 16 * 1024 * 1024;
 
-/** `decodeURIComponent` que devolve null em vez de lançar com escape malformado (`%E0`). */
+/** `decodeURIComponent` that returns null instead of throwing on a malformed escape (`%E0`). */
 function decodificar(s: string): string | null {
   try {
     return decodeURIComponent(s);
@@ -28,13 +28,13 @@ function decodificar(s: string): string | null {
   }
 }
 
-/** True se `path` (resolvido) está dentro de algum diretório permitido. */
+/** True if `path` (resolved) is inside any allowed directory. */
 function isWithin(path: string, allowedDirs: string[]): boolean {
   const abs = resolve(path);
   return allowedDirs.some((dir) => abs === dir || abs.startsWith(dir + sep));
 }
 
-/** Carimbo de quem mandou pelo painel; qualquer outra coisa é ignorada. */
+/** Stamp of who sent from the panel; anything else is ignored. */
 function metaDoCorpo(b: { ator?: unknown; usuario?: unknown }): MetaEnvio | undefined {
   return b.ator === 'painel' && typeof b.usuario === 'string' && b.usuario
     ? { ator: 'painel', usuario: b.usuario }
@@ -51,12 +51,12 @@ interface SendBody {
   slug?: string;
   typos?: boolean;
   umBalao?: boolean;
-  /** Balões explícitos (um item = um balão); `text` vira opcional. */
+  /** Explicit bubbles (one item = one bubble); `text` becomes optional. */
   baloes?: string[];
   urgencia?: 'agora' | 'normal' | 'calma';
-  /** id de mensagem recebida a citar no 1º balão. */
+  /** id of the received message to quote in the 1st bubble. */
   citar?: string;
-  /** true = segura a resposta até a entrega terminar (formato v1). */
+  /** true = holds the response until delivery finishes (v1 format). */
   aguardar?: boolean;
   decorrido_s?: number;
   latenciaMaxima_s?: number;
@@ -105,8 +105,8 @@ interface ProfilePictureBody {
 const MEDIA_KINDS = new Set(['image', 'document', 'audio', 'video', 'gif']);
 
 /**
- * Valida o body de /send-media e monta a OutboundMedia.
- * Retorna `{ error }` com a mensagem do primeiro problema encontrado.
+ * Validates the /send-media body and builds the OutboundMedia.
+ * Returns `{ error }` with the message of the first problem found.
  */
 function parseOutboundMedia(
   body: SendMediaBody,
@@ -117,8 +117,8 @@ function parseOutboundMedia(
   if (!MEDIA_KINDS.has(kind)) {
     return { error: 'kind deve ser image, document, audio, video ou gif' };
   }
-  // Segurança: o path tem que estar dentro de um diretório permitido (DATA_DIR / tmp).
-  // Sem isso, qualquer processo local que alcance :4310 exfiltraria arquivo arbitrário.
+  // Security: the path must be inside an allowed directory (DATA_DIR / tmp).
+  // Without this, any local process that reaches :4310 could exfiltrate an arbitrary file.
   if (!isWithin(path, allowedDirs)) return { error: 'path fora do diretório permitido' };
   if (!existsSync(path)) return { error: `arquivo não encontrado: ${path}` };
   switch (kind) {
@@ -164,7 +164,7 @@ interface SendMediaUrlBody {
   caption?: string;
 }
 
-/** Uma mensagem já achatada para consumo externo (ex.: painel do Radar). */
+/** A message already flattened for external consumption (e.g. Radar panel). */
 interface ConversationMessage {
   fromMe: boolean;
   text: string;
@@ -173,10 +173,10 @@ interface ConversationMessage {
 }
 
 /**
- * Lê as últimas `limit` mensagens de uma conversa (grupo ou DM) direto do
- * messages.jsonl do slug. Conversa inexistente (ex.: lead que ainda não
- * respondeu) devolve lista vazia. Não aplica edições/deletes — é uma leitura
- * simples para exibição, não a fonte canônica do painel.
+ * Reads the last `limit` messages of a conversation (group or DM) straight from the
+ * slug's messages.jsonl. A nonexistent conversation (e.g. a lead who has not
+ * replied yet) returns an empty list. Does not apply edits/deletes — it is a
+ * simple read for display, not the panel's canonical source.
  */
 export async function readRecentMessages(
   dataDir: string,
@@ -204,15 +204,15 @@ export async function readRecentMessages(
         author: record.senderName ?? null,
       });
     } catch {
-      // linha corrompida — ignora e segue.
+      // corrupted line — ignore and move on.
     }
   }
   return messages;
 }
 
 /**
- * API de controle local (apenas 127.0.0.1) para o painel/MCP pedirem envios.
- * O coletor é o único processo com a conexão do WhatsApp, então ele envia.
+ * Local control API (127.0.0.1 only) for the panel/MCP to request sends.
+ * The collector is the only process holding the WhatsApp connection, so it does the sending.
  */
 export function startControlServer(
   gateway: WhatsAppGateway,
@@ -230,7 +230,7 @@ export function startControlServer(
       res.writeHead(code, { 'content-type': 'application/json' });
       res.end(JSON.stringify(body));
     };
-    /** Anti-flood: true = pode enviar; false = já respondeu 429 com o motivo. */
+    /** Anti-flood: true = may send; false = already replied 429 with the reason. */
     const passaAntiFlood = (p: {
       jid: string;
       regime: Regime;
@@ -283,7 +283,7 @@ export function startControlServer(
       return;
     }
 
-    // Dispara um ciclo do reconciliador fora de hora (o painel usa no "agora").
+    // Triggers a reconciler cycle out of schedule (the panel uses it on "now").
     if (req.method === 'POST' && req.url === '/reconcile') {
       if (!reconciler) {
         json(503, { error: 'reconciliador indisponível' });
@@ -296,7 +296,7 @@ export function startControlServer(
       return;
     }
 
-    // Dispara um tick do radar de sem-resposta fora de hora (painel usa no "agora").
+    // Triggers a no-reply radar tick out of schedule (the panel uses it on "now").
     if (req.method === 'POST' && req.url === '/radar') {
       if (!radar) {
         json(503, { error: 'radar indisponível' });
@@ -326,7 +326,7 @@ export function startControlServer(
       return;
     }
 
-    // Leitura da conversa (grupo ou DM). Slug de DM = dm-<handle-do-jid>.
+    // Conversation read (group or DM). DM slug = dm-<jid-handle>.
     if (req.method === 'GET' && req.url?.startsWith('/messages/')) {
       const path = req.url.split('?')[0] ?? '';
       const rawSlug = path.slice('/messages/'.length);
@@ -341,8 +341,8 @@ export function startControlServer(
       return;
     }
 
-    // Envia mídia a partir de uma URL pública (baixa pra tmp e envia). Evita
-    // expor o filesystem como o /send-media cru (que aceita path local).
+    // Sends media from a public URL (downloads to tmp and sends). Avoids
+    // exposing the filesystem like the raw /send-media (which accepts a local path).
     if (req.method === 'POST' && req.url === '/send-media-url') {
       readJson(req)
         .then(async (parsed) => {
@@ -408,8 +408,8 @@ export function startControlServer(
             json(400, { error: 'jid e text (ou baloes) são obrigatórios' });
             return;
           }
-          // Número de telefone vira o JID que o WhatsApp reconhece (o digitado pode
-          // nem existir); o slug de DM acompanha, pra cair no mesmo histórico.
+          // A phone number becomes the JID WhatsApp recognizes (the typed one may
+          // not even exist); the DM slug follows, so it lands in the same history.
           const destino = await resolverJid(jidPedido);
           const jid = destino.jid;
           const slug =
@@ -424,7 +424,7 @@ export function startControlServer(
           }
           const regime: Regime = metaDoCorpo(body) ? 'painel' : 'automacao';
           const citar = typeof body.citar === 'string' && body.citar ? body.citar : undefined;
-          // Ticket vivo sem nada enviado é substituído por este: não conta duas vezes.
+          // A live ticket with nothing sent is replaced by this one: it does not count twice.
           const substituido = humano
             ? fila?.listar().find((t) => t.jid === jid && t.enviados === 0)?.id
             : undefined;
@@ -467,7 +467,7 @@ export function startControlServer(
             if (substituido) antiFlood?.estornar(substituido);
             antiFlood?.registrar({ jid, regime, citou: !!citar, ticket: ticket.id });
             if (body.aguardar === true) {
-              // Formato v1: segura a conexão até terminar; cliente que some cancela o ticket.
+              // v1 format: holds the connection until it finishes; a client that vanishes cancels the ticket.
               const ac = new AbortController();
               res.on('close', () => {
                 if (!res.writableFinished) ac.abort(new Error('cliente desconectou'));
@@ -512,7 +512,7 @@ export function startControlServer(
       return;
     }
 
-    // Estado das entregas humanizadas: todas as vivas, a de um chat ou um ticket.
+    // State of the humanized deliveries: all live ones, one chat's or one ticket's.
     if (req.method === 'GET' && req.url?.startsWith('/entregas')) {
       if (!fila) {
         json(503, { error: 'fila de entregas indisponível' });
@@ -541,7 +541,7 @@ export function startControlServer(
       return;
     }
 
-    // Cancela a entrega humanizada agendada ou em andamento (o que já saiu fica).
+    // Cancels the scheduled or in-progress humanized delivery (what already went out stays).
     if (req.method === 'POST' && req.url === '/cancelar-envio') {
       readJson(req)
         .then((parsed) => {
@@ -570,7 +570,7 @@ export function startControlServer(
       return;
     }
 
-    // Anti-flood: lista os chats bloqueados e libera (pela IA, painel ou script).
+    // Anti-flood: lists the blocked chats and releases them (via the AI, panel or script).
     if (req.method === 'GET' && req.url === '/anti-flood') {
       json(200, { ok: true, bloqueados: antiFlood?.bloqueados() ?? [] });
       return;
@@ -721,8 +721,8 @@ export function startControlServer(
     json(404, { error: 'rota não encontrada' });
   };
 
-  // Erro síncrono num handler não pode derrubar o processo (e a conexão do
-  // WhatsApp junto): vira 500 só para aquela requisição.
+  // A synchronous error in a handler must not bring the process down (and the
+  // WhatsApp connection with it): it becomes a 500 only for that request.
   const server = createServer((req, res) => {
     try {
       atender(req, res);
