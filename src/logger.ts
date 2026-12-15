@@ -3,7 +3,7 @@ import pino from 'pino';
 const level = process.env.LOG_LEVEL ?? 'info';
 const usePretty = process.env.NODE_ENV !== 'production';
 
-/** Logger raiz da aplicação. */
+/** Root logger of the application. */
 export const logger = pino({
   level,
   ...(usePretty
@@ -20,30 +20,30 @@ export const logger = pino({
     : {}),
 });
 
-/** Logger dedicado ao Baileys (costuma ser barulhento) com nível próprio. */
+/** Logger dedicated to Baileys (tends to be noisy) with its own level. */
 const baileysBase = logger.child(
   { module: 'baileys' },
   { level: process.env.BAILEYS_LOG_LEVEL ?? 'warn' },
 );
 
 /**
- * Ruído conhecido e BENIGNO do Baileys que filtramos da log (não afeta a coleta
- * de mensagens). Cada entrada é casada por substring na mensagem do log.
+ * Known, BENIGN Baileys noise that we filter out of the log (does not affect message
+ * collection). Each entry is matched by substring against the log message.
  *
- * - "blocked on missing key": app-state sync (arquivar/fixar/silenciar/marcar
- *   lido — config de chat que você mexe NO CELULAR) reenviado a cada ~10min.
- *   O Baileys não acha a app-state-sync-key de um record do snapshot (típico de
- *   auth/ migrado entre máquinas), tenta 2x e "estaciona". É comportamento
- *   intencional do rc pra sobreviver com estado parcial; mensageria/mídia/
- *   reações seguem intactas. Silenciar só esta linha mantém os demais warns.
+ * - "blocked on missing key": app-state sync (archive/pin/mute/mark as
+ *   read: chat settings you change ON THE PHONE) resent every ~10min.
+ *   Baileys cannot find the app-state-sync-key for a snapshot record (typical of
+ *   an auth/ migrated between machines), tries twice and "parks" it. This is
+ *   intentional rc behavior to survive with partial state; messaging/media/
+ *   reactions stay intact. Silencing only this line keeps the other warns.
  *
  * - "No session found to decrypt message" + "transaction failed, rolling back":
- *   numa mensagem de GRUPO (skmsg = SenderKey), o Baileys topa com a sender key
- *   de um participante que ele ainda não recebeu nesta sessão — típico na
- *   RECONEXÃO, pra msgs que chegaram com o Mac desligado. Não derruba o coletor
- *   nem afeta outros grupos; as próximas msgs do mesmo grupo decifram normal.
- *   Filtramos só esta causa específica (No session found) — um erro de decrypt
- *   de OUTRA causa ainda aparece.
+ *   on a GROUP message (skmsg = SenderKey), Baileys runs into the sender key
+ *   of a participant it has not yet received in this session — typical on
+ *   RECONNECTION, for msgs that arrived while the Mac was off. It does not bring the collector down
+ *   nor affect other groups; the next msgs in the same group decrypt normally.
+ *   We filter only this specific cause (No session found); a decrypt error
+ *   with ANOTHER cause still shows up.
  */
 const BAILEYS_LOG_NOISE = [
   'blocked on missing key',
@@ -51,15 +51,15 @@ const BAILEYS_LOG_NOISE = [
 ];
 
 function isBaileysNoise(args: unknown[]): boolean {
-  // Baileys chama logger.warn(msg), logger.warn(obj, msg) — e nesse caso o ruído
-  // que queremos casar pode estar tanto na string `msg` quanto dentro do `obj`
-  // de contexto (ex.: o "failed to decrypt message" vem como msg, mas a causa
-  // benigna "No session found" vem em obj.err.message). Casamos contra a msg E
-  // contra o objeto serializado pra pegar os dois.
+  // Baileys calls logger.warn(msg), logger.warn(obj, msg) — and in that case the noise
+  // we want to match may be either in the `msg` string or inside the context `obj`
+  // (e.g. "failed to decrypt message" comes as msg, but the benign
+  // cause "No session found" comes in obj.err.message). We match against the msg AND
+  // against the serialized object to catch both.
   const msg = typeof args[0] === 'string' ? args[0] : typeof args[1] === 'string' ? args[1] : '';
   if (BAILEYS_LOG_NOISE.some((needle) => msg.includes(needle))) return true;
-  // "failed to decrypt message" só é benigno quando a causa é "No session found"
-  // (reconexão). Outras causas de decrypt continuam aparecendo.
+  // "failed to decrypt message" is only benign when the cause is "No session found"
+  // (reconnection). Other decrypt causes keep showing up.
   if (msg.includes('failed to decrypt message')) {
     const ctx = typeof args[0] === 'object' && args[0] ? JSON.stringify(args[0]) : '';
     return ctx.includes('No session found to decrypt message');
@@ -69,10 +69,10 @@ function isBaileysNoise(args: unknown[]): boolean {
 
 type PinoLike = typeof baileysBase;
 
-/** Envolve um logger pino dropando só o ruído conhecido de warn/error; o resto
- * passa intacto. Recursivo no `.child()`: o Baileys deriva childs internamente e
- * loga neles, então o filtro precisa acompanhar a árvore (senão o ruído vaza
- * pelos childs). */
+/** Wraps a pino logger dropping only the known warn/error noise; the rest
+ * passes through intact. Recursive on `.child()`: Baileys derives children internally and
+ * logs on them, so the filter must follow the tree (otherwise the noise leaks
+ * through the children). */
 function filterNoise(base: PinoLike): PinoLike {
   return new Proxy(base, {
     get(target, prop, receiver) {

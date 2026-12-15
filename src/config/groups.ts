@@ -8,8 +8,8 @@ const GroupEntrySchema = z.object({
   id: z.string(),
   name: z.string(),
   watch: z.boolean().default(false),
-  // Slug estável do diretório em data/: definido quando o grupo é visto pela
-  // primeira vez e preservado em renomeações, pra não fragmentar o histórico.
+  // Stable directory slug under data/: set when the group is first seen
+  // and preserved across renames, so history is not fragmented.
   slug: z.string().optional(),
 });
 
@@ -18,15 +18,15 @@ const GroupsConfigSchema = z.array(GroupEntrySchema);
 export type GroupEntry = z.infer<typeof GroupEntrySchema>;
 
 /**
- * Lista de grupos persistida em JSON. Mescla os grupos descobertos no WhatsApp
- * preservando a flag `watch` que o usuário marcou. Suporta recarga em runtime.
+ * Group list persisted as JSON. Merges the groups discovered on WhatsApp
+ * while preserving the `watch` flag the user set. Supports runtime reload.
  */
 export class GroupConfig {
   private entries = new Map<string, GroupEntry>();
 
   constructor(private readonly path: string) {}
 
-  /** Carrega do disco. Arquivo inexistente é tratado como lista vazia. */
+  /** Loads from disk. A missing file is treated as an empty list. */
   async load(): Promise<void> {
     try {
       const raw = await readFile(this.path, 'utf8');
@@ -42,9 +42,9 @@ export class GroupConfig {
   }
 
   /**
-   * Mescla grupos descobertos e persiste. Preserva `watch` e o `slug` já
-   * gravado; entrada sem slug (config antigo) ganha o slug do nome que estava
-   * no arquivo — assim uma renomeação nunca troca o diretório de dados.
+   * Merges discovered groups and persists. Preserves `watch` and the already
+   * stored `slug`; an entry without a slug (old config) gets the slug of the name
+   * that was in the file, so a rename never changes the data directory.
    */
   async sync(groups: GroupInfo[]): Promise<void> {
     for (const g of groups) {
@@ -70,12 +70,12 @@ export class GroupConfig {
     return this.entries.get(jid)?.watch === true;
   }
 
-  /** Slug persistido do grupo (undefined se o jid ainda não passou pelo sync). */
+  /** Persisted slug of the group (undefined if the jid has not gone through sync yet). */
   slugOf(jid: string): string | undefined {
     return this.entries.get(jid)?.slug;
   }
 
-  /** Mapa jid→slug de todas as entradas com slug persistido. */
+  /** jid→slug map of all entries with a persisted slug. */
   slugMap(): Map<string, string> {
     const map = new Map<string, string>();
     for (const e of this.entries.values()) {

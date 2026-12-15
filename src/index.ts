@@ -40,11 +40,11 @@ import { StatusStore } from './storage/statusStore.js';
 import { BaileysGateway } from './whatsapp/gateway.js';
 
 async function main(): Promise<void> {
-  // --- Composition root: instancia adapters concretos e injeta nas dependências ---
-  // Garante as pastas-raiz antes de qualquer store escrever. Num volume novo (1º
-  // deploy na nuvem) DATA_DIR/AUTH_DIR ainda não existem, e os sidecars de raiz
-  // (.collector-status.json etc.) gravam direto em DATA_DIR sem criar a pasta —
-  // sem isto o boot quebra em loop com ENOENT.
+  // --- Composition root: instantiates concrete adapters and injects them into the dependencies ---
+  // Ensures the root folders exist before any store writes. On a new volume (1st
+  // cloud deploy) DATA_DIR/AUTH_DIR do not exist yet, and the root sidecars
+  // (.collector-status.json etc.) write straight to DATA_DIR without creating the folder;
+  // without this the boot loops on ENOENT.
   await mkdir(env.DATA_DIR, { recursive: true });
   await mkdir(env.AUTH_DIR, { recursive: true });
 
@@ -58,7 +58,7 @@ async function main(): Promise<void> {
   const collector = new Collector(store, groupConfig, presence);
   const gateway = new BaileysGateway(env.AUTH_DIR, env.DATA_DIR, env.PAIR_NUMBER);
 
-  // Publica o estado de conexão (QR/open/close) para o painel ler.
+  // Publishes the connection state (QR/open/close) for the panel to read.
   let conectado = false;
   gateway.onStatus((s) => {
     if (s.connection === 'open') conectado = true;
@@ -68,7 +68,7 @@ async function main(): Promise<void> {
       .catch((err) => logger.error({ err }, 'Falha ao gravar o status do coletor.'));
   });
 
-  // Fila de entregas humanizadas: tickets com latência humana, retomados no boot.
+  // Humanized delivery queue: tickets with human latency, resumed at boot.
   const fila = await FilaEnvio.carregar({
     dataDir: env.DATA_DIR,
     gateway,
@@ -83,7 +83,7 @@ async function main(): Promise<void> {
     }
   });
 
-  // Reconciliador: nomes + buracos de histórico, no intervalo do painel.
+  // Reconciler: names + history gaps, on the panel interval.
   const reconciler = new Reconciler({
     dataDir: env.DATA_DIR,
     connected: () => conectado,
@@ -97,7 +97,7 @@ async function main(): Promise<void> {
   });
   void reconciler.start();
 
-  // Radar de sem-resposta: pendências + digest pro operador, no padrão do reconciler.
+  // No-reply radar: pending items + digest for the operator, following the reconciler pattern.
   const radar = new Radar({
     dataDir: env.DATA_DIR,
     connected: () => conectado,
@@ -105,7 +105,7 @@ async function main(): Promise<void> {
     sendText: (jid, text) => gateway.sendText(jid, text),
     lastActivityOf: (slug) => gateway.lastActivityOf(slug),
     phoneOf: (userPart) => gateway.phoneOfContact(userPart),
-    // Vigia de upstream do Baileys: commits novos na master / versão nova no npm → self-chat.
+    // Baileys upstream watcher: new commits on master / new npm version → self-chat.
     upstream: {
       versaoInstalada: versaoBaileysInstalada(),
       buscar: () => buscarUpstream(globalThis.fetch, { token: env.AGENTE_GITHUB_TOKEN ?? null }),
@@ -113,7 +113,7 @@ async function main(): Promise<void> {
   });
   void radar.start();
 
-  // Despacho: fila de decisões do operador (digest no self-chat + comandos ok/não).
+  // Dispatch: operator decision queue (digest in the self-chat + ok/não commands).
   const despacho = new Despacho({
     dataDir: env.DATA_DIR,
     connected: () => conectado,
@@ -132,9 +132,9 @@ async function main(): Promise<void> {
   });
   void despacho.start();
 
-  // Quando a lista de grupos chega, mescla no arquivo e orienta o usuário.
-  // EventEmitter ignora a promise do listener: qualquer falha (ex.: disco cheio)
-  // vira rejeição não tratada e derruba o processo no Node 22. Logamos aqui.
+  // When the group list arrives, merge it into the file and guide the user.
+  // EventEmitter ignores the listener's promise: any failure (e.g. full disk)
+  // becomes an unhandled rejection and brings the process down on Node 22. We log here.
   gateway.onGroups(async (groups) => {
     try {
       await groupConfig.sync(groups);
@@ -149,23 +149,23 @@ async function main(): Promise<void> {
       } else {
         logger.info({ watched }, '🎯 Grupos monitorados ativos.');
       }
-      // Atualiza a foto (avatar.jpg) só dos grupos monitorados, sequencial para
-      // não estourar rate-limit. Grupos sem foto são ignorados silenciosamente.
+      // Refreshes the photo (avatar.jpg) only for monitored groups, sequentially so as
+      // not to hit the rate limit. Groups without a photo are silently ignored.
       void refreshAvatars(gateway, collector, groupConfig, groups);
     } catch (err) {
       logger.error({ err }, 'Falha ao processar a lista de grupos.');
     }
   });
 
-  // Anti-flood: ritmo e bom senso de conversa em todo envio da API de controle.
+  // Anti-flood: conversational pacing and common sense on every send through the control API.
   const antiFlood = new AntiFlood({
     dataDir: env.DATA_DIR,
     selfJid: () => gateway.selfJid(),
     sendText: (jid, text) => gateway.sendText(jid, text),
   });
 
-  // Plantão na nuvem: dispara a tarefa agendada do Claude quando cliente escreve
-  // num chat com alerta ligado. Só liga com a tarefa e o token dela configurados.
+  // Cloud on-call: triggers Claude's scheduled task when a client writes
+  // in a chat with alerts on. Only enabled with the task and its token configured.
   const plantaoTarefa = process.env.WAC_PLANTAO_TAREFA?.trim();
   const plantaoToken = process.env.WAC_PLANTAO_TOKEN?.trim();
   const despertador =
@@ -180,7 +180,7 @@ async function main(): Promise<void> {
       : null;
   despertador?.start();
 
-  // Cada mensagem nova é entregue ao collector (fire-and-forget seguro).
+  // Each new message is delivered to the collector (safe fire-and-forget).
   gateway.onMessage((msg) => {
     antiFlood.observar(msg);
     void despertador?.onMensagem(msg);
@@ -190,23 +190,23 @@ async function main(): Promise<void> {
     fila.aoMensagem(msg);
   });
 
-  // Reações (emoji) também.
+  // Reactions (emoji) too.
   gateway.onReaction((reaction) => {
     void collector.handleReaction(reaction);
   });
 
-  // Confirmações de entrega/leitura das minhas mensagens.
+  // Delivery/read receipts for my messages.
   gateway.onReceipt((receipt) => {
     void collector.handleReceipt(receipt);
   });
 
-  // Presença (digitando/online/visto por último) — estado efêmero, sidecar volátil.
+  // Presence (typing/online/last seen) — ephemeral state, volatile sidecar.
   gateway.onPresence((p) => {
     collector.handlePresence(p);
     fila.aoPresenca(p);
   });
 
-  // Enquetes: definição (opções) e votos decifrados.
+  // Polls: definition (options) and decrypted votes.
   gateway.onPoll((poll) => {
     void collector.handlePoll(poll);
   });
@@ -214,12 +214,12 @@ async function main(): Promise<void> {
     void collector.handlePollVote(vote);
   });
 
-  // Chamadas (offer/accept/reject/timeout) — linha de sistema no timeline.
+  // Calls (offer/accept/reject/timeout) — system line in the timeline.
   gateway.onCall((call) => {
     void collector.handleCall(call);
   });
 
-  // Edição/remoção de mensagem recebida — sidecar aplicado na leitura.
+  // Edit/removal of a received message — sidecar applied at read time.
   gateway.onEdit((edit) => {
     void collector.handleEdit(edit);
   });
@@ -244,8 +244,8 @@ async function main(): Promise<void> {
 }
 
 /**
- * Busca e salva a foto (avatar.jpg) de cada grupo monitorado, em sequência e
- * com uma pausa curta entre os pedidos para evitar rate-limit do WhatsApp.
+ * Fetches and saves the photo (avatar.jpg) of each monitored group, in sequence and
+ * with a short pause between requests to avoid WhatsApp rate limiting.
  */
 async function refreshAvatars(
   gateway: BaileysGateway,
@@ -261,7 +261,7 @@ async function refreshAvatars(
   }
 }
 
-/** Recarrega o groups.config.json quando o arquivo muda (sem reiniciar). */
+/** Reloads groups.config.json when the file changes (without restarting). */
 function watchGroupsConfig(path: string, groupConfig: GroupConfig, status: StatusStore): void {
   const target = resolve(path);
   const dir = dirname(target);
@@ -289,7 +289,7 @@ function watchGroupsConfig(path: string, groupConfig: GroupConfig, status: Statu
   }
 }
 
-/** Encerramento limpo em SIGINT/SIGTERM. */
+/** Clean shutdown on SIGINT/SIGTERM. */
 function registerShutdown(gateway: BaileysGateway, despacho: Despacho, fila: FilaEnvio): void {
   let closing = false;
   const shutdown = async (signal: string): Promise<void> => {
