@@ -26,13 +26,13 @@ function entrada(over: Partial<EntradaRadar>): EntradaRadar {
 }
 
 describe('calcularPendencias', () => {
-  it('cliente sem resposta acima do prazo vira pendência', () => {
+  it('a client without a reply past the deadline becomes pending', () => {
     const p = calcularPendencias([entrada({})], AGORA, CFG);
     expect(p).toHaveLength(1);
     expect(p[0]).toMatchObject({ slug: 'acme', horas: 4 });
   });
 
-  it('última mensagem MINHA não é pendência (já respondi)', () => {
+  it('the last message being MINE is not pending (I already replied)', () => {
     expect(
       calcularPendencias(
         [entrada({ ultimaMsg: { fromMe: true, timestampMs: AGORA - 4 * H } })],
@@ -42,7 +42,7 @@ describe('calcularPendencias', () => {
     ).toEqual([]);
   });
 
-  it('abaixo do prazo mínimo não cobra ainda', () => {
+  it('below the minimum deadline it does not nag yet', () => {
     expect(
       calcularPendencias(
         [entrada({ ultimaMsg: { fromMe: false, timestampMs: AGORA - 1 * H } })],
@@ -52,20 +52,20 @@ describe('calcularPendencias', () => {
     ).toEqual([]);
   });
 
-  it('silenciado e sem-mensagem ficam de fora', () => {
+  it('muted and no-message chats are left out', () => {
     expect(
       calcularPendencias([entrada({ muted: true }), entrada({ slug: 'b', ultimaMsg: null })], AGORA, CFG),
     ).toEqual([]);
   });
 
-  it('data de corte descarta chat dormente (atividade anterior ao corte)', () => {
+  it('a cutoff date discards a dormant chat (activity before the cutoff)', () => {
     const cfg = { ...CFG, dataCorte: '2026-08-01' };
     const dormente = entrada({
       slug: 'velho',
       ultimaMsg: { fromMe: false, timestampMs: Date.parse('2026-07-10T10:00:00Z') },
     });
     expect(calcularPendencias([dormente], AGORA, cfg)).toEqual([]);
-    // lastActivity recente resgata mesmo com última msg antiga
+    // recent lastActivity rescues it even with an old last msg
     const vivo = entrada({
       slug: 'vivo',
       ultimaMsg: { fromMe: false, timestampMs: AGORA - 200 * H },
@@ -74,7 +74,7 @@ describe('calcularPendencias', () => {
     expect(calcularPendencias([vivo], AGORA, cfg)).toHaveLength(1);
   });
 
-  it('desligado devolve vazio e ordena por espera decrescente quando ligado', () => {
+  it('off returns empty and sorts by descending wait when on', () => {
     expect(calcularPendencias([entrada({})], AGORA, { ...CFG, ativo: false })).toEqual([]);
     const p = calcularPendencias(
       [
@@ -91,23 +91,23 @@ describe('calcularPendencias', () => {
 describe('digest', () => {
   const pend = calcularPendencias([entrada({})], AGORA, CFG);
 
-  it('hash é estável por conjunto de slugs (ordem não importa)', () => {
+  it('the hash is stable per set of slugs (order does not matter)', () => {
     const p2 = [...pend].reverse();
     expect(hashPendencias(pend)).toBe(hashPendencias(p2));
   });
 
-  it('envia quando o conjunto muda e o cooldown passou; segura nos demais', () => {
-    expect(deveEnviarDigest('h1', null, null, AGORA, 120)).toBe(true); // primeiro
-    expect(deveEnviarDigest('h1', 'h1', AGORA - 3 * H, AGORA, 120)).toBe(false); // nada mudou
-    expect(deveEnviarDigest('h2', 'h1', AGORA - 1 * H, AGORA, 120)).toBe(false); // mudou mas em cooldown
-    expect(deveEnviarDigest('h2', 'h1', AGORA - 3 * H, AGORA, 120)).toBe(true); // mudou e passou
+  it('sends when the set changes and the cooldown has passed; holds otherwise', () => {
+    expect(deveEnviarDigest('h1', null, null, AGORA, 120)).toBe(true); // first
+    expect(deveEnviarDigest('h1', 'h1', AGORA - 3 * H, AGORA, 120)).toBe(false); // nothing changed
+    expect(deveEnviarDigest('h2', 'h1', AGORA - 1 * H, AGORA, 120)).toBe(false); // changed but in cooldown
+    expect(deveEnviarDigest('h2', 'h1', AGORA - 3 * H, AGORA, 120)).toBe(true); // changed and passed
   });
 
-  it('lista vazia nunca dispara digest', () => {
+  it('an empty list never fires a digest', () => {
     expect(deveEnviarDigest('', 'h1', AGORA - 9 * H, AGORA, 120)).toBe(false);
   });
 
-  it('formata com negrito e um item por linha (WhatsApp)', () => {
+  it('formats with bold and one item per line (WhatsApp)', () => {
     const p = [
       { slug: 'a', nome: 'Fulano', desdeIso: '', horas: 4 },
       { slug: 'b', nome: 'Acme', desdeIso: '', horas: 30 },
@@ -117,7 +117,7 @@ describe('digest', () => {
     );
   });
 
-  it('lista longa é cortada em 8 nomes + "e mais N"', () => {
+  it('a long list is cut at 8 names + "e mais N"', () => {
     const p = Array.from({ length: 12 }, (_, i) => ({
       slug: `s${i}`,
       nome: `Chat${i}`,
@@ -133,16 +133,16 @@ describe('digest', () => {
 });
 
 describe('nomes de pendência', () => {
-  it('ehNomeLegivel: rejeita número cru/LID, aceita nome com letra', () => {
+  it('ehNomeLegivel: rejects a raw number/LID, accepts a name with a letter', () => {
     expect(ehNomeLegivel('Carlos')).toBe(true);
     expect(ehNomeLegivel('393444670820')).toBe(false);
-    expect(ehNomeLegivel('desconhecido')).toBe(false); // placeholder de captura, não nome
+    expect(ehNomeLegivel('desconhecido')).toBe(false); // capture placeholder, not a name
     expect(ehNomeLegivel('19590016929798')).toBe(false);
     expect(ehNomeLegivel('')).toBe(false);
     expect(ehNomeLegivel('  ')).toBe(false);
   });
 
-  it('formatarFone: BR vira +55 DD resto; outros DDI viram +digitos', () => {
+  it('formatarFone: BR becomes +55 DD rest; other country codes become +digits', () => {
     expect(formatarFone('5544900000003')).toBe('+55 44 90000-0003');
     expect(formatarFone('393444670820')).toBe('+393444670820');
   });

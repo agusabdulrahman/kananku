@@ -96,7 +96,7 @@ afterEach(async () => {
   await rm(dataDir, { recursive: true, force: true });
 });
 
-describe('control /send — JID canônico no primeiro contato', () => {
+describe('control /send — canonical JID on first contact', () => {
   const DIGITADO = '5544991111111@s.whatsapp.net';
   const CANONICO = '554491111111@s.whatsapp.net';
   const numeros = {
@@ -104,7 +104,7 @@ describe('control /send — JID canônico no primeiro contato', () => {
     '5511000000000': { exists: false, jid: null },
   };
 
-  it('humano: número digitado com o nono dígito entrega no JID que o WhatsApp devolve, e o slug acompanha', async () => {
+  it('human: a number typed with the ninth digit is delivered to the JID WhatsApp returns, and the slug follows', async () => {
     const { gw, estado } = gatewayFalso(0, numeros);
     const base = await subir(gw);
     const res = await post(base, '/send', {
@@ -125,7 +125,7 @@ describe('control /send — JID canônico no primeiro contato', () => {
     expect(estado.jids).toEqual([CANONICO]);
   });
 
-  it('número que não está no WhatsApp: 400 com motivo claro e nenhum ticket', async () => {
+  it('a number that is not on WhatsApp: 400 with a clear reason and no ticket', async () => {
     const { gw, estado } = gatewayFalso(0, numeros);
     const base = await subir(gw);
     const res = await post(base, '/send', {
@@ -140,7 +140,7 @@ describe('control /send — JID canônico no primeiro contato', () => {
     expect(estado.chamadas).toBe(0);
   });
 
-  it('envio direto (sem humano) também usa o JID canônico', async () => {
+  it('direct send (no human) also uses the canonical JID', async () => {
     const { gw, estado } = gatewayFalso(0, numeros);
     const base = await subir(gw);
     const res = await post(base, '/send', { jid: DIGITADO, text: 'direto' });
@@ -148,7 +148,7 @@ describe('control /send — JID canônico no primeiro contato', () => {
     expect(estado.textosDiretos).toEqual([{ jid: CANONICO, text: 'direto' }]);
   });
 
-  it('/send direto repassa ator e usuario do painel; sem eles, nada', async () => {
+  it('direct /send forwards ator and usuario from the panel; without them, nothing', async () => {
     const { gw, estado } = gatewayFalso(0, numeros);
     const base = await subir(gw);
     await post(base, '/send', { jid: DIGITADO, text: 'oi', ator: 'painel', usuario: 'ana' });
@@ -162,8 +162,8 @@ describe('control /send — JID canônico no primeiro contato', () => {
   });
 });
 
-describe('control /send humano — ticket', () => {
-  it('responde 202 com ticket na hora e entrega depois (urgencia agora = 5 s)', async () => {
+describe('control /send human — ticket', () => {
+  it('replies 202 with a ticket right away and delivers later (urgencia agora = 5 s)', async () => {
     const { gw, estado } = gatewayFalso();
     const base = await subir(gw);
     const res = await post(base, '/send', {
@@ -191,7 +191,7 @@ describe('control /send humano — ticket', () => {
     expect(estado.textos).toEqual(['um', 'dois']);
   });
 
-  it('segundo envio pro mesmo chat substitui o primeiro', async () => {
+  it('a second send to the same chat replaces the first', async () => {
     const { gw } = gatewayFalso();
     const base = await subir(gw);
     const a = (await (await post(base, '/send', { jid: JID, humano: true, text: 'a' })).json()) as {
@@ -209,7 +209,7 @@ describe('control /send humano — ticket', () => {
     expect(lista.entregas).toHaveLength(1);
   });
 
-  it('aguardar: true segura até entregar e responde no formato v1', async () => {
+  it('aguardar: true holds until delivered and replies in the v1 format', async () => {
     const { gw } = gatewayFalso();
     const base = await subir(gw);
     const res = await post(base, '/send', {
@@ -223,7 +223,7 @@ describe('control /send humano — ticket', () => {
     expect(await res.json()).toMatchObject({ ok: true, baloes: 1, enviados: 1, cancelado: false });
   }, 15_000);
 
-  it('aguardar + cliente desconecta cancela o ticket', async () => {
+  it('aguardar + client disconnect cancels the ticket', async () => {
     const { gw } = gatewayFalso();
     const base = await subir(gw);
     const ac = new AbortController();
@@ -243,7 +243,7 @@ describe('control /send humano — ticket', () => {
     expect(st.entrega.estado).toBe('cancelado');
   });
 
-  it('/cancelar-envio por jid ou por ticket; sem nada vivo → cancelado:false', async () => {
+  it('/cancelar-envio by jid or by ticket; nothing alive → cancelado:false', async () => {
     const { gw, estado } = gatewayFalso(3000);
     const base = await subir(gw);
     const a = (await (
@@ -269,7 +269,7 @@ describe('control /send humano — ticket', () => {
     });
   }, 20_000);
 
-  it('sem fila configurada, humano responde 503; /send sem humano segue síncrono', async () => {
+  it('without a configured queue, human replies 503; /send without human stays synchronous', async () => {
     const { gw } = gatewayFalso();
     const server = startControlServer(gw, 0, []);
     servers.push(server);
@@ -280,8 +280,8 @@ describe('control /send humano — ticket', () => {
   });
 });
 
-describe('control: URL malformada não derruba o processo', () => {
-  it('escape inválido em /messages e /entregas responde 400 e o servidor segue de pé', async () => {
+describe('control: malformed URL does not bring down the process', () => {
+  it('an invalid escape in /messages and /entregas replies 400 and the server stays up', async () => {
     const { gw } = gatewayFalso();
     const base = await subir(gw);
     expect((await fetch(`${base}/messages/%E0`)).status).toBe(400);

@@ -27,7 +27,7 @@ function estadoCom(jid: string, entregando = false) {
 }
 
 describe('vigia — mensagens', () => {
-  it('cliente escreve num chat com ticket agendado: adia e conta', () => {
+  it('client writes in a chat with a scheduled ticket: postpones and counts', () => {
     const { e, t } = estadoCom(JID);
     const r = aoReceberMensagem(
       e,
@@ -41,7 +41,7 @@ describe('vigia — mensagens', () => {
     expect(t.entregarEm).toBeGreaterThan(T0 + 30_000);
   });
 
-  it('cliente escreve durante a entrega: interrompe', () => {
+  it('client writes during delivery: interrupts', () => {
     const { e, t } = estadoCom(JID, true);
     const r = aoReceberMensagem(
       e,
@@ -54,7 +54,7 @@ describe('vigia — mensagens', () => {
     expect(t.motivo).toBe('mensagem_nova');
   });
 
-  it('colega da equipe num grupo não mexe no ticket; cliente no grupo mexe', () => {
+  it('a team colleague in a group does not touch the ticket; a client in the group does', () => {
     const { e, t } = estadoCom(GRUPO);
     const equipe = new Set(['5511000000009']);
     expect(
@@ -78,7 +78,7 @@ describe('vigia — mensagens', () => {
     ).toBe('adiou');
   });
 
-  it('operador respondeu na mão (origem celular/web): interrompe; eco do coletor não', () => {
+  it('operator replied by hand (origem celular/web): interrupts; collector echo does not', () => {
     const { e, t } = estadoCom(JID);
     expect(
       aoReceberMensagem(
@@ -100,14 +100,14 @@ describe('vigia — mensagens', () => {
     expect(t.motivo).toBe('operador_respondeu');
   });
 
-  it('chat sem ticket: nada', () => {
+  it('chat without a ticket: nothing', () => {
     const e = novoEstado();
     expect(
       aoReceberMensagem(e, { groupJid: JID, fromMe: false, sender: JID }, new Set(), T0, rng),
     ).toBeNull();
   });
 
-  it('envio de uma pessoa pelo painel interrompe o ticket do agente', () => {
+  it('a send by a person through the panel interrupts the agent ticket', () => {
     const { e, t } = estadoCom(JID);
     const r = aoReceberMensagem(
       e,
@@ -120,7 +120,7 @@ describe('vigia — mensagens', () => {
     expect(t.motivo).toBe('operador_respondeu');
   });
 
-  it('eco da própria fila (coletor sem ator) não interrompe', () => {
+  it('echo of the queue itself (collector without ator) does not interrupt', () => {
     const { e } = estadoCom(JID, true);
     const r = aoReceberMensagem(
       e,
@@ -134,7 +134,7 @@ describe('vigia — mensagens', () => {
 });
 
 describe('vigia — presença', () => {
-  it('composing do cliente segura a entrega; paused/available libera', () => {
+  it('the client composing holds the delivery; paused/available releases', () => {
     const { e } = estadoCom(JID);
     expect(aoPresenca(e, { chatJid: JID, participant: JID, state: 'composing' }, T0 + 30_000)).toBe(
       'digitando',
@@ -146,7 +146,7 @@ describe('vigia — presença', () => {
     expect(proximo(e, T0 + 31_000)).not.toBeNull();
   });
 
-  it('presença em chat sem ticket é ignorada', () => {
+  it('presence in a chat without a ticket is ignored', () => {
     const e = novoEstado();
     expect(aoPresenca(e, { chatJid: JID, participant: JID, state: 'composing' }, T0)).toBeNull();
   });

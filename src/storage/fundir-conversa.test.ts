@@ -12,7 +12,7 @@ async function monta(base: string, slug: string, linhas: string[], midia?: strin
 }
 
 describe('fundirConversa', () => {
-  it('funde jsonl por id, move mídia e remove o diretório duplicado', async () => {
+  it('merges jsonl by id, moves media and removes the duplicate directory', async () => {
     const base = await mkdtemp(join(tmpdir(), 'wac-fundir-'));
     await monta(base, 'dm-5511999', ['{"id":"a","timestamp":"2026-01-01T00:00:00Z"}']);
     await monta(
@@ -30,15 +30,15 @@ describe('fundirConversa', () => {
     expect(r.ok).toBe(true);
     const jsonl = await readFile(join(base, 'dm-5511999', 'messages.jsonl'), 'utf8');
     const ids = jsonl.trim().split('\n').map((l) => JSON.parse(l).id);
-    expect(ids.sort()).toEqual(['a', 'b']); // dedup por id
-    expect(jsonl).toContain('dm-5511999/audio/x.ogg'); // mediaPath reescrito
+    expect(ids.sort()).toEqual(['a', 'b']); // dedup by id
+    expect(jsonl).toContain('dm-5511999/audio/x.ogg'); // mediaPath rewritten
     const arquivos = await readdir(join(base, 'dm-5511999', 'audio'));
     expect(arquivos).toContain('x.ogg');
     const raiz = await readdir(base);
     expect(raiz).not.toContain('dm-777lid');
   });
 
-  it('duplicado sem messages.jsonl vira mover simples e canônico inexistente é criado', async () => {
+  it('a duplicate without messages.jsonl becomes a simple move and a nonexistent canonical one is created', async () => {
     const base = await mkdtemp(join(tmpdir(), 'wac-fundir-'));
     await monta(base, 'dm-777lid', ['{"id":"z","timestamp":"2026-01-01T00:00:00Z"}']);
 
@@ -49,7 +49,7 @@ describe('fundirConversa', () => {
     expect(jsonl).toContain('"z"');
   });
 
-  it('recusa quando o duplicado não existe', async () => {
+  it('refuses when the duplicate does not exist', async () => {
     const base = await mkdtemp(join(tmpdir(), 'wac-fundir-'));
     const r = await fundirConversa(base, 'dm-a', 'dm-b');
     expect(r.ok).toBe(false);

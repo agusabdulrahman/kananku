@@ -33,43 +33,43 @@ const CFG_BASE = {
 };
 
 describe('foraDoExpediente', () => {
-  it('arquivo ausente → false (nunca lança)', async () => {
+  it('missing file → false (never throws)', async () => {
     await expect(foraDoExpediente(dir)).resolves.toBe(false);
   });
 
-  it('JSON inválido → false (nunca lança)', async () => {
+  it('invalid JSON → false (never throws)', async () => {
     await writeFile(join(dir, 'expediente.json'), '{ inválido', 'utf8');
     await expect(foraDoExpediente(dir)).resolves.toBe(false);
   });
 
-  it('ativo: false → false mesmo fora da faixa', async () => {
+  it('ativo: false → false even outside the range', async () => {
     await writeFile(
       join(dir, 'expediente.json'),
       JSON.stringify({ ...CFG_BASE, ativo: false }),
       'utf8',
     );
-    // quarta 03:00 BRT — fora de qualquer faixa configurada
+    // Wednesday 03:00 BRT — outside any configured range
     const agora = new Date('2026-07-01T06:00:00Z');
     expect(await foraDoExpediente(dir, agora)).toBe(false);
   });
 
-  it('ativo + dentro da faixa do dia → false', async () => {
+  it('ativo + within the day range → false', async () => {
     await writeFile(join(dir, 'expediente.json'), JSON.stringify(CFG_BASE), 'utf8');
-    // quarta 10:00 BRT (2026-07-01 é quarta) = 13:00 UTC
+    // Wednesday 10:00 BRT (2026-07-01 is a Wednesday) = 13:00 UTC
     const agora = new Date('2026-07-01T13:00:00Z');
     expect(await foraDoExpediente(dir, agora)).toBe(false);
   });
 
-  it('ativo + fora da faixa do dia → true', async () => {
+  it('ativo + outside the day range → true', async () => {
     await writeFile(join(dir, 'expediente.json'), JSON.stringify(CFG_BASE), 'utf8');
-    // quarta 22:00 BRT = 2026-07-02 01:00 UTC
+    // Wednesday 22:00 BRT = 2026-07-02 01:00 UTC
     const agora = new Date('2026-07-02T01:00:00Z');
     expect(await foraDoExpediente(dir, agora)).toBe(true);
   });
 
-  it('ativo + dia sem faixa configurada (domingo) → true', async () => {
+  it('ativo + a day with no configured range (Sunday) → true', async () => {
     await writeFile(join(dir, 'expediente.json'), JSON.stringify(CFG_BASE), 'utf8');
-    // domingo 2026-06-28 12:00 BRT = 15:00 UTC
+    // Sunday 2026-06-28 12:00 BRT = 15:00 UTC
     const agora = new Date('2026-06-28T15:00:00Z');
     expect(await foraDoExpediente(dir, agora)).toBe(true);
   });
@@ -85,24 +85,24 @@ const cfgV2: ExpedienteConfig = {
 };
 
 describe('expediente v2', () => {
-  it('horaLocal converte pro fuso', () => {
+  it('horaLocal converts to the timezone', () => {
     expect(horaLocal(new Date('2026-09-14T22:30:00Z'), 'America/Sao_Paulo')).toEqual({
       hora: 19,
       diaSemana: 1,
     });
   });
 
-  it('proximaAbertura: fora à noite de segunda → terça 09:00 local', () => {
+  it('proximaAbertura: outside, Monday night → Tuesday 09:00 local', () => {
     const p = proximaAbertura(new Date('2026-09-14T22:30:00Z'), cfgV2);
     expect(p?.toISOString()).toBe('2026-09-15T12:00:00.000Z');
   });
 
-  it('proximaAbertura: dentro do expediente → null; sem dia configurado → null', () => {
+  it('proximaAbertura: within business hours → null; no configured day → null', () => {
     expect(proximaAbertura(new Date('2026-09-14T15:00:00Z'), cfgV2)).toBeNull();
     expect(proximaAbertura(new Date('2026-09-14T15:00:00Z'), { ...cfgV2, dias: {} })).toBeNull();
   });
 
-  it('lerExpediente lê segurarEnvios/presencaCoerente e devolve null sem arquivo', async () => {
+  it('lerExpediente reads segurarEnvios/presencaCoerente and returns null without a file', async () => {
     expect(await lerExpediente(dir)).toBeNull();
     await writeFile(
       join(dir, 'expediente.json'),

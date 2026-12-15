@@ -8,7 +8,7 @@ import type { ArquivoDespacho } from './despacho-core.js';
 const SELF = '5511000000000@s.whatsapp.net';
 const CLIENTE = '120363000000000001@g.us';
 
-/** Promise controlável de fora — usada pra segurar um await em voo e forçar interleaving nos testes de concorrência. */
+/** Promise controllable from outside — used to hold an in-flight await and force interleaving in the concurrency tests. */
 function deferred<T = void>(): { promise: Promise<T>; resolve: (v: T) => void } {
   let resolve!: (v: T) => void;
   const promise = new Promise<T>((r) => {
@@ -114,7 +114,7 @@ const msg = (
 });
 
 describe('Despacho.tick', () => {
-  it('envia o digest pendente pro self-chat uma única vez', async () => {
+  it('sends the pending digest to the self-chat only once', async () => {
     const d = new Despacho(deps);
     expect((await d.tick()).enviados).toBe(1);
     expect(enviados[0]?.jid).toBe(SELF);
@@ -122,7 +122,7 @@ describe('Despacho.tick', () => {
     expect((await lerArquivo()).enviadoEm).not.toBeNull();
     expect((await d.tick()).enviados).toBe(0);
   });
-  it('sem conexão não envia nem marca', async () => {
+  it('without a connection it neither sends nor marks', async () => {
     const d = new Despacho({ ...deps, connected: () => false });
     expect((await d.tick()).enviados).toBe(0);
     expect((await lerArquivo()).enviadoEm).toBeNull();
@@ -130,7 +130,7 @@ describe('Despacho.tick', () => {
 });
 
 describe('Despacho.onMensagem', () => {
-  it('ignora quem não é o operador no self-chat e texto que não é comando', async () => {
+  it('ignores whoever is not the operator in the self-chat and text that is not a command', async () => {
     const d = new Despacho(deps);
     expect(await d.onMensagem(msg('ok 1', { fromMe: false }))).toBeNull();
     expect(await d.onMensagem(msg('ok 1', { groupJid: CLIENTE }))).toBeNull();
@@ -138,18 +138,18 @@ describe('Despacho.onMensagem', () => {
     expect(labels).toEqual([]);
   });
 
-  it('ok N em issue aplica a label do executor e confirma', async () => {
+  it('ok N on an issue applies the executor label and confirms', async () => {
     const d = new Despacho(deps);
     const resp = await d.onMensagem(msg('ok 1'));
     expect(labels).toEqual(['42:claude']);
     expect(resp).toContain('✅ 1');
     expect((await lerArquivo()).itens[0]?.executadoEm).not.toBeNull();
-    // segunda vez não repete
+    // the second time does not repeat
     expect(await d.onMensagem(msg('ok 1'))).toContain('já');
     expect(labels).toHaveLength(1);
   });
 
-  it('ok N em pergunta envia humanizado pro chat do cliente', async () => {
+  it('ok N on a question sends humanized to the client chat', async () => {
     const d = new Despacho(deps);
     await d.onMensagem(msg('ok 2'));
     expect(humanos).toEqual([
@@ -157,7 +157,7 @@ describe('Despacho.onMensagem', () => {
     ]);
   });
 
-  it('edita N: texto troca o texto e envia; recusa tratamento errado', async () => {
+  it('edita N: texto swaps the text and sends; refuses wrong form of address', async () => {
     const d = new Despacho(deps);
     const ruim = await d.onMensagem(msg('edita 2: tu prefere por data?'));
     expect(ruim).toMatch(/tu/);
@@ -166,7 +166,7 @@ describe('Despacho.onMensagem', () => {
     expect(humanos[0]?.texto).toBe('prefere por data ou por status?');
   });
 
-  it('ok todos com uma falha reporta a contagem e não marca o item que falhou', async () => {
+  it('ok todos with one failure reports the count and does not mark the item that failed', async () => {
     const falhando: DespachoDeps['github'] = {
       adicionarLabel: async () => {
         throw new Error('rate limit');
@@ -186,7 +186,7 @@ describe('Despacho.onMensagem', () => {
     expect(lido.itens[1]?.executadoEm).not.toBeNull();
   });
 
-  it('não N descarta pergunta e fecha issue; ok todos executa o que resta', async () => {
+  it('não N discards a question and closes the issue; ok todos executes what remains', async () => {
     const d = new Despacho(deps);
     expect(await d.onMensagem(msg('não 1'))).toContain('descartad');
     expect(fechadas).toEqual([42]);
@@ -196,15 +196,15 @@ describe('Despacho.onMensagem', () => {
   });
 });
 
-describe('Despacho — tick() e onMensagem() concorrentes', () => {
-  it('onMensagem não sobrescreve o enviadoEm que um tick() concorrente gravou', async () => {
-    // Segura o tick() bem no meio do envio do digest — depois de já ter LIDO o
-    // arquivo (enviadoEm: null) mas antes de marcar e gravar. Reproduz a
-    // interleaving da corrida: o onMensagem() concorrente lê o mesmo arquivo,
-    // processa `ok 1` e (sem mutex) já grava sua própria cópia — que não tem o
-    // enviadoEm — enquanto o tick() ainda está preso. Quando o tick() por fim é
-    // liberado e grava a SUA cópia (com enviadoEm), o resultado final tem os
-    // dois efeitos. Sem a serialização, a ordem inversa apagaria o enviadoEm.
+describe('Despacho — concurrent tick() and onMensagem()', () => {
+  it('onMensagem does not overwrite the enviadoEm that a concurrent tick() wrote', async () => {
+    // Holds tick() right in the middle of sending the digest — after it has already READ the
+    // file (enviadoEm: null) but before marking and writing. Reproduces the
+    // race interleaving: the concurrent onMensagem() reads the same file,
+    // processes `ok 1` and (without the mutex) already writes its own copy — which lacks the
+    // enviadoEm — while tick() is still stuck. When tick() is finally
+    // released and writes ITS copy (with enviadoEm), the final result has both
+    // effects. Without serialization, the reverse order would erase the enviadoEm.
     const gate = deferred<void>();
     const d = new Despacho({
       ...deps,
@@ -214,15 +214,15 @@ describe('Despacho — tick() e onMensagem() concorrentes', () => {
       },
     });
 
-    // Dispara os dois SEM aguardar nenhum antes do outro — é exatamente a
-    // concorrência que o mutex precisa serializar. Não aguardamos nenhuma das
-    // duas promises antes de liberar o gate, então não há como travar mesmo
-    // que a serialização enfileire onMensagem() atrás do tick().
+    // Fires both WITHOUT awaiting either before the other — that is exactly the
+    // concurrency the mutex must serialize. We do not await either of the
+    // two promises before releasing the gate, so there is no way to deadlock
+    // even if serialization queues onMensagem() behind tick().
     const tickEmVoo = d.tick();
     const onMensagemEmVoo = d.onMensagem(msg('ok 1'));
 
-    // Dá alguns microtasks pro onMensagem() ter chance de rodar (e, na versão
-    // SEM mutex, de gravar sua cópia obsoleta) antes de liberar o tick().
+    // Gives a few microtasks for onMensagem() to get a chance to run (and, in the version
+    // WITHOUT the mutex, to write its stale copy) before releasing tick().
     await Promise.resolve();
     await Promise.resolve();
     await Promise.resolve();
@@ -234,8 +234,8 @@ describe('Despacho — tick() e onMensagem() concorrentes', () => {
     expect(lido.enviadoEm).not.toBeNull();
     expect(lido.itens[0]?.executadoEm).not.toBeNull();
 
-    // Se o enviadoEm tivesse sido perdido (sobrescrito pela leitura obsoleta
-    // do onMensagem), este segundo tick mandaria o digest de novo.
+    // If the enviadoEm had been lost (overwritten by the stale read
+    // of onMensagem), this second tick would send the digest again.
     const segundo = await d.tick();
     expect(segundo.enviados).toBe(0);
     expect(enviados.filter((e) => e.text.includes('📋 *despacho'))).toHaveLength(1);

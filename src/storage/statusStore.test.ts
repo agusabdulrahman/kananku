@@ -10,7 +10,7 @@ async function readStatusFile(dataDir: string): Promise<{ connection: string; qr
 }
 
 describe('StatusStore', () => {
-  it('persiste o estado logged_out', async () => {
+  it('persists the logged_out state', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'wac-status-'));
     const store = new StatusStore(dataDir);
 
@@ -20,7 +20,7 @@ describe('StatusStore', () => {
     expect(status.connection).toBe('logged_out');
   });
 
-  it('cria o diretório ausente e grava o status sem rejeitar', async () => {
+  it('creates the missing directory and writes the status without rejecting', async () => {
     const dataDir = join(await mkdtemp(join(tmpdir(), 'wac-status-')), 'ainda-nao-existe');
     const store = new StatusStore(dataDir);
 
@@ -30,9 +30,9 @@ describe('StatusStore', () => {
     expect(status.connection).toBe('open');
   });
 
-  it('falha de escrita real (caminho não gravável) rejeita a promise para o chamador tratar', async () => {
-    // Um arquivo no lugar de um diretório impede qualquer escrita (ENOTDIR/EEXIST),
-    // como um disco cheio ou sem permissão: o erro tem de chegar ao chamador.
+  it('a real write failure (unwritable path) rejects the promise for the caller to handle', async () => {
+    // A file in place of a directory prevents any write (ENOTDIR/EEXIST),
+    // like a full or permissionless disk: the error must reach the caller.
     const blocker = join(await mkdtemp(join(tmpdir(), 'wac-status-')), 'arquivo');
     await writeFile(blocker, 'não é diretório', 'utf8');
     const store = new StatusStore(join(blocker, 'sub'));
@@ -40,7 +40,7 @@ describe('StatusStore', () => {
     await expect(store.setConnection('open', null)).rejects.toThrow();
   });
 
-  it('QR posterior ao logged_out volta o estado para qr', async () => {
+  it('a QR after logged_out returns the state to qr', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'wac-status-'));
     const store = new StatusStore(dataDir);
 

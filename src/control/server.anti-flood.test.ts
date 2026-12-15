@@ -48,8 +48,8 @@ afterEach(async () => {
   await rm(dataDir, { recursive: true, force: true });
 });
 
-describe('anti-flood na API de controle', () => {
-  it('recusas de intervalo retornam 429 com prazo e não bloqueiam o chat', async () => {
+describe('anti-flood on the control API', () => {
+  it('interval refusals return 429 with a deadline and do not block the chat', async () => {
     const { gw, enviados } = gatewayFalso();
     const anti = new AntiFlood({ dataDir, selfJid: () => SELF, sendText: gw.sendText.bind(gw) });
     const base = await subir(gw, anti);
@@ -69,7 +69,7 @@ describe('anti-flood na API de controle', () => {
     await anti.flush();
   });
 
-  it('avisa no mesmo 429 que bloqueou tentativas de citar histórico e aceita liberação', async () => {
+  it('warns in the same 429 that it blocked attempts to quote history and accepts a release', async () => {
     const { gw, enviados } = gatewayFalso();
     const anti = new AntiFlood({ dataDir, selfJid: () => SELF, sendText: gw.sendText.bind(gw) });
     anti.observar({
@@ -122,7 +122,7 @@ describe('anti-flood na API de controle', () => {
     await anti.flush();
   });
 
-  it('o envio de pessoa pelo painel não entra no bloqueio da automação', async () => {
+  it('a send by a person through the panel does not enter the automation block', async () => {
     const { gw } = gatewayFalso();
     const anti = new AntiFlood({ dataDir, selfJid: () => SELF, sendText: gw.sendText.bind(gw) });
     const base = await subir(gw, anti);
@@ -132,7 +132,7 @@ describe('anti-flood na API de controle', () => {
     await anti.flush();
   });
 
-  it('cita pelo envio direto, contabiliza a citação e recusa alvo fora do chat', async () => {
+  it('quotes through the direct send, counts the quote and refuses a target outside the chat', async () => {
     await writeFile(
       join(dataDir, 'anti-flood.json'),
       JSON.stringify({ grupo: { intervaloMin_s: 0, citacoesPorHora: 1 } }),
@@ -167,7 +167,7 @@ describe('anti-flood na API de controle', () => {
     await anti.flush();
   });
 
-  it('o estado sobrevive a um restart', async () => {
+  it('the state survives a restart', async () => {
     const { gw } = gatewayFalso();
     const anti = new AntiFlood({ dataDir, selfJid: () => SELF, sendText: gw.sendText.bind(gw) });
     anti.registrar({ jid: GRUPO, regime: 'automacao', citou: false });

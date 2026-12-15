@@ -13,7 +13,7 @@ async function makeAuthDir(): Promise<{ base: string; authDir: string }> {
 }
 
 describe('archiveAuthDir', () => {
-  it('move o diretório para um backup e remove o original', async () => {
+  it('moves the directory to a backup and removes the original', async () => {
     const { authDir } = await makeAuthDir();
 
     const backup = await archiveAuthDir(authDir);
@@ -24,7 +24,7 @@ describe('archiveAuthDir', () => {
     expect(files).toContain('creds.json');
   });
 
-  it('retorna null quando o diretório não existe', async () => {
+  it('returns null when the directory does not exist', async () => {
     const base = await mkdtemp(join(tmpdir(), 'wac-auth-reset-'));
 
     const backup = await archiveAuthDir(join(base, 'auth'));
@@ -32,7 +32,7 @@ describe('archiveAuthDir', () => {
     expect(backup).toBeNull();
   });
 
-  it('não colide quando arquivado mais de uma vez', async () => {
+  it('does not collide when archived more than once', async () => {
     const { authDir } = await makeAuthDir();
 
     const primeiro = await archiveAuthDir(authDir);

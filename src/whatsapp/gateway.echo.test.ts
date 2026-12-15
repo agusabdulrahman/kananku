@@ -16,8 +16,8 @@ async function makeGateway() {
   return gw;
 }
 
-describe('eco do próprio envio', () => {
-  it('mensagem que o coletor mesmo enviou sai com origem coletor (mesmo com id de cliente web)', async () => {
+describe('echo of the own send', () => {
+  it('a message the collector itself sent comes out with origem coletor (even with a web client id)', async () => {
     const gw = await makeGateway();
     const vistas: InboundMessage[] = [];
     gw.onMessage((m) => vistas.push(m));
@@ -33,7 +33,7 @@ describe('eco do próprio envio', () => {
     expect(vistas).toHaveLength(1);
     expect(vistas[0]?.origem).toBe('coletor');
   });
-  it('envio do painel sai carimbado com ator e usuario', async () => {
+  it('a panel send comes out stamped with ator and usuario', async () => {
     const gw = await makeGateway();
     const vistas: InboundMessage[] = [];
     gw.onMessage((m) => vistas.push(m));

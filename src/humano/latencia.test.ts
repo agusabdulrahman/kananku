@@ -27,7 +27,7 @@ const base: EntradaLatencia = {
 };
 
 describe('calcularLatencia — regimes', () => {
-  it('urgencia agora: só a janela de cancelamento (5 s), visto imediato', () => {
+  it('urgencia agora: only the cancellation window (5 s), immediate seen', () => {
     const s = calcularLatencia({ ...base, urgencia: 'agora' }, seeded(1));
     expect(s).toEqual({
       esperaAteLer_s: 0,
@@ -36,7 +36,7 @@ describe('calcularLatencia — regimes', () => {
     });
   });
 
-  it('conversa ativa (gap < 13 min): 1000 sorteios ficam em [5 s, 240 s] com mediana entre 20 e 45 s', () => {
+  it('active conversation (gap < 13 min): 1000 draws stay in [5 s, 240 s] with a median between 20 and 45 s', () => {
     const rng = seeded(7);
     const xs = Array.from(
       { length: 1000 },
@@ -50,7 +50,7 @@ describe('calcularLatencia — regimes', () => {
     expect(calcularLatencia(base, seeded(3)).regime).toBe('ativa');
   });
 
-  it('conversa fria (gap ≥ 13 min ou sem mensagem do cliente): cai nas faixas medidas', () => {
+  it('cold conversation (gap ≥ 13 min or no client message): falls into the measured ranges', () => {
     const rng = seeded(11);
     const xs = Array.from(
       { length: 2000 },
@@ -64,13 +64,13 @@ describe('calcularLatencia — regimes', () => {
     expect(calcularLatencia({ ...base, gapDesdeCliente_s: null }, rng).regime).toBe('fria');
   });
 
-  it('urgencia calma força o regime frio mesmo em conversa ativa', () => {
+  it('urgencia calma forces the cold regime even in an active conversation', () => {
     expect(calcularLatencia({ ...base, urgencia: 'calma' }, seeded(2)).regime).toBe('fria');
   });
 });
 
 describe('calcularLatencia — modificadores', () => {
-  it('reciprocidade: média geométrica com a mediana do cliente (e do operador quando existe)', () => {
+  it('reciprocity: geometric mean with the client median (and the operator one when it exists)', () => {
     const rngMediana = () => 0.5;
     const solo = calcularLatencia(base, rngMediana).esperaAteDigitar_s;
     const cliente = calcularLatencia(
@@ -85,7 +85,7 @@ describe('calcularLatencia — modificadores', () => {
     expect(ambos).toBeCloseTo(Math.cbrt(solo * 480 * 60), 0);
   });
 
-  it('hora local e fim de semana multiplicam', () => {
+  it('local hour and weekend multiply', () => {
     expect(fatorHora(3, 2)).toBe(4);
     expect(fatorHora(8, 2)).toBe(1.5);
     expect(fatorHora(14, 2)).toBe(1);
@@ -94,7 +94,7 @@ describe('calcularLatencia — modificadores', () => {
     expect(fatorHora(3, 6)).toBe(6);
   });
 
-  it('fora do expediente ×2,5 sem segurar; com segurarPor_s a espera cobre até a abertura', () => {
+  it('outside business hours ×2.5 without holding; with segurarPor_s the wait covers up to the opening', () => {
     const rng = () => 0.5;
     const dentro = calcularLatencia(base, rng).esperaAteDigitar_s;
     const fora = calcularLatencia({ ...base, foraDoExpediente: true }, rng).esperaAteDigitar_s;
@@ -104,7 +104,7 @@ describe('calcularLatencia — modificadores', () => {
     expect(segurado.esperaAteLer_s).toBeLessThanOrEqual(9000);
   });
 
-  it('desconta o tempo já gasto pelo agente, mas nunca abaixo da janela de 5 s', () => {
+  it('discounts the time already spent by the agent, but never below the 5 s window', () => {
     const rng = () => 0.5;
     const cheio = calcularLatencia(base, rng).esperaAteDigitar_s;
     const parcial = calcularLatencia({ ...base, decorrido_s: 10 }, rng).esperaAteDigitar_s;
@@ -112,7 +112,7 @@ describe('calcularLatencia — modificadores', () => {
     expect(calcularLatencia({ ...base, decorrido_s: 10_000 }, rng).esperaAteDigitar_s).toBe(5);
   });
 
-  it('clamp na latência máxima do chat', () => {
+  it('clamp at the chat maximum latency', () => {
     const s = calcularLatencia(
       { ...base, gapDesdeCliente_s: 7200, latenciaMaxima_s: 120 },
       () => 0.99,
@@ -120,7 +120,7 @@ describe('calcularLatencia — modificadores', () => {
     expect(s.esperaAteDigitar_s).toBeLessThanOrEqual(120);
   });
 
-  it('visto: ≤ espera de digitar; piso 2 s em conversa ativa', () => {
+  it('seen: ≤ typing wait; 2 s floor in an active conversation', () => {
     const rng = seeded(5);
     for (let i = 0; i < 200; i++) {
       const s = calcularLatencia(base, rng);
@@ -131,31 +131,31 @@ describe('calcularLatencia — modificadores', () => {
 });
 
 describe('lognormal', () => {
-  it('rng 0,5 devolve a mediana', () => {
+  it('rng 0.5 returns the median', () => {
     expect(lognormal(30, 0.9, () => 0.5)).toBeCloseTo(30, 6);
   });
 });
 
-describe('estimarConsumo — tempo de assistir/ouvir/ler o que o cliente mandou', () => {
+describe('estimarConsumo — time to watch/listen/read what the client sent', () => {
   const amostras = (p: Parameters<typeof estimarConsumo>[0], n = 500) => {
     const rng = seeded(13);
     return Array.from({ length: n }, () => estimarConsumo(p, rng)).sort((a, b) => a - b);
   };
 
-  it('vídeo de 5 min: entre 0,6× e 1,3× a duração, nunca o mesmo valor', () => {
+  it('5 min video: between 0.6× and 1.3× the duration, never the same value', () => {
     const xs = amostras([{ type: 'video', duracao_s: 300 }]);
     expect(xs[0]).toBeGreaterThanOrEqual(180);
     expect(xs[xs.length - 1]).toBeLessThanOrEqual(390);
     expect(new Set(xs).size).toBeGreaterThan(400);
   });
 
-  it('áudio: entre 0,5× e 1,1× (acelerado às vezes)', () => {
+  it('audio: between 0.5× and 1.1× (sometimes sped up)', () => {
     const xs = amostras([{ type: 'audio', duracao_s: 60 }]);
     expect(xs[0]).toBeGreaterThanOrEqual(30);
     expect(xs[xs.length - 1]).toBeLessThanOrEqual(66);
   });
 
-  it('documento: cresce com as páginas, com teto por documento', () => {
+  it('document: grows with pages, with a per-document cap', () => {
     const curto = amostras([{ type: 'document', paginas: 1 }]);
     const longo = amostras([{ type: 'document', paginas: 10 }]);
     expect(longo[250]!).toBeGreaterThan(curto[250]! * 3);
@@ -163,7 +163,7 @@ describe('estimarConsumo — tempo de assistir/ouvir/ler o que o cliente mandou'
     expect(enorme[enorme.length - 1]).toBeLessThanOrEqual(LATENCIA.consumoDocTeto_s);
   });
 
-  it('mídia sem duração gravada usa um padrão, texto conta pelo tamanho, soma tudo', () => {
+  it('media with no recorded duration uses a default, text counts by length, sums everything', () => {
     expect(amostras([{ type: 'video' }])[0]).toBeGreaterThan(0);
     const texto = estimarConsumo([{ type: 'text', text: 'x'.repeat(170) }], () => 0.5);
     expect(texto).toBeCloseTo(10, 0);
@@ -179,7 +179,7 @@ describe('estimarConsumo — tempo de assistir/ouvir/ler o que o cliente mandou'
   });
 });
 
-describe('calcularLatencia — piso de consumo e tempo humano', () => {
+describe('calcularLatencia — consumption floor and human time', () => {
   const amostrar = (e: EntradaLatencia, n = 1000, seed = 21) => {
     const rng = seeded(seed);
     return Array.from({ length: n }, () => calcularLatencia(e, rng).esperaAteDigitar_s).sort(
@@ -187,20 +187,20 @@ describe('calcularLatencia — piso de consumo e tempo humano', () => {
     );
   };
 
-  it('vídeo longo vira piso da espera, limitado ao teto de 4 min', () => {
+  it('a long video becomes the wait floor, limited to the 4 min cap', () => {
     const xs = amostrar({ ...base, gapDesdeCliente_s: 20, consumo_s: 300 });
     expect(xs[0]).toBeGreaterThanOrEqual(LATENCIA.pisoTeto_s - 1);
     expect(xs[xs.length - 1]).toBeLessThanOrEqual(LATENCIA.ativaMax_s);
   });
 
-  it('consumo já coberto pelo tempo desde a mensagem não atrasa nada', () => {
+  it('consumption already covered by the time since the message delays nothing', () => {
     const rng = () => 0.5;
     const sem = calcularLatencia({ ...base, gapDesdeCliente_s: 400 }, rng).esperaAteDigitar_s;
     const com = calcularLatencia({ ...base, gapDesdeCliente_s: 400, consumo_s: 300 }, rng);
     expect(com.esperaAteDigitar_s).toBe(sem);
   });
 
-  it('tempo humano de ~20 min (corrigir bug): espera de 1,5 a 4 min, variando', () => {
+  it('human time of ~20 min (fixing a bug): wait of 1.5 to 4 min, varying', () => {
     const xs = amostrar({ ...base, tempoHumano_s: 1200 });
     const med = xs[500]!;
     expect(med).toBeGreaterThanOrEqual(110);
@@ -209,7 +209,7 @@ describe('calcularLatencia — piso de consumo e tempo humano', () => {
     expect(new Set(xs).size).toBeGreaterThan(500);
   });
 
-  it('tempo que o agente gastou trabalhando desconta do tempo humano', () => {
+  it('time the agent spent working is discounted from the human time', () => {
     const rng = () => 0.5;
     const semTrabalho = calcularLatencia({ ...base, tempoHumano_s: 1200 }, rng).esperaAteDigitar_s;
     const trabalhou = calcularLatencia(
@@ -220,13 +220,13 @@ describe('calcularLatencia — piso de consumo e tempo humano', () => {
     expect(trabalhou).toBe(calcularLatencia({ ...base, decorrido_s: 600 }, rng).esperaAteDigitar_s);
   });
 
-  it('resposta curta (tempo humano de segundos) fica como hoje', () => {
+  it('a short reply (human time of seconds) stays as today', () => {
     const hoje = amostrar(base);
     const curta = amostrar({ ...base, tempoHumano_s: 5 });
     expect(curta[500]!).toBeLessThanOrEqual(hoje[500]! + 3);
   });
 
-  it("'agora' continua 5 s, mas não pula o tempo de assistir um vídeo longo", () => {
+  it("'agora' stays at 5 s, but does not skip the time to watch a long video", () => {
     const rng = seeded(4);
     const ok = calcularLatencia({ ...base, urgencia: 'agora', tempoHumano_s: 1200 }, rng);
     expect(ok.esperaAteDigitar_s).toBe(LATENCIA.janelaCancelamento_s);
@@ -236,7 +236,7 @@ describe('calcularLatencia — piso de consumo e tempo humano', () => {
     expect(video.esperaAteLer_s).toBe(0);
   });
 
-  it('o visto sai antes do tempo de consumo, e a latência máxima do chat ainda manda', () => {
+  it('seen goes out before the consumption time, and the chat maximum latency still rules', () => {
     const s = calcularLatencia({ ...base, consumo_s: 200 }, () => 0.5);
     expect(s.esperaAteDigitar_s - s.esperaAteLer_s).toBeGreaterThanOrEqual(175);
     const teto = calcularLatencia({ ...base, consumo_s: 300, latenciaMaxima_s: 60 }, () => 0.5);

@@ -45,7 +45,7 @@ function ticket(jid: string, over: Partial<Parameters<typeof novoTicket>[0]> = {
 }
 
 describe('fila-core — balão repetido e duração', () => {
-  it('filtrarRepetidos descarta balão igual a texto recente, ignorando caixa, espaços e pontuação final', () => {
+  it('filtrarRepetidos drops a bubble equal to recent text, ignoring case, spaces and trailing punctuation', () => {
     const r = filtrarRepetidos(
       ['Bom dia irmão!', 'vi o vídeo', 'novidade'],
       ['bom dia  irmão', 'Vi o vídeo.'],
@@ -54,16 +54,16 @@ describe('fila-core — balão repetido e duração', () => {
     expect(r.descartados).toEqual(['Bom dia irmão!', 'vi o vídeo']);
   });
 
-  it('filtrarRepetidos sem recentes mantém tudo', () => {
+  it('filtrarRepetidos with no recents keeps everything', () => {
     expect(filtrarRepetidos(['a', 'b'], []).mantidos).toEqual(['a', 'b']);
   });
 
-  it('estimarDuracao soma a digitação a 3 chars/s e uma pausa por balão', () => {
-    // 30 chars a 3 c/s = 10 s, + 2 balões × 3 s de pausa = 16 s
+  it('estimarDuracao sums typing at 3 chars/s and one pause per bubble', () => {
+    // 30 chars at 3 c/s = 10 s, + 2 bubbles × 3 s pause = 16 s
     expect(estimarDuracao(['a'.repeat(12), 'b'.repeat(18)], 3)).toBe(16);
   });
 
-  it('novoTicket carrega duracao_s e marcarEntregando grava iniciadoEm', () => {
+  it('novoTicket carries duracao_s and marcarEntregando records iniciadoEm', () => {
     const e = novoEstado();
     const t = ticket(JID_A, { baloes: ['a'.repeat(30)] });
     expect(t.duracao_s).toBe(13);
@@ -74,7 +74,7 @@ describe('fila-core — balão repetido e duração', () => {
 });
 
 describe('fila-core — enfileirar e substituir', () => {
-  it('um ticket por chat: o novo cancela o anterior com motivo substituido e devolve o anterior', () => {
+  it('one ticket per chat: the new one cancels the previous with reason substituido and returns the previous', () => {
     const e = novoEstado();
     const a = ticket(JID_A);
     enfileirar(e, a, T0);
@@ -86,7 +86,7 @@ describe('fila-core — enfileirar e substituir', () => {
     expect(ticketVivo(e, JID_A)?.id).toBe('novo');
   });
 
-  it('chats diferentes convivem', () => {
+  it('different chats coexist', () => {
     const e = novoEstado();
     enfileirar(e, ticket(JID_A), T0);
     const r = enfileirar(e, ticket(JID_B), T0);
@@ -96,7 +96,7 @@ describe('fila-core — enfileirar e substituir', () => {
 });
 
 describe('fila-core — próximo a executar', () => {
-  it('só dispara quando entregarEm chegou e o cliente está quieto', () => {
+  it('only fires when entregarEm has arrived and the client is quiet', () => {
     const e = novoEstado();
     const t = ticket(JID_A);
     enfileirar(e, t, T0);
@@ -107,7 +107,7 @@ describe('fila-core — próximo a executar', () => {
     expect(proximo(e, T0 + 30_000 + CONFIG_FILA.digitandoPasso_ms + 1)?.id).toBe(t.id);
   });
 
-  it('cliente que digita sem parar segura no máximo o teto (60 s)', () => {
+  it('a client typing nonstop holds at most the cap (60 s)', () => {
     const e = novoEstado();
     const t = ticket(JID_A);
     enfileirar(e, t, T0);
@@ -117,7 +117,7 @@ describe('fila-core — próximo a executar', () => {
     expect(proximo(e, T0 + 30_000 + CONFIG_FILA.tetoEsperaDigitando_ms + 12_000)?.id).toBe(t.id);
   });
 
-  it('clienteParou libera na hora', () => {
+  it('clienteParou releases immediately', () => {
     const e = novoEstado();
     enfileirar(e, ticket(JID_A), T0);
     clienteDigitando(e, JID_A, T0 + 30_000);
@@ -125,7 +125,7 @@ describe('fila-core — próximo a executar', () => {
     expect(proximo(e, T0 + 30_000)).not.toBeNull();
   });
 
-  it('cap global de 2 entregas simultâneas e 15 s entre inícios em chats diferentes', () => {
+  it('global cap of 2 simultaneous deliveries and 15 s between starts in different chats', () => {
     const e = novoEstado();
     const a = ticket(JID_A);
     const b = ticket(JID_B);
@@ -144,7 +144,7 @@ describe('fila-core — próximo a executar', () => {
     expect(proximo(e, t + 2 * CONFIG_FILA.intervaloEntreChats_ms)?.id).toBe(c.id);
   });
 
-  it('ordena pelo entregarEm mais antigo', () => {
+  it('orders by the oldest entregarEm', () => {
     const e = novoEstado();
     const tarde = ticket(JID_A, { entregarEm: T0 + 60_000 });
     const cedo = ticket(JID_B, { entregarEm: T0 + 20_000 });
@@ -155,7 +155,7 @@ describe('fila-core — próximo a executar', () => {
 });
 
 describe('fila-core — visto', () => {
-  it('proximosParaLer devolve agendados com lerEm vencido e ainda não lidos', () => {
+  it('proximosParaLer returns scheduled ones with an expired lerEm and not yet read', () => {
     const e = novoEstado();
     const t = ticket(JID_A);
     enfileirar(e, t, T0);
@@ -167,7 +167,7 @@ describe('fila-core — visto', () => {
 });
 
 describe('fila-core — mensagem nova e interrupções', () => {
-  it('mensagem nova em agendado adia 20–45 s e conta', () => {
+  it('a new message on a scheduled ticket postpones 20–45 s and counts', () => {
     const e = novoEstado();
     const t = ticket(JID_A);
     enfileirar(e, t, T0);
@@ -178,7 +178,7 @@ describe('fila-core — mensagem nova e interrupções', () => {
     expect(t.estado).toBe('agendado');
   });
 
-  it('mensagem nova em entregando interrompe com motivo mensagem_nova', () => {
+  it('a new message on one being delivered interrupts with reason mensagem_nova', () => {
     const e = novoEstado();
     const t = ticket(JID_A);
     enfileirar(e, t, T0);
@@ -188,7 +188,7 @@ describe('fila-core — mensagem nova e interrupções', () => {
     expect(t.motivo).toBe('mensagem_nova');
   });
 
-  it('interromper por jid ou por id; cancelar marca operador', () => {
+  it('interromper by jid or by id; cancelar marks operador', () => {
     const e = novoEstado();
     const t = ticket(JID_A);
     enfileirar(e, t, T0);
@@ -200,7 +200,7 @@ describe('fila-core — mensagem nova e interrupções', () => {
     expect(cancelar(e, { ticket: u.id }, T0 + 2)).toBeNull();
   });
 
-  it('adiar nunca antecipa e puxa lerEm junto', () => {
+  it('adiar never moves earlier and pulls lerEm along', () => {
     const e = novoEstado();
     const t = ticket(JID_A, { entregarEm: T0 + 30_000, lerEm: T0 + 40_000 });
     enfileirar(e, t, T0);
@@ -213,7 +213,7 @@ describe('fila-core — mensagem nova e interrupções', () => {
 });
 
 describe('fila-core — falha, reinício, poda', () => {
-  it('falha reagenda +60 s até 3 tentativas, depois interrompido(falha)', () => {
+  it('a failure reschedules +60 s up to 3 attempts, then interrompido(falha)', () => {
     const e = novoEstado();
     const t = ticket(JID_A);
     enfileirar(e, t, T0);
@@ -230,7 +230,7 @@ describe('fila-core — falha, reinício, poda', () => {
     expect(t.enviados).toBe(1);
   });
 
-  it('aoReiniciar: entregando → interrompido(reinicio); agendado vencido → +5 s', () => {
+  it('aoReiniciar: entregando → interrompido(reinicio); an expired scheduled one → +5 s', () => {
     const e = novoEstado();
     const a = ticket(JID_A);
     const b = ticket(JID_B, { entregarEm: T0 - 1000, lerEm: T0 - 2000 });
@@ -244,7 +244,7 @@ describe('fila-core — falha, reinício, poda', () => {
     expect(b.lerEm).toBe(b.entregarEm);
   });
 
-  it('proximoDisparo é o menor entre lerEm (não lido) e entregarEm dos agendados', () => {
+  it('proximoDisparo is the smaller of lerEm (unread) and the scheduled entregarEm', () => {
     const e = novoEstado();
     expect(proximoDisparo(e)).toBeNull();
     const t = ticket(JID_A, { lerEm: T0 + 7000, entregarEm: T0 + 30_000 });
@@ -254,7 +254,7 @@ describe('fila-core — falha, reinício, poda', () => {
     expect(proximoDisparo(e)).toBe(T0 + 30_000);
   });
 
-  it('podar remove terminais com mais de 24 h e mantém no máximo 200', () => {
+  it('podar removes terminals older than 24 h and keeps at most 200', () => {
     const e = novoEstado();
     for (let i = 0; i < 250; i++) {
       const t = ticket(`${i}@s.whatsapp.net`, { id: `t${i}` });

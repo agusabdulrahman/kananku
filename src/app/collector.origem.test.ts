@@ -35,20 +35,20 @@ function collector(gravadas: MessageRecord[]) {
   return new Collector(store, groups, {} as PresenceStore);
 }
 
-describe('Collector grava origem', () => {
-  it('origem presente vai pro registro', async () => {
+describe('Collector records origem', () => {
+  it('a present origem goes into the record', async () => {
     const gravadas: MessageRecord[] = [];
     await collector(gravadas).handle(msg({ origem: 'celular' }));
     expect(gravadas[0]?.origem).toBe('celular');
   });
 
-  it('sem origem (mensagem recebida) o registro não ganha a chave', async () => {
+  it('without origem (received message) the record does not gain the key', async () => {
     const gravadas: MessageRecord[] = [];
     await collector(gravadas).handle(msg({ fromMe: false, origem: undefined }));
     expect('origem' in (gravadas[0] ?? {})).toBe(false);
   });
 
-  it('ator e usuario vão pro registro quando presentes', async () => {
+  it('ator and usuario go into the record when present', async () => {
     const gravadas: MessageRecord[] = [];
     await collector(gravadas).handle(msg({ origem: 'coletor', ator: 'painel', usuario: 'ana' }));
     expect(gravadas[0]).toMatchObject({ origem: 'coletor', ator: 'painel', usuario: 'ana' });

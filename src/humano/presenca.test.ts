@@ -27,7 +27,7 @@ function fake() {
 }
 
 describe('Presenca', () => {
-  it('aoLer/aoEntregar mandam available; aoTerminar agenda unavailable em 20–90 s', () => {
+  it('aoLer/aoEntregar send available; aoTerminar schedules unavailable in 20–90 s', () => {
     const { p, estados, timers } = fake();
     p.aoLer();
     p.aoEntregar();
@@ -39,14 +39,14 @@ describe('Presenca', () => {
     expect(estados.at(-1)).toBe('unavailable');
   });
 
-  it('nova leitura cancela o unavailable pendente', () => {
+  it('a new read cancels the pending unavailable', () => {
     const { p, timers } = fake();
     p.aoTerminar();
     p.aoLer();
     expect(timers).toHaveLength(0);
   });
 
-  it('desligada não manda nada', () => {
+  it('turned off sends nothing', () => {
     const estados: string[] = [];
     const p = new Presenca(
       {

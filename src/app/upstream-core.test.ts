@@ -12,7 +12,7 @@ const c = (sha: string, titulo: string, data = '2026-08-04'): UpstreamCommit => 
   titulo,
 });
 
-// GitHub devolve do mais novo pro mais velho.
+// GitHub returns newest to oldest.
 const COMMITS = [
   c('0af2386', 'fix: advertise WIN_HYBRID'),
   c('74af8ee', 'example: fix logging'),
@@ -20,7 +20,7 @@ const COMMITS = [
 ];
 
 describe('novidadesUpstream', () => {
-  it('commits acima do último sha visto são novidade', () => {
+  it('commits above the last seen sha are news', () => {
     const n = novidadesUpstream(
       { commits: COMMITS, versaoNpm: '7.0.0-rc14' },
       { ultimoSha: '7e7b075', ultimaVersaoNpm: '7.0.0-rc14' },
@@ -30,7 +30,7 @@ describe('novidadesUpstream', () => {
     expect(n.versaoNova).toBeNull();
   });
 
-  it('sem sha visto (primeira execução) nada é novidade — só marca o ponto de partida', () => {
+  it('without a seen sha (first run) nothing is news — it only marks the starting point', () => {
     const n = novidadesUpstream(
       { commits: COMMITS, versaoNpm: '7.0.0-rc14' },
       { ultimoSha: null, ultimaVersaoNpm: null },
@@ -40,7 +40,7 @@ describe('novidadesUpstream', () => {
     expect(n.versaoNova).toBeNull();
   });
 
-  it('sha visto que sumiu da janela (force-push ou janela curta) conta tudo como novo', () => {
+  it('a seen sha that vanished from the window (force-push or short window) counts everything as new', () => {
     const n = novidadesUpstream(
       { commits: COMMITS, versaoNpm: '7.0.0-rc14' },
       { ultimoSha: 'deadbeef', ultimaVersaoNpm: '7.0.0-rc14' },
@@ -49,7 +49,7 @@ describe('novidadesUpstream', () => {
     expect(n.commitsNovos).toHaveLength(3);
   });
 
-  it('versão npm diferente da instalada e ainda não avisada vira versaoNova', () => {
+  it('an npm version different from the installed one and not yet notified becomes versaoNova', () => {
     const n = novidadesUpstream(
       { commits: COMMITS, versaoNpm: '7.0.0-rc15' },
       { ultimoSha: '0af2386', ultimaVersaoNpm: '7.0.0-rc14' },
@@ -58,7 +58,7 @@ describe('novidadesUpstream', () => {
     expect(n.versaoNova).toBe('7.0.0-rc15');
   });
 
-  it('versão npm já avisada não repete', () => {
+  it('an npm version already notified does not repeat', () => {
     const n = novidadesUpstream(
       { commits: COMMITS, versaoNpm: '7.0.0-rc15' },
       { ultimoSha: '0af2386', ultimaVersaoNpm: '7.0.0-rc15' },
@@ -67,7 +67,7 @@ describe('novidadesUpstream', () => {
     expect(n.versaoNova).toBeNull();
   });
 
-  it('versão npm igual à instalada nunca é novidade, mesmo sem histórico', () => {
+  it('an npm version equal to the installed one is never news, even without history', () => {
     const n = novidadesUpstream(
       { commits: COMMITS, versaoNpm: '7.0.0-rc14' },
       { ultimoSha: '0af2386', ultimaVersaoNpm: null },
@@ -78,11 +78,11 @@ describe('novidadesUpstream', () => {
 });
 
 describe('formatarUpstream', () => {
-  it('sem novidade devolve string vazia (nada a mandar)', () => {
+  it('without news returns an empty string (nothing to send)', () => {
     expect(formatarUpstream({ commitsNovos: [], versaoNova: null }, '7.0.0-rc14')).toBe('');
   });
 
-  it('lista commits novos com sha curto, data e título', () => {
+  it('lists new commits with short sha, date and title', () => {
     const txt = formatarUpstream(
       { commitsNovos: COMMITS.slice(0, 2), versaoNova: null },
       '7.0.0-rc14',
@@ -94,13 +94,13 @@ describe('formatarUpstream', () => {
     expect(txt).toContain('2026-08-04');
   });
 
-  it('versão nova vem com a instalada ao lado pra decidir o bump', () => {
+  it('a new version comes with the installed one beside it to decide the bump', () => {
     const txt = formatarUpstream({ commitsNovos: [], versaoNova: '7.0.0-rc15' }, '7.0.0-rc14');
     expect(txt).toContain('7.0.0-rc15');
     expect(txt).toContain('instalada 7.0.0-rc14');
   });
 
-  it('acima de 10 commits resume o resto em "… e mais N"', () => {
+  it('above 10 commits summarizes the rest as "… e mais N"', () => {
     const muitos = Array.from({ length: 13 }, (_, i) => c(`sha${i}`, `commit ${i}`));
     const txt = formatarUpstream({ commitsNovos: muitos, versaoNova: null }, '7.0.0-rc14');
     expect(txt).toContain('… e mais 3');
@@ -112,15 +112,15 @@ describe('deveVerificarUpstream', () => {
   const H = 60 * 60_000;
   const AGORA = Date.parse('2026-09-09T12:00:00Z');
 
-  it('nunca verificou → verifica', () => {
+  it('never checked → checks', () => {
     expect(deveVerificarUpstream(null, AGORA, 24)).toBe(true);
   });
 
-  it('dentro do intervalo → não verifica', () => {
+  it('within the interval → does not check', () => {
     expect(deveVerificarUpstream(AGORA - 5 * H, AGORA, 24)).toBe(false);
   });
 
-  it('intervalo vencido → verifica', () => {
+  it('interval elapsed → checks', () => {
     expect(deveVerificarUpstream(AGORA - 25 * H, AGORA, 24)).toBe(true);
   });
 });

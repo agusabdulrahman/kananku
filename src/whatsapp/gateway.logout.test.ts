@@ -22,7 +22,7 @@ async function makeGateway(): Promise<{
   const statuses: GatewayStatus[] = [];
   gw.onStatus((s) => statuses.push(s));
   const connectStub = vi.fn().mockResolvedValue(undefined);
-  // Evita rede: o teste valida a decisão do onClose, não o socket do Baileys.
+  // Avoids network: the test validates the onClose decision, not the Baileys socket.
   (gw as unknown as { connect: typeof connectStub }).connect = connectStub;
   return { gw, authDir, statuses, connectStub };
 }
@@ -38,7 +38,7 @@ function closeUpdate(statusCode: number) {
 }
 
 describe('BaileysGateway em loggedOut', () => {
-  it('arquiva o auth, emite logged_out e volta a conectar (modo pareamento)', async () => {
+  it('archives the auth, emits logged_out and reconnects (pairing mode)', async () => {
     const { gw, authDir, statuses, connectStub } = await makeGateway();
 
     (gw as unknown as { onConnectionUpdate: (u: unknown) => void }).onConnectionUpdate(
@@ -51,7 +51,7 @@ describe('BaileysGateway em loggedOut', () => {
     expect(statuses.some((s) => s.connection === 'close')).toBe(false);
   });
 
-  it('close comum não arquiva o auth e emite close', async () => {
+  it('a regular close does not archive the auth and emits close', async () => {
     vi.useFakeTimers();
     try {
       const { gw, authDir, statuses } = await makeGateway();

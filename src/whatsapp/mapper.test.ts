@@ -2,8 +2,8 @@ import type { WAMessage, WASocket } from 'baileys';
 import { describe, expect, it } from 'vitest';
 import { mapMessage, mapPoll, mapReaction } from './mapper.js';
 
-// Em DM o WhatsApp manda `key.participant` como string vazia (não nulo): o
-// remetente tem que cair no `remoteJid`, como quando o campo vinha ausente.
+// In a DM WhatsApp sends `key.participant` as an empty string (not null): the
+// sender must fall back to `remoteJid`, as when the field came absent.
 const DM = '5511999999999@s.whatsapp.net';
 const sock = { user: { id: '5511888888888:2@s.whatsapp.net' } } as unknown as WASocket;
 
@@ -18,17 +18,17 @@ function recebidaNaDm(extra: Partial<WAMessage> = {}): WAMessage {
 }
 
 describe('remetente em DM com participant vazio', () => {
-  it('mensagem recebida fica com o remoteJid como remetente', () => {
+  it('a received message has the remoteJid as sender', () => {
     const m = mapMessage(recebidaNaDm(), sock, 'Fulano');
     expect(m?.sender).toBe(DM);
   });
 
-  it('sem pushName, o nome não sai vazio', () => {
+  it('without pushName, the name does not come out empty', () => {
     const m = mapMessage(recebidaNaDm({ pushName: null }), sock, 'Fulano');
     expect(m?.senderName).toBe('desconhecido');
   });
 
-  it('citação com participant vazio não vira autor vazio', () => {
+  it('a quote with an empty participant does not become an empty author', () => {
     const m = mapMessage(
       recebidaNaDm({
         message: {
@@ -45,7 +45,7 @@ describe('remetente em DM com participant vazio', () => {
     expect(m?.quotedSender).toBeNull();
   });
 
-  it('em grupo o participant continua sendo o remetente', () => {
+  it('in a group the participant remains the sender', () => {
     const m = mapMessage(
       recebidaNaDm({
         key: {
@@ -61,7 +61,7 @@ describe('remetente em DM com participant vazio', () => {
     expect(m?.sender).toBe('5511777777777@s.whatsapp.net');
   });
 
-  it('reação na DM fica com o remoteJid como autor', () => {
+  it('a reaction in the DM has the remoteJid as author', () => {
     const r = mapReaction(
       {
         key: { remoteJid: DM, id: 'ALVO1' },
@@ -77,7 +77,7 @@ describe('remetente em DM com participant vazio', () => {
     expect(r?.reactorName).toBe('5511999999999');
   });
 
-  it('enquete na DM fica com o remoteJid como autor', () => {
+  it('a poll in the DM has the remoteJid as author', () => {
     const p = mapPoll(
       recebidaNaDm({
         message: {
@@ -96,7 +96,7 @@ describe('remetente em DM com participant vazio', () => {
 });
 
 describe('duração e páginas da mídia', () => {
-  it('vídeo e áudio guardam os segundos; documento guarda as páginas', () => {
+  it('video and audio keep the seconds; a document keeps the pages', () => {
     const video = mapMessage(
       recebidaNaDm({ message: { videoMessage: { seconds: 312, mimetype: 'video/mp4' } } }),
       sock,

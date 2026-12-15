@@ -20,7 +20,7 @@ const digitando = (p: Passo[]) => p.filter((x): x is Digitando => x.tipo === 'di
 const somaDigitando = (p: Passo[]) => digitando(p).reduce((s, d) => s + d.ms, 0);
 
 describe('planoDeEntrega v2', () => {
-  it('sem passo visto; pausa de leitura → digitando → enviar por balão, pausa entre balões', () => {
+  it('no seen step; reading pause → typing → send per bubble, pause between bubbles', () => {
     const plano = planoDeEntrega(['oi', 'tudo certo por aqui'], PERFIL_DEFAULT, {
       rng: seeded(42),
     });
@@ -33,7 +33,7 @@ describe('planoDeEntrega v2', () => {
     );
   });
 
-  it('digita na velocidade do perfil (chars/s), com jitter; default 3,0', () => {
+  it('types at the profile speed (chars/s), with jitter; default 3.0', () => {
     const rng = () => 0.5;
     const texto = 'x'.repeat(90);
     expect(somaDigitando(planoDeEntrega([texto], PERFIL_DEFAULT, { rng }))).toBeCloseTo(
@@ -48,7 +48,7 @@ describe('planoDeEntrega v2', () => {
     ).toBeCloseTo(50_000, -2);
   });
 
-  it('pausa de pensar: balão longo com rng favorável ganha pausas curtas no meio da digitação', () => {
+  it('thinking pause: a long bubble with a favorable rng gets short pauses mid-typing', () => {
     const rng = () => 0.1;
     const plano = planoDeEntrega(['y'.repeat(200)], PERFIL_DEFAULT, { rng });
     const idxEnvio = plano.findIndex((p) => p.tipo === 'enviar');
@@ -61,7 +61,7 @@ describe('planoDeEntrega v2', () => {
     }
   });
 
-  it('pausa entre balões usa o perfil quando existe', () => {
+  it('pause between bubbles uses the profile when it exists', () => {
     const rng = () => 0.5;
     const plano = planoDeEntrega(
       ['um', 'dois'],
@@ -73,7 +73,7 @@ describe('planoDeEntrega v2', () => {
     expect(entre.ms).toBeCloseTo(6000, -2);
   });
 
-  it('pausa de leitura cresce com o tamanho da msg recebida (30 ms/char, teto 6 s)', () => {
+  it('reading pause grows with the received msg size (30 ms/char, 6 s cap)', () => {
     const rng = () => 0.5;
     const curta = (
       planoDeEntrega(['ok'], PERFIL_DEFAULT, { rng, msgRecebidaChars: 10 })[0] as { ms: number }
@@ -85,7 +85,7 @@ describe('planoDeEntrega v2', () => {
     expect(longa - curta).toBeLessThanOrEqual(6000);
   });
 
-  it('typos ligado: balão com ≥ 4 palavras pode sair errado e a correção vem como balão "*palavra" 2–5 s depois', () => {
+  it('typos on: a bubble with ≥ 4 words may go out wrong and the correction comes as a "*palavra" bubble 2–5 s later', () => {
     const rng = () => 0.001;
     const plano = planoDeEntrega(['mensagem grande o suficiente pra typo'], PERFIL_DEFAULT, {
       typos: true,
@@ -107,12 +107,12 @@ describe('planoDeEntrega v2', () => {
     ).toHaveLength(1);
   });
 
-  it('citar vai só no primeiro balão', () => {
+  it('quote goes only on the first bubble', () => {
     const plano = planoDeEntrega(['a', 'b'], PERFIL_DEFAULT, { rng: seeded(1), citar: 'MSG1' });
     expect(envios(plano).map((e) => e.citar)).toEqual(['MSG1', undefined]);
   });
 
-  it('teto de segurança de 6 min escala o plano', () => {
+  it('the 6 min safety cap scales the plan', () => {
     const plano = planoDeEntrega(
       Array.from({ length: 8 }, () => 'z'.repeat(400)),
       { ...PERFIL_DEFAULT, charsPorSegundo: 1.8 },
@@ -121,7 +121,7 @@ describe('planoDeEntrega v2', () => {
     expect(duracaoPlano(plano)).toBeLessThanOrEqual(TETO_SEGURANCA_MS);
   });
 
-  it('balões vazios são descartados', () => {
+  it('empty bubbles are discarded', () => {
     expect(
       envios(planoDeEntrega(['', '  ', 'ok'], PERFIL_DEFAULT, { rng: seeded(1) })),
     ).toHaveLength(1);
@@ -129,14 +129,14 @@ describe('planoDeEntrega v2', () => {
 });
 
 describe('injetarTypo', () => {
-  it('troca duas letras adjacentes numa palavra ≥ 4 letras e devolve a palavra certa', () => {
+  it('swaps two adjacent letters in a word ≥ 4 letters and returns the right word', () => {
     const r = injetarTypo('quero saber do prazo', () => 0.5);
     expect(r).not.toBeNull();
     expect(r?.texto).not.toBe('quero saber do prazo');
     expect(r?.texto.split(' ')).toHaveLength(4);
     expect('quero saber do prazo'.split(' ')).toContain(r?.correta);
   });
-  it('sem palavra elegível → null', () => {
+  it('without an eligible word → null', () => {
     expect(injetarTypo('oi ok', () => 0.5)).toBeNull();
   });
 });

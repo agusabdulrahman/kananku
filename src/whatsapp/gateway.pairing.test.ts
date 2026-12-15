@@ -26,22 +26,22 @@ async function makeGateway(pairNumber?: string) {
 }
 
 describe('pareamento por código (PAIR_NUMBER)', () => {
-  it('pede o código quando chega um QR (sessão não autenticada), uma vez por socket', async () => {
+  it('requests the code when a QR arrives (unauthenticated session), once per socket', async () => {
     const { priv, requestPairingCode } = await makeGateway('5511999999999');
     priv.onConnectionUpdate({ qr: 'qr-1' });
-    priv.onConnectionUpdate({ qr: 'qr-2' }); // rotação do QR não repete o pedido
+    priv.onConnectionUpdate({ qr: 'qr-2' }); // QR rotation does not repeat the request
     expect(requestPairingCode).toHaveBeenCalledTimes(1);
     expect(requestPairingCode).toHaveBeenCalledWith('5511999999999');
   });
 
-  it('NÃO pede o código quando a conexão abre sem QR (sessão pareada pelo QR)', async () => {
+  it('does NOT request the code when the connection opens without a QR (session paired by QR)', async () => {
     const { priv, requestPairingCode } = await makeGateway('5511999999999');
     priv.onConnectionUpdate({ connection: 'connecting' });
     priv.onConnectionUpdate({ connection: 'open' });
     expect(requestPairingCode).not.toHaveBeenCalled();
   });
 
-  it('sem PAIR_NUMBER nunca pede código', async () => {
+  it('without PAIR_NUMBER it never requests a code', async () => {
     const { priv, requestPairingCode } = await makeGateway(undefined);
     priv.onConnectionUpdate({ qr: 'qr-1' });
     expect(requestPairingCode).not.toHaveBeenCalled();

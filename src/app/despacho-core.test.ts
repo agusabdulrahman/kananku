@@ -78,7 +78,7 @@ const base = (over: Partial<ArquivoDespacho> = {}): ArquivoDespacho => ({
 });
 
 describe('formatarDespacho', () => {
-  it('agrupa por tipo, numera e mostra o rodapé de comandos', () => {
+  it('groups by type, numbers and shows the command footer', () => {
     const txt = formatarDespacho(base());
     expect(txt).toContain('📋 *despacho — 04/09 06:10*');
     expect(txt).toContain('*Issues criadas (2)*');
@@ -90,7 +90,7 @@ describe('formatarDespacho', () => {
     expect(txt).toContain('4. Cliente D — pediu prazo da fase 2');
     expect(txt).toContain('responda: ok N · não N · edita N: texto · ok todos');
   });
-  it('seções vazias somem e o teto corta com "… e mais N"', () => {
+  it('empty sections disappear and the cap cuts with "… e mais N"', () => {
     const muitos = base({
       itens: Array.from({ length: 15 }, (_, i) => ({
         ...base().itens[3]!,
@@ -102,13 +102,13 @@ describe('formatarDespacho', () => {
     expect(txt).not.toContain('Issues criadas');
     expect(txt).toContain('_… e mais 3_');
   });
-  it('sem itens: mensagem curta dizendo que não há nada', () => {
+  it('no items: a short message saying there is nothing', () => {
     expect(formatarDespacho(base({ itens: [] }))).toContain('nada novo pra decidir');
   });
 });
 
 describe('parseComando', () => {
-  it('ok/não com número e "todos"; edita com texto', () => {
+  it('ok/não with a number and "todos"; edita with text', () => {
     expect(parseComando('ok 3')).toEqual({ tipo: 'ok', alvo: 3 });
     expect(parseComando('OK todos')).toEqual({ tipo: 'ok', alvo: 'todos' });
     expect(parseComando('não 2')).toEqual({ tipo: 'nao', alvo: 2 });
@@ -119,7 +119,7 @@ describe('parseComando', () => {
       texto: 'vc prefere por data?',
     });
   });
-  it('qualquer outra coisa é null (mensagem normal do operador)', () => {
+  it('anything else is null (normal operator message)', () => {
     expect(parseComando('ok')).toBeNull();
     expect(parseComando('bom dia, ok 3 depois')).toBeNull();
     expect(parseComando('')).toBeNull();
@@ -127,7 +127,7 @@ describe('parseComando', () => {
 });
 
 describe('acharItem / pendentes / rotuloPassada', () => {
-  it('acha pelo n global entre arquivos e lista pendentes acionáveis', () => {
+  it('finds by global n across files and lists actionable pending items', () => {
     const a = base();
     const b = base({ passada: '2026-09-04T1300', itens: [{ ...a.itens[2]!, n: 9, id: 'z-1' }] });
     expect(acharItem([a, b], 9)?.arquivo.passada).toBe('2026-09-04T1300');

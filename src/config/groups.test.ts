@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { GroupConfig } from './groups';
 
-describe('GroupConfig — slug estável por jid', () => {
+describe('GroupConfig — stable slug per jid', () => {
   let path: string;
 
   beforeEach(async () => {
@@ -12,7 +12,7 @@ describe('GroupConfig — slug estável por jid', () => {
     path = join(dir, 'groups.config.json');
   });
 
-  it('primeiro sync persiste o slug derivado do nome da época', async () => {
+  it('the first sync persists the slug derived from the name at the time', async () => {
     const cfg = new GroupConfig(path);
     await cfg.load();
     await cfg.sync([{ id: '1@g.us', name: 'Acme App 🤝 Contoso' }]);
@@ -23,7 +23,7 @@ describe('GroupConfig — slug estável por jid', () => {
     ]);
   });
 
-  it('rename atualiza o name mas MANTÉM o slug (identidade, não apelido)', async () => {
+  it('rename updates the name but KEEPS the slug (identity, not nickname)', async () => {
     const cfg = new GroupConfig(path);
     await cfg.load();
     await cfg.sync([{ id: '1@g.us', name: 'Acme App 🤝 Contoso' }]);
@@ -35,7 +35,7 @@ describe('GroupConfig — slug estável por jid', () => {
     expect(cfg.slugOf('1@g.us')).toBe('acme-app-contoso');
   });
 
-  it('config legado (sem slug) ganha slug do nome que está no arquivo, não do novo', async () => {
+  it('legacy config (no slug) gets the slug from the name in the file, not the new one', async () => {
     await writeFile(
       path,
       `${JSON.stringify([{ id: '1@g.us', name: 'Nome Antigo', watch: true }], null, 2)}\n`,
@@ -48,14 +48,14 @@ describe('GroupConfig — slug estável por jid', () => {
     expect(disk[0]).toEqual({ id: '1@g.us', name: 'Nome Novo', watch: true, slug: 'nome-antigo' });
   });
 
-  it('sync preserva watch e slugMap expõe jid→slug', async () => {
+  it('sync preserves watch and slugMap exposes jid→slug', async () => {
     const cfg = new GroupConfig(path);
     await cfg.load();
     await cfg.sync([
       { id: '1@g.us', name: 'Grupo Um' },
       { id: '2@g.us', name: 'Grupo Dois' },
     ]);
-    // liga watch editando o arquivo (como o painel faz) e recarrega
+    // turns watch on by editing the file (as the panel does) and reloads
     const disk = JSON.parse(await readFile(path, 'utf8'));
     disk[disk.findIndex((e: { id: string }) => e.id === '1@g.us')].watch = true;
     await writeFile(path, JSON.stringify(disk));

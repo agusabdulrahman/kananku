@@ -11,11 +11,11 @@ describe('readRecentMessages', () => {
     dataDir = await mkdtemp(join(tmpdir(), 'wac-msgs-'));
   });
 
-  it('conversa inexistente devolve lista vazia (lead que não respondeu)', async () => {
+  it('a nonexistent conversation returns an empty list (lead who has not replied)', async () => {
     expect(await readRecentMessages(dataDir, 'dm-inexistente', 30)).toEqual([]);
   });
 
-  it('devolve as últimas N achatadas e ignora linha corrompida', async () => {
+  it('returns the last N flattened and ignores a corrupted line', async () => {
     const slug = 'dm-123';
     await mkdir(join(dataDir, slug), { recursive: true });
     const linhas = [
@@ -36,7 +36,7 @@ describe('readRecentMessages', () => {
     expect(out[1]).toMatchObject({ fromMe: true, text: 'opa', author: null });
   });
 
-  it('respeita o limite (só as mais recentes)', async () => {
+  it('respects the limit (only the most recent)', async () => {
     const slug = 'dm-456';
     await mkdir(join(dataDir, slug), { recursive: true });
     const linhas = Array.from({ length: 5 }, (_, i) =>

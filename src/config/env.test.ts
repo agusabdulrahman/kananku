@@ -10,30 +10,30 @@ async function portaCarregada(vars: Record<string, string | undefined>): Promise
   return env.CONTROL_PORT;
 }
 
-describe('porta da API de controle', () => {
+describe('control API port', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
   });
 
-  it('usa o padrão 4310 quando nenhuma das variáveis existe', async () => {
+  it('uses the default 4310 when none of the variables exists', async () => {
     expect(await portaCarregada({ WAC_CONTROL_PORT: undefined, CONTROL_PORT: undefined })).toBe(
       4310,
     );
   });
 
-  it('lê WAC_CONTROL_PORT sozinha', async () => {
+  it('reads WAC_CONTROL_PORT alone', async () => {
     expect(await portaCarregada({ WAC_CONTROL_PORT: '4311', CONTROL_PORT: undefined })).toBe(4311);
   });
 
-  it('aceita CONTROL_PORT como fallback de compatibilidade', async () => {
+  it('accepts CONTROL_PORT as a compatibility fallback', async () => {
     expect(await portaCarregada({ WAC_CONTROL_PORT: undefined, CONTROL_PORT: '4312' })).toBe(4312);
   });
 
-  it('WAC_CONTROL_PORT tem precedência sobre CONTROL_PORT', async () => {
+  it('WAC_CONTROL_PORT takes precedence over CONTROL_PORT', async () => {
     expect(await portaCarregada({ WAC_CONTROL_PORT: '4311', CONTROL_PORT: '4312' })).toBe(4311);
   });
 
-  it('valor vazio não derruba o boot e cai no fallback', async () => {
+  it('an empty value does not bring down the boot and falls back', async () => {
     expect(await portaCarregada({ WAC_CONTROL_PORT: '', CONTROL_PORT: undefined })).toBe(4310);
     expect(await portaCarregada({ WAC_CONTROL_PORT: '', CONTROL_PORT: '4312' })).toBe(4312);
   });

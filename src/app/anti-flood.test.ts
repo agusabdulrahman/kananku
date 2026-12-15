@@ -7,7 +7,7 @@ import { AntiFlood } from './anti-flood';
 const GRUPO = '120363000000000000@g.us';
 const HORA = 60 * 60_000;
 
-describe('AntiFlood: expiração do bloqueio', () => {
+describe('AntiFlood: block expiry', () => {
   let dir: string;
   beforeEach(async () => {
     dir = await mkdtemp(join(tmpdir(), 'wac-anti-flood-'));
@@ -29,7 +29,7 @@ describe('AntiFlood: expiração do bloqueio', () => {
       }),
     );
 
-  it('bloqueio mais velho que o prazo cai sozinho', async () => {
+  it('a block older than the deadline lifts by itself', async () => {
     await salvar(Date.now() - 13 * HORA);
     const a = criar();
     expect(a.bloqueados()).toHaveLength(0);
@@ -37,7 +37,7 @@ describe('AntiFlood: expiração do bloqueio', () => {
     await a.flush();
   });
 
-  it('bloqueio recente continua até o operador liberar', async () => {
+  it('a recent block stays until the operator releases it', async () => {
     await salvar(Date.now() - HORA);
     const a = criar();
     const d = a.verificar({ jid: GRUPO, regime: 'automacao' });
@@ -45,7 +45,7 @@ describe('AntiFlood: expiração do bloqueio', () => {
     await a.flush();
   });
 
-  it('retoma automaticamente um bloqueio anterior quando chega uma mensagem nova e há vaga', async () => {
+  it('automatically resumes a previous block when a new message arrives and there is room', async () => {
     const agora = Date.now();
     await writeFile(
       join(dir, '.anti-flood-estado.json'),
@@ -70,7 +70,7 @@ describe('AntiFlood: expiração do bloqueio', () => {
     await pronta.flush();
   });
 
-  it('recusas antigas sem classificação não viram tentativas de citar histórico', async () => {
+  it('old refusals without classification do not become attempts to quote history', async () => {
     const agora = Date.now();
     await writeFile(
       join(dir, '.anti-flood-estado.json'),
@@ -84,7 +84,7 @@ describe('AntiFlood: expiração do bloqueio', () => {
     await a.flush();
   });
 
-  it('expira_h 0 deixa o bloqueio só com o operador', async () => {
+  it('expira_h 0 leaves the block to the operator only', async () => {
     await salvar(Date.now() - 48 * HORA);
     await writeFile(join(dir, 'anti-flood.json'), JSON.stringify({ bloqueio: { expira_h: 0 } }));
     const a = criar();

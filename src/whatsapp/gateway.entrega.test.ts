@@ -11,7 +11,7 @@ type SockFake = {
   quotes: unknown[];
   presencas: string[];
   lidas: number;
-  /** Simula o websocket fechado: sendMessage lança 'Connection Closed' como o Baileys, antes de mandar. */
+  /** Simulates a closed websocket: sendMessage throws 'Connection Closed' like Baileys, before sending. */
   fechado: boolean;
   tentativasFechado: number;
   sendMessage(
@@ -72,7 +72,7 @@ async function makeGateway() {
   return { gw, sock };
 }
 
-/** Simula a reconexão do Baileys: o gateway passa a apontar pra um socket novo. */
+/** Simulates Baileys reconnection: the gateway starts pointing at a new socket. */
 function trocarSocket(gw: BaileysGateway): SockFake {
   const novo = sockFake();
   (gw as unknown as { sock: unknown }).sock = novo;
@@ -89,14 +89,14 @@ const plano: Passo[] = [
 ];
 
 describe('entregarHumano — cancelamento', () => {
-  it('sem abort toca a partitura inteira', async () => {
+  it('without abort plays the whole score', async () => {
     const { gw, sock } = await makeGateway();
     const r = await gw.entregarHumano(JID, plano);
     expect(r).toEqual({ enviados: 2, total: 2, cancelado: false });
     expect(sock.enviadas).toEqual(['primeiro', 'segundo']);
   });
 
-  it('abort antes do 1º balão: nada sai, presença volta pra paused', async () => {
+  it('abort before the 1st bubble: nothing goes out, presence goes back to paused', async () => {
     const { gw, sock } = await makeGateway();
     const ac = new AbortController();
     setTimeout(() => ac.abort(), 50);
@@ -105,11 +105,11 @@ describe('entregarHumano — cancelamento', () => {
     expect(r).toEqual({ enviados: 0, total: 2, cancelado: true });
     expect(sock.enviadas).toEqual([]);
     expect(sock.presencas.at(-1)).toBe('paused');
-    // não esperou o sleep inteiro: o dormir é abortável
+    // did not wait the whole sleep: the sleep is abortable
     expect(Date.now() - t0).toBeLessThan(250);
   });
 
-  it('abort entre balões: para no que já saiu', async () => {
+  it('abort between bubbles: stops at what already went out', async () => {
     const { gw, sock } = await makeGateway();
     const ac = new AbortController();
     setTimeout(() => ac.abort(), 400);
@@ -118,17 +118,17 @@ describe('entregarHumano — cancelamento', () => {
     expect(sock.enviadas).toEqual(['primeiro']);
   });
 
-  it('sinal já abortado antes de começar: não manda nada', async () => {
+  it('signal already aborted before starting: sends nothing', async () => {
     const { gw, sock } = await makeGateway();
     const r = await gw.entregarHumano(JID, plano, AbortSignal.abort());
     expect(r.cancelado).toBe(true);
     expect(sock.enviadas).toEqual([]);
   });
 
-  it('reconexão no meio da entrega: o balão seguinte sai pelo socket novo, não pelo antigo', async () => {
+  it('reconnection mid-delivery: the next bubble goes out through the new socket, not the old one', async () => {
     const { gw, sock } = await makeGateway();
     let novo: SockFake | undefined;
-    // 1º balão sai em ~300 ms; a reconexão troca o socket antes do 2º (~600 ms)
+    // 1st bubble goes out in ~300 ms; the reconnection swaps the socket before the 2nd (~600 ms)
     setTimeout(() => {
       sock.fechado = true;
       novo = trocarSocket(gw);
@@ -140,7 +140,7 @@ describe('entregarHumano — cancelamento', () => {
     expect(sock.tentativasFechado).toBe(0);
   });
 
-  it('conexão cai na hora do balão (Connection Closed) e volta: espera o socket novo e manda o mesmo balão uma vez', async () => {
+  it('connection drops at the bubble time (Connection Closed) and comes back: waits for the new socket and sends the same bubble once', async () => {
     const { gw, sock } = await makeGateway();
     let novo: SockFake | undefined;
     setTimeout(() => {
@@ -156,7 +156,7 @@ describe('entregarHumano — cancelamento', () => {
     expect(novo?.enviadas).toEqual(['segundo']);
   });
 
-  it('conexão cai e não volta dentro da espera: falha dizendo quantos balões saíram', async () => {
+  it('connection drops and does not return within the wait: fails saying how many bubbles went out', async () => {
     const { gw, sock } = await makeGateway();
     (gw as unknown as { esperaSocketMs: number }).esperaSocketMs = 300;
     setTimeout(() => {
@@ -166,7 +166,7 @@ describe('entregarHumano — cancelamento', () => {
     expect(sock.enviadas).toEqual(['primeiro']);
   });
 
-  it('guarda o conteúdo do que enviou pra atender pedido de reenvio do WhatsApp (getMessage)', async () => {
+  it('stores the content of what it sent to serve a WhatsApp resend request (getMessage)', async () => {
     const { gw } = await makeGateway();
     await gw.entregarHumano(JID, plano);
     const id1 = `3EB0${'1'.padStart(18, '0')}`;
@@ -177,7 +177,7 @@ describe('entregarHumano — cancelamento', () => {
     expect(gw.mensagemEnviada({ id: null })).toBeUndefined();
   });
 
-  it('aoEnviar recebe a contagem acumulada logo depois de cada balão sair', async () => {
+  it('aoEnviar receives the accumulated count right after each bubble goes out', async () => {
     const { gw, sock } = await makeGateway();
     const vistos: Array<{ enviados: number; jaNoSock: number }> = [];
     const r = await gw.entregarHumano(JID, plano, undefined, (enviados) =>
@@ -192,7 +192,7 @@ describe('entregarHumano — cancelamento', () => {
 });
 
 describe('entregarHumano — v2', () => {
-  it('digitando longo renova o composing (passo de renovação injetado em 50 ms)', async () => {
+  it('long typing renews the composing (renewal step injected at 50 ms)', async () => {
     const { gw, sock } = await makeGateway();
     (gw as unknown as { renovarComposingMs: number }).renovarComposingMs = 50;
     await gw.entregarHumano(JID, [
@@ -202,7 +202,7 @@ describe('entregarHumano — v2', () => {
     expect(sock.presencas.filter((p) => p === 'composing').length).toBeGreaterThanOrEqual(4);
   });
 
-  it('citar: o balão sai com quoted da mensagem recebida em cache; id desconhecido envia sem quote', async () => {
+  it('quote: the bubble goes out with quoted from the cached received message; an unknown id sends without a quote', async () => {
     const { gw, sock } = await makeGateway();
     (gw as unknown as { lembrarRecebida(jid: string, wa: unknown): void }).lembrarRecebida(JID, {
       key: { id: 'ABC', remoteJid: JID, fromMe: false },
@@ -216,7 +216,7 @@ describe('entregarHumano — v2', () => {
     expect(sock.quotes[1]).toBeUndefined();
   });
 
-  it('marcarLido lê a última recebida do jid; sendPresence repassa available/unavailable', async () => {
+  it('marcarLido reads the jid last received; sendPresence forwards available/unavailable', async () => {
     const { gw, sock } = await makeGateway();
     (gw as unknown as { lastIncomingKey: Map<string, unknown> }).lastIncomingKey.set(JID, {
       id: 'K',

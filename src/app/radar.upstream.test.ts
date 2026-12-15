@@ -48,7 +48,7 @@ beforeEach(async () => {
   enviados = [];
   buscas = 0;
   snapshot = SNAP_A;
-  // upstream sempre "vencido" pra não depender de relógio; radar de pendências desligado.
+  // upstream always "overdue" so as not to depend on the clock; pending-items radar off.
   await writeFile(
     join(dataDir, 'radar.config.json'),
     JSON.stringify({ ativo: false, upstreamIntervaloH: 0 }),
@@ -73,8 +73,8 @@ async function statusUpstream(): Promise<{
   return raw.upstream;
 }
 
-describe('Radar — vigia de upstream do Baileys', () => {
-  it('primeira checagem só marca o ponto de partida, sem mandar nada', async () => {
+describe('Radar — Baileys upstream watcher', () => {
+  it('the first check only marks the starting point, sending nothing', async () => {
     const radar = new Radar(deps());
     await radar.tickNow('manual');
     expect(buscas).toBe(1);
@@ -85,7 +85,7 @@ describe('Radar — vigia de upstream do Baileys', () => {
     });
   });
 
-  it('commit novo na master vira aviso no self-chat e avança o sha visto', async () => {
+  it('a new commit on master becomes a self-chat notice and advances the seen sha', async () => {
     const radar = new Radar(deps());
     await radar.tickNow('manual');
     snapshot = SNAP_B;
@@ -96,7 +96,7 @@ describe('Radar — vigia de upstream do Baileys', () => {
     expect((await statusUpstream()).ultimoSha).toBe('0af2386');
   });
 
-  it('estado sobrevive a restart: radar novo não re-avisa o que já avisou', async () => {
+  it('state survives a restart: a new radar does not re-notify what it already notified', async () => {
     const r1 = new Radar(deps());
     await r1.tickNow('manual');
     snapshot = SNAP_B;
@@ -107,7 +107,7 @@ describe('Radar — vigia de upstream do Baileys', () => {
     expect(enviados).toHaveLength(1);
   });
 
-  it('dentro do intervalo não busca de novo', async () => {
+  it('within the interval it does not fetch again', async () => {
     await writeFile(
       join(dataDir, 'radar.config.json'),
       JSON.stringify({ ativo: false, upstreamIntervaloH: 24 }),
@@ -118,7 +118,7 @@ describe('Radar — vigia de upstream do Baileys', () => {
     expect(buscas).toBe(1);
   });
 
-  it('busca que falha não avança o estado e não derruba o tick', async () => {
+  it('a fetch that fails does not advance the state and does not bring down the tick', async () => {
     const radar = new Radar(
       deps({
         upstream: {
@@ -133,7 +133,7 @@ describe('Radar — vigia de upstream do Baileys', () => {
     expect((await statusUpstream()).ultimoSha).toBeNull();
   });
 
-  it('desligado por config (upstreamAtivo:false) nem busca', async () => {
+  it('turned off by config (upstreamAtivo:false) it does not even fetch', async () => {
     await writeFile(
       join(dataDir, 'radar.config.json'),
       JSON.stringify({ ativo: false, upstreamAtivo: false, upstreamIntervaloH: 0 }),

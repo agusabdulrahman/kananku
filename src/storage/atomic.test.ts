@@ -17,20 +17,20 @@ describe('writeJsonAtomicNode', () => {
     await rm(dir, { recursive: true, force: true });
   });
 
-  it('grava o JSON com quebra de linha final', async () => {
+  it('writes the JSON with a trailing newline', async () => {
     const path = join(dir, 'um.json');
     await writeJsonAtomicNode(path, { ok: true });
     expect(await readFile(path, 'utf8')).toBe('{\n  "ok": true\n}\n');
   });
 
-  it('cria o diretório pai quando não existe', async () => {
+  it('creates the parent directory when it does not exist', async () => {
     const path = join(dir, 'a', 'b', 'estado.json');
     await writeJsonAtomicNode(path, [1, 2, 3]);
     expect(JSON.parse(await readFile(path, 'utf8'))).toEqual([1, 2, 3]);
   });
 
-  it('escritas paralelas no mesmo diretório dão certo e não deixam .tmp', async () => {
-    // Relógio congelado: força o pior caso, todas as escritas no mesmo milissegundo.
+  it('parallel writes in the same directory succeed and leave no .tmp', async () => {
+    // Frozen clock: forces the worst case, all writes in the same millisecond.
     vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000);
     const total = 50;
     const arquivos = Array.from({ length: total }, (_, i) => ({

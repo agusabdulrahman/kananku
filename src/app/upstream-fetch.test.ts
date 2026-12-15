@@ -31,7 +31,7 @@ function fakeFetch(rotas: Record<string, { status: number; body: unknown }>): Fe
 }
 
 describe('buscarUpstream', () => {
-  it('lê commits da master (sha curto, data, primeira linha) e o dist-tag latest', async () => {
+  it('reads master commits (short sha, date, first line) and the latest dist-tag', async () => {
     const snap = await buscarUpstream(
       fakeFetch({
         'api.github.com/repos/WhiskeySockets/Baileys/commits': { status: 200, body: GITHUB },
@@ -52,7 +52,7 @@ describe('buscarUpstream', () => {
     expect(snap.versaoNpm).toBe('7.0.0-rc14');
   });
 
-  it('GitHub fora (rate limit 403) derruba a busca inteira — o loop tenta depois', async () => {
+  it('GitHub down (rate limit 403) brings down the whole fetch — the loop tries later', async () => {
     await expect(
       buscarUpstream(
         fakeFetch({
@@ -63,7 +63,7 @@ describe('buscarUpstream', () => {
     ).rejects.toThrow(/403/);
   });
 
-  it('npm fora não derruba: commits vêm e versaoNpm fica null', async () => {
+  it('npm down does not bring it down: commits come and versaoNpm stays null', async () => {
     const snap = await buscarUpstream(
       fakeFetch({
         'api.github.com': { status: 200, body: GITHUB },
@@ -76,11 +76,11 @@ describe('buscarUpstream', () => {
 });
 
 describe('versaoBaileysInstalada', () => {
-  it('lê a versão do baileys que está no node_modules (a que o coletor roda)', async () => {
+  it('reads the version of baileys that is in node_modules (the one the collector runs)', async () => {
     const { versaoBaileysInstalada } = await import('./upstream-fetch.js');
     const v = versaoBaileysInstalada();
     expect(v).toMatch(/^\d+\.\d+\.\d+/);
-    // fonte da verdade: o package.json instalado
+    // source of truth: the installed package.json
     const { createRequire } = await import('node:module');
     const esperado = (
       createRequire(import.meta.url)('../../node_modules/baileys/package.json') as {
@@ -104,13 +104,13 @@ describe('buscarUpstream — autenticação no GitHub', () => {
     }) as typeof globalThis.fetch;
   }
 
-  it('com token manda Authorization: Bearer (IP compartilhado da nuvem toma 403 sem isso)', async () => {
+  it('with a token it sends Authorization: Bearer (the cloud shared IP gets a 403 without it)', async () => {
     const vistos: Record<string, string | undefined>[] = [];
     await buscarUpstream(fetchCapturando(vistos), { token: 'ghp_x' });
     expect(vistos[0]?.authorization).toBe('Bearer ghp_x');
   });
 
-  it('sem token não manda Authorization', async () => {
+  it('without a token it does not send Authorization', async () => {
     const vistos: Record<string, string | undefined>[] = [];
     await buscarUpstream(fetchCapturando(vistos), { token: null });
     expect(vistos[0]?.authorization).toBeUndefined();

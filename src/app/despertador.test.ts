@@ -16,7 +16,7 @@ const T0 = Date.parse('2026-12-01T18:00:00Z');
 const SEG = 1000;
 
 describe('decidir', () => {
-  it('espera a rajada fechar antes de acordar', () => {
+  it('waits for the burst to close before waking', () => {
     const e = novoEstado();
     anotar(e, { slug: 'a', nome: 'Cliente A', grupo: false, em: T0 });
     anotar(e, { slug: 'a', nome: 'Cliente A', grupo: false, em: T0 + 30 * SEG });
@@ -26,7 +26,7 @@ describe('decidir', () => {
     if (d.acao === 'acordar') expect(d.chats[0]?.mensagens).toBe(2);
   });
 
-  it('junta vários chats num despertar e respeita o intervalo mínimo', () => {
+  it('joins several chats into one wake-up and respects the minimum interval', () => {
     const e = novoEstado();
     anotar(e, { slug: 'a', nome: 'A', grupo: false, em: T0 });
     anotar(e, { slug: 'b', nome: 'B', grupo: true, em: T0 + 5 * SEG });
@@ -39,7 +39,7 @@ describe('decidir', () => {
     expect(espera).toEqual({ acao: 'acordar', chats: [expect.objectContaining({ slug: 'c' })] });
   });
 
-  it('para no teto por hora', () => {
+  it('stops at the hourly cap', () => {
     const e = novoEstado();
     e.disparos = Array.from({ length: 25 }, (_, i) => T0 - (i + 1) * 2 * 60 * SEG);
     anotar(e, { slug: 'a', nome: 'A', grupo: false, em: T0 });
@@ -48,7 +48,7 @@ describe('decidir', () => {
     if (d.acao === 'esperar') expect(d.motivo).toBe('teto');
   });
 
-  it('mensagem que chega durante o envio fica para o próximo', () => {
+  it('a message that arrives during the send stays for the next one', () => {
     const e = novoEstado();
     anotar(e, { slug: 'a', nome: 'A', grupo: false, em: T0 });
     const d = decidir(CONFIG_DESPERTADOR, e, T0 + 80 * SEG);
@@ -59,7 +59,7 @@ describe('decidir', () => {
 });
 
 describe('textoDoDespertar', () => {
-  it('leva só metadados e avisa que o conteúdo é dado', () => {
+  it('carries only metadata and warns that the content is data', () => {
     const t = textoDoDespertar('business', [
       { slug: 'dm-5511', nome: 'Ana', grupo: false, mensagens: 3, primeira: T0, ultima: T0 },
     ]);
@@ -110,7 +110,7 @@ describe('Despertador', () => {
     ...extra,
   });
 
-  it('só acorda para chat com alerta, e o operador respondendo tira da fila', async () => {
+  it('only wakes for a chat with an alert, and the operator replying takes it off the queue', async () => {
     const d = criar();
     await d.onMensagem(msg('dm-5511'));
     await d.onMensagem(msg('dm-9999'));
@@ -128,7 +128,7 @@ describe('Despertador', () => {
     expect(enviados).toHaveLength(1);
   });
 
-  it('falha avisa o operador uma vez e segura a fila', async () => {
+  it('a failure warns the operator once and holds the queue', async () => {
     const d = criar(false);
     await d.onMensagem(msg('dm-5511'));
     agora += 80 * SEG;
@@ -142,7 +142,7 @@ describe('Despertador', () => {
 });
 
 describe('enviarPelaTarefa', () => {
-  it('faz POST no /fire com o token e o texto', async () => {
+  it('POSTs to /fire with the token and the text', async () => {
     const chamadas: Array<{ url: string; init: RequestInit }> = [];
     const fetchFalso = (async (url: string, init: RequestInit) => {
       chamadas.push({ url, init });
@@ -158,7 +158,7 @@ describe('enviarPelaTarefa', () => {
     expect(JSON.parse(String(chamadas[0]?.init.body))).toEqual({ text: 'oi' });
   });
 
-  it('erro HTTP vira falha com o status', async () => {
+  it('an HTTP error becomes a failure with the status', async () => {
     const fetchFalso = (async () =>
       new Response('limite', { status: 429 })) as unknown as typeof fetch;
     const r = await enviarPelaTarefa({ tarefa: 't', token: 'x', fetch: fetchFalso })('oi');

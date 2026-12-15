@@ -13,7 +13,7 @@ afterEach(async () => {
 });
 
 describe('compactarReceipts', () => {
-  it('mantém só a última linha de cada mensagem, na ordem da última aparição', async () => {
+  it('keeps only the last line of each message, in the order of the last appearance', async () => {
     const path = join(dir, 'receipts.jsonl');
     const l = (id: string, n: number) =>
       JSON.stringify({ targetId: id, status: 'read', readBy: n, deliveredBy: n, timestamp: 't' });

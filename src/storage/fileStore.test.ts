@@ -5,7 +5,7 @@ import { Readable } from 'node:stream';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { FileStore } from './fileStore.js';
 
-/** Stream que entrega um pedaço e depois cai no meio do download. */
+/** Stream that delivers a chunk and then drops mid-download. */
 function streamQueCai(): Readable {
   let enviou = false;
   return new Readable({
@@ -27,7 +27,7 @@ async function existe(path: string): Promise<boolean> {
   );
 }
 
-describe('FileStore: gravação atômica', () => {
+describe('FileStore: atomic write', () => {
   let dir: string;
   let store: FileStore;
 
@@ -40,7 +40,7 @@ describe('FileStore: gravação atômica', () => {
     await rm(dir, { recursive: true, force: true });
   });
 
-  it('saveMedia com download interrompido não deixa arquivo final nem .part', async () => {
+  it('saveMedia with an interrupted download leaves no final file nor .part', async () => {
     await expect(store.saveMedia('acme-corp', 'image', 'foto.jpg', streamQueCai())).rejects.toThrow(
       'conexão caiu',
     );
@@ -50,7 +50,7 @@ describe('FileStore: gravação atômica', () => {
     expect(await readdir(pasta)).toEqual([]);
   });
 
-  it('saveMedia com sucesso devolve o caminho relativo e grava o conteúdo', async () => {
+  it('saveMedia on success returns the relative path and writes the content', async () => {
     const caminho = await store.saveMedia(
       'acme-corp',
       'image',
@@ -63,7 +63,7 @@ describe('FileStore: gravação atômica', () => {
     expect(await readdir(join(dir, 'acme-corp', 'image'))).toEqual(['foto.jpg']);
   });
 
-  it('saveAvatar com download interrompido não deixa avatar.jpg nem .part', async () => {
+  it('saveAvatar with an interrupted download leaves no avatar.jpg nor .part', async () => {
     await expect(store.saveAvatar('acme-corp', streamQueCai())).rejects.toThrow('conexão caiu');
 
     const pasta = join(dir, 'acme-corp');
@@ -71,7 +71,7 @@ describe('FileStore: gravação atômica', () => {
     expect(await readdir(pasta)).toEqual([]);
   });
 
-  it('saveAvatar com sucesso grava avatar.jpg', async () => {
+  it('saveAvatar on success writes avatar.jpg', async () => {
     await store.saveAvatar('acme-corp', Readable.from([Buffer.from('foto')]));
     expect(await readFile(join(dir, 'acme-corp', 'avatar.jpg'), 'utf8')).toBe('foto');
   });

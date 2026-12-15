@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 import type { InboundDelete } from '../core/message.js';
 import { BaileysGateway } from './gateway.js';
 
-// Em DM o WhatsApp manda `key.participant` como string vazia: quem apagou e o
-// contato aprendido têm que vir do `remoteJid`, como quando o campo vinha ausente.
+// In a DM WhatsApp sends `key.participant` as an empty string: whoever deleted and the
+// learned contact must come from `remoteJid`, as when the field came absent.
 type Priv = {
   sock: unknown;
   handleRevoke(jid: string, targetId: string, key: { participant?: string | null }): void;
@@ -23,7 +23,7 @@ async function makeGateway() {
 }
 
 describe('DM com participant vazio no gateway', () => {
-  it('mensagem apagada na DM sai com o contato como autor', async () => {
+  it('a message deleted in the DM comes out with the contact as author', async () => {
     const gw = await makeGateway();
     const apagadas: InboundDelete[] = [];
     gw.onDelete((d) => apagadas.push(d));
@@ -33,7 +33,7 @@ describe('DM com participant vazio no gateway', () => {
     expect(apagadas[0]?.by).toBe('5511999999999@s.whatsapp.net');
   });
 
-  it('mensagem recebida na DM por LID liga o LID ao telefone', async () => {
+  it('a message received in the DM by LID links the LID to the phone', async () => {
     const gw = await makeGateway();
     (gw as unknown as Priv).captureSenderFromMessage({
       key: {

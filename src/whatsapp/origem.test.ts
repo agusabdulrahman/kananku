@@ -16,23 +16,23 @@ function wa(over: { fromMe?: boolean; id?: string; bot?: boolean; biz?: boolean 
 }
 
 describe('origemDe', () => {
-  it('mensagem recebida (não fromMe) não tem origem', () => {
+  it('a received message (not fromMe) has no origem', () => {
     expect(origemDe(wa({ fromMe: false }))).toBeUndefined();
   });
 
-  it('fromMe com id de 20 hex (aparelho principal) é celular', () => {
+  it('fromMe with a 20-hex id (main device) is celular', () => {
     expect(origemDe(wa({ id: '2AA364FEE9990F4C1BC5' }))).toBe('celular');
   });
 
-  it('fromMe com id 3EB0 + 18 hex (cliente web) é web', () => {
+  it('fromMe with id 3EB0 + 18 hex (web client) is web', () => {
     expect(origemDe(wa({ id: '3EB0608D240A0F7CCFAE12' }))).toBe('web');
   });
 
-  it('bot de negócios da Meta (is1PBizBotMessage) é ia_meta', () => {
+  it('Meta business bot (is1PBizBotMessage) is ia_meta', () => {
     expect(origemDe(wa({ biz: true }))).toBe('ia_meta');
   });
 
-  it('botMetadata no contexto é ia_meta mesmo sem fromMe', () => {
+  it('botMetadata in the context is ia_meta even without fromMe', () => {
     expect(origemDe(wa({ fromMe: false, bot: true }))).toBe('ia_meta');
   });
 });

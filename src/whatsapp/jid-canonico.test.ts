@@ -13,7 +13,7 @@ function checkFalso(respostas: Record<string, { exists: boolean; jid: string | n
 }
 
 describe('criarResolvedorDeJid', () => {
-  it('grupo e @lid passam direto, sem consultar o WhatsApp', async () => {
+  it('group and @lid pass straight through, without querying WhatsApp', async () => {
     const { check, chamadas } = checkFalso({});
     const resolver = criarResolvedorDeJid(check);
     expect(await resolver('120363000000000001@g.us')).toEqual({ jid: '120363000000000001@g.us' });
@@ -21,7 +21,7 @@ describe('criarResolvedorDeJid', () => {
     expect(chamadas).toEqual([]);
   });
 
-  it('número digitado com o nono dígito vira o JID canônico devolvido pelo WhatsApp', async () => {
+  it('a number typed with the ninth digit becomes the canonical JID returned by WhatsApp', async () => {
     const { check, chamadas } = checkFalso({
       '5544991111111': { exists: true, jid: '554491111111@s.whatsapp.net' },
     });
@@ -33,7 +33,7 @@ describe('criarResolvedorDeJid', () => {
     expect(chamadas).toEqual(['5544991111111']);
   });
 
-  it('JID que já é o canônico não marca correção; sufixo de aparelho é ignorado', async () => {
+  it('a JID that is already canonical does not flag a correction; the device suffix is ignored', async () => {
     const { check } = checkFalso({
       '5511999999999': { exists: true, jid: '5511999999999@s.whatsapp.net' },
     });
@@ -43,7 +43,7 @@ describe('criarResolvedorDeJid', () => {
     });
   });
 
-  it('número que não está no WhatsApp lança NumeroInexistente', async () => {
+  it('a number not on WhatsApp throws NumeroInexistente', async () => {
     const { check } = checkFalso({ '5511000000000': { exists: false, jid: null } });
     const resolver = criarResolvedorDeJid(check);
     await expect(resolver('5511000000000@s.whatsapp.net')).rejects.toBeInstanceOf(
@@ -51,7 +51,7 @@ describe('criarResolvedorDeJid', () => {
     );
   });
 
-  it('cacheia o resultado: positivo por 24 h, negativo por 10 min', async () => {
+  it('caches the result: positive for 24 h, negative for 10 min', async () => {
     let agora = 1_000_000;
     const { check, chamadas } = checkFalso({
       '5544991111111': { exists: true, jid: '554491111111@s.whatsapp.net' },
@@ -79,7 +79,7 @@ describe('criarResolvedorDeJid', () => {
     expect(chamadas.filter((c) => c === '5511000000000')).toHaveLength(2);
   });
 
-  it('consulta falhando não bloqueia o envio: devolve o JID original e não cacheia', async () => {
+  it('a failing lookup does not block the send: returns the original JID and does not cache', async () => {
     const { check, chamadas } = checkFalso({});
     const resolver = criarResolvedorDeJid(check);
     expect(await resolver('5511888888888@s.whatsapp.net')).toEqual({

@@ -30,7 +30,7 @@ const dele = (s: number, text = 'oi'): MsgHistorico => ({
   sender: '5511000000001@s.whatsapp.net',
 });
 
-/** Conversa sintética: cliente pergunta, operador responde 40 s depois em 2 balões de 30 chars com 10 s entre eles. */
+/** Synthetic conversation: client asks, operator replies 40 s later in 2 bubbles of 30 chars with 10 s between them. */
 function conversa(n: number): MsgHistorico[] {
   const out: MsgHistorico[] = [];
   for (let i = 0; i < n; i++) {
@@ -43,7 +43,7 @@ function conversa(n: number): MsgHistorico[] {
 }
 
 describe('elegivelParaPerfil', () => {
-  it('fromMe texto: origem celular/web sim; coletor/ia_meta não; sem origem só antes da automação', () => {
+  it('fromMe text: origem celular/web yes; coletor/ia_meta no; no origem only before automation', () => {
     expect(elegivelParaPerfil(minha(0, 'x', 'celular'))).toBe(true);
     expect(elegivelParaPerfil(minha(0, 'x', 'web'))).toBe(true);
     expect(elegivelParaPerfil(minha(0, 'x', 'coletor'))).toBe(false);
@@ -55,11 +55,11 @@ describe('elegivelParaPerfil', () => {
 });
 
 describe('calcularPerfil', () => {
-  it('menos de 30 msgs elegíveis → null', () => {
+  it('fewer than 30 eligible msgs → null', () => {
     expect(calcularPerfil(conversa(10))).toBeNull();
   });
 
-  it('mede chars/s, pausa entre balões e latências medianas', () => {
+  it('measures chars/s, pause between bubbles and median latencies', () => {
     const p = calcularPerfil(conversa(30))!;
     expect(p.tamanhoMedioBalao).toBe(40);
     expect(p.charsPorSegundo).toBeCloseTo(3.0, 1);
@@ -68,7 +68,7 @@ describe('calcularPerfil', () => {
     expect(p.latenciaClienteMediana_s).toBe(550);
   });
 
-  it('chars/s fica no clamp [1,8; 5,5] e ignora pares com gap > 90 s', () => {
+  it('chars/s stays in the clamp [1.8; 5.5] and ignores pairs with a gap > 90 s', () => {
     const msgs: MsgHistorico[] = [];
     for (let i = 0; i < 40; i++) {
       msgs.push(minha(i * 200, 'x'.repeat(100)));
@@ -78,7 +78,7 @@ describe('calcularPerfil', () => {
     expect(calcularPerfil(msgs)!.charsPorSegundo).toBe(5.5);
   });
 
-  it('sem pares suficientes (< 5) as medidas ficam null', () => {
+  it('without enough pairs (< 5) the measures are null', () => {
     const msgs = Array.from({ length: 30 }, (_, i) =>
       minha(i * 1000, `mensagem isolada numero ${i}`),
     );
@@ -90,7 +90,7 @@ describe('calcularPerfil', () => {
 });
 
 describe('ultimaDoCliente', () => {
-  it('última msg não-fromMe fora da equipe, com chars e id', () => {
+  it('last non-fromMe msg outside the team, with chars and id', () => {
     const msgs = [
       dele(0, 'primeira'),
       minha(10, 'resp'),
@@ -104,7 +104,7 @@ describe('ultimaDoCliente', () => {
 });
 
 describe('pendentesDoCliente', () => {
-  it('o que o cliente mandou desde a última resposta da conta, sem a equipe', () => {
+  it('what the client sent since the last reply from the account, without the team', () => {
     const msgs: MsgHistorico[] = [
       dele(0, 'antiga'),
       minha(10, 'resp'),
@@ -130,7 +130,7 @@ describe('loadPerfilEnvio — cache', () => {
   });
   afterEach(async () => rm(dataDir, { recursive: true, force: true }));
 
-  it('chat pequeno: PERFIL_DEFAULT e sem cache', async () => {
+  it('small chat: PERFIL_DEFAULT and no cache', async () => {
     await writeFile(
       join(dataDir, slug, 'messages.jsonl'),
       conversa(5)
@@ -141,7 +141,7 @@ describe('loadPerfilEnvio — cache', () => {
     await expect(access(cachePath())).rejects.toThrow();
   });
 
-  it('chat grande: calcula, grava cache v2; cache v1 (sem versao) é ignorado', async () => {
+  it('large chat: computes, writes cache v2; cache v1 (no versao) is ignored', async () => {
     await writeFile(
       join(dataDir, slug, 'messages.jsonl'),
       conversa(30)
@@ -162,7 +162,7 @@ describe('loadPerfilEnvio — cache', () => {
     expect(cache.versao).toBe(2);
   });
 
-  it('lerHistorico devolve [] sem arquivo e pula linhas quebradas', async () => {
+  it('lerHistorico returns [] without a file and skips broken lines', async () => {
     expect(await lerHistorico(dataDir, 'nao-existe')).toEqual([]);
     await writeFile(
       join(dataDir, slug, 'messages.jsonl'),
@@ -171,7 +171,7 @@ describe('loadPerfilEnvio — cache', () => {
     expect(await lerHistorico(dataDir, slug)).toHaveLength(1);
   });
 
-  it('lerHistorico: recebida em DM com sender vazio é do outro lado da conversa', async () => {
+  it('lerHistorico: a received DM message with an empty sender is from the other side of the conversation', async () => {
     const dm = '5511000000009@s.whatsapp.net';
     await writeFile(
       join(dataDir, slug, 'messages.jsonl'),

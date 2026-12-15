@@ -45,7 +45,7 @@ async function fila(gw: ReturnType<typeof gatewayFalso>['gw']) {
   return FilaEnvio.carregar({ dataDir, gateway: gw, conectado: () => true, rng: () => 0.5 });
 }
 
-/** Deixa o I/O real (fs) andar entre os timers falsos. */
+/** Lets real I/O (fs) move between the fake timers. */
 async function flush() {
   for (let i = 0; i < 10; i++) await new Promise((r) => setImmediate(r));
 }
@@ -61,7 +61,7 @@ async function avancar(ms: number) {
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
-  vi.setSystemTime(new Date('2026-09-15T14:00:00Z')); // terça, 11:00 em São Paulo: fator de hora 1
+  vi.setSystemTime(new Date('2026-09-15T14:00:00Z')); // Tuesday, 11:00 in São Paulo: hour factor 1
   dataDir = await mkdtemp(join(tmpdir(), 'wac-fila-'));
 });
 afterEach(async () => {
@@ -70,7 +70,7 @@ afterEach(async () => {
 });
 
 describe('FilaEnvio', () => {
-  it('enfileira, lê no lerEm, entrega no entregarEm, emite eventos e persiste', async () => {
+  it('queues, reads at lerEm, delivers at entregarEm, emits events and persists', async () => {
     const { gw, log } = gatewayFalso();
     const f = await fila(gw);
     const eventos: string[] = [];
@@ -98,7 +98,7 @@ describe('FilaEnvio', () => {
     await f.parar();
   });
 
-  it('mensagem nova antes do primeiro balão interrompe sem enviar; durante, corta o resto', async () => {
+  it('a new message before the first bubble interrupts without sending; during, cuts the rest', async () => {
     const { gw, log } = gatewayFalso({ demoraMs: 1000 });
     const f = await fila(gw);
     const { ticket } = await f.enfileirar({
@@ -123,7 +123,7 @@ describe('FilaEnvio', () => {
       origem: 'mcp',
       urgencia: 'agora',
     });
-    // janela (5 s) + pausa de leitura (~1 s) + 1º balão (1 s) + parte do 2º
+    // window (5 s) + reading pause (~1 s) + 1st bubble (1 s) + part of the 2nd
     await avancar(7500);
     f.aoMensagem({ groupJid: JID, fromMe: false, sender: JID });
     await avancar(5000);
@@ -134,7 +134,7 @@ describe('FilaEnvio', () => {
     await f.parar();
   });
 
-  it('cancelar no meio da entrega já devolve os balões que saíram e fecha o ticket uma vez só', async () => {
+  it('cancelling mid-delivery returns the bubbles that went out and closes the ticket only once', async () => {
     const { gw, log } = gatewayFalso({ demoraMs: 1000 });
     const f = await fila(gw);
     const fechamentos: Array<{ id: string; estado: string; enviados: number }> = [];
@@ -149,7 +149,7 @@ describe('FilaEnvio', () => {
       origem: 'mcp',
       urgencia: 'agora',
     });
-    // janela (5 s) + 1º balão (1 s) + metade do 2º: o gateway falso ignora as pausas do plano
+    // window (5 s) + 1st bubble (1 s) + half of the 2nd: the fake gateway ignores the plan pauses
     await avancar(6500);
     expect(log).toContain('balao1');
     expect(f.status({ ticket: ticket.id })?.enviados).toBe(1);
@@ -164,7 +164,7 @@ describe('FilaEnvio', () => {
     await f.parar();
   });
 
-  it('operador respondeu na mão: interrompe; cancelar por jid e por ticket', async () => {
+  it('operator replied by hand: interrupts; cancel by jid and by ticket', async () => {
     const { gw } = gatewayFalso();
     const f = await fila(gw);
     const { ticket } = await f.enfileirar({ jid: JID, baloes: ['a'], origem: 'mcp' });
@@ -180,7 +180,7 @@ describe('FilaEnvio', () => {
     await f.parar();
   });
 
-  it('balão igual a uma mensagem minha dos últimos 30 min no histórico é descartado', async () => {
+  it('a bubble equal to one of my messages from the last 30 min in the history is discarded', async () => {
     const { gw, log } = gatewayFalso();
     const f = await fila(gw);
     const agora = Date.now();
@@ -219,7 +219,7 @@ describe('FilaEnvio', () => {
     await f.parar();
   });
 
-  it('todos os balões repetidos: recusa sem criar ticket', async () => {
+  it('all bubbles repeated: refuses without creating a ticket', async () => {
     const { gw } = gatewayFalso();
     const f = await fila(gw);
     await mkdir(join(dataDir, 'chat'), { recursive: true });
@@ -234,7 +234,7 @@ describe('FilaEnvio', () => {
     await f.parar();
   });
 
-  it('substituição: balão já enviado pelo ticket anterior não sai de novo, e o retorno diz o que já saiu', async () => {
+  it('replacement: a bubble already sent by the previous ticket does not go out again, and the return says what already went out', async () => {
     const { gw, log } = gatewayFalso({ demoraMs: 1000 });
     const f = await fila(gw);
     const a = await f.enfileirar({
@@ -243,7 +243,7 @@ describe('FilaEnvio', () => {
       origem: 'mcp',
       urgencia: 'agora',
     });
-    await avancar(6500); // janela 5 s + 1º balão
+    await avancar(6500); // 5 s window + 1st bubble
     expect(log).toContain('balao1');
     const b = await f.enfileirar({
       jid: JID,
@@ -259,7 +259,7 @@ describe('FilaEnvio', () => {
     await f.parar();
   });
 
-  it('novo ticket no mesmo chat substitui o anterior', async () => {
+  it('a new ticket in the same chat replaces the previous one', async () => {
     const { gw } = gatewayFalso();
     const f = await fila(gw);
     const a = await f.enfileirar({ jid: JID, baloes: ['a'], origem: 'mcp' });
@@ -269,7 +269,7 @@ describe('FilaEnvio', () => {
     await f.parar();
   });
 
-  it('aguardar resolve no fim; abort do sinal cancela', async () => {
+  it('aguardar resolves at the end; signal abort cancels', async () => {
     const { gw } = gatewayFalso();
     const f = await fila(gw);
     const { ticket } = await f.enfileirar({
@@ -294,7 +294,7 @@ describe('FilaEnvio', () => {
     await f.parar();
   });
 
-  it('falha do gateway reagenda +60 s e depois de 3 tentativas interrompe(falha)', async () => {
+  it('gateway failure reschedules +60 s and after 3 attempts interrupts(falha)', async () => {
     const { gw } = gatewayFalso({ falhar: true });
     const f = await fila(gw);
     const { ticket } = await f.enfileirar({
@@ -314,7 +314,7 @@ describe('FilaEnvio', () => {
     await f.parar();
   });
 
-  it('reinício: carrega o arquivo, retoma agendados em +5 s e marca entregando como interrompido(reinicio)', async () => {
+  it('restart: loads the file, resumes scheduled ones in +5 s and marks entregando as interrompido(reinicio)', async () => {
     const agora = Date.now();
     const base = {
       slug: 'chat',
@@ -361,7 +361,7 @@ describe('FilaEnvio', () => {
     await f.parar();
   });
 
-  it('latência normal usa o histórico do chat (gap desde o cliente) e o expediente', async () => {
+  it('normal latency uses the chat history (gap since the client) and business hours', async () => {
     await mkdir(join(dataDir, 'chat'), { recursive: true });
     const t = Date.now();
     await writeFile(
@@ -390,7 +390,7 @@ describe('FilaEnvio', () => {
     await f.parar();
   });
 
-  it('vídeo longo do cliente e tempo humano do agente atrasam a entrega (com teto)', async () => {
+  it('a long client video and the agent human time delay the delivery (with a cap)', async () => {
     await mkdir(join(dataDir, 'chat'), { recursive: true });
     const t = Date.now();
     const msg = (o: Record<string, unknown>) =>

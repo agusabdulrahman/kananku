@@ -28,7 +28,7 @@ const envio = (
   ...extra,
 });
 
-/** Chat com `n` mensagens recebidas espalhadas nos últimos `min` minutos. */
+/** Chat with `n` received messages spread over the last `min` minutes. */
 const chatCom = (n: number, min: number, minhas = 0): MensagemVista[] =>
   Array.from({ length: n }, (_, i) => ({
     id: `m${i}`,
@@ -39,13 +39,13 @@ const chatCom = (n: number, min: number, minhas = 0): MensagemVista[] =>
 const ctx = (c: Partial<Contexto> = {}): Contexto => ({ envios: [], chat: [], ...c });
 
 describe('avaliar', () => {
-  it('deixa passar o primeiro envio', () => {
+  it('lets the first send through', () => {
     expect(avaliar(CONFIG_PADRAO, { jid: GRUPO, regime: 'automacao', agora: T0 }, ctx())).toEqual({
       ok: true,
     });
   });
 
-  it('desligado no config, tudo passa', () => {
+  it('disabled in the config, everything passes', () => {
     const cfg = mesclarConfig({ ativo: false });
     const envios = Array.from({ length: 50 }, (_, i) => envio(GRUPO, i * 0.01));
     expect(avaliar(cfg, { jid: GRUPO, regime: 'automacao', agora: T0 }, ctx({ envios })).ok).toBe(
@@ -53,7 +53,7 @@ describe('avaliar', () => {
     );
   });
 
-  it('recusa abaixo do intervalo mínimo e diz quando tentar', () => {
+  it('refuses below the minimum interval and says when to try', () => {
     const d = avaliar(
       CONFIG_PADRAO,
       { jid: GRUPO, regime: 'automacao', agora: T0 },
@@ -67,7 +67,7 @@ describe('avaliar', () => {
     }
   });
 
-  it('recusa o 5º envio em 10 min no grupo', () => {
+  it('refuses the 5th send in 10 min in a group', () => {
     const envios = [1, 3, 5, 7].map((m) => envio(GRUPO, m));
     const d = avaliar(
       CONFIG_PADRAO,
@@ -81,14 +81,14 @@ describe('avaliar', () => {
     }
   });
 
-  it('DM aguenta mais que grupo', () => {
+  it('a DM tolerates more than a group', () => {
     const envios = [1, 3, 5, 7].map((m) => envio(DM, m));
     expect(
       avaliar(CONFIG_PADRAO, { jid: DM, regime: 'automacao', agora: T0 }, ctx({ envios })).ok,
     ).toBe(true);
   });
 
-  it('painel tem o dobro do ritmo e não passa pelas regras de conversa', () => {
+  it('the panel gets double the pace and skips the conversation rules', () => {
     const envios = [1, 3, 5, 7].map((m) => envio(GRUPO, m, { regime: 'painel' }));
     const d = avaliar(
       CONFIG_PADRAO,
@@ -98,13 +98,13 @@ describe('avaliar', () => {
     expect(d.ok).toBe(true);
   });
 
-  it('teto da conta soma todos os chats', () => {
+  it('the account cap sums all chats', () => {
     const envios = Array.from({ length: 40 }, (_, i) => envio(`55119${i}@s.whatsapp.net`, i));
     const d = avaliar(CONFIG_PADRAO, { jid: DM, regime: 'automacao', agora: T0 }, ctx({ envios }));
     expect(!d.ok && d.regra).toBe('ritmo_conta');
   });
 
-  it('recusa citar mensagem velha num grupo', () => {
+  it('refuses quoting an old message in a group', () => {
     const chat = chatCom(300, 180);
     const d = avaliar(
       CONFIG_PADRAO,
@@ -118,7 +118,7 @@ describe('avaliar', () => {
     }
   });
 
-  it('citar algo que nem está na memória, com memória longa, é velho', () => {
+  it('quoting something not even in memory, with long memory, is old', () => {
     const d = avaliar(
       CONFIG_PADRAO,
       { jid: GRUPO, regime: 'automacao', agora: T0, citar: 'sumiu' },
@@ -127,7 +127,7 @@ describe('avaliar', () => {
     expect(!d.ok && d.regra).toBe('citacao_antiga');
   });
 
-  it('aceita citar mensagem recente', () => {
+  it('accepts quoting a recent message', () => {
     const chat = chatCom(60, 60);
     const d = avaliar(
       CONFIG_PADRAO,
@@ -137,7 +137,7 @@ describe('avaliar', () => {
     expect(d.ok).toBe(true);
   });
 
-  it('limita respostas individuais (citando) por hora', () => {
+  it('limits individual replies (quoting) per hour', () => {
     const envios = [12, 20, 28, 36, 44, 52].map((m) => envio(GRUPO, m, { citou: true }));
     const d = avaliar(
       CONFIG_PADRAO,
@@ -147,7 +147,7 @@ describe('avaliar', () => {
     expect(!d.ok && d.regra).toBe('citacoes');
   });
 
-  it('aceita resposta à última recebida recente mesmo após cota de citação e proporção', () => {
+  it('accepts a reply to the latest recent received message even after the quote and proportion quota', () => {
     const chat: MensagemVista[] = [
       { id: 'a', em: T0 - 20 * MIN, fromMe: true },
       { id: 'b', em: T0 - 19 * MIN, fromMe: false, de: 'p1' },
@@ -169,7 +169,7 @@ describe('avaliar', () => {
     expect(!limite.ok && limite.regra).toBe('ritmo_10min');
   });
 
-  it('aceita algumas respostas citando numa conversa ativa', () => {
+  it('accepts a few replies quoting in an active conversation', () => {
     const envios = [15, 30, 45].map((m) => envio(GRUPO, m, { citou: true }));
     const d = avaliar(
       CONFIG_PADRAO,
@@ -179,8 +179,8 @@ describe('avaliar', () => {
     expect(d.ok).toBe(true);
   });
 
-  it('recusa quando a conta domina o grupo', () => {
-    // 25 respostas da conta intercaladas com 35 falas de clientes na última hora.
+  it('refuses when the account dominates the group', () => {
+    // 25 account replies interleaved with 35 client utterances in the last hour.
     const chat: MensagemVista[] = Array.from({ length: 60 }, (_, i) => ({
       id: `m${i}`,
       em: T0 - 59 * MIN + i * MIN,
@@ -195,8 +195,8 @@ describe('avaliar', () => {
     }
   });
 
-  it('grupo de atendimento com um cliente não cai na proporção', () => {
-    // Pergunta e resposta alternadas com uma pessoa só, 5 vezes na hora.
+  it('a support group with one client does not fall under the proportion rule', () => {
+    // Question and answer alternating with a single person, 5 times in the hour.
     const chat: MensagemVista[] = Array.from({ length: 10 }, (_, i) => ({
       id: `m${i}`,
       em: T0 - 55 * MIN + i * 5 * MIN,
@@ -207,8 +207,8 @@ describe('avaliar', () => {
     expect(d.ok).toBe(true);
   });
 
-  it('resposta em vários balões conta como uma fala só', () => {
-    // 6 mensagens de clientes diferentes e uma resposta da conta quebrada em 6 balões.
+  it('a reply in several bubbles counts as a single utterance', () => {
+    // 6 messages from different clients and one account reply split into 6 bubbles.
     const chat: MensagemVista[] = [
       ...Array.from({ length: 6 }, (_, i) => ({
         id: `c${i}`,
@@ -226,7 +226,7 @@ describe('avaliar', () => {
     expect(d.ok).toBe(true);
   });
 
-  it('balões da mesma pessoa só juntam com menos de 2 min entre eles', () => {
+  it('bubbles from the same person only merge with less than 2 min between them', () => {
     const r = falas([
       { id: 'a', em: 0, fromMe: true },
       { id: 'b', em: 60_000, fromMe: true },
@@ -237,7 +237,7 @@ describe('avaliar', () => {
     expect(r.map((m) => m.id)).toEqual(['b', 'c', 'd', 'e']);
   });
 
-  it('grupo parado: o piso deixa responder', () => {
+  it('idle group: the floor lets a reply through', () => {
     const d = avaliar(
       CONFIG_PADRAO,
       { jid: GRUPO, regime: 'automacao', agora: T0 },
@@ -246,14 +246,14 @@ describe('avaliar', () => {
     expect(d.ok).toBe(true);
   });
 
-  it('chat bloqueado recusa automação mas não o painel', () => {
+  it('a blocked chat refuses automation but not the panel', () => {
     const c = ctx({ bloqueadoDesde: T0 - MIN });
     const auto = avaliar(CONFIG_PADRAO, { jid: DM, regime: 'automacao', agora: T0 }, c);
     expect(!auto.ok && auto.regra).toBe('bloqueado');
     expect(avaliar(CONFIG_PADRAO, { jid: DM, regime: 'painel', agora: T0 }, c).ok).toBe(true);
   });
 
-  it('reproduz o flood: 25 respostas citando em 12 min param cedo', () => {
+  it('reproduces the flood: 25 replies quoting in 12 min stop early', () => {
     const chat = chatCom(700, 360);
     const envios: EnvioRegistrado[] = [];
     let aceitos = 0;
@@ -274,7 +274,7 @@ describe('avaliar', () => {
 });
 
 describe('mesclarConfig', () => {
-  it('aceita override parcial e ignora lixo', () => {
+  it('accepts a partial override and ignores junk', () => {
     const cfg = mesclarConfig({ grupo: { por10min: 2, porHora: 'x' }, contaPorHora: -1 });
     expect(cfg.grupo.por10min).toBe(2);
     expect(cfg.grupo.porHora).toBe(CONFIG_PADRAO.grupo.porHora);
@@ -283,14 +283,14 @@ describe('mesclarConfig', () => {
 });
 
 describe('deveBloquear', () => {
-  it('3 recusas em 60 min bloqueiam', () => {
+  it('3 refusals in 60 min block', () => {
     expect(deveBloquear(CONFIG_PADRAO, [T0 - 50 * MIN, T0 - 10 * MIN, T0], T0)).toBe(true);
     expect(deveBloquear(CONFIG_PADRAO, [T0 - 70 * MIN, T0 - 10 * MIN, T0], T0)).toBe(false);
   });
 });
 
 describe('parseLibera', () => {
-  it('entende o comando do self-chat', () => {
+  it('understands the self-chat command', () => {
     expect(parseLibera('libera founders-grupo')).toEqual({ alvo: 'founders-grupo' });
     expect(parseLibera('Libera todos ')).toEqual({ alvo: 'todos' });
     expect(parseLibera('liberado')).toBeNull();

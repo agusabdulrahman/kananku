@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { AMOSTRAS_ONDA, lerOndas, ondasDoAudio } from './ondas.js';
 
 describe('ondasDoAudio', () => {
-  it('devolve 64 valores de 0 a 100, com o pico em 100', () => {
+  it('returns 64 values from 0 to 100, with the peak at 100', () => {
     const pcm = Array.from({ length: 6400 }, (_, i) => (i < 3200 ? 0.1 : 0.5) * (i % 2 ? 1 : -1));
     const ondas = ondasDoAudio(pcm);
     expect(ondas).toHaveLength(AMOSTRAS_ONDA);
@@ -15,14 +15,14 @@ describe('ondasDoAudio', () => {
     expect(ondas[63]).toBe(100);
   });
 
-  it('silêncio e áudio curto demais dão ondas zeradas, sem quebrar', () => {
+  it('silence and audio too short give zeroed waves, without breaking', () => {
     expect([...ondasDoAudio(new Array(6400).fill(0))].every((v) => v === 0)).toBe(true);
     expect(ondasDoAudio([0.5, 0.2])).toHaveLength(AMOSTRAS_ONDA);
   });
 });
 
 describe('lerOndas', () => {
-  it('lê ondas e duração de um áudio de verdade (ffmpeg)', async () => {
+  it('reads waves and duration from real audio (ffmpeg)', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'ondas-'));
     try {
       const arq = join(dir, 'tom.ogg');
@@ -36,7 +36,7 @@ describe('lerOndas', () => {
     }
   });
 
-  it('arquivo inexistente devolve null em vez de derrubar o envio', async () => {
+  it('a nonexistent file returns null instead of bringing down the send', async () => {
     expect(await lerOndas('/nao/existe.ogg')).toBeNull();
   });
 });
