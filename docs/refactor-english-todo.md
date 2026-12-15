@@ -10,7 +10,8 @@ dari bahasa Portugis ke bahasa Inggris. Urutannya dari yang **paling aman (inter
 |---|---|---|---|
 | Komentar `src/` (file non-test) | 51 | 51 | selesai |
 | Judul tes + komentar `src/` (file `*.test.ts`) | 44 | 45 | selesai (1 file tanpa teks Portugis) |
-| Komentar `web/lib/` | 2 | ? | baru mulai (`sla.ts`, `clientes-tabela.ts`) |
+| Komentar `web/lib/` (file non-test) | 141 | 141 | selesai (`752108f`, `92dfc4f`, `a26baf5`) |
+| Judul tes + komentar `web/lib/**/*.test.ts` | 0 | 127 | belum (±1.300 baris) |
 | Komentar `web/app/`, `scripts/`, docs | 0 | ? | belum |
 | Rename file/identifier (Fase 2 dst.) | 0 | - | belum |
 
@@ -68,7 +69,9 @@ Tidak mengubah perilaku sama sekali, cocok untuk pemanasan.
   - [x] `src/control/` (`435aaaa`)
   - [x] `src/app/` (`8020d83`)
   - [x] Judul `describe`/`it` dan komentar di `src/**/*.test.ts` (`18a3d2e`). Data uji dan string yang di-assert sengaja tidak diubah.
-- [ ] Terjemahkan komentar/JSDoc di `web/lib/`.
+- [ ] Terjemahkan komentar/JSDoc di `web/lib/`:
+  - [x] 141 file non-test (commit `752108f`, `92dfc4f`, `a26baf5`; tidak ada baris kode yang berubah)
+  - [ ] 127 file `*.test.ts` (judul `describe`/`it` + komentar)
 - [ ] Terjemahkan komentar di `web/app/` dan `web/app/components/`.
 - [ ] Terjemahkan komentar di `scripts/` (termasuk `.sh`).
 - [ ] Terjemahkan `CONTRIBUTING.md`, `AGENTS.md`, `PRODUCT.md`, `docs/*.md`.
