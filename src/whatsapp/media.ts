@@ -14,7 +14,7 @@ const DEFAULT_EXT: Record<MediaKind, string> = {
 };
 
 function extFromMime(kind: MediaKind, mimetype: string | null | undefined): string {
-  // Áudio do WhatsApp (PTT e arquivos) é sempre ogg/opus.
+  // WhatsApp audio (PTT and files) is always ogg/opus.
   if (kind === 'audio') return 'ogg';
   if (!mimetype) return DEFAULT_EXT[kind];
   const sub = mimetype.split(';')[0]?.split('/')[1]?.toLowerCase();
@@ -29,7 +29,7 @@ function extFromFileName(fileName: string | null | undefined): string | null {
   return match?.[1] ? match[1].toLowerCase() : null;
 }
 
-/** Resolve a melhor extensão para a mídia (documento usa o nome original). */
+/** Resolves the best extension for the media (a document uses its original name). */
 export function resolveExtension(
   kind: MediaKind,
   mimetype: string | null | undefined,
@@ -42,8 +42,8 @@ export function resolveExtension(
 }
 
 /**
- * Monta o descritor de mídia com o closure de download ligado ao socket.
- * Toda dependência do Baileys para baixar fica encapsulada aqui.
+ * Builds the media descriptor with the download closure bound to the socket.
+ * Every Baileys dependency for downloading is encapsulated here.
  */
 export function buildMediaDescriptor(
   kind: MediaKind,

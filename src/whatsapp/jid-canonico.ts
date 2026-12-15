@@ -1,10 +1,10 @@
 /**
- * JID canônico de uma DM. O número que alguém digita nem sempre é o JID da
- * conta: no Brasil, muitas contas são registradas sem o nono dígito, e o
- * WhatsApp aceita o envio para o JID "errado" sem erro nenhum (um tique, nunca
- * entrega). Só quem sabe o JID certo é o próprio WhatsApp, então todo envio
- * para número de telefone passa por aqui antes; grupo e `@lid` já são
- * canônicos e passam direto.
+ * Canonical JID of a DM. The number someone types is not always the account's
+ * JID: in Brazil, many accounts are registered without the ninth digit, and
+ * WhatsApp accepts sending to the "wrong" JID with no error at all (one tick, never
+ * delivered). Only WhatsApp itself knows the right JID, so every send
+ * to a phone number goes through here first; groups and `@lid` are already
+ * canonical and pass straight through.
  */
 
 export class NumeroInexistente extends Error {
@@ -15,12 +15,12 @@ export type CheckNumber = (numero: string) => Promise<{ exists: boolean; jid: st
 
 export interface JidResolvido {
   jid: string;
-  /** O JID pedido, quando difere do canônico (ex.: veio com o nono dígito). */
+  /** The requested JID, when it differs from the canonical one (e.g. it came with the ninth digit). */
   corrigidoDe?: string;
 }
 
 const TTL_POSITIVO_MS = 24 * 3600_000;
-/** Quem não está no WhatsApp hoje pode estar daqui a pouco: negativo expira rápido. */
+/** Someone not on WhatsApp today may be there shortly: a negative result expires quickly. */
 const TTL_NEGATIVO_MS = 10 * 60_000;
 const MAX_CACHE = 2000;
 
@@ -48,7 +48,7 @@ export function criarResolvedorDeJid(
         const r = await checkNumber(numero);
         canonico = r.exists && r.jid ? r.jid : null;
       } catch {
-        // Consulta fora do ar não pode travar envio para contato conhecido.
+        // A lookup that is down must not block sending to a known contact.
         return { jid: pedido };
       }
       if (cache.size >= MAX_CACHE) {

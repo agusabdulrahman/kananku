@@ -1,10 +1,10 @@
 import { rename, stat } from 'node:fs/promises';
 
 /**
- * Arquiva o diretório de credenciais movendo-o para um irmão `<dir>.bak-<ts>`.
- * Mover (em vez de apagar) preserva a sessão antiga para perícia/rollback e
- * libera o caminho para o Baileys criar credenciais novas (modo pareamento).
- * Retorna o caminho do backup, ou null se o diretório não existe.
+ * Archives the credentials directory by moving it to a sibling `<dir>.bak-<ts>`.
+ * Moving (instead of deleting) keeps the old session for forensics/rollback and
+ * frees the path for Baileys to create new credentials (pairing mode).
+ * Returns the backup path, or null if the directory does not exist.
  */
 export async function archiveAuthDir(authDir: string): Promise<string | null> {
   try {

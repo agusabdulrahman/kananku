@@ -1,9 +1,9 @@
 /**
- * Ondas da nota de voz. O WhatsApp desenha as barrinhas do áudio a partir de
- * 64 valores (0–100) que vão junto na mensagem; sem eles a nota de voz chega
- * lisa, o que não acontece com áudio gravado no celular. O Baileys só calcula
- * isso com uma dependência opcional (`audio-decode`) e, quando ela falta,
- * segue em silêncio sem as ondas — por isso o cálculo fica aqui, via ffmpeg.
+ * Voice note waveform. WhatsApp draws the audio bars from
+ * 64 values (0–100) that travel with the message; without them the voice note arrives
+ * flat, which does not happen with audio recorded on the phone. Baileys only computes
+ * this with an optional dependency (`audio-decode`) and, when it is missing,
+ * silently proceeds without the waveform — so the computation lives here, via ffmpeg.
  */
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -11,10 +11,10 @@ import { promisify } from 'node:util';
 const pexec = promisify(execFile);
 
 export const AMOSTRAS_ONDA = 64;
-/** Taxa baixa basta: a onda é a média de volume em 64 fatias. */
+/** A low sample rate is enough: the wave is the average volume over 64 slices. */
 const TAXA_PCM = 8000;
 
-/** Média do volume em `amostras` fatias, escalada para 0–100 pelo pico. */
+/** Average volume over `amostras` slices, scaled to 0–100 by the peak. */
 export function ondasDoAudio(pcm: ArrayLike<number>, amostras = AMOSTRAS_ONDA): Uint8Array {
   const saida = new Uint8Array(amostras);
   const bloco = Math.floor(pcm.length / amostras);
@@ -31,7 +31,7 @@ export function ondasDoAudio(pcm: ArrayLike<number>, amostras = AMOSTRAS_ONDA): 
   return saida;
 }
 
-/** Ondas e duração (s) de um arquivo de áudio; null se o ffmpeg falhar. */
+/** Waveform and duration (s) of an audio file; null if ffmpeg fails. */
 export async function lerOndas(caminho: string): Promise<{ waveform: Uint8Array; seconds: number } | null> {
   try {
     const { stdout } = await pexec(

@@ -17,14 +17,14 @@ import { slugForGroup, slugify } from '../storage/paths.js';
 import { buildMediaDescriptor } from './media.js';
 import { origemDe } from './origem.js';
 
-/** True se o JID é uma conversa 1:1 (contato), não um grupo. */
+/** True if the JID is a 1:1 conversation (contact), not a group. */
 export function isDirectJid(jid: string): boolean {
   return jid.endsWith('@s.whatsapp.net') || jid.endsWith('@lid');
 }
 
 /**
- * Slug estável de um DM, derivado do JID do contato (não do pushName, que pode
- * colidir/mudar). Prefixo `dm-` evita colisão com slug de grupo de mesmo nome.
+ * Stable slug of a DM, derived from the contact's JID (not from the pushName, which can
+ * collide/change). The `dm-` prefix avoids collision with a group slug of the same name.
  */
 export function directSlug(contactJid: string): string {
   const handle = contactJid.split('@')[0] ?? contactJid;
@@ -32,8 +32,8 @@ export function directSlug(contactJid: string): string {
 }
 
 /**
- * Identidade da conversa (slug da pasta + nome legível) a partir do remoteJid.
- * Em grupo: usa o nome conhecido (subject). Em DM: slug pelo JID, nome = pushName.
+ * Identity of the conversation (folder slug + readable name) from the remoteJid.
+ * In a group: uses the known name (subject). In a DM: slug by JID, name = pushName.
  */
 export function resolveConversation(
   remoteJid: string,
@@ -56,8 +56,8 @@ export function resolveConversation(
 }
 
 /**
- * Converte uma mensagem do Baileys em InboundMessage de domínio.
- * Retorna null para tipos que não interessam (reações, polls, protocolo...).
+ * Converts a Baileys message into a domain InboundMessage.
+ * Returns null for types that do not matter (reactions, polls, protocol...).
  */
 export function mapMessage(
   wa: WAMessage,
@@ -70,7 +70,7 @@ export function mapMessage(
   let content = normalizeMessageContent(wa.message);
   if (!content) return null;
 
-  // Documento com legenda vem embrulhado num wrapper.
+  // A document with a caption comes wrapped in a wrapper.
   if (getContentType(content) === 'documentWithCaptionMessage') {
     content = content.documentWithCaptionMessage?.message ?? content;
   }
@@ -81,7 +81,7 @@ export function mapMessage(
   let type: MessageType = 'text';
   let text = '';
   let media: MediaDescriptor | null = null;
-  // Duração (vídeo/áudio) e páginas (documento) dão o tempo de assistir/ler na latência.
+  // Duration (video/audio) and pages (document) give the watch/read time used in latency.
   let duracao: number | null | undefined;
   let paginas: number | null | undefined;
 
@@ -98,7 +98,7 @@ export function mapMessage(
       media = buildMediaDescriptor('image', content.imageMessage?.mimetype, null, wa, sock);
       break;
     case 'videoMessage': {
-      // GIF do WhatsApp = vídeo mp4 com gifPlayback (sem áudio) → tipo próprio.
+      // WhatsApp GIF = mp4 video with gifPlayback (no audio) → its own type.
       const isGif = content.videoMessage?.gifPlayback === true;
       type = isGif ? 'gif' : 'video';
       text = content.videoMessage?.caption ?? '';
@@ -159,11 +159,11 @@ export function mapMessage(
 
   const fromMe = key.fromMe ?? false;
   const quoted = extractQuoted(content, ctype);
-  // pushName só nomeia a conversa de DM quando é do OUTRO lado (em fromMe é o meu nome).
+  // pushName only names the DM conversation when it comes from the OTHER side (on fromMe it is my name).
   const conv = resolveConversation(key.remoteJid, groupName, fromMe ? null : wa.pushName);
-  // Em DM, `key.participant` vem nulo ou vazio: o "outro lado" é o `remoteJid`.
-  // Para MINHAS mensagens (fromMe) em DM, o remetente é a PRÓPRIA conta — usar
-  // `remoteJid` (= o parceiro) poluiria a noção de "quem sou eu". Bug #23.
+  // In a DM, `key.participant` is null or empty: the "other side" is the `remoteJid`.
+  // For MY messages (fromMe) in a DM, the sender is the account ITSELF — using
+  // `remoteJid` (= the partner) would pollute the notion of "who am I". Bug #23.
   const meId = sock.user?.id;
   const sender = fromMe
     ? (meId ?? key.participant ?? key.remoteJid)
@@ -189,7 +189,7 @@ export function mapMessage(
   };
 }
 
-/** Converte uma reação do Baileys (messages.reaction) em InboundReaction. */
+/** Converts a Baileys reaction (messages.reaction) into an InboundReaction. */
 export function mapReaction(
   item: { key: WAMessageKey; reaction: proto.IReaction },
   groupName: string,
@@ -225,7 +225,7 @@ export function mapReaction(
   };
 }
 
-/** Estados de presença válidos do Baileys (WAPresence). */
+/** Valid Baileys presence states (WAPresence). */
 const PRESENCE_STATES = new Set<PresenceState>([
   'available',
   'unavailable',
@@ -235,10 +235,10 @@ const PRESENCE_STATES = new Set<PresenceState>([
 ]);
 
 /**
- * Reduz o mapa `presences` de um `presence.update` (presença POR participante)
- * a UM estado representativo da conversa. Prioriza atividade visível (digitando/
- * gravando > online > offline) — em grupo, "alguém digitando" é o sinal útil.
- * Retorna null se o evento não trouxer presença interpretável.
+ * Reduces the `presences` map of a `presence.update` (presence PER participant)
+ * to ONE state representative of the conversation. Prioritizes visible activity (typing/
+ * recording > online > offline) — in a group, "someone typing" is the useful signal.
+ * Returns null if the event carries no interpretable presence.
  */
 export function mapPresence(
   chatJid: string,
@@ -246,7 +246,7 @@ export function mapPresence(
   presences: Record<string, { lastKnownPresence?: string; lastSeen?: number | null }>,
 ): InboundPresence | null {
   const conv = resolveConversation(chatJid, knownGroupName, null);
-  // Rank de "interesse": atividade ativa vence online, que vence offline.
+  // "Interest" rank: active activity beats online, which beats offline.
   const RANK: Record<PresenceState, number> = {
     composing: 4,
     recording: 4,
@@ -277,10 +277,10 @@ export function mapPresence(
 }
 
 /**
- * Deriva o desfecho (`CallOutcome`) a partir do status cru do Baileys. A
- * chamada evolui (offer/ringing → accept/reject/timeout/terminate); reduzimos
- * a perdida/atendida/recusada/em andamento. `timeout` e um `terminate` que
- * nunca foi aceito = perdida (sinal de triagem mais valioso).
+ * Derives the outcome (`CallOutcome`) from Baileys' raw status. A
+ * call evolves (offer/ringing → accept/reject/timeout/terminate); we reduce it to
+ * missed/answered/rejected/ongoing. `timeout` and a `terminate` that
+ * was never accepted = missed (the most valuable triage signal).
  */
 function callOutcome(status: string): CallOutcome {
   switch (status) {
@@ -290,8 +290,8 @@ function callOutcome(status: string): CallOutcome {
       return 'rejected';
     case 'timeout':
     case 'terminate':
-      // terminate sem accept anterior = perdida; o leitor reconcilia (último vence),
-      // então um accept que chegue antes mantém 'accepted'.
+      // terminate without a prior accept = missed; the reader reconciles (last wins),
+      // so an accept that arrives earlier keeps 'accepted'.
       return 'missed';
     default:
       return 'ongoing';
@@ -299,13 +299,13 @@ function callOutcome(status: string): CallOutcome {
 }
 
 /**
- * Converte um evento de chamada do Baileys (`WACallEvent`) em InboundCall de
- * domínio. Filtra só por presença de id/from; o gateway decide o que persistir.
- * O nome de quem ligou é best-effort (user-part do JID) — o painel resolve melhor.
+ * Converts a Baileys call event (`WACallEvent`) into a domain InboundCall.
+ * Filters only on the presence of id/from; the gateway decides what to persist.
+ * The caller's name is best-effort (user-part of the JID) — the panel resolves it better.
  */
 export function mapCall(c: WACallEvent): InboundCall | null {
   if (!c.id || !c.from) return null;
-  // A chamada "pertence" à conversa: em grupo, ao jid do grupo; em DM, a quem ligou.
+  // The call "belongs" to the conversation: in a group, to the group jid; in a DM, to whoever called.
   const chatJid = c.isGroup && c.groupJid ? c.groupJid : c.from;
   const conv = resolveConversation(chatJid, chatJid, null);
   const fromName = (c.from.split('@')[0] ?? '').split(':')[0] || 'desconhecido';
@@ -325,11 +325,11 @@ export function mapCall(c: WACallEvent): InboundCall | null {
 }
 
 /**
- * Extrai o texto novo de uma edição de mensagem. O Baileys entrega a edição via
- * `messages.update` com `update.message = { editedMessage: { message: <novo> } }`.
- * `normalizeMessageContent` desembrulha `editedMessage` automaticamente, então
- * pegamos o texto do conteúdo já normalizado (conversation/extendedText/legenda).
- * Retorna null se não houver texto interpretável.
+ * Extracts the new text of a message edit. Baileys delivers the edit via
+ * `messages.update` with `update.message = { editedMessage: { message: <new> } }`.
+ * `normalizeMessageContent` unwraps `editedMessage` automatically, so
+ * we take the text from the already-normalized content (conversation/extendedText/caption).
+ * Returns null if there is no interpretable text.
  */
 export function editedTextFrom(message: proto.IMessage | null | undefined): string | null {
   if (!message) return null;
@@ -354,9 +354,9 @@ export function editedTextFrom(message: proto.IMessage | null | undefined): stri
 }
 
 /**
- * Traduz o `status` numérico do Baileys (enum WebMessageInfo.Status) no nosso
- * ReceiptStatus. PLAYED (áudio ouvido) é tratado como 'read'. Retorna null para
- * estados que não interessam (ERROR/PENDING) ou desconhecidos.
+ * Translates Baileys' numeric `status` (enum WebMessageInfo.Status) into our
+ * ReceiptStatus. PLAYED (audio listened to) is treated as 'read'. Returns null for
+ * states that do not matter (ERROR/PENDING) or unknown ones.
  */
 export function mapStatusCode(status: number | null | undefined): ReceiptStatus | null {
   switch (status) {
@@ -372,7 +372,7 @@ export function mapStatusCode(status: number | null | undefined): ReceiptStatus 
   }
 }
 
-/** Normaliza um timestamp protobuf (number | Long) em milissegundos, ou 0. */
+/** Normalizes a protobuf timestamp (number | Long) into milliseconds, or 0. */
 export function toMillis(ts: number | { toNumber?: () => number } | null | undefined): number {
   if (typeof ts === 'number') return ts;
   if (ts && typeof ts.toNumber === 'function') return ts.toNumber();
@@ -389,7 +389,7 @@ function toDate(ts: WAMessage['messageTimestamp']): Date {
   return new Date(seconds * 1000);
 }
 
-/** "📍 -23.5,-46.6 · Nome · Endereço" — campos ausentes são omitidos. */
+/** "📍 -23.5,-46.6 · Name · Address" — missing fields are omitted. */
 function describeLocation(loc: proto.Message.ILocationMessage | null | undefined): string {
   if (!loc) return '📍 localização';
   const lat = typeof loc.degreesLatitude === 'number' ? loc.degreesLatitude : null;
@@ -408,7 +408,7 @@ function describeLiveLocation(loc: proto.Message.ILiveLocationMessage | null | u
   return `📍 localização ao vivo${coords}${caption}`;
 }
 
-/** "👤 Nome · +5511999998888" — extrai o telefone do vCard quando possível. */
+/** "👤 Name · +5511999998888" — extracts the phone from the vCard when possible. */
 function describeContact(c: proto.Message.IContactMessage | null | undefined): string {
   if (!c) return '👤 contato';
   const name = c.displayName?.trim() || null;
@@ -424,14 +424,14 @@ function describeContactsArray(c: proto.Message.IContactsArrayMessage | null | u
   return `👤 ${lines.join('; ')}`;
 }
 
-/** Telefone do vCard (linha TEL) — best-effort, retorna null se não achar. */
+/** Phone from the vCard (TEL line) — best-effort, returns null if not found. */
 function extractPhoneFromVcard(vcard: string | null | undefined): string | null {
   if (!vcard) return null;
   const match = vcard.match(/TEL[^:]*:([+0-9()\s-]{4,})/i);
   return match?.[1] ? match[1].trim() : null;
 }
 
-/** "📊 Pergunta? — opção A / opção B / opção C" */
+/** "📊 Question? — option A / option B / option C" */
 function describePoll(p: proto.Message.IPollCreationMessage | null | undefined): string {
   if (!p) return '📊 enquete';
   const name = p.name?.trim() || 'enquete';
@@ -441,12 +441,12 @@ function describePoll(p: proto.Message.IPollCreationMessage | null | undefined):
   return options.length ? `📊 ${name} — ${options.join(' / ')}` : `📊 ${name}`;
 }
 
-/** Hash sha256(optionName) que o WhatsApp usa pra casar voto↔opção. */
+/** sha256(optionName) hash that WhatsApp uses to match vote↔option. */
 function pollOptionHash(optionName: string): string {
   return createHash('sha256').update(optionName).digest().toString();
 }
 
-/** Opções (nome + hash) de uma enquete, na ordem original. */
+/** Options (name + hash) of a poll, in the original order. */
 function pollOptions(p: proto.Message.IPollCreationMessage): { name: string; hash: string }[] {
   return (p.options ?? [])
     .map((o) => o.optionName?.trim())
@@ -455,10 +455,10 @@ function pollOptions(p: proto.Message.IPollCreationMessage): { name: string; has
 }
 
 /**
- * Extrai a enquete estruturada de uma criação (`pollCreationMessage*`) +
- * o `messageSecret` (server-side, base64) necessário pra decifrar os votos.
- * Retorna null se não for enquete ou faltar o essencial. O secret vem do
- * `messageContextInfo` da mensagem ORIGINAL (não do conteúdo normalizado).
+ * Extracts the structured poll from a creation (`pollCreationMessage*`) +
+ * the `messageSecret` (server-side, base64) needed to decrypt the votes.
+ * Returns null if it is not a poll or the essentials are missing. The secret comes from the
+ * `messageContextInfo` of the ORIGINAL message (not from the normalized content).
  */
 export function mapPoll(
   wa: WAMessage,
@@ -483,7 +483,7 @@ export function mapPoll(
   const options = pollOptions(p);
   if (!options.length) return null;
   const conv = resolveConversation(key.remoteJid, groupName, null);
-  // Autor da enquete: em grupo é o participant; em DM/própria, o remoteJid/me.
+  // Poll author: in a group it is the participant; in a DM/own, the remoteJid/me.
   const creatorJid = key.fromMe
     ? key.participant || key.remoteJid
     : key.participant || key.remoteJid;
@@ -503,7 +503,7 @@ export function mapPoll(
   };
 }
 
-/** "📅 Nome · 22/06 14:00 · local" — campos ausentes são omitidos. */
+/** "📅 Name · 22/06 14:00 · place" — missing fields are omitted. */
 function describeEvent(e: proto.Message.IEventMessage | null | undefined): string {
   if (!e) return '📅 evento';
   const name = e.name?.trim() || 'evento';

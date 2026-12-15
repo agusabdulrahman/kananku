@@ -93,36 +93,36 @@ type PresenceUpdate = BaileysEventMap['presence.update'];
 type ChatsUpsert = BaileysEventMap['chats.upsert'];
 type ChatsUpdate = BaileysEventMap['chats.update'];
 
-/** Estado agregado de entrega/leitura de uma mensagem própria em grupo. */
+/** Aggregated delivery/read state of an own message in a group. */
 interface ReceiptState {
   groupJid: string;
   status: ReceiptStatus;
-  /** userJids que já entregaram (delivered). */
+  /** userJids that have already received it (delivered). */
   delivered: Set<string>;
-  /** userJids que já leram. */
+  /** userJids that have already read it. */
   read: Set<string>;
 }
 
-/** Ordem dos status para "o mais avançado vence". */
+/** Order of statuses for "the most advanced wins". */
 const STATUS_RANK: Record<ReceiptStatus, number> = { sent: 0, delivered: 1, read: 2 };
 
-/** Teto de receipts em memória (serviço 24/7) — evita crescimento ilimitado. */
+/** In-memory receipts cap (24/7 service) — avoids unbounded growth. */
 const MAX_RECEIPTS = 1000;
 /**
- * Teto de ids de mensagem lembrados para dedup (history sync vs upsert). O
- * history pode despejar meses de conversa; sem dedup, reprocessar duplicaria.
+ * Cap on remembered message ids for dedup (history sync vs upsert). History
+ * can dump months of conversation; without dedup, reprocessing would duplicate.
  */
 const MAX_SEEN_IDS = 50_000;
-/** Reenvio é pedido segundos ou minutos depois do envio: guardar o recente basta. */
+/** A resend is requested seconds or minutes after sending: keeping the recent ones is enough. */
 const MAX_ENVIADAS_RECENTES = 1000;
-/** Janela de mensagens recebidas para citações em chats movimentados. */
+/** Window of received messages for quotes in busy chats. */
 const MAX_RECEBIDAS_POR_CHAT = 400;
-/** Reconexão: backoff exponencial com teto. */
+/** Reconnection: exponential backoff with a cap. */
 const RECONNECT_BASE_MS = 1000;
 const RECONNECT_MAX_MS = 30_000;
 const WA_WEB_VERSION_TIMEOUT_MS = 5_000;
 
-/** Infere o mimetype de um documento pela extensão, usando o mapa compartilhado; sem correspondência, `application/octet-stream`. */
+/** Infers a document's mimetype from its extension, using the shared map; with no match, `application/octet-stream`. */
 function inferDocumentMimetype(path: string): string {
   return MIME_BY_EXT[extname(path).toLowerCase()] ?? 'application/octet-stream';
 }
@@ -130,11 +130,11 @@ function inferDocumentMimetype(path: string): string {
 const pexec = promisify(execFile);
 
 /**
- * Nota de voz no WhatsApp exige OGG/Opus de verdade — mandar outro codec (mp3,
- * m4a...) com o mimetype de opus forjado faz o app do destinatário falhar ao
- * decodificar (o erro genérico de download que ele mostra não tem nada a ver
- * com rede). Reencoda sempre, mesmo em arquivos que já dizem ser .ogg, pra não
- * confiar cegamente na extensão.
+ * A WhatsApp voice note requires genuine OGG/Opus — sending another codec (mp3,
+ * m4a...) with a forged opus mimetype makes the recipient's app fail to
+ * decode (the generic download error it shows has nothing to do
+ * with the network). Always re-encodes, even files that already claim to be .ogg, so as not to
+ * trust the extension blindly.
  */
 async function toOggOpus(inputPath: string): Promise<string> {
   const outPath = join(tmpdir(), `wac-audio-${randomUUID()}.ogg`);
@@ -142,7 +142,7 @@ async function toOggOpus(inputPath: string): Promise<string> {
   return outPath;
 }
 
-/** Traduz uma OutboundMedia de domínio no content que o Baileys espera. */
+/** Translates a domain OutboundMedia into the content Baileys expects. */
 function toMessageContent(media: OutboundMedia): AnyMessageContent {
   switch (media.kind) {
     case 'image':
@@ -163,7 +163,7 @@ function toMessageContent(media: OutboundMedia): AnyMessageContent {
   }
 }
 
-/** Prefere a versão publicada pelo WhatsApp Web sem depender da consulta para iniciar. */
+/** Prefers the version published by WhatsApp Web without depending on the lookup to start. */
 async function versaoWaWeb(): Promise<[number, number, number]> {
   const atual = await fetchLatestWaWebVersion({
     signal: AbortSignal.timeout(WA_WEB_VERSION_TIMEOUT_MS),
@@ -172,62 +172,62 @@ async function versaoWaWeb(): Promise<[number, number, number]> {
 }
 
 /**
- * Adapter do Baileys. É o ÚNICO arquivo que conhece a lib — conexão, QR,
- * reconexão, descoberta de grupos e tradução de eventos para o domínio.
+ * Baileys adapter. It is the ONLY file that knows the lib — connection, QR,
+ * reconnection, group discovery and translation of events to the domain.
  */
 export class BaileysGateway implements WhatsAppGateway {
   private sock: WASocket | null = null;
   private readonly emitter = new EventEmitter();
-  /** jid do grupo -> nome (subject). */
+  /** group jid -> name (subject). */
   private readonly groups = new Map<string, string>();
-  /** targetId da minha mensagem -> estado agregado de entrega/leitura (LRU limitado). */
+  /** targetId of my message -> aggregated delivery/read state (bounded LRU). */
   private readonly receipts = new Map<string, ReceiptState>();
   /**
-   * Ids de mensagem já emitidos (dedup entre `messages.upsert` e history sync).
-   * O collector grava append-only sem dedup na escrita, então a barreira fica
-   * aqui: id já visto = não re-emite. Map (não Set) para evict FIFO por teto.
+   * Message ids already emitted (dedup between `messages.upsert` and history sync).
+   * The collector writes append-only with no dedup on write, so the barrier lives
+   * here: an id already seen = not re-emitted. Map (not Set) for FIFO eviction by cap.
    */
   private readonly seenIds = new Map<string, true>();
   private stopping = false;
-  /** Tentativas de reconexão seguidas (reset ao abrir) — alimenta o backoff. */
+  /** Consecutive reconnection attempts (reset on open) — feeds the backoff. */
   private reconnectAttempts = 0;
-  /** Código de pareamento já pedido neste socket (o QR gira, o pedido não repete). */
+  /** Pairing code already requested on this socket (the QR rotates, the request does not repeat). */
   private pairCodeRequested = false;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
-  /** Mapa LID↔telefone↔nome persistido em `<DATA_DIR>/.contacts.json`. */
+  /** LID↔phone↔name map persisted in `<DATA_DIR>/.contacts.json`. */
   private readonly contacts: ContactStore;
   /**
-   * Registro server-side de enquetes (secret + opções) em `<DATA_DIR>/.polls.json`.
-   * Guarda o `messageSecret` necessário pra decifrar votos; nunca exposto ao painel.
+   * Server-side poll registry (secret + options) in `<DATA_DIR>/.polls.json`.
+   * Holds the `messageSecret` needed to decrypt votes; never exposed to the panel.
    */
   private readonly polls: PollStore;
   /**
-   * Estado de chats (pinned/muted/archived/markedAsUnread) em `<DATA_DIR>/.chats.json`.
-   * Reflete o que o operador marca no celular — SÓ LEITURA, nunca chamamos chatModify.
+   * Chat state (pinned/muted/archived/markedAsUnread) in `<DATA_DIR>/.chats.json`.
+   * Reflects what the operator sets on the phone — READ-ONLY, we never call chatModify.
    */
   private readonly chatStates: ChatStateStore;
   /**
-   * JIDs já inscritos em `presenceSubscribe` (só inscrevemos UMA vez por jid por
-   * conexão — re-inscrever floda o servidor). Limpo a cada (re)conexão.
+   * JIDs already subscribed in `presenceSubscribe` (we subscribe only ONCE per jid per
+   * connection — re-subscribing floods the server). Cleared on every (re)connection.
    */
   private readonly presenceSubscribed = new Set<string>();
-  /** Key da última msg RECEBIDA por chat — usada pro "visto" da entrega humanizada. */
+  /** Key of the last RECEIVED msg per chat — used for the "seen" of the humanized delivery. */
   private readonly lastIncomingKey = new Map<string, WAMessageKey>();
-  /** Últimas mensagens RECEBIDAS por chat (WAMessage cru) — para citar (`quoted`) no envio. */
+  /** Latest RECEIVED messages per chat (raw WAMessage) — to quote (`quoted`) when sending. */
   private readonly recebidasRecentes = new Map<string, WAMessage[]>();
-  /** Conteúdo das últimas mensagens ENVIADAS, por id — responde o `getMessage` do Baileys. */
+  /** Content of the latest SENT messages, by id — answers Baileys' `getMessage`. */
   private readonly enviadasRecentes = new Map<string, NonNullable<WAMessage['message']>>();
-  /** Intervalo de renovação do "digitando…" (o WhatsApp expira o indicador em ~10 s). */
+  /** Renewal interval of "typing…" (WhatsApp expires the indicator in ~10 s). */
   private renovarComposingMs = 8000;
-  /** Quanto uma entrega espera a reconexão trocar o socket antes de desistir do balão. */
+  /** How long a delivery waits for the reconnection to swap the socket before giving up on the bubble. */
   private esperaSocketMs = 15_000;
   /**
-   * Resolve quando o 1º `refreshGroups()` (carregamento dos nomes de grupo)
-   * completa. As mensagens só são processadas depois disso: na janela inicial do
-   * boot o `groups` ainda está vazio e, como o slug da pasta deriva do NOME do
-   * grupo, uma mensagem sem nome resolvido grava com o JID cru e FRAGMENTA o
-   * histórico do grupo numa pasta separada (slug `<jid>-g-us`). Depois do 1º
-   * carregamento o await é instantâneo.
+   * Resolves when the 1st `refreshGroups()` (loading the group names)
+   * completes. Messages are only processed after that: in the initial boot
+   * window `groups` is still empty and, since the folder slug derives from the group
+   * NAME, a message with an unresolved name is written with the raw JID and FRAGMENTS the
+   * group's history into a separate folder (slug `<jid>-g-us`). After the 1st
+   * load the await is instantaneous.
    */
   private groupsReady: Promise<void>;
   private markGroupsReady: () => void = () => {};
@@ -294,7 +294,7 @@ export class BaileysGateway implements WhatsAppGateway {
     try {
       return (await this.sock.profilePictureUrl(jid, 'image')) ?? null;
     } catch {
-      // Grupo sem foto ou sem permissão → ignora silenciosamente.
+      // Group without a photo or without permission → silently ignored.
       return null;
     }
   }
@@ -311,14 +311,14 @@ export class BaileysGateway implements WhatsAppGateway {
 
   async updateProfilePicture(path: string): Promise<void> {
     if (!this.sock) throw new Error('Coletor não está conectado ao WhatsApp.');
-    // Baileys aceita `{ url }` (lê do disco) igual ao envio de mídia.
+    // Baileys accepts `{ url }` (reads from disk) just like media sending.
     await this.sock.updateProfilePicture(this.sock.user?.id ?? '', { url: path });
   }
 
   async start(): Promise<void> {
-    // Recupera o mapa de contatos já conhecido (sidecar de execuções anteriores).
+    // Recovers the already-known contacts map (sidecar from previous runs).
     await this.contacts.load();
-    // Recupera enquetes conhecidas (secret) — votos antigos ainda decifram.
+    // Recovers known polls (secret) — old votes still decrypt.
     await this.polls.load();
     await this.connect();
   }
@@ -326,13 +326,13 @@ export class BaileysGateway implements WhatsAppGateway {
   async stop(): Promise<void> {
     this.stopping = true;
     if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
-    await this.contacts.flush(); // garante o último estado do mapa em disco
-    await this.polls.flush(); // garante o registro de enquetes em disco
-    await this.chatStates.flush(); // garante o estado de chats em disco
+    await this.contacts.flush(); // ensures the last state of the map is on disk
+    await this.polls.flush(); // ensures the poll registry is on disk
+    await this.chatStates.flush(); // ensures the chat state is on disk
     this.sock?.end(undefined);
   }
 
-  /** Jid normalizado da PRÓPRIA conta (chat "você mesmo") — null sem sessão. */
+  /** Normalized jid of the account ITSELF ("you yourself" chat) — null without a session. */
   selfJid(): string | null {
     return this.sock?.user?.id ? jidNormalizedUser(this.sock.user.id) : null;
   }
@@ -418,7 +418,7 @@ export class BaileysGateway implements WhatsAppGateway {
     try {
       await this.sock.readMessages([key]);
     } catch {
-      /* visto é best-effort */
+      /* seen is best-effort */
     }
   }
 
@@ -427,7 +427,7 @@ export class BaileysGateway implements WhatsAppGateway {
     try {
       await this.sock.sendPresenceUpdate(estado);
     } catch {
-      /* presença é best-effort */
+      /* presence is best-effort */
     }
   }
 
@@ -442,20 +442,20 @@ export class BaileysGateway implements WhatsAppGateway {
     let enviados = 0;
     let cancelado = false;
     const dormir = (ms: number) => dormirAbortavel(ms, signal);
-    // Uma entrega dura minutos e a reconexão troca `this.sock` no meio: cada
-    // passo resolve o socket na hora, nunca guarda o do início.
+    // A delivery lasts minutes and the reconnection swaps `this.sock` midway: each
+    // step resolves the socket on the spot, never keeping the one from the start.
     const presenca = async (p: 'composing' | 'paused') => {
       try {
         await this.sock?.sendPresenceUpdate(p, jid);
       } catch {
-        /* presença falhando não pode impedir o texto */
+        /* a failing presence must not prevent the text */
       }
     };
 
     try {
       for (const passo of plano) {
-        // Checado entre passos e de novo logo antes de cada envio: cancelar é
-        // sempre "não mandar o próximo", nunca cortar um sendMessage já disparado.
+        // Checked between steps and again right before each send: cancelling is
+        // always "do not send the next one", never cutting a sendMessage already fired.
         if (signal?.aborted) {
           cancelado = true;
           break;
@@ -466,7 +466,7 @@ export class BaileysGateway implements WhatsAppGateway {
             await dormir(passo.ms);
             break;
           case 'digitando': {
-            // O indicador expira sozinho: renova enquanto o passo durar.
+            // The indicator expires on its own: renew it while the step lasts.
             let restante = passo.ms;
             while (restante > 0 && !signal?.aborted) {
               await presenca('composing');
@@ -511,9 +511,9 @@ export class BaileysGateway implements WhatsAppGateway {
   }
 
   /**
-   * Socket pronto pra enviar. Sem socket (ou com o que acabou de falhar,
-   * `diferenteDe`), espera a reconexão trocar o objeto por até
-   * `esperaSocketMs`. `null` = o sinal abortou enquanto esperava.
+   * Socket ready to send. Without a socket (or with the one that just failed,
+   * `diferenteDe`), waits for the reconnection to swap the object for up to
+   * `esperaSocketMs`. `null` = the signal aborted while waiting.
    */
   private async socketAtual(
     signal?: AbortSignal,
@@ -531,9 +531,9 @@ export class BaileysGateway implements WhatsAppGateway {
   }
 
   /**
-   * Manda um balão pelo socket atual. "Connection Closed" o Baileys lança
-   * ANTES de escrever no websocket, então nada saiu: espera o socket novo e
-   * tenta uma segunda vez. Qualquer outro erro sobe. `null` = abortado sem enviar.
+   * Sends a bubble through the current socket. Baileys throws "Connection Closed"
+   * BEFORE writing to the websocket, so nothing went out: it waits for the new socket and
+   * tries a second time. Any other error propagates. `null` = aborted without sending.
    */
   private async enviarBalao(
     jid: string,
@@ -555,8 +555,8 @@ export class BaileysGateway implements WhatsAppGateway {
   }
 
   /**
-   * O `messages.reaction` não reflete a reação que EU mesmo envio, então a
-   * emitimos pelo fluxo normal (igual o echoSent) para cair no reactions.jsonl.
+   * `messages.reaction` does not reflect the reaction I send myself, so we
+   * emit it through the normal flow (like echoSent) so it lands in reactions.jsonl.
    */
   private echoReaction(jid: string, targetKey: WAMessageKey, emoji: string): void {
     const groupName = this.groups.get(jid) ?? jid;
@@ -575,15 +575,15 @@ export class BaileysGateway implements WhatsAppGateway {
   }
 
   /**
-   * O Baileys ecoa a mensagem enviada como type 'append' (que ignoramos no
-   * upsert). Então mapeamos e emitimos nós mesmos, pelo fluxo normal, para o
-   * balão "Você" aparecer no painel.
+   * Baileys echoes the sent message as type 'append' (which we ignore in
+   * upsert). So we map and emit it ourselves, through the normal flow, so the
+   * "You" bubble shows up in the panel.
    */
   /**
-   * Conteúdo de uma mensagem enviada por este processo, pelo id. É o que o
-   * Baileys pede (`getMessage`) quando o aparelho do destinatário solicita
-   * reenvio — comum no primeiro contato, em que a sessão de criptografia ainda
-   * não existia. Sem isso a mensagem fica em "aguardando mensagem".
+   * Content of a message sent by this process, by id. It is what
+   * Baileys asks for (`getMessage`) when the recipient's device requests a
+   * resend — common on first contact, where the encryption session did not
+   * exist yet. Without it the message stays at "waiting for this message".
    */
   mensagemEnviada(key: { id?: string | null }): NonNullable<WAMessage['message']> | undefined {
     return key.id ? this.enviadasRecentes.get(key.id) : undefined;
@@ -604,14 +604,14 @@ export class BaileysGateway implements WhatsAppGateway {
     if (!sent || !this.sock) return;
     const groupName = this.groups.get(jid) ?? jid;
     const mapped = mapMessage(sent, this.sock, groupName);
-    // Só aqui se sabe que o envio foi deste processo — marca antes do dedup/emissão.
+    // Only here do we know the send came from this process — mark before dedup/emission.
     if (mapped) this.emitMessageDeduped({ ...mapped, origem: 'coletor', ...(meta ?? {}) });
   }
 
   /**
-   * Emite uma mensagem normalizada uma única vez por `id`. Barreira de dedup
-   * compartilhada por upsert/history/echo — o collector grava append-only sem
-   * dedup na escrita, então não re-emitir é o que evita linhas duplicadas.
+   * Emits a normalized message exactly once per `id`. Dedup barrier
+   * shared by upsert/history/echo — the collector writes append-only with no
+   * dedup on write, so not re-emitting is what avoids duplicate lines.
    */
   private emitMessageDeduped(msg: InboundMessage): void {
     if (this.seenIds.has(msg.id)) return;
@@ -624,7 +624,7 @@ export class BaileysGateway implements WhatsAppGateway {
   }
 
   private async connect(): Promise<void> {
-    // Desliga o socket anterior (evita listeners/conexões órfãos a cada reconexão).
+    // Turns off the previous socket (avoids orphaned listeners/connections on every reconnection).
     if (this.sock) {
       try {
         this.sock.ev.removeAllListeners('connection.update');
@@ -636,8 +636,8 @@ export class BaileysGateway implements WhatsAppGateway {
         this.sock.ev.removeAllListeners('contacts.update');
         this.sock.ev.removeAllListeners('lid-mapping.update');
         this.sock.ev.removeAllListeners('messaging-history.set');
-        // Listeners de fundação adicionados em connect() — par obrigatório no
-        // teardown, senão vaza um listener a cada reconexão.
+        // Foundation listeners added in connect() — mandatory pair in
+        // teardown, otherwise a listener leaks on every reconnection.
         this.sock.ev.removeAllListeners('call');
         this.sock.ev.removeAllListeners('groups.update');
         this.sock.ev.removeAllListeners('group-participants.update');
@@ -650,10 +650,10 @@ export class BaileysGateway implements WhatsAppGateway {
         this.sock.ev.removeAllListeners('creds.update');
         this.sock.end(undefined);
       } catch {
-        // socket já morto — segue
+        // socket already dead — carry on
       }
     }
-    // Nova conexão = novas subscriptions de presença (o servidor não lembra as antigas).
+    // New connection = new presence subscriptions (the server does not remember the old ones).
     this.presenceSubscribed.clear();
     const { state, saveCreds } = await useMultiFileAuthState(this.authDir);
     const version = await versaoWaWeb();
@@ -662,13 +662,13 @@ export class BaileysGateway implements WhatsAppGateway {
       auth: state,
       logger: baileysLogger,
       markOnlineOnConnect: false,
-      // Reenvio pedido pelo destinatário: o Baileys recriptografa o original.
+      // Resend requested by the recipient: Baileys re-encrypts the original.
       getMessage: async (key) => this.mensagemEnviada(key),
     });
     this.sock = sock;
 
-    // Pareamento headless por código: o pedido é feito no primeiro QR que chega
-    // (ver onConnectionUpdate). Novo socket = pedido liberado de novo.
+    // Headless pairing by code: the request is made on the first QR that arrives
+    // (see onConnectionUpdate). New socket = request released again.
     this.pairCodeRequested = false;
 
     sock.ev.on('creds.update', saveCreds);
@@ -682,19 +682,19 @@ export class BaileysGateway implements WhatsAppGateway {
     sock.ev.on('messages.update', (updates) => this.onMessagesUpdate(updates));
     sock.ev.on('message-receipt.update', (updates) => this.onMessageReceiptUpdate(updates));
 
-    // --- Captura de contatos (mapa LID↔telefone↔nome) ---
+    // --- Contact capture (LID↔phone↔name map) ---
     sock.ev.on('contacts.upsert', (contacts) => {
       for (const c of contacts) this.contacts.mergeContact(c);
     });
     sock.ev.on('contacts.update', (updates) => {
       for (const c of updates) this.contacts.mergeContact(c);
     });
-    // Vínculo direto LID↔telefone publicado pela lib.
+    // Direct LID↔phone link published by the lib.
     sock.ev.on('lid-mapping.update', (m) => {
       if (m?.lid && m?.pn) this.contacts.mergeLidPn(m.lid, m.pn);
     });
-    // History sync também traz contatos e mapeamentos LID/PN — e o acervo de
-    // mensagens, que agora indexamos pelo mesmo caminho do upsert (dedup por id).
+    // History sync also brings contacts and LID/PN mappings — and the message
+    // archive, which we now index through the same path as upsert (dedup by id).
     sock.ev.on(
       'messaging-history.set',
       ({ contacts, lidPnMappings, messages, progress, isLatest, syncType }) => {
@@ -717,7 +717,7 @@ export class BaileysGateway implements WhatsAppGateway {
       },
     );
 
-    // --- Listeners de fundação (ondas seguintes) — por ora só logam/persistem o mínimo ---
+    // --- Foundation listeners (following waves) — for now they only log/persist the minimum ---
     sock.ev.on('call', (calls) => this.onCallEvent(calls));
     sock.ev.on('groups.update', (updates) => {
       for (const g of updates) logger.debug({ id: g.id, subject: g.subject }, '👥 groups.update');
@@ -733,8 +733,8 @@ export class BaileysGateway implements WhatsAppGateway {
     sock.ev.on('chats.delete', (ids) => {
       logger.debug({ count: ids.length }, '💬 chats.delete');
       for (const id of ids) {
-        // Tenta resolver o slug como grupo (subject) ou DM — usa o nome do grupo
-        // se conhecido; senão deriva o slug do jid diretamente.
+        // Tries to resolve the slug as a group (subject) or DM — uses the group name
+        // if known; otherwise derives the slug from the jid directly.
         const slug = this.groups.has(id)
           ? this.slugFromJid(id)
           : isDirectJid(id)
@@ -753,8 +753,8 @@ export class BaileysGateway implements WhatsAppGateway {
   }
 
   /**
-   * Deriva o conversationSlug de um JID de grupo usando o nome conhecido (subject).
-   * Para grupos sem nome em memória, slug do próprio jid como fallback.
+   * Derives the conversationSlug of a group JID using the known name (subject).
+   * For groups without a name in memory, the jid's own slug as a fallback.
    */
   private slugFromJid(jid: string): string {
     const name = this.groups.get(jid);
@@ -762,19 +762,19 @@ export class BaileysGateway implements WhatsAppGateway {
       const { conversationSlug } = resolveConversation(jid, name, null);
       return conversationSlug;
     }
-    // Fallback — usa jid cru (raro: grupo sem subject ainda carregado).
+    // Fallback — uses the raw jid (rare: group whose subject is not loaded yet).
     const { conversationSlug } = resolveConversation(jid, jid, null);
     return conversationSlug;
   }
 
   /**
-   * Extrai as flags de estado de um objeto de chat do Baileys e grava no sidecar.
-   * Só LEITURA — nunca chama chatModify nem altera nada no WhatsApp.
+   * Extracts the state flags from a Baileys chat object and writes them to the sidecar.
+   * READ-ONLY — never calls chatModify nor changes anything on WhatsApp.
    *
-   * Campos relevantes (proto.IConversation, herdado por Chat):
-   *   pinned: number|null  — timestamp de pino (truthy = fixado)
+   * Relevant fields (proto.IConversation, inherited by Chat):
+   *   pinned: number|null  — pin timestamp (truthy = pinned)
    *   archived: boolean|null
-   *   muteEndTime: number|Long|null  — epoch em segundos (0 ou no passado = não silenciado)
+   *   muteEndTime: number|Long|null  — epoch in seconds (0 or in the past = not muted)
    *   markedAsUnread: boolean|null
    */
   private applyChatState(
@@ -809,14 +809,14 @@ export class BaileysGateway implements WhatsAppGateway {
       muted: muteEndSec > nowSec,
       archived: Boolean(chat.archived),
       markedAsUnread: Boolean(chat.markedAsUnread),
-      // Só grava quando o evento trouxe o timestamp (senão preserva o anterior).
+      // Only writes when the event carried the timestamp (otherwise preserves the previous one).
       ...(lastActivity !== undefined ? { lastActivity } : {}),
     });
   }
 
   /**
-   * `chats.upsert` — lista inicial de conversas entregue no boot (sync).
-   * Cada item é um Chat completo; capturamos as flags de estado.
+   * `chats.upsert` — initial list of conversations delivered at boot (sync).
+   * Each item is a full Chat; we capture the state flags.
    */
   private onChatsUpsert(chats: ChatsUpsert): void {
     logger.debug({ count: chats.length }, '💬 chats.upsert');
@@ -828,15 +828,15 @@ export class BaileysGateway implements WhatsAppGateway {
   }
 
   /**
-   * `chats.update` — delta de propriedades alteradas (pin/unpin, mute, archive...).
-   * O objeto pode trazer só os campos que mudaram (Partial<Chat>), então fazemos
-   * merge com o estado anterior via `upsert` (que preserva campos não presentes).
+   * `chats.update` — delta of changed properties (pin/unpin, mute, archive...).
+   * The object may carry only the fields that changed (Partial<Chat>), so we
+   * merge with the previous state via `upsert` (which preserves absent fields).
    */
   private onChatsUpdate(updates: ChatsUpdate): void {
     logger.debug({ count: updates.length }, '💬 chats.update');
     for (const update of updates) {
       if (!update.id) continue;
-      // Só aplica os campos que vieram no update (os outros mantêm o valor anterior).
+      // Only applies the fields that came in the update (the others keep their previous value).
       const partial: {
         pinned?: number | null;
         archived?: boolean | null;
@@ -849,7 +849,7 @@ export class BaileysGateway implements WhatsAppGateway {
       if ('markedAsUnread' in update) partial.markedAsUnread = update.markedAsUnread ?? null;
       const comTimestamp = 'conversationTimestamp' in update;
 
-      // Se nenhum campo de estado chegou, ignora (pode ser timestamp/lastMsg only).
+      // If no state field arrived, ignore (may be timestamp/lastMsg only).
       const hasState =
         'pinned' in update ||
         'archived' in update ||
@@ -865,18 +865,18 @@ export class BaileysGateway implements WhatsAppGateway {
   }
 
   /**
-   * Eventos de chamada (`call`). Só LEITURA: normaliza pelo mapper e emite ao
-   * domínio (o collector grava no calls.jsonl, dedup por callId na leitura). O
-   * status evolui ao longo da chamada (offer→ringing→accept/reject/timeout/
-   * terminate) — emitimos cada transição; o leitor aplica "último vence".
-   * Mesma regra de filtro do resto do pipeline (grupos @g.us + DMs).
+   * Call events (`call`). READ-ONLY: normalizes through the mapper and emits to the
+   * domain (the collector writes to calls.jsonl, dedup by callId on read). The
+   * status evolves over the call (offer→ringing→accept/reject/timeout/
+   * terminate) — we emit every transition; the reader applies "last wins".
+   * Same filter rule as the rest of the pipeline (@g.us groups + DMs).
    */
   private onCallEvent(calls: WACallEvent[]): void {
     for (const c of calls) {
       const mapped = mapCall(c);
       if (!mapped) continue;
       if (!(mapped.chatJid.endsWith('@g.us') || isDirectJid(mapped.chatJid))) continue;
-      // Em grupo, o nome legível é o subject conhecido; sobrescreve o fallback.
+      // In a group, the readable name is the known subject; it overrides the fallback.
       const conv = resolveConversation(
         mapped.chatJid,
         this.groups.get(mapped.chatJid) ?? mapped.chatJid,
@@ -890,9 +890,9 @@ export class BaileysGateway implements WhatsAppGateway {
   }
 
   /**
-   * `presence.update` (digitando/gravando/online/visto por último). Só LEITURA:
-   * normaliza pelo mapper e emite ao domínio (o collector grava no sidecar
-   * volátil). Filtra grupos/DMs como o resto do pipeline; não loga em flood.
+   * `presence.update` (typing/recording/online/last seen). READ-ONLY:
+   * normalizes through the mapper and emits to the domain (the collector writes to the
+   * volatile sidecar). Filters groups/DMs like the rest of the pipeline; does not log in a flood.
    */
   private onPresenceUpdate(p: PresenceUpdate): void {
     const jid = p.id;
@@ -902,9 +902,9 @@ export class BaileysGateway implements WhatsAppGateway {
   }
 
   /**
-   * Inscreve-se para RECEBER a presença de um jid (`presenceSubscribe`). Discreto
-   * e idempotente: só inscreve uma vez por jid por conexão. Best-effort — falha
-   * (jid inválido/sem permissão) é engolida. Não envia/altera nada na conta.
+   * Subscribes to RECEIVE a jid's presence (`presenceSubscribe`). Discreet
+   * and idempotent: subscribes only once per jid per connection. Best-effort — failure
+   * (invalid jid/no permission) is swallowed. Does not send/change anything on the account.
    */
   private subscribePresence(jid: string): void {
     const sock = this.sock;
@@ -913,33 +913,33 @@ export class BaileysGateway implements WhatsAppGateway {
     if (this.presenceSubscribed.has(jid)) return;
     this.presenceSubscribed.add(jid);
     sock.presenceSubscribe(jid).catch(() => {
-      // Sem permissão / jid inválido — desmarca para tentar de novo numa próxima.
+      // No permission / invalid jid — unmark so it can be retried next time.
       this.presenceSubscribed.delete(jid);
     });
   }
 
   /**
-   * `messages.update` traz o `status` numérico agregado (sobretudo em 1:1, mas
-   * também dá o pulso geral em grupo). Usamos para o status "macro" da mensagem.
+   * `messages.update` brings the aggregated numeric `status` (mostly in 1:1, but
+   * it also gives the general pulse in a group). We use it for the message's "macro" status.
    */
   private onMessagesUpdate(updates: MessagesUpdate): void {
     for (const { key, update } of updates) {
       const jid = key.remoteJid;
       const id = key.id;
-      // Grupo (@g.us) e DM 1:1 — o grosso do atendimento é DM, não pode se perder.
+      // Group (@g.us) and 1:1 DM — the bulk of support is DM, it cannot be lost.
       if (!jid || !id || !(jid.endsWith('@g.us') || isDirectJid(jid))) continue;
 
-      // Revogação ("apagada para todos"): o Baileys decodifica o protocolMessage
-      // REVOKE e re-emite aqui com messageStubType = REVOKE e message = null. O
-      // key.id já é o da mensagem ORIGINAL (a lib troca). Aplica-se a qualquer
-      // autor (não só fromMe), então tratamos ANTES do gate de receipt.
+      // Revocation ("deleted for everyone"): Baileys decodes the protocolMessage
+      // REVOKE and re-emits it here with messageStubType = REVOKE and message = null. The
+      // key.id is already that of the ORIGINAL message (the lib swaps it). It applies to any
+      // author (not only fromMe), so we handle it BEFORE the receipt gate.
       if (update.messageStubType === WAMessageStubType.REVOKE) {
         this.handleRevoke(jid, id, key);
         continue;
       }
 
-      // Edição: o Baileys re-emite com update.message = { editedMessage: {...} }.
-      // key.id é o da original. Vale para qualquer autor.
+      // Edit: Baileys re-emits with update.message = { editedMessage: {...} }.
+      // key.id is the original's. Applies to any author.
       if (update.message) {
         const content = update.message as proto.IMessage;
         if (content.editedMessage || content.protocolMessage?.editedMessage) {
@@ -948,7 +948,7 @@ export class BaileysGateway implements WhatsAppGateway {
         }
       }
 
-      if (!key.fromMe) continue; // a partir daqui, só receipts de mensagens que EU enviei
+      if (!key.fromMe) continue; // from here on, only receipts of messages that I sent
       const status = mapStatusCode(update.status);
       if (!status) continue;
       this.bumpReceiptStatus(jid, id, status);
@@ -957,8 +957,8 @@ export class BaileysGateway implements WhatsAppGateway {
   }
 
   /**
-   * Emite a revogação de uma mensagem (id = mensagem original). O collector
-   * grava no deletes.jsonl; a leitura esconde o conteúdo e marca "apagada".
+   * Emits the revocation of a message (id = original message). The collector
+   * writes to deletes.jsonl; the read hides the content and marks it "deleted".
    */
   private handleRevoke(jid: string, targetId: string, key: { participant?: string | null }): void {
     const conv = resolveConversation(jid, this.groups.get(jid) ?? jid, null);
@@ -973,8 +973,8 @@ export class BaileysGateway implements WhatsAppGateway {
   }
 
   /**
-   * Emite a edição de uma mensagem (id = mensagem original) com o texto novo. Se
-   * a edição não trouxer texto interpretável (só mídia trocada), ignora.
+   * Emits the edit of a message (id = original message) with the new text. If
+   * the edit carries no interpretable text (only swapped media), it ignores it.
    */
   private handleEdit(jid: string, targetId: string, content: proto.IMessage): void {
     const newText = editedTextFrom(content);
@@ -991,16 +991,16 @@ export class BaileysGateway implements WhatsAppGateway {
   }
 
   /**
-   * `message-receipt.update` traz o receipt POR participante. É a única fonte
-   * de "lida por N" em grupo: `readTimestamp` = leu, `receiptTimestamp` = recebeu.
+   * `message-receipt.update` brings the receipt PER participant. It is the only source
+   * of "read by N" in a group: `readTimestamp` = read, `receiptTimestamp` = received.
    */
   private onMessageReceiptUpdate(updates: MessageReceiptUpdate): void {
     for (const { key, receipt } of updates) {
       if (!key.fromMe) continue;
       const jid = key.remoteJid;
       const id = key.id;
-      // Grupo (@g.us) e DM 1:1. Em DM o leitor é o próprio contato do DM, então
-      // `userJid` pode vir vazio — caímos no `remoteJid` como leitor único.
+      // Group (@g.us) and 1:1 DM. In a DM the reader is the DM's own contact, so
+      // `userJid` may come empty — we fall back to `remoteJid` as the sole reader.
       if (!jid || !id || !(jid.endsWith('@g.us') || isDirectJid(jid))) continue;
       const state = this.ensureReceiptState(jid, id);
       const user = receipt.userJid ?? (isDirectJid(jid) ? jid : undefined);
@@ -1022,7 +1022,7 @@ export class BaileysGateway implements WhatsAppGateway {
     if (!state) {
       state = { groupJid: jid, status: 'sent', delivered: new Set(), read: new Set() };
       this.receipts.set(id, state);
-      // Evict do mais antigo quando passa do teto (Map preserva ordem de inserção).
+      // Evict the oldest when it exceeds the cap (Map preserves insertion order).
       if (this.receipts.size > MAX_RECEIPTS) {
         const oldest = this.receipts.keys().next().value;
         if (oldest !== undefined) this.receipts.delete(oldest);
@@ -1039,8 +1039,8 @@ export class BaileysGateway implements WhatsAppGateway {
   private emitReceipt(jid: string, id: string): void {
     const state = this.receipts.get(id);
     if (!state) return;
-    // Em DM o slug é `dm-<handle>` (não `slugify(jid)`); resolveConversation
-    // unifica grupo e DM. groupName de DM cai no handle quando não há pushName.
+    // In a DM the slug is `dm-<handle>` (not `slugify(jid)`); resolveConversation
+    // unifies group and DM. The DM's groupName falls back to the handle when there is no pushName.
     const conv = resolveConversation(jid, this.groups.get(jid) ?? jid, null);
     this.emitter.emit('receipt', {
       groupJid: jid,
@@ -1060,7 +1060,7 @@ export class BaileysGateway implements WhatsAppGateway {
   private onMessagesReaction(reactions: MessagesReaction): void {
     for (const item of reactions) {
       const jid = item.key.remoteJid;
-      if (!jid || !(jid.endsWith('@g.us') || isDirectJid(jid))) continue; // grupos e DMs
+      if (!jid || !(jid.endsWith('@g.us') || isDirectJid(jid))) continue; // groups and DMs
       const groupName = this.groups.get(jid) ?? jid;
       const mapped = mapReaction(item, groupName);
       if (mapped) this.emitter.emit('reaction', mapped);
@@ -1076,16 +1076,16 @@ export class BaileysGateway implements WhatsAppGateway {
     }
     if (connection === 'open') {
       logger.info('✅ Conectado ao WhatsApp.');
-      this.reconnectAttempts = 0; // conexão estável → zera o backoff
+      this.reconnectAttempts = 0; // stable connection → resets the backoff
       void this.refreshGroups();
     }
-    // `logged_out` distingue, para o painel e para vigias externos, a sessão
-    // invalidada (exige re-pareamento) da queda transitória que reconecta só.
+    // `logged_out` distinguishes, for the panel and external watchers, the
+    // invalidated session (requires re-pairing) from the transient drop that reconnects by itself.
     let effective: string | undefined = connection;
     if (connection === 'close' && this.onClose(lastDisconnect)) {
       effective = 'logged_out';
     }
-    // Publica o estado para o painel (QR aparece no navegador também).
+    // Publishes the state to the panel (the QR shows up in the browser too).
     if (effective || qr) {
       this.emitter.emit('status', {
         connection: effective,
@@ -1095,13 +1095,13 @@ export class BaileysGateway implements WhatsAppGateway {
   }
 
   /**
-   * Pareamento headless por código (servidor sem tela, ex.: nuvem). Só dispara
-   * quando o servidor emitiu um QR — ou seja, quando NÃO há sessão autenticada.
-   * Pedir o código por cima de uma sessão já pareada (pelo QR do painel, ou na
-   * reconexão logo após o pareamento) faz o servidor invalidá-la: o histórico
-   * chega a carregar e em seguida a sessão cai com loggedOut. Um flag de
-   * `creds.registered` não serve de guarda aqui — ele não reflete o pareamento
-   * por QR. Sem PAIR_NUMBER, o fluxo é só QR.
+   * Headless pairing by code (screenless server, e.g. the cloud). Only fires
+   * when the server emitted a QR — that is, when there is NO authenticated session.
+   * Requesting the code on top of an already-paired session (via the panel's QR, or on the
+   * reconnection right after pairing) makes the server invalidate it: the history
+   * even loads and then the session drops with loggedOut. A `creds.registered`
+   * flag is not a usable guard here — it does not reflect pairing
+   * by QR. Without PAIR_NUMBER, the flow is QR only.
    */
   private requestPairCodeOnce(): void {
     if (!this.pairNumber || this.pairCodeRequested || !this.sock) return;
@@ -1117,7 +1117,7 @@ export class BaileysGateway implements WhatsAppGateway {
       .catch((err) => logger.error({ err }, 'Falha ao gerar código de pareamento (use o QR).'));
   }
 
-  /** Trata a queda de conexão. Retorna true quando a sessão foi invalidada. */
+  /** Handles the connection drop. Returns true when the session was invalidated. */
   private onClose(lastDisconnect: ConnectionUpdate['lastDisconnect']): boolean {
     if (this.stopping) return false;
     const statusCode = (lastDisconnect?.error as { output?: { statusCode?: number } })?.output
@@ -1129,7 +1129,7 @@ export class BaileysGateway implements WhatsAppGateway {
       void this.repair();
       return true;
     }
-    // Backoff exponencial com teto + jitter — evita loop apertado de reconexão.
+    // Exponential backoff with a cap + jitter — avoids a tight reconnection loop.
     const base = Math.min(RECONNECT_MAX_MS, RECONNECT_BASE_MS * 2 ** this.reconnectAttempts);
     const delayMs = Math.floor(base / 2 + (base / 2) * Math.random());
     this.reconnectAttempts += 1;
@@ -1146,9 +1146,9 @@ export class BaileysGateway implements WhatsAppGateway {
   }
 
   /**
-   * Sessão invalidada: arquiva as credenciais mortas e reconecta sem elas —
-   * o Baileys entra em modo de pareamento e o QR novo chega ao painel.
-   * Reconectar com as credenciais antigas seria inútil (o servidor as rejeita).
+   * Invalidated session: archives the dead credentials and reconnects without them —
+   * Baileys enters pairing mode and the new QR reaches the panel.
+   * Reconnecting with the old credentials would be useless (the server rejects them).
    */
   private async repair(): Promise<void> {
     try {
@@ -1161,9 +1161,9 @@ export class BaileysGateway implements WhatsAppGateway {
   }
 
   private async onMessagesUpsert(upsert: MessagesUpsert): Promise<void> {
-    // Observabilidade do backfill: loga a chegada CRUA da notificação de
-    // history sync (a resposta do celular ao fetchMessageHistory), antes de
-    // qualquer filtro — separa "celular não respondeu" de "resposta descartada".
+    // Backfill observability: logs the RAW arrival of the history sync
+    // notification (the phone's response to fetchMessageHistory), before
+    // any filter — separates "phone did not respond" from "response discarded".
     for (const wa of upsert.messages) {
       const hs = wa.message?.protocolMessage?.historySyncNotification;
       if (hs) {
@@ -1173,9 +1173,9 @@ export class BaileysGateway implements WhatsAppGateway {
         );
       }
     }
-    if (upsert.type !== 'notify') return; // apenas tempo real (ignora histórico)
-    // Espera os nomes de grupo carregarem: sem isso o slug sairia do JID cru e
-    // fragmentaria o histórico do grupo (ver groupsReady). Instantâneo após o 1º.
+    if (upsert.type !== 'notify') return; // real time only (ignores history)
+    // Wait for the group names to load: without that the slug would come from the raw JID and
+    // fragment the group's history (see groupsReady). Instantaneous after the 1st.
     await this.groupsReady;
     const sock = this.sock;
     if (!sock) return;
@@ -1185,15 +1185,15 @@ export class BaileysGateway implements WhatsAppGateway {
         this.lastIncomingKey.set(jid, wa.key);
         this.lembrarRecebida(jid, wa);
       }
-      // Coleta grupos (@g.us) e DMs (contato 1:1); ignora broadcast/status e afins.
+      // Collects groups (@g.us) and DMs (1:1 contact); ignores broadcast/status and the like.
       if (!jid || !(jid.endsWith('@g.us') || isDirectJid(jid))) continue;
-      // Chat ativo (chegou mensagem em tempo real) → passa a receber presença dele.
+      // Active chat (a message arrived in real time) → starts receiving its presence.
       this.subscribePresence(jid);
       this.captureSenderFromMessage(wa);
       const groupName = this.groups.get(jid) ?? jid;
-      // Enquete: registra (secret + opções) e emite a definição p/ apuração.
+      // Poll: registers (secret + options) and emits the definition for tallying.
       this.handlePoll(wa, groupName);
-      // Voto de enquete: decifra e emite (o pollUpdateMessage não vira balão).
+      // Poll vote: decrypts and emits (the pollUpdateMessage does not become a bubble).
       if (this.handlePollVote(wa, groupName)) continue;
       const mapped = mapMessage(wa, sock, groupName);
       if (mapped) this.emitMessageDeduped(mapped);
@@ -1201,24 +1201,24 @@ export class BaileysGateway implements WhatsAppGateway {
   }
 
   /**
-   * History sync (`messaging-history.set`) despeja meses de conversa no primeiro
-   * pareamento. Indexamos essas mensagens pelo mesmo caminho do upsert: mesma
-   * regra de filtro (grupos @g.us + DMs), normalização via mapper e dedup por id
-   * (não duplica o que já veio em tempo real nem o que já está no jsonl). O
-   * download de mídia é best-effort — o mapper já monta o descritor e o collector
-   * decide; se a mídia de history não baixar, o registro vai sem arquivo.
+   * History sync (`messaging-history.set`) dumps months of conversation on the first
+   * pairing. We index those messages through the same path as upsert: same
+   * filter rule (@g.us groups + DMs), normalization via the mapper and dedup by id
+   * (it does not duplicate what already came in real time nor what is already in the jsonl). Media
+   * download is best-effort — the mapper already builds the descriptor and the collector
+   * decides; if history media does not download, the record goes without a file.
    */
   private async onHistorySet(messages: HistorySet['messages']): Promise<void> {
     const sock = this.sock;
     if (!sock || !messages?.length) return;
-    // Mesmo motivo do tempo real: sem os nomes carregados o slug sai do JID cru.
+    // Same reason as real time: without the names loaded the slug comes from the raw JID.
     await this.groupsReady;
     for (const wa of messages) {
       const jid = wa.key?.remoteJid;
       if (!jid || !(jid.endsWith('@g.us') || isDirectJid(jid))) continue;
       this.captureSenderFromMessage(wa);
       const groupName = this.groups.get(jid) ?? jid;
-      // Mesma regra do tempo real: registra enquetes e apura votos do acervo.
+      // Same rule as real time: registers polls and tallies votes from the archive.
       this.handlePoll(wa, groupName);
       if (this.handlePollVote(wa, groupName)) continue;
       const mapped = mapMessage(wa, sock, groupName);
@@ -1227,10 +1227,10 @@ export class BaileysGateway implements WhatsAppGateway {
   }
 
   /**
-   * Detecta uma criação de enquete (`pollCreationMessage*`): registra o secret +
-   * opções no PollStore (server-side, p/ decifrar votos depois) e emite a
-   * definição normalizada pro collector persistir o polls.jsonl (sem secret).
-   * Idempotente — re-registrar a mesma enquete não causa dano.
+   * Detects a poll creation (`pollCreationMessage*`): registers the secret +
+   * options in the PollStore (server-side, to decrypt votes later) and emits the
+   * normalized definition for the collector to persist polls.jsonl (without the secret).
+   * Idempotent — re-registering the same poll does no harm.
    */
   private handlePoll(wa: WAMessage, groupName: string): void {
     const result = mapPoll(wa, groupName);
@@ -1243,11 +1243,11 @@ export class BaileysGateway implements WhatsAppGateway {
   }
 
   /**
-   * Detecta um voto (`pollUpdateMessage`): busca o secret da enquete no
-   * PollStore, decifra o voto com `decryptPollVote` e emite as opções (por
-   * hash). O Baileys 7.x NÃO decifra votos sozinho (o caminho automático está
-   * comentado na lib), então fazemos manualmente aqui. Retorna true se a
-   * mensagem ERA um voto (não deve virar balão). Re-voto reescreve o anterior.
+   * Detects a vote (`pollUpdateMessage`): fetches the poll's secret from the
+   * PollStore, decrypts the vote with `decryptPollVote` and emits the options (by
+   * hash). Baileys 7.x does NOT decrypt votes on its own (the automatic path is
+   * commented out in the lib), so we do it manually here. Returns true if the
+   * message WAS a vote (must not become a bubble). A re-vote overwrites the previous one.
    */
   private handlePollVote(wa: WAMessage, groupName: string): boolean {
     const content = normalizeMessageContent(wa.message);
@@ -1256,11 +1256,11 @@ export class BaileysGateway implements WhatsAppGateway {
     const creationKey = update?.pollCreationMessageKey;
     const pollMsgId = creationKey?.id;
     const vote = update?.vote;
-    if (!pollMsgId || !vote || !wa.key.remoteJid) return true; // era voto, mas incompleto
+    if (!pollMsgId || !vote || !wa.key.remoteJid) return true; // it was a vote, but incomplete
 
     const entry = this.polls.get(pollMsgId);
     if (!entry) {
-      // Enquete desconhecida (criada antes do coletor existir / secret perdido).
+      // Unknown poll (created before the collector existed / secret lost).
       logger.warn({ pollMsgId }, '🗳️  Voto de enquete sem secret conhecido — ignorado.');
       return true;
     }
@@ -1297,16 +1297,16 @@ export class BaileysGateway implements WhatsAppGateway {
   }
 
   /**
-   * Toda mensagem de grupo carrega o LID (`key.participant`) e o telefone real
-   * (`key.participantAlt`) do remetente — a fonte mais rica de mapeamento em
-   * tempo real. Em DM, `remoteJid`/`remoteJidAlt` cumprem o mesmo papel. O
-   * `pushName` dá o nome. Sem isso, quem só posta (e some) ficaria sem telefone.
+   * Every group message carries the sender's LID (`key.participant`) and real phone
+   * (`key.participantAlt`) — the richest source of real-time mapping. In a DM,
+   * `remoteJid`/`remoteJidAlt` play the same role. The
+   * `pushName` gives the name. Without this, someone who only posts (and vanishes) would be left without a phone.
    */
   private captureSenderFromMessage(wa: WAMessage): void {
     if (wa.key.fromMe) return;
     const key = wa.key;
     const name = wa.pushName?.trim() || undefined;
-    // Em grupo: participant(+Alt). Em DM: remoteJid(+Alt).
+    // In a group: participant(+Alt). In a DM: remoteJid(+Alt).
     const primary = key.participant || (isDirectJid(key.remoteJid ?? '') ? key.remoteJid : null);
     const alt = key.participant ? key.participantAlt : key.remoteJidAlt;
     const lid = pickByKind(primary, alt, 'lid');
@@ -1314,20 +1314,20 @@ export class BaileysGateway implements WhatsAppGateway {
     if (lid || phone) this.contacts.merge({ lid, phone, name });
   }
 
-  /** Telefone real de um user-part (LID→fone) via sidecar de contatos. */
+  /** Real phone of a user-part (LID→phone) via the contacts sidecar. */
   phoneOfContact(userPart: string): string | null {
     return this.contacts.phoneOf(userPart);
   }
 
-  /** Última atividade conhecida (unix s) de um chat, pelo sidecar de estado. */
+  /** Last known activity (unix s) of a chat, from the state sidecar. */
   lastActivityOf(slug: string): number | null {
     return this.chatStates.get(slug)?.lastActivity ?? null;
   }
 
   /**
-   * Pede ao celular o histórico ANTERIOR à âncora (on-demand history sync).
-   * A resposta chega assíncrona via messaging-history.set (dedup por id já
-   * protege contra duplicata). Retorna false sem socket vivo.
+   * Asks the phone for the history PRIOR to the anchor (on-demand history sync).
+   * The response arrives asynchronously via messaging-history.set (dedup by id
+   * already protects against duplicates). Returns false without a live socket.
    */
   async fetchHistoryBefore(
     jid: string,
@@ -1339,8 +1339,8 @@ export class BaileysGateway implements WhatsAppGateway {
     if (jid.endsWith('@g.us') && !ancora.fromMe && ancora.sender.includes('@')) {
       key.participant = ancora.sender;
     }
-    // O campo do protocolo é oldestMsgTimestampMs — MILISSEGUNDOS. Em segundos
-    // o celular procura a âncora em ~1970 e ignora o pedido em silêncio.
+    // The protocol field is oldestMsgTimestampMs — MILLISECONDS. In seconds
+    // the phone looks for the anchor around 1970 and silently ignores the request.
     await sock.fetchMessageHistory(50, key, ancora.timestampMs);
     return true;
   }
@@ -1356,27 +1356,27 @@ export class BaileysGateway implements WhatsAppGateway {
       this.groups.clear();
       for (const meta of Object.values(all)) {
         this.groups.set(meta.id, meta.subject || meta.id);
-        // Participantes trazem id/lid/phoneNumber/notify — alimenta o mapa.
+        // Participants bring id/lid/phoneNumber/notify — feeds the map.
         for (const p of meta.participants ?? []) this.contacts.mergeContact(p);
       }
       logger.info({ count: this.groups.size }, '👥 Grupos carregados.');
       const list: GroupInfo[] = [...this.groups.entries()].map(([id, name]) => ({ id, name }));
       this.emitter.emit('groups', list);
-      // Tenta resolver telefones que faltam (LID -> PN) pela base de mapeamento.
+      // Tries to resolve missing phones (LID -> PN) from the mapping base.
       void this.resolveMissingPhones();
     } catch (err) {
       logger.error({ err }, 'Falha ao buscar a lista de grupos.');
     }
-    // Libera o processamento de mensagens mesmo se o fetch falhar (idempotente):
-    // segurar pra sempre travaria a coleta. Sem nome, cai pro fallback de antes.
+    // Releases message processing even if the fetch fails (idempotent):
+    // holding forever would block collection. Without a name, it falls back to the earlier behavior.
     this.markGroupsReady();
     void this.contacts.flush();
   }
 
   /**
-   * Para os contatos que só conhecemos por LID, tenta descobrir o telefone real
-   * via `signalRepository.lidMapping.getPNForLID`. É best-effort: a lib pode não
-   * ter o vínculo, e nesse caso o contato fica marcado sem telefone no painel.
+   * For contacts we only know by LID, tries to discover the real phone
+   * via `signalRepository.lidMapping.getPNForLID`. It is best-effort: the lib may not
+   * have the link, in which case the contact stays marked without a phone in the panel.
    */
   private async resolveMissingPhones(): Promise<void> {
     const sock = this.sock;
@@ -1388,7 +1388,7 @@ export class BaileysGateway implements WhatsAppGateway {
         const pn = await store.getPNForLID(`${lid}@lid`);
         if (pn) this.contacts.mergeLidPn(`${lid}@lid`, pn);
       } catch {
-        // vínculo indisponível — segue (contato fica sem telefone resolvido)
+        // link unavailable — carry on (contact stays without a resolved phone)
       }
     }
     void this.contacts.flush();
@@ -1396,9 +1396,9 @@ export class BaileysGateway implements WhatsAppGateway {
 }
 
 /**
- * Classifica um par de JIDs (primary/alt) e devolve a user-part do tipo pedido.
- * Em grupo LID, `participant` é `@lid` e `participantAlt` é `@s.whatsapp.net`
- * (ou vice-versa) — então olhamos os dois e escolhemos pelo sufixo.
+ * Classifies a pair of JIDs (primary/alt) and returns the user-part of the requested type.
+ * In a LID group, `participant` is `@lid` and `participantAlt` is `@s.whatsapp.net`
+ * (or vice versa) — so we look at both and choose by suffix.
  */
 function pickByKind(
   a: string | null | undefined,
