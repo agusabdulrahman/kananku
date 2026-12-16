@@ -129,7 +129,7 @@ export function NovaConversa({ modo }: { modo: Modo }) {
       destino = analise.slug;
     } else {
       if (!contato.jid) {
-        setErro("Esse contato só tem ID de privacidade, sem telefone. Digite o número.");
+        setErro("This contact only has a privacy ID, no phone number. Type the number.");
         return;
       }
       jid = contato.jid;
@@ -161,17 +161,17 @@ export function NovaConversa({ modo }: { modo: Modo }) {
     <>
       <CabecalhoPagina
         variante="barra"
-        titulo="Nova conversa"
+        titulo="New conversation"
         subtitulo={
           <span className="max-[860px]:hidden">{modo === "grupo" ? "Primeira mensagem num grupo" : "Mensagem direta para um contato ou número"}</span>
         }
         acoes={
           <Segmentado
-            rotulo="Conversa com"
+            rotulo="Conversation with"
             valor={modo}
             opcoes={[
-              { valor: "grupo", rotulo: "Grupo", href: "/novo" },
-              { valor: "contato", rotulo: "Contato", href: "/novo?modo=contato" },
+              { valor: "grupo", rotulo: "Group", href: "/novo" },
+              { valor: "contato", rotulo: "Contact", href: "/novo?modo=contato" },
             ]}
           />
         }
@@ -180,7 +180,7 @@ export function NovaConversa({ modo }: { modo: Modo }) {
         <Grade12 className="items-start">
           <Card
             largura="g"
-            titulo={modo === "grupo" ? "Escolha o grupo" : "Escolha o contato"}
+            titulo={modo === "grupo" ? "Choose the group" : "Choose the contact"}
             icone={<Icone nome={modo === "grupo" ? "users" : "user"} />}
             meta={<span className="max-[860px]:hidden">{modo === "grupo" ? "mesmo sem histórico" : "quem já trocou mensagem com você"}</span>}
             rodape={contagemLista({ modo, busca, grupos, gruposFiltrados, contatos, contatosFiltrados }) ?? undefined}
@@ -188,7 +188,7 @@ export function NovaConversa({ modo }: { modo: Modo }) {
               modo === "contato" ? (
                 <Button variant="ghost" size="sm" onClick={digitarNumero}>
                   <Icone nome="phone" tamanho={14} />
-                  Digitar número
+                  Type number
                 </Button>
               ) : undefined
             }
@@ -196,8 +196,8 @@ export function NovaConversa({ modo }: { modo: Modo }) {
             <CampoBusca
               valor={busca}
               aoMudar={setBusca}
-              placeholder={modo === "grupo" ? "Buscar grupo" : "Buscar por nome ou número"}
-              rotulo={modo === "grupo" ? "Buscar grupo" : "Buscar contato por nome ou número"}
+              placeholder={modo === "grupo" ? "Search group" : "Search by name or number"}
+              rotulo={modo === "grupo" ? "Search group" : "Search contact by name or number"}
             />
             {modo === "grupo" ? (
               <ListaGrupos
@@ -227,13 +227,13 @@ export function NovaConversa({ modo }: { modo: Modo }) {
               }}
             >
               <Card
-                titulo="Mensagem"
+                titulo="Message"
                 icone={<Icone nome="send" />}
                 rodape={
                   <>
                     <span className="min-w-0 truncate">Sai na hora, pelo seu número.</span>
                     <Button type="submit" size="sm" className="ml-auto" disabled={!podeEnviar} loading={enviando}>
-                      {enviando ? "Enviando…" : modo === "grupo" ? "Iniciar conversa" : "Enviar mensagem"}
+                      {enviando ? "Sending…" : modo === "grupo" ? "Start conversation" : "Send message"}
                     </Button>
                   </>
                 }
@@ -244,26 +244,26 @@ export function NovaConversa({ modo }: { modo: Modo }) {
                     <Destino
                       nome={grupo.name}
                       tipo="grupo"
-                      detalhe={grupo.watch ? "Monitorado" : "Passa a ser monitorado ao enviar"}
+                      detalhe={grupo.watch ? "Monitored" : "Will be monitored once you send"}
                       aoTrocar={() => setGrupo(null)}
                     />
                   ) : (
-                    <Vazio>Escolha um grupo na lista.</Vazio>
+                    <Vazio>Choose a group from the list.</Vazio>
                   )
                 ) : manual ? (
                   <div>
                     <Field
-                      label="Número com DDI"
+                      label="Number with country code"
                       htmlFor="novo-numero"
-                      error={mostrarErroNumero && !analise.valido ? (analise.erro ?? "Informe o número com DDI.") : undefined}
+                      error={mostrarErroNumero && !analise.valido ? (analise.erro ?? "Enter the number with country code.") : undefined}
                       hint={
                         analise.valido ? (
                           <>
-                            Vai para <span className="font-mono text-fg">{analise.exibicao}</span>.
+                            Goes to <span className="font-mono text-fg">{analise.exibicao}</span>.
                             {analise.aviso && <span className="mt-1 block text-warn">{analise.aviso}</span>}
                           </>
                         ) : (
-                          "Só dígitos, com o código do país. Ex.: 5511999999999."
+                          "Digits only, with the country code. E.g. 5511999999999."
                         )
                       }
                     >
@@ -284,22 +284,22 @@ export function NovaConversa({ modo }: { modo: Modo }) {
                       />
                     </Field>
                     <Button variant="ghost" size="sm" className="mt-1 -ml-2.5" onClick={() => setManual(false)}>
-                      Escolher da lista
+                      Choose from the list
                     </Button>
                   </div>
                 ) : contato ? (
                   <Destino
                     nome={contato.name}
                     tipo="dm"
-                    detalhe={contato.dmReady ? formatarTelefone(contato.number) : "Sem telefone conhecido. Digite o número."}
+                    detalhe={contato.dmReady ? formatarTelefone(contato.number) : "No known phone number. Type the number."}
                     alerta={!contato.dmReady}
                     aoTrocar={() => setContato(null)}
                   />
                 ) : (
                   <Vazio>
-                    Escolha um contato na lista ou{" "}
+                    Choose a contact from the list or{" "}
                     <button type="button" onClick={digitarNumero} className="focus-ring rounded-tag font-medium text-accent hover:underline">
-                      digite o número
+                      type the number
                     </button>
                     .
                   </Vazio>
@@ -312,7 +312,7 @@ export function NovaConversa({ modo }: { modo: Modo }) {
                     value={texto}
                     onChange={(e) => setTexto(e.target.value)}
                     rows={5}
-                    placeholder={modo === "grupo" ? "Primeira mensagem…" : "Mensagem…"}
+                    placeholder={modo === "grupo" ? "First message…" : "Message…"}
                   />
                 </Field>
               </Card>
@@ -343,13 +343,13 @@ function contagemLista({
   contatos: ContactEntry[] | null;
   contatosFiltrados: ContactEntry[];
 }): React.ReactNode {
-  const num = (n: number) => <span className="font-mono tabular-nums">{n.toLocaleString("pt-BR")}</span>;
+  const num = (n: number) => <span className="font-mono tabular-nums">{n.toLocaleString("en-US")}</span>;
   if (modo === "grupo") {
     if (!grupos || grupos.length === 0) return null;
     if (busca.trim()) {
       return (
         <span>
-          {num(gruposFiltrados.length)} de {num(grupos.length)} grupos
+          {num(gruposFiltrados.length)} of {num(grupos.length)} groups
         </span>
       );
     }
@@ -362,10 +362,10 @@ function contagemLista({
   if (!contatos || contatos.length === 0) return null;
   return busca.trim() ? (
     <span>
-      {num(contatosFiltrados.length)} de {num(contatos.length)} contatos
+      {num(contatosFiltrados.length)} of {num(contatos.length)} contacts
     </span>
   ) : (
-    <span>{num(contatos.length)} contatos</span>
+    <span>{num(contatos.length)} contacts</span>
   );
 }
 
@@ -390,7 +390,7 @@ function Destino({
         <p className={cn("truncate text-[12.5px]", alerta ? "text-danger" : tipo === "dm" ? "font-mono text-fg-faint" : "text-fg-faint")}>{detalhe}</p>
       </div>
       <Button variant="ghost" size="sm" onClick={aoTrocar}>
-        Trocar
+        Change
       </Button>
     </div>
   );
@@ -416,10 +416,10 @@ function ListaGrupos({
   escolhido: string | null;
   aoEscolher: (g: GroupWithTags) => void;
 }) {
-  if (erro) return <p className="mt-4 text-[13px] text-danger">Não deu para carregar os grupos. {erro}</p>;
-  if (!grupos) return <p className="mt-4 text-[13px] text-fg-faint">Carregando os grupos…</p>;
+  if (erro) return <p className="mt-4 text-[13px] text-danger">Could not load the groups. {erro}</p>;
+  if (!grupos) return <p className="mt-4 text-[13px] text-fg-faint">Loading groups…</p>;
   if (grupos.length === 0) {
-    return <EmptyState title="Nenhum grupo ainda" description="Conecte o WhatsApp em Configurações. Os grupos aparecem aqui sozinhos." />;
+    return <EmptyState title="No groups yet" description="Connect WhatsApp in Settings. Groups show up here on their own." />;
   }
   if (filtrados.length === 0) return <p className="py-8 text-center text-[13px] text-fg-faint">Nenhum grupo com esse nome.</p>;
   return (
@@ -435,7 +435,7 @@ function ListaGrupos({
                 <span className="min-w-0 flex-1 truncate text-[13.5px] text-fg">{g.name}</span>
                 {g.watch && (
                   <Badge variant="ok" dot>
-                    monitorado
+                    monitored
                   </Badge>
                 )}
                 {atual && <Icone nome="check" className="text-accent" />}
@@ -469,11 +469,11 @@ function ListaContatos({
   if (filtrados.length === 0) {
     return (
       <EmptyState
-        title={contatos.length === 0 ? "Nenhum contato ainda" : "Ninguém com esse nome ou número"}
-        description="Para falar com quem ainda não trocou mensagem com você, digite o número."
+        title={contatos.length === 0 ? "No contacts yet" : "No one with that name or number"}
+        description="To talk to someone you have not exchanged messages with yet, type the number."
         acao={
           <Button size="sm" variant="subtle" onClick={aoDigitar}>
-            Digitar número
+            Type number
           </Button>
         }
       />
@@ -493,8 +493,8 @@ function ListaContatos({
                   <span className="block truncate text-[13.5px] text-fg">{c.name}</span>
                   <span className="block truncate font-mono text-[12px] text-fg-faint">{c.dmReady ? formatarTelefone(c.number) : "sem telefone"}</span>
                 </span>
-                {!c.dmReady && <Badge>sem DM</Badge>}
-                {c.role === "team" && <Badge variant="info">time</Badge>}
+                {!c.dmReady && <Badge>no DM</Badge>}
+                {c.role === "team" && <Badge variant="info">team</Badge>}
                 {atual && <Icone nome="check" className="text-accent" />}
               </button>
             </li>
@@ -509,8 +509,8 @@ function ListaContatos({
 function Excedente({ mostrados, total }: { mostrados: number; total: number }) {
   return (
     <p className="mt-2 text-[12.5px] text-fg-faint">
-      Mostrando <span className="font-mono tabular-nums">{mostrados}</span> de{" "}
-      <span className="font-mono tabular-nums">{total.toLocaleString("pt-BR")}</span>. Refine a busca para achar o resto.
+      Showing <span className="font-mono tabular-nums">{mostrados}</span> of{" "}
+      <span className="font-mono tabular-nums">{total.toLocaleString("en-US")}</span>. Narrow the search to find the rest.
     </p>
   );
 }

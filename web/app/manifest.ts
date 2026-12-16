@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "WACrew",
     short_name: "WACrew",
-    description: "Atendimento dos clientes no WhatsApp.",
+    description: "Customer support on WhatsApp.",
     start_url: "/",
     display: "standalone",
     background_color: "#eef0f3",

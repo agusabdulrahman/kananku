@@ -34,7 +34,7 @@ export function LinkLinha({
           <div className="flex min-w-0 items-center gap-2">
             <span className="truncate text-[13.5px] font-medium text-fg">{nome}</span>
             <Badge variant={entrada.tipo === "dm" ? "info" : "neutral"}>{ROTULO_TIPO[entrada.tipo]}</Badge>
-            {editando && <Badge variant="accent">editando</Badge>}
+            {editando && <Badge variant="accent">editing</Badge>}
           </div>
           <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] text-fg-faint">
             <span className="flex min-w-0 items-center gap-1.5" title={entrada.repoPath}>
@@ -53,25 +53,25 @@ export function LinkLinha({
       <div className="flex min-w-0 flex-wrap items-center gap-2 min-[861px]:shrink-0 max-[860px]:w-full max-[860px]:pl-12">
         <Select
           tamanho="sm"
-          aria-label={`Agente de triagem de ${nome}`}
+          aria-label={`Triage agent for ${nome}`}
           value={agente}
           onChange={(e) => aoAgente(e.target.value as ModoAgente)}
           disabled={!entrada.github}
-          title={entrada.github ? undefined : "Informe o repositório no GitHub para ligar o agente."}
+          title={entrada.github ? undefined : "Enter the GitHub repository to turn on the agent."}
         >
-          <option value="off">Sem agente</option>
-          <option value="issue">Abre issue</option>
-          <option value="pr">Issue e PR</option>
+          <option value="off">No agent</option>
+          <option value="issue">Opens issue</option>
+          <option value="pr">Issue and PR</option>
         </Select>
-        <Select tamanho="sm" aria-label={`Executor de ${nome}`} value={executor} onChange={(e) => aoExecutor(e.target.value as Executor)}>
+        <Select tamanho="sm" aria-label={`Runner for ${nome}`} value={executor} onChange={(e) => aoExecutor(e.target.value as Executor)}>
           <option value="claude">Claude</option>
           <option value="copilot">Copilot</option>
         </Select>
         <Button variant="ghost" size="sm" onClick={aoEditar}>
-          Editar
+          Edit
         </Button>
-        <BotaoConfirmar variante="ghost" pergunta="Excluir este link?" confirmar="Excluir" aoConfirmar={aoExcluir}>
-          Excluir…
+        <BotaoConfirmar variante="ghost" pergunta="Delete this link?" confirmar="Delete" aoConfirmar={aoExcluir}>
+          Delete…
         </BotaoConfirmar>
       </div>
     </li>

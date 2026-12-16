@@ -43,7 +43,7 @@ export function NovaContaCard({
     <form onSubmit={(e) => void criar(e)} aria-labelledby="nova-conta-titulo">
       <Card
         id="nova-conta"
-        titulo="Nova conta"
+        titulo="New account"
         icone={<Icone nome="user-plus" />}
         rodape={
           <>
@@ -51,22 +51,22 @@ export function NovaContaCard({
             <div className="ml-auto flex shrink-0 items-center gap-2">
               {podeCancelar && (
                 <Button variant="ghost" size="sm" onClick={aoCancelar}>
-                  Cancelar
+                  Cancel
                 </Button>
               )}
               <Button type="submit" size="sm" variant={pronto ? "primary" : "subtle"} loading={enviando} disabled={carregando}>
-                Criar conta
+                Create account
               </Button>
             </div>
           </>
         }
       >
         <p className="max-w-[64ch] text-[13.5px] leading-relaxed text-fg-dim">
-          Cada pessoa da equipe tem login e senha próprios e só enxerga as conversas que você liberar, sem notas, contrato nem
-          copiloto. O que ela envia sai como você, passando pelos mesmos bloqueios de texto.
+          Each team member has their own login and password and only sees the conversations you allow, with no notes, contract or
+          copilot. What they send goes out as you, passing through the same text checks.
         </p>
         <div className="mt-4 grid grid-cols-2 gap-4 max-[860px]:grid-cols-1">
-          <Field label="Login" htmlFor="nova-login" hint="De 2 a 32 letras minúsculas, números, ponto, hífen ou _.">
+          <Field label="Login" htmlFor="nova-login" hint="2 to 32 lowercase letters, numbers, dot, hyphen or _.">
             <Input
               id="nova-login"
               value={login}
@@ -79,10 +79,10 @@ export function NovaContaCard({
               className="font-mono"
             />
           </Field>
-          <Field label="Nome" htmlFor="nova-nome" hint="Como aparece nas mensagens que a pessoa enviar.">
+          <Field label="Name" htmlFor="nova-nome" hint="How it appears on the messages this person sends.">
             <Input id="nova-nome" value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ana Souza" autoComplete="off" required />
           </Field>
-          <Field label="Senha" htmlFor="nova-senha" hint="Deixe vazio para gerar uma senha forte. Se digitar, use pelo menos 8 caracteres.">
+          <Field label="Password" htmlFor="nova-senha" hint="Leave empty to generate a strong password. If you type one, use at least 8 characters.">
             <Input id="nova-senha" type="password" value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="new-password" />
           </Field>
         </div>

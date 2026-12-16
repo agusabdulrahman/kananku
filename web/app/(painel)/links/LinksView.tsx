@@ -59,7 +59,7 @@ export function LinksView() {
   async function salvar() {
     if (salvando) return;
     if (!form.slug || !form.repoPath.trim()) {
-      setErroForm("Escolha uma conversa e informe o caminho do repositório.");
+      setErroForm("Choose a conversation and enter the repository path.");
       return;
     }
     setSalvando(true);
@@ -67,7 +67,7 @@ export function LinksView() {
     try {
       await pedirJson("/api/links", { corpo: form });
       await recarregar();
-      setRetorno({ tom: "ok", texto: `Link de ${nomeDoChat.get(form.slug) ?? form.slug} salvo.` });
+      setRetorno({ tom: "ok", texto: `Link for ${nomeDoChat.get(form.slug) ?? form.slug} saved.` });
       setForm(FORM_VAZIO);
       setEditando(null);
     } catch (e) {
@@ -83,9 +83,9 @@ export function LinksView() {
       await pedirJson(`/api/links?slug=${encodeURIComponent(slug)}`, { metodo: "DELETE" });
       if (editando === slug) novo();
       await recarregar();
-      setRetorno({ tom: "ok", texto: `Link de ${nomeDoChat.get(slug) ?? slug} excluído.` });
+      setRetorno({ tom: "ok", texto: `Link for ${nomeDoChat.get(slug) ?? slug} deleted.` });
     } catch (e) {
-      setRetorno({ tom: "erro", texto: `Não deu para excluir: ${mensagemDe(e)}` });
+      setRetorno({ tom: "erro", texto: `Could not delete: ${mensagemDe(e)}` });
     }
   }
 
@@ -96,27 +96,27 @@ export function LinksView() {
     try {
       await pedirJson("/api/triage", { corpo: { action, slug, value } });
     } catch (e) {
-      setRetorno({ tom: "erro", texto: `Não deu para mudar o ${action === "agente" ? "agente" : "executor"}: ${mensagemDe(e)}` });
+      setRetorno({ tom: "erro", texto: `Could not change the ${action === "agente" ? "agent" : "runner"}: ${mensagemDe(e)}` });
     }
     await recarregar();
   }
 
   const subtitulo = dados
     ? links.length === 0
-      ? "Nenhum link ainda"
-      : `${links.length} ${links.length === 1 ? "link" : "links"} · ${comAgente} com agente de triagem`
-    : "Repositórios ligados a conversas";
+      ? "No links yet"
+      : `${links.length} ${links.length === 1 ? "link" : "links"} · ${comAgente} with a triage agent`
+    : "Repositories linked to conversations";
 
   return (
     <>
       <CabecalhoPagina
         variante="barra"
-        titulo="Links de projeto"
+        titulo="Project links"
         subtitulo={<span className="max-[860px]:hidden">{subtitulo}</span>}
         acoes={
           <Button size="sm" onClick={novo}>
             <Icone nome="plus" tamanho={14} />
-            Novo link
+            New link
           </Button>
         }
       />
@@ -131,11 +131,11 @@ export function LinksView() {
             tom="erro"
             acoes={
               <Button size="sm" variant="subtle" onClick={() => void recarregar()}>
-                Tentar de novo
+                Try again
               </Button>
             }
           >
-            Não deu para carregar os links. {erro}
+            Could not load the links. {erro}
           </Aviso>
         ) : (
           <Grade12 className="items-start">
@@ -157,8 +157,8 @@ export function LinksView() {
                 <p className="py-2 text-[13px] text-fg-faint">Carregando…</p>
               ) : links.length === 0 ? (
                 <EmptyState
-                  title="Nenhum link ainda"
-                  description="Escolha uma conversa e o repositório do cliente no formulário ao lado."
+                  title="No links yet"
+                  description="Choose a conversation and the client repository in the form next to it."
                 />
               ) : (
                 <ul className="border-t border-line">

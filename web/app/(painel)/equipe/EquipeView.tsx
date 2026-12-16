@@ -73,21 +73,21 @@ export function EquipeView() {
   const ativas = usuarios.filter((u) => u.ativo).length;
   const subtitulo = dados
     ? usuarios.length === 0
-      ? "Nenhuma conta ainda"
-      : `${usuarios.length} ${usuarios.length === 1 ? "conta" : "contas"} · ${ativas} ${ativas === 1 ? "ativa" : "ativas"}`
-    : "Quem atende pelo seu WhatsApp";
+      ? "No accounts yet"
+      : `${usuarios.length} ${usuarios.length === 1 ? "account" : "accounts"} · ${ativas} active`
+    : "Who answers through your WhatsApp";
 
   return (
     <>
       <CabecalhoPagina
         variante="barra"
-        titulo="Equipe"
+        titulo="Team"
         subtitulo={<span className="max-[860px]:hidden">{subtitulo}</span>}
         acoes={
           dados && usuarios.length > 0 ? (
             <Button size="sm" onClick={abrirCriacao}>
               <Icone nome="plus" tamanho={14} />
-              Nova conta
+              New account
             </Button>
           ) : undefined
         }
@@ -105,11 +105,11 @@ export function EquipeView() {
             tom="erro"
             acoes={
               <Button size="sm" variant="subtle" onClick={() => void recarregar()}>
-                Tentar de novo
+                Try again
               </Button>
             }
           >
-            Não deu para carregar a equipe. {erro}
+            Could not load the team. {erro}
           </Aviso>
         ) : (
           <Grade12 className="items-start">
@@ -130,7 +130,7 @@ export function EquipeView() {
                   aoCriar={(login, senhaGerada) => {
                     setCriando(false);
                     setSelecionado(login);
-                    setRetorno(senhaGerada ? { tom: "senha", login, senha: senhaGerada } : { tom: "ok", texto: `Conta de ${login} criada.` });
+                    setRetorno(senhaGerada ? { tom: "senha", login, senha: senhaGerada } : { tom: "ok", texto: `Account for ${login} created.` });
                   }}
                 />
               ) : (
@@ -178,13 +178,13 @@ function SenhaGerada({ login, senha, aoFechar }: { login: string; senha: string;
       acoes={
         <Button size="sm" variant="subtle" onClick={() => void copiar()}>
           <Icone nome={copiada ? "check" : "copy"} tamanho={14} />
-          {copiada ? "Copiada" : "Copiar senha"}
+          {copiada ? "Copied" : "Copy password"}
         </Button>
       }
     >
-      Senha de <b className="font-semibold">{login}</b>:{" "}
-      <code className="rounded-tag bg-surface px-1.5 py-0.5 font-mono text-[13px] text-fg select-all">{senha}</code>. Anote agora: ela não
-      aparece de novo.
+      Password for <b className="font-semibold">{login}</b>:{" "}
+      <code className="rounded-tag bg-surface px-1.5 py-0.5 font-mono text-[13px] text-fg select-all">{senha}</code>. Write it down now: it will not
+      be shown again.
     </Aviso>
   );
 }

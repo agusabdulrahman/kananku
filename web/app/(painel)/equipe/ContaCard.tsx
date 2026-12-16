@@ -58,7 +58,7 @@ export function ContaCard({
     await comOcupado("chats", async () => {
       if (await rodar({ acao: "chats", login: conta.login, chats: marcados })) {
         aoMudarRascunho(null);
-        aoAviso(`Conversas de ${conta.nome} salvas.`);
+        aoAviso(`Conversations for ${conta.nome} saved.`);
       }
     });
   }
@@ -71,29 +71,29 @@ export function ContaCard({
       meta={`@${conta.login}`}
       acoes={
         <Badge variant={conta.ativo ? "ok" : "neutral"} dot>
-          {conta.ativo ? "Ativa" : "Desativada"}
+          {conta.ativo ? "Active" : "Disabled"}
         </Badge>
       }
       rodape={
         <>
           <span className="min-w-0 truncate">
             {alterado ? (
-              "Alterações não salvas"
+              "Unsaved changes"
             ) : (
               <>
                 <span className="font-mono tabular-nums">{conta.chats.length}</span>{" "}
-                {conta.chats.length === 1 ? "conversa liberada" : "conversas liberadas"}
+                {conta.chats.length === 1 ? "conversation allowed" : "conversations allowed"}
               </>
             )}
           </span>
           <div className="ml-auto flex shrink-0 items-center gap-2">
             {alterado && (
               <Button variant="ghost" size="sm" onClick={() => aoMudarRascunho(null)}>
-                Desfazer
+                Undo
               </Button>
             )}
             <Button size="sm" variant={alterado ? "primary" : "subtle"} disabled={!alterado} loading={ocupado === "chats"} onClick={() => void salvarConversas()}>
-              Salvar conversas
+              Save conversations
             </Button>
           </div>
         </>
@@ -102,7 +102,7 @@ export function ContaCard({
       {renomeando ? (
         <form onSubmit={(e) => void salvarNome(e)} className="mb-4 flex flex-wrap items-end gap-2">
           <div className="min-w-[220px] flex-1">
-            <Field label="Nome" htmlFor="conta-nome">
+            <Field label="Name" htmlFor="conta-nome">
               <Input
                 id="conta-nome"
                 // biome-ignore lint/a11y/noAutofocus: the field only appears after the click on Renomear
@@ -114,10 +114,10 @@ export function ContaCard({
             </Field>
           </div>
           <Button type="submit" loading={ocupado === "nome"} disabled={!nome.trim()}>
-            Salvar nome
+            Save name
           </Button>
           <Button variant="ghost" onClick={() => setRenomeando(false)}>
-            Cancelar
+            Cancel
           </Button>
         </form>
       ) : null}
@@ -125,13 +125,13 @@ export function ContaCard({
       <Pares
         itens={[
           {
-            rotulo: "Último acesso",
-            valor: conta.ultimoAcesso ? <span title={instanteLongo(conta.ultimoAcesso)}>{haQuanto(conta.ultimoAcesso)}</span> : "Nunca entrou",
+            rotulo: "Last access",
+            valor: conta.ultimoAcesso ? <span title={instanteLongo(conta.ultimoAcesso)}>{haQuanto(conta.ultimoAcesso)}</span> : "Never signed in",
           },
           { rotulo: "Criada em", valor: <span className="font-mono tabular-nums">{instanteLongo(conta.criadoEm)}</span> },
           {
-            rotulo: "Acesso",
-            valor: conta.ativo ? "Entra e responde nas conversas liberadas" : "Bloqueado até você ativar de novo",
+            rotulo: "Access",
+            valor: conta.ativo ? "Signs in and replies in the allowed conversations" : "Blocked until you enable it again",
           },
         ]}
       />
@@ -146,37 +146,37 @@ export function ContaCard({
               setRenomeando(true);
             }}
           >
-            Renomear
+            Rename
           </Button>
         )}
         <BotaoConfirmar
           variante="subtle"
           perigo={false}
-          pergunta="A senha atual deixa de valer e a sessão aberta cai."
-          confirmar="Gerar nova senha"
+          pergunta="The current password stops working and the open session ends."
+          confirmar="Generate new password"
           aoConfirmar={async () => {
             const r = await rodar({ acao: "senha", login: conta.login });
             if (r?.senhaGerada) aoSenhaNova(r.senhaGerada);
           }}
         >
-          Nova senha…
+          New password…
         </BotaoConfirmar>
         <Button
           variant="subtle"
           size="sm"
           loading={ocupado === "ativo"}
-          title={conta.ativo ? "A sessão aberta cai na hora." : undefined}
+          title={conta.ativo ? "The open session ends immediately." : undefined}
           onClick={() => void comOcupado("ativo", async () => void (await rodar({ acao: "ativo", login: conta.login, ativo: !conta.ativo })))}
         >
-          {conta.ativo ? "Desativar" : "Ativar"}
+          {conta.ativo ? "Disable" : "Enable"}
         </Button>
         <BotaoConfirmar
           variante="ghost"
-          pergunta={`Apagar a conta de ${conta.nome}?`}
-          confirmar="Apagar conta"
+          pergunta={`Delete the account of ${conta.nome}?`}
+          confirmar="Delete account"
           aoConfirmar={async () => void (await rodar({ acao: "apagar", login: conta.login }))}
         >
-          Apagar…
+          Delete…
         </BotaoConfirmar>
       </div>
 
@@ -231,7 +231,7 @@ function ConversasLiberadas({
     <section aria-labelledby="conversas-liberadas">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <h4 id="conversas-liberadas" className="text-[13.5px] font-semibold text-fg">
-          Conversas liberadas
+          Allowed conversations
         </h4>
         <span className="text-[12.5px] text-fg-faint">
           <span className="font-mono tabular-nums">{total}</span> de <span className="font-mono tabular-nums">{chats.length}</span>
@@ -240,11 +240,11 @@ function ConversasLiberadas({
       <p className="mt-1 text-[12.5px] text-fg-faint">Só estas aparecem para a pessoa; as outras não existem para ela.</p>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <CampoBusca valor={busca} aoMudar={setBusca} placeholder="Buscar conversa" rotulo="Buscar conversa" className="min-w-[200px] flex-1 basis-[220px]" />
+        <CampoBusca valor={busca} aoMudar={setBusca} placeholder="Search conversation" rotulo="Search conversation" className="min-w-[200px] flex-1 basis-[220px]" />
         {etiquetas.length > 0 && (
           <div className="w-[180px] shrink-0">
-            <Select value={etiqueta} onChange={(e) => setEtiqueta(e.target.value)} aria-label="Filtrar por etiqueta">
-              <option value="">Todas as etiquetas</option>
+            <Select value={etiqueta} onChange={(e) => setEtiqueta(e.target.value)} aria-label="Filter by tag">
+              <option value="">All tags</option>
               {etiquetas.map((t) => (
                 <option key={t} value={t}>
                   {t}
@@ -255,16 +255,16 @@ function ConversasLiberadas({
         )}
         <div className="flex gap-1">
           <Button variant="ghost" size="sm" onClick={() => marcarVisiveis(true)} disabled={visiveis.length === 0}>
-            Marcar {busca || etiqueta ? "visíveis" : "todas"}
+            Select {busca || etiqueta ? "visible" : "all"}
           </Button>
           <Button variant="ghost" size="sm" onClick={() => marcarVisiveis(false)} disabled={visiveis.length === 0}>
-            Desmarcar {busca || etiqueta ? "visíveis" : "todas"}
+            Deselect {busca || etiqueta ? "visible" : "all"}
           </Button>
         </div>
       </div>
 
       {visiveis.length === 0 ? (
-        <p className="py-6 text-center text-[13px] text-fg-faint">Nenhuma conversa com esse filtro.</p>
+        <p className="py-6 text-center text-[13px] text-fg-faint">No conversation matches this filter.</p>
       ) : (
         <ul className="mt-3 -mr-2 max-h-[420px] overflow-y-auto border-t border-line pr-2">
           {visiveis.map((c) => {

@@ -28,6 +28,6 @@ export interface FormLink {
 
 export const FORM_VAZIO: FormLink = { slug: "", repoPath: "", cliente: "", tipo: "projeto", notas: "", github: "" };
 
-export const ROTULO_TIPO: Record<LinkTipo, string> = { projeto: "Projeto", grupo: "Grupo", dm: "DM" };
+export const ROTULO_TIPO: Record<LinkTipo, string> = { projeto: "Project", grupo: "Group", dm: "DM" };
 
 export type { LinkEntry, LinkTipo };

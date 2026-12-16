@@ -57,7 +57,7 @@ export async function POST(req: Request) {
     });
   } catch {
     return new Response(
-      JSON.stringify({ jsonrpc: "2.0", error: { code: -32000, message: "MCP indisponível no servidor." }, id: null }),
+      JSON.stringify({ jsonrpc: "2.0", error: { code: -32000, message: "MCP unavailable on the server." }, id: null }),
       { status: 502, headers: { ...CORS, "content-type": "application/json" } },
     );
   }
