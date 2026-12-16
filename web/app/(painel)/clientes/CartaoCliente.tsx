@@ -70,17 +70,17 @@ export function CartaoCliente({
       {c.desatualizado && (
         <p
           className="flex items-center gap-1.5 text-[12px] text-warn"
-          title="O WhatsApp tem atividade mais nova que a última mensagem guardada; a sincronização vai buscar."
+          title="WhatsApp has newer activity than the last saved message; the sync will fetch it."
         >
           <IcSincronizar className="h-3.5 w-3.5" />
-          Pode estar desatualizado
+          May be out of date
         </p>
       )}
 
       <div className="relative mt-auto flex min-h-6 items-center gap-1.5 pt-0.5 text-[12px] text-fg-faint">
         <span className="flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap">
           <span>
-            <span className="font-mono tabular-nums">{c.mensagens}</span> mensagens
+            <span className="font-mono tabular-nums">{c.mensagens}</span> messages
           </span>
           {c.atividadeLabel && (
             <>
@@ -93,7 +93,7 @@ export function CartaoCliente({
               <span aria-hidden>·</span>
               <span className="inline-flex items-center gap-1">
                 <IcSilencio className="h-3 w-3" />
-                silenciado
+                muted
               </span>
             </>
           )}
@@ -102,7 +102,7 @@ export function CartaoCliente({
         {editarEtiquetas && (
           <button
             type="button"
-            aria-label={etiquetas.length ? "Editar etiquetas" : "Pôr etiqueta"}
+            aria-label={etiquetas.length ? "Edit tags" : "Add tag"}
             aria-expanded={editando}
             onClick={() => setEditando((v) => !v)}
             className={cn(
@@ -111,7 +111,7 @@ export function CartaoCliente({
             )}
           >
             <IcEtiqueta className="h-3 w-3" />
-            {etiquetas.length ? "Etiquetas" : "Etiqueta"}
+            {etiquetas.length ? "Tags" : "Tag"}
           </button>
         )}
         {editando && (

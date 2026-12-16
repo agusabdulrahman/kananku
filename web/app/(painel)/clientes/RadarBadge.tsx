@@ -50,7 +50,7 @@ export function RadarBadge({ onClick }: { onClick?: () => void }) {
     >
       <IcRelogio className="h-3.5 w-3.5" />
       <span>
-        <span className="font-mono tabular-nums">{pendencias.length}</span> sem resposta no radar
+        <span className="font-mono tabular-nums">{pendencias.length}</span> unanswered on the radar
       </span>
     </button>
   );

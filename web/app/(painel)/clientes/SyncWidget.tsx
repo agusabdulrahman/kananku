@@ -59,15 +59,15 @@ export function SyncWidget({ className }: { className?: string }) {
 
   const proxMs = info?.proximaExecucao ? new Date(info.proximaExecucao).getTime() : null;
   const faltamMin = proxMs ? Math.max(0, Math.ceil((proxMs - agora) / 60_000)) : null;
-  const quando = faltamMin === null ? "Sincronização automática de nomes e histórico" : `Próxima sincronização automática em ${faltamMin} min`;
+  const quando = faltamMin === null ? "Automatic sync of names and history" : `Next automatic sync in ${faltamMin} min`;
 
   return (
     <button
       type="button"
       onClick={() => void sincronizarAgora()}
       disabled={rodando}
-      title={`${quando}. Clique para sincronizar agora.`}
-      aria-label={`Sincronizar agora. ${quando}.`}
+      title={`${quando}. Click to sync now.`}
+      aria-label={`Sync now. ${quando}.`}
       className={cn(
         "inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-control px-2 text-[12.5px] text-fg-faint transition-colors hover:bg-elevated hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:opacity-60 max-[860px]:h-10 max-[860px]:w-10 max-[860px]:justify-center max-[860px]:px-0",
         className,
@@ -77,9 +77,9 @@ export function SyncWidget({ className }: { className?: string }) {
       {/* On mobile only the icon stays; the time remains in the title and the accessible name. */}
       <span className="max-[860px]:sr-only">
         {rodando ? (
-          "sincronizando…"
+          "syncing…"
         ) : faltamMin === null ? (
-          "sincronizar"
+          "sync"
         ) : (
           <>
             <span className="font-mono tabular-nums">{faltamMin}</span> min

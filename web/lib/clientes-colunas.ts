@@ -33,20 +33,20 @@ export interface DefColuna {
 }
 
 export const COLUNAS: DefColuna[] = [
-  { id: 'tipo', rotulo: 'Tipo', padrao: 'sempre' },
-  { id: 'etiquetas', rotulo: 'Etiquetas', padrao: 'sempre' },
-  { id: 'contrato', rotulo: 'Contrato', padrao: 'sempre', ordem: 'contrato' },
-  { id: 'uso', rotulo: 'Uso do contrato', padrao: 'sempre', ordem: 'uso' },
-  { id: 'atividade', rotulo: 'Atividade, 30 dias', padrao: 'sempre', ordem: 'atividade' },
-  { id: 'entregas', rotulo: 'Entregas em 30 dias', cabecalho: 'Entregas', padrao: 'sempre', direita: true, ordem: 'entregas' },
-  { id: 'esperando', rotulo: 'Esperando', padrao: 'sempre', direita: true, ordem: 'espera' },
-  { id: 'ultima', rotulo: 'Última msg', padrao: 'sempre', direita: true, ordem: 'ultima' },
-  { id: 'renovacao', rotulo: 'Renovação', padrao: 'largo' },
-  { id: 'msgsEntrega', rotulo: 'Msgs por entrega', padrao: 'largo', direita: true },
-  { id: 'valorEntrega', rotulo: 'Valor por entrega', padrao: 'largo', direita: true },
-  { id: 'equipe', rotulo: 'Equipe', padrao: 'largo' },
-  { id: 'previa', rotulo: 'Última mensagem', padrao: 'oculta' },
-  { id: 'nota', rotulo: 'Nota', padrao: 'oculta' },
+  { id: 'tipo', rotulo: 'Type', padrao: 'sempre' },
+  { id: 'etiquetas', rotulo: 'Tags', padrao: 'sempre' },
+  { id: 'contrato', rotulo: 'Contract', padrao: 'sempre', ordem: 'contrato' },
+  { id: 'uso', rotulo: 'Contract usage', padrao: 'sempre', ordem: 'uso' },
+  { id: 'atividade', rotulo: 'Activity, 30 days', padrao: 'sempre', ordem: 'atividade' },
+  { id: 'entregas', rotulo: 'Deliveries in 30 days', cabecalho: 'Deliveries', padrao: 'sempre', direita: true, ordem: 'entregas' },
+  { id: 'esperando', rotulo: 'Waiting', padrao: 'sempre', direita: true, ordem: 'espera' },
+  { id: 'ultima', rotulo: 'Last msg', padrao: 'sempre', direita: true, ordem: 'ultima' },
+  { id: 'renovacao', rotulo: 'Renewal', padrao: 'largo' },
+  { id: 'msgsEntrega', rotulo: 'Msgs per delivery', padrao: 'largo', direita: true },
+  { id: 'valorEntrega', rotulo: 'Value per delivery', padrao: 'largo', direita: true },
+  { id: 'equipe', rotulo: 'Team', padrao: 'largo' },
+  { id: 'previa', rotulo: 'Last message', padrao: 'oculta' },
+  { id: 'nota', rotulo: 'Note', padrao: 'oculta' },
 ];
 
 /** Choice made in the Columns menu; null = each column default. */

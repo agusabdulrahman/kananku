@@ -66,7 +66,7 @@ export function KanbanBoard({
     const { state, ok } = await salvarComRollback(confirmado.current, () => postKanban(body));
     if (ok) confirmado.current = state;
     setKanban(state);
-    if (!ok) setErro("Não foi possível salvar. A alteração foi desfeita.");
+    if (!ok) setErro("Could not save. The change was undone.");
   }
 
   function soltar(colunaId: string) {
@@ -87,10 +87,10 @@ export function KanbanBoard({
         </p>
       )}
       {aguardando.length > 0 && (
-        <section aria-label="Esperando resposta" className="border-b border-line px-8 py-4 max-[860px]:px-4">
+        <section aria-label="Awaiting reply" className="border-b border-line px-8 py-4 max-[860px]:px-4">
           <h2 className="mb-2.5 flex items-center gap-2 text-[13px] font-semibold text-fg">
             <span aria-hidden className="h-2 w-2 rounded-full bg-warn-mark" />
-            Esperando resposta
+            Awaiting reply
             <span className="font-mono text-[12px] font-normal tabular-nums text-fg-faint">{aguardando.length}</span>
           </h2>
           <div className="flex gap-3 overflow-x-auto pb-1">
@@ -98,7 +98,7 @@ export function KanbanBoard({
               <div key={c.slug} className="w-72 shrink-0">
                 <CartaoCliente c={c} conhecidas={conhecidas} editarEtiquetas={false} />
                 <p className="mt-1 px-1 text-[11.5px] text-fg-faint">
-                  na coluna {nomeColuna.get(colunaDoCartao(kanban, c.slug)) ?? "Entrada"}
+                  in column {nomeColuna.get(colunaDoCartao(kanban, c.slug)) ?? "Entrada"}
                 </p>
               </div>
             ))}
@@ -113,7 +113,7 @@ export function KanbanBoard({
               <button
                 key={col.id}
                 type="button"
-                title={`Abrir a coluna "${col.nome}" (${itens.length})`}
+                title={`Open column "${col.nome}" (${itens.length})`}
                 onClick={() =>
                   void aplicar(
                     {
@@ -136,7 +136,7 @@ export function KanbanBoard({
           return (
             <section
               key={col.id}
-              aria-label={`Coluna ${col.nome}`}
+              aria-label={`Column ${col.nome}`}
               onDragOver={(e) => {
                 e.preventDefault();
                 setSobre(col.id);
@@ -154,7 +154,7 @@ export function KanbanBoard({
                   <input
                     defaultValue={col.nome}
                     autoFocus
-                    aria-label="Nome da coluna"
+                    aria-label="Column name"
                     onBlur={(e) => {
                       setRenomeando(null);
                       const nome = e.target.value.trim();
@@ -174,7 +174,7 @@ export function KanbanBoard({
                   <button
                     type="button"
                     onDoubleClick={() => setRenomeando(col.id)}
-                    title="Clique duas vezes para renomear"
+                    title="Double-click to rename"
                     className="truncate text-[13px] font-semibold text-fg"
                   >
                     {col.nome}
@@ -184,8 +184,8 @@ export function KanbanBoard({
                 <span className="ml-auto flex items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover/col:opacity-100">
                   <button
                     type="button"
-                    title="Recolher coluna"
-                    aria-label={`Recolher a coluna ${col.nome}`}
+                    title="Collapse column"
+                    aria-label={`Collapse column ${col.nome}`}
                     onClick={() =>
                       void aplicar(
                         {
@@ -202,8 +202,8 @@ export function KanbanBoard({
                   {kanban.colunas.length > 1 && itens.length === 0 && (
                     <button
                       type="button"
-                      title="Excluir coluna vazia"
-                      aria-label={`Excluir a coluna vazia ${col.nome}`}
+                      title="Delete empty column"
+                      aria-label={`Delete empty column ${col.nome}`}
                       onClick={() =>
                         void aplicar(
                           { ...kanban, colunas: kanban.colunas.filter((c) => c.id !== col.id) },
@@ -220,7 +220,7 @@ export function KanbanBoard({
               <div className="flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto px-0.5 pb-1">
                 {itens.length === 0 && (
                   <p className="rounded-control border border-dashed border-line-2 px-3 py-4 text-center text-[12.5px] text-fg-faint">
-                    Arraste um cliente para cá
+                    Drag a client here
                   </p>
                 )}
                 {itens.map((c) => (
@@ -258,8 +258,8 @@ export function KanbanBoard({
         {criando ? (
           <input
             autoFocus
-            placeholder="Nome da coluna…"
-            aria-label="Nome da nova coluna"
+            placeholder="Column name…"
+            aria-label="New column name"
             onBlur={(e) => {
               const nome = e.target.value.trim();
               setCriando(false);
@@ -282,7 +282,7 @@ export function KanbanBoard({
             className="inline-flex h-10 w-48 shrink-0 items-center justify-center gap-1.5 self-start rounded-card border border-dashed border-line-2 text-[13px] text-fg-dim transition-colors hover:border-fg-mute hover:text-fg"
           >
             <IcMais className="h-3.5 w-3.5" />
-            Coluna
+            Column
           </button>
         )}
       </div>

@@ -13,8 +13,8 @@ const OFFSET_MS = 3 * 3_600_000;
 export const DIAS_ATIVIDADE = 30;
 /** A contract expiring within this number of days asks for renewal (same ruler as the panel). */
 const DIAS_RENOVACAO = 30;
-const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
-const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const SEMANA = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MESES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** What the table computations read from each client. */
 export interface LinhaCliente {
@@ -74,7 +74,7 @@ export function rotuloUltimaMsg(iso: string | null, agoraMs: number): string {
   if (Number.isNaN(ts)) return '—';
   const atras = diaNum(agoraMs) - diaNum(ts);
   if (atras <= 0) return hhmm(minutosBrt(ts));
-  if (atras === 1) return 'ontem';
+  if (atras === 1) return 'yesterday';
   // The UTC fields of this Date are the Brasília date.
   const d = new Date(ts - OFFSET_MS);
   if (atras < 7) return SEMANA[d.getUTCDay()] ?? '—';

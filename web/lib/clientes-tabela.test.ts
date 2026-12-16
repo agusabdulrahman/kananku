@@ -79,15 +79,15 @@ describe('rotuloUltimaMsg', () => {
     expect(rotuloUltimaMsg('2026-10-12T13:05:00Z', AGORA)).toBe('10:05');
   });
   it('ontem, dia da semana até 6 dias, depois dia e mês', () => {
-    expect(rotuloUltimaMsg('2026-10-11T23:00:00Z', AGORA)).toBe('ontem'); // 11/10 20:00
-    expect(rotuloUltimaMsg('2026-10-12T02:00:00Z', AGORA)).toBe('ontem'); // 11/10 23:00 em Brasília
-    expect(rotuloUltimaMsg('2026-10-08T15:00:00Z', AGORA)).toBe('qui');
-    expect(rotuloUltimaMsg('2026-10-06T15:00:00Z', AGORA)).toBe('ter');
-    expect(rotuloUltimaMsg('2026-10-05T15:00:00Z', AGORA)).toBe('5 out');
-    expect(rotuloUltimaMsg('2026-09-29T15:00:00Z', AGORA)).toBe('29 set');
+    expect(rotuloUltimaMsg('2026-10-11T23:00:00Z', AGORA)).toBe('yesterday'); // 11/10 20:00
+    expect(rotuloUltimaMsg('2026-10-12T02:00:00Z', AGORA)).toBe('yesterday'); // 11/10 23:00 em Brasília
+    expect(rotuloUltimaMsg('2026-10-08T15:00:00Z', AGORA)).toBe('Thu');
+    expect(rotuloUltimaMsg('2026-10-06T15:00:00Z', AGORA)).toBe('Tue');
+    expect(rotuloUltimaMsg('2026-10-05T15:00:00Z', AGORA)).toBe('5 Oct');
+    expect(rotuloUltimaMsg('2026-09-29T15:00:00Z', AGORA)).toBe('29 Sep');
   });
   it('outro ano leva o ano', () => {
-    expect(rotuloUltimaMsg('2025-08-12T15:00:00Z', AGORA)).toBe('12 ago 2025');
+    expect(rotuloUltimaMsg('2025-08-12T15:00:00Z', AGORA)).toBe('12 Aug 2025');
   });
   it('sem data ou inválida vira travessão; relógio adiantado conta como hoje', () => {
     expect(rotuloUltimaMsg(null, AGORA)).toBe('—');
@@ -262,8 +262,8 @@ import { diaEMes } from './clientes-tabela';
 
 describe('diaEMes', () => {
   it('dia e mês; o ano só quando não é o atual', () => {
-    expect(diaEMes('2026-10-30', AGORA)).toBe('30 out');
-    expect(diaEMes('2027-01-02', AGORA)).toBe('2 jan 2027');
+    expect(diaEMes('2026-10-30', AGORA)).toBe('30 Oct');
+    expect(diaEMes('2027-01-02', AGORA)).toBe('2 Jan 2027');
   });
   it('vazio ou inválido vira travessão', () => {
     expect(diaEMes(null, AGORA)).toBe('—');

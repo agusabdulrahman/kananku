@@ -96,10 +96,10 @@ export function TabelaClientes({
 }) {
   const algumLimite = linhas.some((l) => l.limite !== null);
   const rodape: Partial<Record<ColunaId, ReactNode>> = {
-    contrato: totais.somaMensal > 0 ? `soma ${formatarReais(totais.somaMensal)}` : null,
-    uso: algumLimite ? `${totais.acima} acima` : null,
+    contrato: totais.somaMensal > 0 ? `total ${formatarReais(totais.somaMensal)}` : null,
+    uso: algumLimite ? `${totais.acima} over` : null,
     entregas: totais.entregas30d,
-    esperando: `${totais.esperando} esperando`,
+    esperando: `${totais.esperando} waiting`,
   };
 
   return (
@@ -108,7 +108,7 @@ export function TabelaClientes({
         <thead>
           <tr>
             <Cabecalho
-              rotulo="Cliente"
+              rotulo="Client"
               icone={ICONE.cliente}
               chave="nome"
               ordem={ordem}
@@ -146,7 +146,7 @@ export function TabelaClientes({
         <tfoot>
           <tr>
             <td className={cn(TF, PRESA, "z-[3]")}>
-              {totais.clientes} {totais.clientes === 1 ? "cliente" : "clientes"}
+              {totais.clientes} {totais.clientes === 1 ? "client" : "clients"}
             </td>
             {colunas.map((c) => (
               <td key={c.id} className={cn(TF, "z-[2]", c.direita && "text-right", classeDaColuna(c, escolha))}>
@@ -200,7 +200,7 @@ function Cabecalho({
         <button
           type="button"
           onClick={() => aoOrdenar(chave)}
-          title={`Ordenar por ${(descricao ?? rotulo).toLowerCase()}`}
+          title={`Sort by ${(descricao ?? rotulo).toLowerCase()}`}
           className={cn("rounded-[4px] hover:text-fg focus-visible:outline-2 focus-visible:outline-accent", ativa && "text-fg")}
         >
           {conteudo}
@@ -250,15 +250,15 @@ function Linha({
           </Link>
           <Contador n={l.naoLidas} destaque={!l.silenciado} />
           {l.silenciado && (
-            <span title="Silenciado" className="text-fg-faint">
+            <span title="Muted" className="text-fg-faint">
               <IcSilencio className="h-3.5 w-3.5" />
-              <span className="sr-only">silenciado</span>
+              <span className="sr-only">muted</span>
             </span>
           )}
           {l.nota && (
             <span title={l.nota} className="text-fg-faint">
               <IcNota className="h-3.5 w-3.5" />
-              <span className="sr-only">nota: {l.nota}</span>
+              <span className="sr-only">note: {l.nota}</span>
             </span>
           )}
         </span>
@@ -286,7 +286,7 @@ function Celula({
   const classe = cn(TD, c.direita && "text-right", classeDaColuna(c, escolha));
   switch (c.id) {
     case "tipo":
-      return <td className={classe}>{l.tipo === "dm" ? "DM" : "Grupo"}</td>;
+      return <td className={classe}>{l.tipo === "dm" ? "DM" : "Group"}</td>;
     case "etiquetas":
       return (
         <td className={classe}>
@@ -310,13 +310,13 @@ function Celula({
       return (
         <td className={classe}>
           {l.limite === null ? (
-            <span className="text-[12.5px] text-fg-mute">sem limite</span>
+            <span className="text-[12.5px] text-fg-mute">no limit</span>
           ) : (
             <MedidorUso
               compacto
               valor={l.msgsCliente30d}
               limite={l.limite}
-              rotuloAcessivel={`Mensagens de ${l.nome} em 30 dias contra o limite do contrato`}
+              rotuloAcessivel={`Messages from ${l.nome} in 30 days against the contract limit`}
               className="w-[132px]"
             />
           )}
@@ -328,7 +328,7 @@ function Celula({
           <MiniBarras
             valores={l.atividade30d}
             limiteDiario={l.limite ? l.limite / DIAS_ATIVIDADE : undefined}
-            rotulo={`Mensagens do cliente nos últimos ${DIAS_ATIVIDADE} dias, por dia: ${l.atividade30d.reduce((a, b) => a + b, 0)} no total`}
+            rotulo={`Client messages in the last ${DIAS_ATIVIDADE} days, per day: ${l.atividade30d.reduce((a, b) => a + b, 0)} in total`}
           />
         </td>
       );
@@ -341,9 +341,9 @@ function Celula({
         <td className={cn(classe, "font-mono tabular-nums text-fg-dim")} title={l.ultimaPreview ?? undefined}>
           <span className="inline-flex items-center gap-1.5">
             {l.desatualizado && (
-              <span title="O WhatsApp tem atividade mais nova que a última mensagem guardada; a sincronização vai buscar." className="text-warn">
+              <span title="WhatsApp has newer activity than the last saved message; the sync will fetch it." className="text-warn">
                 <IcSincronizar className="h-3.5 w-3.5" />
-                <span className="sr-only">pode estar desatualizado</span>
+                <span className="sr-only">may be out of date</span>
               </span>
             )}
             {rotuloUltimaMsg(l.ultimaTimestamp, agoraMs)}
@@ -390,9 +390,9 @@ function EtiquetasDaLinha({ slug, iniciais, conhecidas }: { slug: string; inicia
     <span className="relative inline-flex" data-editor>
       <button
         type="button"
-        aria-label={etiquetas.length ? `Editar etiquetas: ${etiquetas.join(", ")}` : "Pôr etiqueta"}
+        aria-label={etiquetas.length ? `Edit tags: ${etiquetas.join(", ")}` : "Add tag"}
         aria-expanded={editando}
-        title={etiquetas.length ? "Editar etiquetas" : "Pôr etiqueta"}
+        title={etiquetas.length ? "Edit tags" : "Add tag"}
         onClick={() => setEditando((v) => !v)}
         className="-mx-1.5 flex min-h-7 items-center gap-1 rounded-[6px] px-1.5 transition-colors hover:bg-elevated focus-visible:outline-2 focus-visible:outline-accent"
       >
@@ -401,7 +401,7 @@ function EtiquetasDaLinha({ slug, iniciais, conhecidas }: { slug: string; inicia
             <span className="text-fg-mute group-hover:hidden [@media(hover:none)]:hidden">—</span>
             <span className="hidden items-center gap-1 text-[12px] text-fg-faint group-hover:inline-flex [@media(hover:none)]:inline-flex">
               <IcMais className="h-3 w-3" />
-              etiqueta
+              tag
             </span>
           </>
         ) : (

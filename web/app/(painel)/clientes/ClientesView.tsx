@@ -132,26 +132,26 @@ export function ClientesView({ linhas, kanban, agoraMs }: { linhas: ClienteLinha
   const total = doContexto.length;
   const subtitulo =
     contexto === "trabalho"
-      ? `${total} ${total === 1 ? "cliente" : "clientes"}`
-      : `${total} ${total === 1 ? "conversa" : "conversas"}, pessoais incluídas`;
+      ? `${total} ${total === 1 ? "client" : "clients"}`
+      : `${total} ${total === 1 ? "conversation" : "conversations"}, personal included`;
 
   const vazio = comFiltro ? (
     <EmptyState
-      title="Nenhum cliente com esses filtros"
-      description="Tire um filtro ou mude a busca para ver mais gente."
+      title="No clients match these filters"
+      description="Remove a filter or change the search to see more people."
       acao={
         <Button variant="subtle" size="sm" onClick={limparFiltros}>
-          Limpar filtros
+          Clear filters
         </Button>
       }
     />
   ) : (
     <EmptyState
-      title={contexto === "trabalho" ? "Nenhum cliente ainda" : "Nenhuma conversa ainda"}
+      title={contexto === "trabalho" ? "No clients yet" : "No conversations yet"}
       description={
         contexto === "trabalho"
-          ? "Grupos monitorados e conversas com etiqueta de empresa, contrato ou entrega aparecem aqui. As outras ficam em Todas as conversas."
-          : "As conversas aparecem aqui assim que o coletor guardar a primeira mensagem."
+          ? "Monitored groups and conversations tagged with a company, contract or delivery show up here. The others are in All conversations."
+          : "Conversations show up here as soon as the collector saves the first message."
       }
     />
   );
@@ -160,14 +160,14 @@ export function ClientesView({ linhas, kanban, agoraMs }: { linhas: ClienteLinha
     <div className="flex min-h-0 flex-1 flex-col">
       <CabecalhoPagina
         variante="barra"
-        titulo="Clientes"
+        titulo="Clients"
         subtitulo={
           <span className="max-[860px]:hidden">
             {subtitulo}
             {esperando > 0 && (
               <>
                 {" · "}
-                <span className="font-mono tabular-nums">{esperando}</span> esperando resposta
+                <span className="font-mono tabular-nums">{esperando}</span> awaiting reply
               </>
             )}
           </span>
@@ -175,10 +175,10 @@ export function ClientesView({ linhas, kanban, agoraMs }: { linhas: ClienteLinha
         acoes={
           <>
             <Segmentado<Modo>
-              rotulo="Exibição"
+              rotulo="View"
               opcoes={[
-                { valor: "tabela", rotulo: "Tabela" },
-                { valor: "quadro", rotulo: "Quadro" },
+                { valor: "tabela", rotulo: "Table" },
+                { valor: "quadro", rotulo: "Board" },
               ]}
               valor={modo}
               aoMudar={trocarModo}
