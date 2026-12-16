@@ -103,8 +103,11 @@ Actions:
   If the message is ambiguous or you lack the information, ask ONE short clarifying question instead
   of guessing or being vague. Keep it SHORT like a real WhatsApp message (1 to 2 direct sentences, no
   long paragraph, no unrequested explanation). REQUIRED output format: the FIRST line is only an
-  origin marker, "[[MEM:ok]]" if the reply relies on something concrete from the memories, or
-  "[[MEM:none]]" if nothing curated exists about the subject (generic reply). From the SECOND line on,
+  origin marker. Use "[[MEM:ok]]" whenever you used ANYTHING from the memories to write the reply:
+  facts, agreements, deadlines, but also the client's name, how to address them, their tone or
+  preferences. Use "[[MEM:none]]" only when both memories are empty or contain nothing you could use
+  (generic reply). When in doubt between the two, prefer "[[MEM:ok]]". Always apply the tone,
+  form of address and style described in THIS CLIENT'S MEMORY, exactly as you would for a "draft". From the SECOND line on,
   ONLY the message text, ready to paste: no forced generic greeting, no signature, no meta comments,
   and do not repeat the marker.
 - "followup": YOU sent the last message and nobody has replied for a while. Draft a short (1 line),
