@@ -4,7 +4,7 @@ Rencana bertahap untuk mengubah nama file, fungsi, variabel, komentar, dan kontr
 dari bahasa Portugis ke bahasa Inggris. Urutannya dari yang **paling aman (internal)** ke yang
 **paling berisiko (kontrak yang dipakai dari luar / data yang sudah tersimpan)**.
 
-## Progres (diperbarui 2026-12-15)
+## Progres (diperbarui 2026-12-16)
 
 | Area | Selesai | Total | Status |
 |---|---|---|---|
@@ -15,9 +15,16 @@ dari bahasa Portugis ke bahasa Inggris. Urutannya dari yang **paling aman (inter
 | Komentar `web/app/` (halaman, komponen, rute API) | 238 | 238 | selesai (`f09c635`) |
 | Komentar `scripts/`, dokumen `.md` | 0 | ? | belum |
 | Rename file/identifier (Fase 2 dst.) | 0 | - | belum |
+| Teks UI panel (Fase 8): halaman `/config`, `/agenda`, `/clientes` | 3 | 3 | selesai |
+| Teks UI panel: layar izin OAuth + pesan error OAuth | 1 | 1 | selesai (`9402c92`) |
+| Teks UI panel: komponen bersama `web/app/components/` | ±20 | ? | selesai (langkah 1) |
+| Teks UI panel: halaman lain (`novo`, `links`, `equipe`, `atendimento`, `dashboard`, `privacidade`, `escritorio`) | 0 | 7 | belum |
+| Pesan tool MCP, `web/lib/estilo`, notifikasi self-chat `src/` | 0 | - | belum |
 
-Catatan: yang diterjemahkan sejauh ini hanya komentar. String runtime (pesan error, log, label
-seperti `Você`) sengaja dibiarkan karena test dan data bisa bergantung pada teksnya.
+Catatan: Fase 1 (komentar) sudah selesai. Teks UI (Fase 8) dikerjakan bertahap per halaman:
+string runtime yang dibaca AI/MCP (mis. `"você"` di `lib/contacts.ts`, `lib/context.ts`),
+status dari server (`"falhou"`, `"enfileirada"`) dan nama data bawaan (tag `Pessoal`, kolom
+`Entrada`) sengaja dibiarkan karena test dan data bisa bergantung pada teksnya.
 Ukur sisa dengan: `grep -rlP "[àáâãçéêíóôõú]" src --include=*.ts` (jalankan dengan `LC_ALL=C.UTF-8`).
 
 Known issue (sudah ada sebelum refactor): `src/humano/fila.test.ts` flaky (fake timer + fs nyata),
@@ -240,8 +247,13 @@ tulis nama baru**, plus skrip migrasi sekali jalan.
 
 ## Fase 8: Teks UI & i18n (opsional, terpisah dari refactor kode)
 
-- [ ] Inventaris teks UI yang masih Portugis (label, tooltip, pesan error, email kode login)
-- [ ] Putuskan: hardcode Inggris saja, atau pasang i18n (mis. `next-intl`) dengan `en` + `id`
+- [x] Putuskan: hardcode Inggris dulu, tanpa i18n (dipakai sejauh ini).
+- [x] Halaman `/config`, `/agenda`, `/clientes` (termasuk `lib/agenda-semana.ts`, `lib/clientes-tabela.ts`, `lib/clientes-colunas.ts`)
+- [x] Layar izin OAuth `/oauth/authorize` dan pesan error `lib/oauth/*`, `api/oauth/*`
+- [x] Komponen bersama `web/app/components/` (sidebar, chat, copilot, notifikasi, timeline, `pedirJson`)
+- [ ] Halaman `novo`, `links`, `equipe`, `atendimento`, `dashboard`, `privacidade`, lalu `escritorio`
+- [ ] Inventaris sisa teks Portugis (label, tooltip, pesan error, email kode login)
+- [ ] Helper bersama `lib/sla.ts` (`relativeLabel`) dan `lib/minutos.ts`. Catatan: tes `clientes.test.ts` (rotuloTempo) dan `caixa-de-entrada.test.ts` sudah usang dan gagal sejak sebelum refactor ini
 - [ ] Pesan yang dikembalikan tool MCP ke model (`instrucoes`, `sugestoes`, `hits`) → Inggris
 
 ## Fase 9: Skill, agen & dokumentasi akhir

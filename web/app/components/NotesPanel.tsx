@@ -46,7 +46,7 @@ export function useNotas(slug: string, ativo = true): Notas {
           body: JSON.stringify({ action: "note", slug, value: nota }),
         });
         const data = (await res.json()) as { ok?: boolean; error?: string };
-        if (!res.ok || !data.ok) throw new Error(data.error ?? "falha ao salvar");
+        if (!res.ok || !data.ok) throw new Error(data.error ?? "failed to save");
         setStatus("saved");
         setSalvoEm(new Date().toISOString());
       } catch {
@@ -76,14 +76,14 @@ export function useNotas(slug: string, ativo = true): Notas {
   return { valor, mudar, status, salvoEm };
 }
 
-/** Save state, for the section header ("salvo 14:02"). */
+/** Save state, for the section header ("saved 14:02"). */
 export function EstadoNotas({ notas }: { notas: Notas }) {
   if (notas.status === "idle") return null;
-  if (notas.status === "error") return <span className="text-danger">erro ao salvar</span>;
-  if (notas.status === "saving") return <span>salvando…</span>;
+  if (notas.status === "error") return <span className="text-danger">error saving</span>;
+  if (notas.status === "saving") return <span>saving…</span>;
   return (
     <span>
-      salvo <span className="font-mono tabular-nums">{horaCurta(notas.salvoEm)}</span>
+      saved <span className="font-mono tabular-nums">{horaCurta(notas.salvoEm)}</span>
     </span>
   );
 }
@@ -94,8 +94,8 @@ export function NotesPanel({ notas, nome }: { notas: Notas; nome: string }) {
       value={notas.valor}
       onChange={(e) => notas.mudar(e.target.value)}
       rows={4}
-      placeholder="Stack, contato, prazos, o que pesa para este cliente…"
-      aria-label={`Notas sobre ${nome}`}
+      placeholder="Stack, contact, deadlines, what matters for this client…"
+      aria-label={`Notes about ${nome}`}
       className="focus-ring block min-h-[84px] w-full resize-y rounded-control border border-line bg-surface px-3 py-2.5 text-[13px] leading-normal text-fg placeholder:text-fg-mute"
     />
   );

@@ -25,23 +25,23 @@ const MAX_ITENS = 40;
 const TOAST_MS = 5_000;
 
 const TYPE_LABEL: Record<string, string> = {
-  audio: "áudio",
-  image: "imagem",
-  video: "vídeo",
+  audio: "audio",
+  image: "image",
+  video: "video",
   gif: "GIF",
-  document: "documento",
-  sticker: "figurinha",
-  location: "localização",
-  contact: "contato",
-  poll: "enquete",
-  event: "evento",
+  document: "document",
+  sticker: "sticker",
+  location: "location",
+  contact: "contact",
+  poll: "poll",
+  event: "event",
 };
 
 function previaMensagem(r: { text?: string | null; type?: string | null }): string {
   const body = r.text?.trim() ?? "";
   if (body) return body.length > 120 ? `${body.slice(0, 117)}…` : body;
   if (r.type && r.type !== "text") return `[${TYPE_LABEL[r.type] ?? r.type}]`;
-  return "[mensagem]";
+  return "[message]";
 }
 
 function normalizarEstado(estado?: string | null, motivo?: string | null): EstadoSistemaNotificacao | null {
@@ -63,16 +63,16 @@ function textoEntrega(estado: EstadoSistemaNotificacao, previa?: string | null):
   const curta = limpa.length > 90 ? `${limpa.slice(0, 87)}…` : limpa;
   switch (estado) {
     case "entregue":
-      return curta ? `IA respondeu na conversa: ${curta}` : "IA respondeu na conversa";
+      return curta ? `AI replied in the conversation: ${curta}` : "AI replied in the conversation";
     case "interrompida":
-      return "Entrega da IA interrompida (nova mensagem ou envio manual)";
+      return "AI delivery interrupted (new message or manual send)";
     case "enfileirada":
     case "entregando":
-      return "IA preparando resposta humanizada...";
+      return "AI preparing a human-like reply...";
     case "falhou":
-      return "Falha ao entregar resposta da IA";
+      return "Failed to deliver the AI reply";
     case "cancelada":
-      return "Entrega da IA cancelada";
+      return "AI delivery cancelled";
   }
 }
 
@@ -403,8 +403,8 @@ export function Notificacoes({ groups }: { groups: GroupMeta[] }) {
         aria-haspopup="dialog"
         aria-expanded={aberto}
         onClick={alternarPainel}
-        title={naoLidas > 0 ? `Notificações (${naoLidas} novas)` : "Notificações"}
-        aria-label={naoLidas > 0 ? `Notificações, ${naoLidas} não lidas` : "Notificações"}
+        title={naoLidas > 0 ? `Notifications (${naoLidas} new)` : "Notifications"}
+        aria-label={naoLidas > 0 ? `Notifications, ${naoLidas} unread` : "Notifications"}
         className={`relative grid h-[38px] w-[38px] place-items-center rounded-[9px] transition-colors ${
           aberto
             ? "bg-accent-soft text-accent"
@@ -423,12 +423,12 @@ export function Notificacoes({ groups }: { groups: GroupMeta[] }) {
         <div
           ref={painelRef}
           role="dialog"
-          aria-label="Notificações"
+          aria-label="Notifications"
           className="pop-in fixed bottom-3 left-[64px] z-50 flex max-h-[min(520px,calc(100dvh-24px))] w-[360px] flex-col overflow-hidden rounded-[12px] border border-line bg-surface [box-shadow:var(--float)] max-[860px]:inset-x-3 max-[860px]:bottom-[62px] max-[860px]:left-3 max-[860px]:w-auto"
         >
           <div className="flex items-center justify-between border-b border-line px-3.5 py-2.5">
             <div className="flex items-center gap-2">
-              <span className="text-[13.5px] font-semibold text-fg">Notificações</span>
+              <span className="text-[13.5px] font-semibold text-fg">Notifications</span>
               {itens.length > 0 && (
                 <span className="mono rounded-full bg-elevated px-1.5 py-0.5 text-[11px] text-fg-faint">
                   {itens.length}
@@ -441,12 +441,12 @@ export function Notificacoes({ groups }: { groups: GroupMeta[] }) {
                 onClick={marcarTodasComoLidas}
                 className="rounded-[6px] px-2 py-1 text-[11.5px] font-medium text-accent transition-colors hover:bg-accent-soft"
               >
-                Ler todas
+                Mark all as read
               </button>
               <button
                 type="button"
                 onClick={() => setAberto(false)}
-                aria-label="Fechar notificações"
+                aria-label="Close notifications"
                 className="grid h-6 w-6 place-items-center rounded-[6px] text-fg-faint hover:bg-elevated hover:text-fg"
               >
                 <Icone nome="x" tamanho={14} />
@@ -455,12 +455,12 @@ export function Notificacoes({ groups }: { groups: GroupMeta[] }) {
           </div>
 
           <div className="flex items-center justify-between gap-2 border-b border-line bg-surface-2 px-2.5 py-1.5">
-            <div className="flex items-center gap-1" role="tablist" aria-label="Filtrar notificações">
+            <div className="flex items-center gap-1" role="tablist" aria-label="Filter notifications">
               {(
                 [
-                  { id: "todas", rotulo: "Todas" },
-                  { id: "mensagens", rotulo: "Mensagens" },
-                  { id: "sistema", rotulo: "Sistema" },
+                  { id: "todas", rotulo: "All" },
+                  { id: "mensagens", rotulo: "Messages" },
+                  { id: "sistema", rotulo: "System" },
                 ] as const
               ).map((t) => {
                 const ativa = aba === t.id;
@@ -488,7 +488,7 @@ export function Notificacoes({ groups }: { groups: GroupMeta[] }) {
               role="switch"
               aria-checked={alertaNativo}
               onClick={alternarAlertaNativo}
-              title="Disparar notificação nativa do Mac/navegador quando chegar mensagem nova"
+              title="Show a native Mac/browser notification when a new message arrives"
               className={`flex items-center gap-1 rounded-[6px] px-2 py-1 text-[11px] font-medium transition-colors ${
                 alertaNativo
                   ? "bg-accent-soft text-accent"
@@ -496,7 +496,7 @@ export function Notificacoes({ groups }: { groups: GroupMeta[] }) {
               }`}
             >
               <Icone nome="bell" tamanho={12} />
-              <span>Alerta no Mac</span>
+              <span>Mac alert</span>
             </button>
           </div>
 
@@ -504,7 +504,7 @@ export function Notificacoes({ groups }: { groups: GroupMeta[] }) {
             {itensFiltrados.length === 0 ? (
               <div className="flex flex-col items-center justify-center gap-1.5 px-4 py-10 text-center">
                 <Icone nome="bell" tamanho={20} className="text-fg-mute" />
-                <p className="text-[12.5px] text-fg-faint">Nenhuma notificação recente</p>
+                <p className="text-[12.5px] text-fg-faint">No recent notifications</p>
               </div>
             ) : (
               itensFiltrados.map((item) => {
@@ -628,7 +628,7 @@ export function Notificacoes({ groups }: { groups: GroupMeta[] }) {
           <button
             type="button"
             onClick={() => setToast(null)}
-            aria-label="Fechar alerta"
+            aria-label="Close alert"
             className="grid h-6 w-6 shrink-0 place-items-center rounded-[6px] text-fg-faint hover:bg-elevated hover:text-fg"
           >
             <Icone nome="x" tamanho={14} />

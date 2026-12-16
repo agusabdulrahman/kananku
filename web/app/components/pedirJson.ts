@@ -17,7 +17,7 @@ export async function pedirJson<T>(url: string, opcoes: { metodo?: "GET" | "POST
       body: temCorpo ? JSON.stringify(opcoes.corpo) : undefined,
     });
   } catch {
-    throw new Error("Sem conexão com o painel. Tente de novo.");
+    throw new Error("No connection to the panel. Try again.");
   }
   const corpo = (await res.json().catch(() => null)) as unknown;
   if (!res.ok) {
@@ -29,7 +29,7 @@ export async function pedirJson<T>(url: string, opcoes: { metodo?: "GET" | "POST
 }
 
 export function mensagemDe(e: unknown): string {
-  return e instanceof Error ? e.message : "Algo deu errado.";
+  return e instanceof Error ? e.message : "Something went wrong.";
 }
 
 /**

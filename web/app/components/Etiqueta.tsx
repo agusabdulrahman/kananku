@@ -104,7 +104,7 @@ export function EditorEtiquetas({
         <input
           value={nova}
           onChange={(e) => setNova(e.target.value)}
-          placeholder="Nova etiqueta…"
+          placeholder="New tag…"
           className="min-w-0 flex-1 rounded-control border border-line bg-surface-2 px-2 py-1 text-xs text-fg"
         />
         <button

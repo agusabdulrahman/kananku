@@ -20,17 +20,17 @@ export function AtendimentoSidebar({ nome, naoLidas }: { nome: string; naoLidas:
   const pathname = usePathname();
   const { open, pairing } = useStatusColetor();
   const { escuro, alternar } = useTema();
-  const estado = open ? "conectado" : pairing ? "pareando" : "desconectado";
+  const estado = open ? "connected" : pairing ? "pairing" : "disconnected";
   const naCaixa = pathname === "/atendimento" || pathname.startsWith("/atendimento/");
 
   return (
     <nav
-      aria-label="Seções"
+      aria-label="Sections"
       className="flex w-[72px] shrink-0 flex-col items-center gap-1 border-r border-line bg-rail px-1.5 pb-3 pt-3.5 max-[860px]:w-full max-[860px]:flex-row max-[860px]:justify-around max-[860px]:border-r-0 max-[860px]:border-t max-[860px]:px-1 max-[860px]:pb-[calc(6px+env(safe-area-inset-bottom,0px))] max-[860px]:pt-1.5"
     >
       <Link
         href="/atendimento"
-        aria-label="WACrew, caixa de entrada"
+        aria-label="WACrew, inbox"
         className="relative mb-3.5 grid h-8 w-8 place-items-center rounded-[9px] bg-ink max-[860px]:hidden"
       >
         <span className="h-[3px] w-3.5 rounded-sm bg-on-ink shadow-[0_-6px_0_-0.5px_color-mix(in_srgb,var(--color-on-ink)_55%,transparent)]" />
@@ -45,7 +45,7 @@ export function AtendimentoSidebar({ nome, naoLidas }: { nome: string; naoLidas:
         className={`${ITEM} ${naCaixa ? "bg-accent-soft text-fg [&_svg]:text-accent" : "text-fg-faint hover:bg-elevated hover:text-fg"}`}
       >
         <Icone nome="inbox" tamanho={20} />
-        Caixa
+        Inbox
         {naoLidas > 0 && (
           <span className="absolute right-[9px] top-[3px] min-w-[18px] rounded-full bg-accent px-[5px] text-center font-mono text-[10.5px] font-medium leading-[18px] text-accent-ink shadow-[0_0_0_2px_var(--color-rail)] max-[860px]:right-[calc(50%-22px)]">
             {naoLidas > 99 ? "99+" : naoLidas}
@@ -57,7 +57,7 @@ export function AtendimentoSidebar({ nome, naoLidas }: { nome: string; naoLidas:
 
       <button type="button" onClick={alternar} className={`${ITEM} text-fg-faint hover:bg-elevated hover:text-fg`}>
         <Icone nome={escuro ? "sun" : "moon"} tamanho={20} />
-        Tema
+        Theme
       </button>
       <button
         type="button"
@@ -93,7 +93,7 @@ export function AvisoDesconectado() {
   return (
     <p role="alert" className="flex items-start gap-2 border-b border-line bg-danger-bg px-5 py-2.5 text-[12.5px] text-danger max-[860px]:px-4">
       <Icone nome="alert" tamanho={15} className="mt-px shrink-0" />
-      O WhatsApp está desconectado. As mensagens não saem até reconectar.
+      WhatsApp is disconnected. Messages will not go out until it reconnects.
     </p>
   );
 }

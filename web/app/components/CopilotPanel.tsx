@@ -35,8 +35,8 @@ export interface CopilotPanelProps {
 }
 
 const ACTION_LABEL: Record<CopilotAction, string> = {
-  resumir: "Resumir conversa",
-  rascunhar: "Rascunhar resposta",
+  resumir: "Summarize conversation",
+  rascunhar: "Draft reply",
 };
 
 const ACTION_ICON: Record<CopilotAction, React.ReactNode> = {
@@ -104,7 +104,7 @@ export function CopilotPanel({ slug, onDraft }: CopilotPanelProps) {
     };
   }, []);
 
-  const destino = provider?.label ?? "ao provedor de IA";
+  const destino = provider?.label ?? "the AI provider";
 
   // Turns the copilot on/off in the group (persists in .triage.json).
   const toggleCopilot = useCallback(
@@ -119,7 +119,7 @@ export function CopilotPanel({ slug, onDraft }: CopilotPanelProps) {
           body: JSON.stringify({ action: "copilot", slug, value: next }),
         });
         const data = (await res.json()) as { ok?: boolean };
-        if (!res.ok || !data.ok) throw new Error("falha ao alternar copiloto");
+        if (!res.ok || !data.ok) throw new Error("failed to toggle copilot");
         // The conversation turns the automatic draft on or off without reloading.
         window.dispatchEvent(new Event("copiloto:mudou"));
       } catch {
@@ -159,9 +159,9 @@ export function CopilotPanel({ slug, onDraft }: CopilotPanelProps) {
         {/* Off state: explains what happens when turned on */}
         {enabled === false && (
           <p className="mt-2.5 text-[12.5px] leading-relaxed text-fg-faint">
-            Ligue para resumir a conversa e rascunhar respostas com o contexto dela.{" "}
+            Turn on to summarize the conversation and draft replies using its context.{" "}
             <span className="text-fg-dim">
-              Ao ligar, a conversa será enviada {destino}
+              When turned on, the conversation will be sent to {destino}
               {provider?.model ? ` (${provider.model})` : ""}.
             </span>
           </p>
@@ -259,7 +259,7 @@ function CopilotChat({
           return;
         }
         if (!res.ok || !res.body) {
-          throw new Error(`falha na resposta (${res.status})`);
+          throw new Error(`response failed (${res.status})`);
         }
 
         const reader = res.body.getReader();
@@ -320,7 +320,7 @@ function CopilotChat({
         await pump();
       } catch (err) {
         if ((err as Error).name === "AbortError") return;
-        setError("Não consegui falar com o copiloto. Tente de novo.");
+        setError("Could not reach the copilot. Try again.");
         // Removes the empty reply bubble left hanging.
         setMessages((prev) => {
           const last = prev[prev.length - 1];
@@ -383,10 +383,10 @@ function CopilotChat({
       {noApiKey && (
         <div className="mt-3 rounded-control bg-danger-bg px-3 py-2.5">
           <p className="text-[12px] leading-relaxed text-danger">
-            Nenhum provedor de IA configurado.{" "}
+            No AI provider configured.{" "}
             <span>
-              Defina o provedor nas variáveis do painel (OpenRouter,
-              Anthropic ou local) para usar o copiloto.
+              Set the provider in the panel variables (OpenRouter,
+              Anthropic or local) to use the copilot.
             </span>
           </p>
         </div>
@@ -404,7 +404,7 @@ function CopilotChat({
         {!hasMessages && !streaming ? (
           /* Empty state — only appears with no messages AND no streaming */
           <p className="pt-2.5 text-[12.5px] leading-relaxed text-fg-faint">
-            Peça um resumo, um rascunho ou pergunte o que quiser sobre esta conversa.
+            Ask for a summary, a draft, or ask anything about this conversation.
           </p>
         ) : (
           messages.map((m, i) => (
@@ -431,7 +431,7 @@ function CopilotChat({
       {showDraftToComposer && (
         <div className="flex justify-end pt-1">
           <Button variant="subtle" size="sm" onClick={() => onDraft?.(lastAssistant)}>
-            Usar no compositor
+            Use in composer
           </Button>
         </div>
       )}
@@ -445,8 +445,8 @@ function CopilotChat({
             onKeyDown={onKeyDown}
             rows={2}
             disabled={noApiKey}
-            placeholder="Pergunte sobre esta conversa…"
-            aria-label="Pergunta para o copiloto"
+            placeholder="Ask about this conversation…"
+            aria-label="Question for the copilot"
             className="text-[13px]"
           />
           <Button
@@ -455,7 +455,7 @@ function CopilotChat({
             loading={busy}
             disabled={busy || noApiKey || !input.trim()}
             onClick={onSubmit}
-            aria-label="Perguntar ao copiloto"
+            aria-label="Ask the copilot"
           >
             {busy ? null : (
               <svg
@@ -476,7 +476,7 @@ function CopilotChat({
             )}
           </Button>
         </div>
-        <p className="mt-1.5 text-[11.5px] text-fg-faint">Enter pergunta · ⇧ Enter quebra linha</p>
+        <p className="mt-1.5 text-[11.5px] text-fg-faint">Enter asks · ⇧ Enter new line</p>
       </div>
     </section>
   );
@@ -607,7 +607,7 @@ function MemoryCard({ slug }: { slug: string }) {
           body: JSON.stringify({ slug, content }),
         });
         const data = (await res.json()) as { ok?: boolean };
-        if (!res.ok || !data.ok) throw new Error("falha ao salvar");
+        if (!res.ok || !data.ok) throw new Error("failed to save");
         setStatus("saved");
       } catch {
         setStatus("error");
@@ -658,7 +658,7 @@ function MemoryCard({ slug }: { slug: string }) {
             <path d="M3 5v14a9 3 0 0 0 18 0V5" />
             <path d="M3 12a9 3 0 0 0 18 0" />
           </svg>
-          <SectionLabel>Memória do cliente</SectionLabel>
+          <SectionLabel>Client memory</SectionLabel>
         </div>
 
         <span className="flex items-center gap-2">
@@ -691,8 +691,8 @@ function MemoryCard({ slug }: { slug: string }) {
             value={value}
             onChange={onChange}
             rows={6}
-            placeholder="Fatos sobre o cliente que o copiloto deve lembrar: stack, tom, prazos, preferências…"
-            aria-label="Memória do cliente"
+            placeholder="Facts about the client the copilot should remember: stack, tone, deadlines, preferences…"
+            aria-label="Client memory"
             className="text-[13px]"
           />
         </div>
@@ -754,7 +754,7 @@ function MemorySourcesCard({ slug }: { slug: string }) {
           body: JSON.stringify({ slug, dirs }),
         });
         const data = (await res.json()) as { ok?: boolean };
-        if (!res.ok || !data.ok) throw new Error("falha ao salvar");
+        if (!res.ok || !data.ok) throw new Error("failed to save");
         setStatus("saved");
       } catch {
         setStatus("error");
@@ -821,7 +821,7 @@ function MemorySourcesCard({ slug }: { slug: string }) {
             <path d="M4 8h16" />
             <path d="M4 4h16" />
           </svg>
-          <SectionLabel>Fonte de memória</SectionLabel>
+          <SectionLabel>Memory source</SectionLabel>
           {selected.length > 0 && (
             <Badge variant="accent">{selected.length}</Badge>
           )}
@@ -859,20 +859,20 @@ function MemorySourcesCard({ slug }: { slug: string }) {
 
           {!loading && loadError && (
             <p className="text-[12px] text-danger">
-              Não consegui carregar os projetos.{" "}
+              Could not load the projects.{" "}
               <button
                 type="button"
                 onClick={load}
                 className="underline hover:no-underline"
               >
-                tentar de novo
+                try again
               </button>
             </p>
           )}
 
           {!loading && !loadError && available.length === 0 && customSelected.length === 0 && (
             <p className="text-[12px] leading-relaxed text-fg-faint">
-              Nenhum projeto com memória encontrado em{" "}
+              No project with memory found in{" "}
               <span className="font-mono">~/.claude/projects/</span>.
             </p>
           )}
@@ -929,7 +929,7 @@ function MemorySourcesCard({ slug }: { slug: string }) {
                     type="button"
                     onClick={() => removeCustom(dir)}
                     className="shrink-0 text-fg-faint hover:text-danger transition-colors"
-                    aria-label="Remover"
+                    aria-label="Remove"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                       <path d="M18 6 6 18M6 6l12 12" />
@@ -948,7 +948,7 @@ function MemorySourcesCard({ slug }: { slug: string }) {
               onKeyDown={(e) => {
                 if (e.key === "Enter") addCustomPath();
               }}
-              placeholder="/caminho/absoluto/para/memory"
+              placeholder="/absolute/path/to/memory"
               className="font-mono text-[12px]"
             />
             <Button
@@ -957,11 +957,11 @@ function MemorySourcesCard({ slug }: { slug: string }) {
               onClick={addCustomPath}
               disabled={!customPath.trim()}
             >
-              Adicionar
+              Add
             </Button>
           </div>
           <p className="-mt-1 text-[11.5px] text-fg-faint">
-            Pasta de memória fora de <span className="font-mono">~/.claude/projects/</span>
+            Memory folder outside <span className="font-mono">~/.claude/projects/</span>
           </p>
         </div>
       )}
@@ -973,7 +973,7 @@ function MemorySourcesCard({ slug }: { slug: string }) {
 function StatusHint({ status }: { status: SaveStatus }) {
   if (status === "idle") return null;
   const text =
-    status === "saving" ? "salvando…" : status === "saved" ? "salvo" : "erro ao salvar";
+    status === "saving" ? "saving…" : status === "saved" ? "saved" : "error saving";
   return (
     <span className={cn("text-[11.5px] font-normal", status === "error" ? "text-danger" : "text-fg-faint")}>
       {text}

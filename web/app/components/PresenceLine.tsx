@@ -11,15 +11,15 @@ interface Presence {
   participante?: string | null;
 }
 
-/** "visto há X": human, short granularity. */
+/** "last seen X ago": human, short granularity. */
 function lastSeenLabel(ms: number): string {
   const diff = Date.now() - ms;
-  if (diff < 60_000) return "visto agora há pouco";
+  if (diff < 60_000) return "last seen just now";
   const min = Math.floor(diff / 60_000);
-  if (min < 60) return `visto há ${min} min`;
+  if (min < 60) return `last seen ${min} min ago`;
   const h = Math.floor(min / 60);
-  if (h < 24) return `visto há ${h} h`;
-  return `visto há ${Math.floor(h / 24)} d`;
+  if (h < 24) return `last seen ${h} h ago`;
+  return `last seen ${Math.floor(h / 24)} d ago`;
 }
 
 /**
@@ -64,7 +64,7 @@ export function PresenceLine({
 
   if (presence.status === "typing" || presence.status === "recording") {
     const quem = presence.participante ? nomeDe?.(presence.participante) : null;
-    const acao = presence.status === "recording" ? "gravando áudio" : "digitando";
+    const acao = presence.status === "recording" ? "recording audio" : "typing";
     return (
       <span className="text-id-ia" aria-live="polite">
         {quem ? `${quem} ${acao}…` : `${acao.charAt(0).toUpperCase()}${acao.slice(1)}…`}
@@ -72,7 +72,7 @@ export function PresenceLine({
     );
   }
 
-  if (presence.status === "online") return <span>online agora</span>;
+  if (presence.status === "online") return <span>online now</span>;
   if (presence.lastSeen) return <span>{lastSeenLabel(presence.lastSeen)}</span>;
   return <>{fallback}</>;
 }

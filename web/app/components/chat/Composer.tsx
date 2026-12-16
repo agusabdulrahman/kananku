@@ -120,12 +120,12 @@ export function Composer({
       );
       // A body that is not JSON (proxy, error page) does not become a parse error on screen.
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
-      if (!res.ok || !data.ok) throw new Error(data.error ?? "falha no envio");
+      if (!res.ok || !data.ok) throw new Error(data.error ?? "send failed");
       setText("");
       // Updates as soon as the collector records the own message.
       setTimeout(onSent, 1000);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "erro");
+      setError(e instanceof Error ? e.message : "error");
     } finally {
       setSending(false);
     }
@@ -144,11 +144,11 @@ export function Composer({
       if (text.trim()) form.set("caption", text.trim());
       const res = checarSessao(await fetch(alvo.url, { method: "POST", body: form }), rotas);
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
-      if (!res.ok || !data.ok) throw new Error(data.error ?? "falha no envio");
+      if (!res.ok || !data.ok) throw new Error(data.error ?? "send failed");
       setText("");
       setTimeout(onSent, 1200);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "erro");
+      setError(e instanceof Error ? e.message : "error");
     } finally {
       setSending(false);
     }
@@ -166,7 +166,7 @@ export function Composer({
             <button
               type="button"
               onClick={clearPending}
-              aria-label="Remover imagem"
+              aria-label="Remove image"
               className="grid h-6 w-6 place-items-center rounded-[6px] text-fg-faint hover:bg-elevated hover:text-danger"
             >
               <Icone nome="x" tamanho={13} />
@@ -175,11 +175,11 @@ export function Composer({
         )}
         {error && (
           <p role="alert" className="mx-3.5 mt-2.5 text-[12.5px] text-danger">
-            Não saiu: {error}
+            Not sent: {error}
           </p>
         )}
         <label className="sr-only" htmlFor={`resposta-${slug}`}>
-          Mensagem para {nome}
+          Message to {nome}
         </label>
         <textarea
           id={`resposta-${slug}`}
@@ -194,7 +194,7 @@ export function Composer({
             }
           }}
           rows={1}
-          placeholder={semDestino ? "Ainda não há mensagem nesta conversa para responder" : "Responder como você…"}
+          placeholder={semDestino ? "There is no message in this conversation to reply to yet" : "Reply as you…"}
           disabled={semDestino || sending}
           className="block max-h-40 min-h-[46px] w-full resize-none bg-transparent px-3.5 pb-1 pt-3 text-[14px] leading-[1.5] text-fg outline-none placeholder:text-fg-mute disabled:opacity-60 max-[860px]:text-[16px]"
         />
@@ -211,8 +211,8 @@ export function Composer({
           />
           <IconButton
             size="sm"
-            title="Anexar arquivo (o texto escrito vai como legenda)"
-            aria-label="Anexar arquivo"
+            title="Attach file (the typed text goes as the caption)"
+            aria-label="Attach file"
             onClick={() => fileRef.current?.click()}
             disabled={semDestino || sending}
             className="max-[860px]:h-10 max-[860px]:w-10"
@@ -222,8 +222,8 @@ export function Composer({
           {onPedirRascunho && (
             <IconButton
               size="sm"
-              title="Pedir um rascunho à IA"
-              aria-label="Pedir um rascunho à IA"
+              title="Ask the AI for a draft"
+              aria-label="Ask the AI for a draft"
               onClick={onPedirRascunho}
               className="max-[860px]:h-10 max-[860px]:w-10"
             >
@@ -231,7 +231,7 @@ export function Composer({
             </IconButton>
           )}
           <span className="flex-1" />
-          <span className="mr-2.5 text-[12px] text-fg-faint max-[860px]:hidden">Enter envia · ⇧ Enter quebra linha</span>
+          <span className="mr-2.5 text-[12px] text-fg-faint max-[860px]:hidden">Enter sends · ⇧ Enter new line</span>
           <Button
             size="sm"
             onClick={submit}

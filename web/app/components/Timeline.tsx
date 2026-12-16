@@ -49,16 +49,16 @@ function AvisoLine({ aviso }: { aviso: AvisoEntrega }) {
 function CallLine({ m }: { m: MessageView }) {
   const call = m.call;
   if (!call) return null;
-  const kind = call.isVideo ? "Chamada de vídeo" : "Chamada de voz";
+  const kind = call.isVideo ? "Video call" : "Voice call";
   const outcomeLabel: Record<string, string> = {
-    missed: "perdida",
-    accepted: "atendida",
-    rejected: "recusada",
-    ongoing: "em andamento",
+    missed: "missed",
+    accepted: "answered",
+    rejected: "declined",
+    ongoing: "ongoing",
   };
   const outcome = outcomeLabel[call.outcome] ?? call.outcome;
   const missed = call.outcome === "missed";
-  const who = m.senderName && m.senderName !== "desconhecido" ? ` de ${m.senderName}` : "";
+  const who = m.senderName && m.senderName !== "desconhecido" ? ` from ${m.senderName}` : "";
   return (
     <div
       className="mt-4 inline-flex items-center gap-2 self-center rounded-full border border-line bg-surface px-3 py-1.5 text-center text-[12.5px] text-fg-dim"
@@ -76,12 +76,12 @@ function CallLine({ m }: { m: MessageView }) {
 const FOLLOWUP_AFTER_MS = 60 * 60_000;
 
 const ROTULO_TIPO: Record<string, string> = {
-  audio: "Áudio",
-  image: "Imagem",
-  video: "Vídeo",
+  audio: "Audio",
+  image: "Image",
+  video: "Video",
   gif: "GIF",
-  document: "Documento",
-  sticker: "Figurinha",
+  document: "Document",
+  sticker: "Sticker",
 };
 
 export interface CabecalhoConversa {
@@ -138,7 +138,7 @@ export function Timeline({
   const filterOptions = useMemo(() => {
     const order = ["audio", "image", "video", "gif", "document", "sticker"] as const;
     const present = new Set(messages.map((m) => m.type));
-    return [{ valor: "all", rotulo: "Tudo" }, ...order.filter((t) => present.has(t)).map((t) => ({ valor: t, rotulo: ROTULO_TIPO[t] ?? t }))];
+    return [{ valor: "all", rotulo: "All" }, ...order.filter((t) => present.has(t)).map((t) => ({ valor: t, rotulo: ROTULO_TIPO[t] ?? t }))];
   }, [messages]);
 
   const shown = useMemo(
@@ -395,15 +395,15 @@ export function Timeline({
   // Who continues the previous message block and the label of each AI block.
   const blocos = useMemo(() => blocosDaConversa(itens, entregas.baloes, donoLogin), [itens, entregas.baloes, donoLogin]);
 
-  const contagem = new Intl.NumberFormat("pt-BR").format(totalCount);
+  const contagem = new Intl.NumberFormat("en-US").format(totalCount);
   const filtroAtivo = mediaFilter !== "all";
 
   return (
     <>
       <header className="flex min-h-16 shrink-0 items-center gap-3 border-b border-line bg-surface px-5 max-[860px]:gap-2 max-[860px]:px-3">
         <IconButton
-          title="Voltar para a fila"
-          aria-label="Voltar para a fila"
+          title="Back to the queue"
+          aria-label="Back to the queue"
           onClick={() => router.push(rotas.caixa)}
           className="-ml-1 min-[861px]:hidden max-[860px]:h-10 max-[860px]:w-10"
         >
@@ -419,8 +419,8 @@ export function Timeline({
           <h2 className="truncate text-[16px] font-semibold leading-tight tracking-[-0.01em] text-fg">{groupName}</h2>
           <div className="truncate text-[12.5px] text-fg-faint">
             {cabecalho.tipo === "dm"
-              ? "conversa direta"
-              : `grupo · ${cabecalho.pessoas} ${cabecalho.pessoas === 1 ? "pessoa" : "pessoas"}`}
+              ? "direct conversation"
+              : `group · ${cabecalho.pessoas} ${cabecalho.pessoas === 1 ? "person" : "people"}`}
             {" · "}
             <PresenceLine
               slug={slug}
@@ -436,8 +436,8 @@ export function Timeline({
         {filterOptions.length > 1 && (
           <IconButton
             size="sm"
-            title="Mostrar só um tipo de mídia"
-            aria-label="Mostrar só um tipo de mídia"
+            title="Show only one media type"
+            aria-label="Show only one media type"
             aria-pressed={filtroAberto || filtroAtivo}
             active={filtroAberto || filtroAtivo}
             onClick={() => setFiltroAberto((v) => !v)}
@@ -451,7 +451,7 @@ export function Timeline({
 
       {(filtroAberto || filtroAtivo) && filterOptions.length > 1 && (
         <div className="flex shrink-0 items-center gap-3 border-b border-line bg-surface px-5 py-2 max-[860px]:px-3">
-          <Segmentado rotulo="Tipo de mensagem" valor={mediaFilter} aoMudar={setMediaFilter} opcoes={filterOptions} />
+          <Segmentado rotulo="Message type" valor={mediaFilter} aoMudar={setMediaFilter} opcoes={filterOptions} />
         </div>
       )}
 
@@ -469,10 +469,10 @@ export function Timeline({
             {hasMore && mediaFilter === "all" && shown.length > 0 && (
               <div className="mt-4 flex justify-center">
                 <Button variant="ghost" size="sm" onClick={loadOlder} disabled={loadingOlder}>
-                  {loadingOlder ? "Carregando…" : (
+                  {loadingOlder ? "Loading…" : (
                     <>
-                      Carregar anteriores
-                      <span className="font-mono tabular-nums text-fg-faint">{new Intl.NumberFormat("pt-BR").format(Math.max(0, totalCount - messages.length))}</span>
+                      Load earlier
+                      <span className="font-mono tabular-nums text-fg-faint">{new Intl.NumberFormat("en-US").format(Math.max(0, totalCount - messages.length))}</span>
                     </>
                   )}
                 </Button>
@@ -480,7 +480,7 @@ export function Timeline({
             )}
             {shown.length === 0 ? (
               <p className="mt-16 text-center text-[13.5px] text-fg-faint">
-                {mediaFilter === "all" ? "Nenhuma mensagem capturada ainda nesta conversa." : "Nada deste tipo nas mensagens carregadas."}
+                {mediaFilter === "all" ? "No messages captured in this conversation yet." : "Nothing of this type in the loaded messages."}
               </p>
             ) : (
               itens.map((item, i) => {
@@ -525,7 +525,7 @@ export function Timeline({
           <button
             type="button"
             onClick={jumpToBottom}
-            aria-label="Descer para o fim"
+            aria-label="Scroll to the end"
             className={cn(
               "pop-in absolute bottom-4 right-5 grid h-10 w-10 place-items-center rounded-full border border-line bg-surface text-fg-dim [box-shadow:var(--float)] transition-colors hover:text-fg",
             )}

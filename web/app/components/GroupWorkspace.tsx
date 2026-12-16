@@ -157,9 +157,9 @@ export function GroupWorkspace({
       {dono && (
         <span
           className="inline-flex h-[22px] shrink-0 items-center whitespace-nowrap rounded-tag px-2 text-[12px] font-medium text-fg-dim shadow-[inset_0_0_0_1px_var(--color-line-2)] max-[1180px]:hidden"
-          title={dono.autonomo ? "A IA envia direto nesta conversa" : "A IA mostra o texto e espera o seu OK antes de enviar"}
+          title={dono.autonomo ? "The AI sends directly in this conversation" : "The AI shows the text and waits for your OK before sending"}
         >
-          {dono.autonomo ? "autônomo" : "com confirmação"}
+          {dono.autonomo ? "autonomous" : "confirm first"}
         </span>
       )}
       {dono && (
@@ -168,8 +168,8 @@ export function GroupWorkspace({
           aria-pressed={silenciado}
           active={silenciado}
           onClick={silenciar}
-          title={silenciado ? "Voltar a mostrar esta conversa em Esperando você" : "Silenciar: a conversa sai de Esperando você"}
-          aria-label={silenciado ? "Deixar de silenciar a conversa" : "Silenciar a conversa"}
+          title={silenciado ? "Show this conversation in Waiting on you again" : "Mute: the conversation leaves Waiting on you"}
+          aria-label={silenciado ? "Unmute the conversation" : "Mute the conversation"}
           className="max-[860px]:hidden"
         >
           <Icone nome="mute" />
@@ -180,11 +180,11 @@ export function GroupWorkspace({
           size="sm"
           onClick={resolver}
           loading={resolucao === "salvando"}
-          title="Marcar como resolvida (E)"
+          title="Mark as resolved (E)"
           className="max-[860px]:h-10"
         >
           {resolucao !== "salvando" && <Icone nome="check" tamanho={15} />}
-          {resolucao === "feita" ? "Resolvida" : resolucao === "erro" ? "Tente de novo" : "Resolver"}
+          {resolucao === "feita" ? "Resolved" : resolucao === "erro" ? "Try again" : "Resolve"}
         </Button>
       )}
       <IconButton
@@ -193,8 +193,8 @@ export function GroupWorkspace({
         aria-pressed={painelVisivel}
         active={painelVisivel}
         onClick={alternarPainel}
-        title="Painel do cliente (])"
-        aria-label={painelVisivel ? "Fechar o painel do cliente" : "Abrir o painel do cliente"}
+        title="Client panel (])"
+        aria-label={painelVisivel ? "Close the client panel" : "Open the client panel"}
         className="max-[860px]:h-10 max-[860px]:w-10"
       >
         <Icone nome="panel" />

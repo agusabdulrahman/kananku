@@ -12,7 +12,7 @@ export function AnelEspera({ ms, className }: { ms: number; className?: string }
   const extenso = partes.map((p) => `${p.valor}${p.unidade}`).join(" ");
   return (
     <span
-      title={`esperando há ${extenso}`}
+      title={`waiting for ${extenso}`}
       className={cn(
         "inline-flex items-center gap-1.5 whitespace-nowrap font-mono text-[12.5px] font-medium tabular-nums leading-none",
         COR[nivelEspera(ms)],
@@ -37,7 +37,7 @@ export function AnelEspera({ ms, className }: { ms: number; className?: string }
           </>
         )}
       </svg>
-      <span className="sr-only">esperando há {extenso}</span>
+      <span className="sr-only">waiting for {extenso}</span>
       <span aria-hidden>
         {partes.map((p, i) => (
           <Fragment key={p.unidade}>

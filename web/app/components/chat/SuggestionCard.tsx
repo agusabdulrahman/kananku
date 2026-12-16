@@ -104,7 +104,7 @@ export function SuggestionCard({
         }
       } catch (err) {
         if ((err as Error).name === "AbortError") return;
-        setError("Não consegui escrever o rascunho.");
+        setError("Could not write the draft.");
       } finally {
         setLoading(false);
         abortRef.current = null;
@@ -133,13 +133,13 @@ export function SuggestionCard({
 
   const hasText = text.trim().length > 0;
   const meta = followup
-    ? "para retomar a conversa"
+    ? "to pick the conversation back up"
     : grounded === true
-      ? "com base na memória do cliente"
+      ? "based on client memory"
       : grounded === false
-        ? "sem base na memória do cliente"
+        ? "not based on client memory"
         : loading
-          ? "escrevendo…"
+          ? "writing…"
           : null;
 
   return (
@@ -147,7 +147,7 @@ export function SuggestionCard({
       <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[12px] text-fg-faint">
         <span className="inline-flex items-center gap-1 font-semibold text-id-ia">
           <Icone nome="spark" tamanho={14} />
-          {followup ? "Acompanhamento da IA" : "Rascunho da IA"}
+          {followup ? "AI follow-up" : "AI draft"}
         </span>
         {meta && <span>{meta}</span>}
       </div>
@@ -169,13 +169,13 @@ export function SuggestionCard({
             dismiss();
           }}
         >
-          Usar texto
+          Use text
         </Button>
         <Button variant="subtle" size="sm" disabled={loading} onClick={() => void run(true)}>
-          {error ? "Tentar de novo" : "Outra versão"}
+          {error ? "Try again" : "Another version"}
         </Button>
         <Button variant="ghost" size="sm" onClick={dismiss}>
-          Descartar
+          Discard
         </Button>
       </div>
     </div>

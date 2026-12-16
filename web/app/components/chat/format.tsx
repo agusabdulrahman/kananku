@@ -33,7 +33,7 @@ export type Contacts = { names: Map<string, string>; mine: Set<string>; team: Se
 export function senderLabel(jid: string | null | undefined, contacts: Contacts): string | null {
   if (!jid) return null;
   const num = numberFromJid(jid);
-  if (contacts.mine.has(num)) return "você";
+  if (contacts.mine.has(num)) return "you";
   return contacts.names.get(num) ?? num;
 }
 
@@ -112,7 +112,7 @@ function formatWa(text: string, keyPrefix: string): React.ReactNode[] {
   });
 }
 
-/** Swaps @<id> mentions for @você/@nome and applies WhatsApp formatting to the rest. */
+/** Swaps @<id> mentions for @you/@name and applies WhatsApp formatting to the rest. */
 export function renderMentions(text: string, contacts: Contacts): React.ReactNode[] {
   return text.split(/(@\d{6,})/g).map((part, i) => {
     const match = /^@(\d{6,})$/.exec(part);
@@ -127,7 +127,7 @@ export function renderMentions(text: string, contacts: Contacts): React.ReactNod
           key={i}
           className="rounded border border-accent/25 bg-accent/15 px-1 font-medium text-accent"
         >
-          @você
+          @you
         </span>
       );
     }

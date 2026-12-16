@@ -5,7 +5,7 @@ export function Contador({ n, destaque = false, className }: { n: number; destaq
   if (!(n > 0)) return null;
   return (
     <span
-      title={`${n} não ${n === 1 ? "lida" : "lidas"}`}
+      title={`${n} unread`}
       className={cn(
         "inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-semibold tabular-nums leading-none",
         destaque ? "bg-accent text-accent-ink" : "bg-elevated text-fg-dim",

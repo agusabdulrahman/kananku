@@ -76,7 +76,7 @@ export function LiveAudio({ src }: { src: string }) {
       <button
         type="button"
         onClick={alternar}
-        aria-label={tocando ? "Pausar áudio" : duracao > 0 ? `Ouvir áudio de ${tempo(duracao)}` : "Ouvir áudio"}
+        aria-label={tocando ? "Pause audio" : duracao > 0 ? `Play ${tempo(duracao)} audio` : "Play audio"}
         className="focus-ring grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink text-on-ink transition-colors hover:bg-ink/85"
       >
         <Icone nome={tocando ? "pause" : "play"} tamanho={12} />
@@ -85,11 +85,11 @@ export function LiveAudio({ src }: { src: string }) {
       <div
         role="slider"
         tabIndex={0}
-        aria-label="Posição no áudio"
+        aria-label="Audio position"
         aria-valuemin={0}
         aria-valuemax={Math.round(duracao)}
         aria-valuenow={Math.round(posicao)}
-        aria-valuetext={`${tempo(posicao)} de ${tempo(duracao)}`}
+        aria-valuetext={`${tempo(posicao)} of ${tempo(duracao)}`}
         onClick={clicarOnda}
         onKeyDown={teclaOnda}
         className="flex h-7 min-w-0 flex-1 cursor-pointer items-center gap-[2px] overflow-hidden rounded-[4px] outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -104,7 +104,7 @@ export function LiveAudio({ src }: { src: string }) {
         ))}
       </div>
       <span className="shrink-0 font-mono text-[12px] tabular-nums text-fg-faint">
-        {falhou ? "indisponível" : tempo(tocando || posicao > 0 ? posicao : duracao)}
+        {falhou ? "unavailable" : tempo(tocando || posicao > 0 ? posicao : duracao)}
       </span>
       {/* biome-ignore lint/a11y/useMediaCaption: a voice note has no caption */}
       <audio
