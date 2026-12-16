@@ -18,7 +18,8 @@ dari bahasa Portugis ke bahasa Inggris. Urutannya dari yang **paling aman (inter
 | Teks UI panel (Fase 8): halaman `/config`, `/agenda`, `/clientes` | 3 | 3 | selesai |
 | Teks UI panel: layar izin OAuth + pesan error OAuth | 1 | 1 | selesai (`9402c92`) |
 | Teks UI panel: komponen bersama `web/app/components/` | ±20 | ? | selesai (langkah 1) |
-| Teks UI panel: halaman lain (`novo`, `links`, `equipe`, `atendimento`, `dashboard`, `privacidade`, `escritorio`) | 0 | 7 | belum |
+| Teks UI panel: `novo`, `links`, `equipe`, `privacidade` (+ `dashboard`, `_hoje`, `login`, `atendimento` yang sudah Inggris) | 4 | 4 | selesai |
+| Teks UI panel: `escritorio` (±17k baris, banyak berkas) | 0 | 1 | belum |
 | Pesan tool MCP, `web/lib/estilo`, notifikasi self-chat `src/` | 0 | - | belum |
 
 Catatan: Fase 1 (komentar) sudah selesai. Teks UI (Fase 8) dikerjakan bertahap per halaman:
@@ -251,7 +252,8 @@ tulis nama baru**, plus skrip migrasi sekali jalan.
 - [x] Halaman `/config`, `/agenda`, `/clientes` (termasuk `lib/agenda-semana.ts`, `lib/clientes-tabela.ts`, `lib/clientes-colunas.ts`)
 - [x] Layar izin OAuth `/oauth/authorize` dan pesan error `lib/oauth/*`, `api/oauth/*`
 - [x] Komponen bersama `web/app/components/` (sidebar, chat, copilot, notifikasi, timeline, `pedirJson`)
-- [ ] Halaman `novo`, `links`, `equipe`, `atendimento`, `dashboard`, `privacidade`, lalu `escritorio`
+- [x] Halaman `novo`, `links`, `equipe`, `privacidade` (`dashboard`, `_hoje`, `login`, `atendimento` ternyata sudah Inggris)
+- [ ] Halaman `escritorio` (`EscritorioView`, `PainelClienteEscritorio`, `OrcaStatusPanel`, `QuickActionHud`, `OrganogramaClientesView`, dst.)
 - [ ] Inventaris sisa teks Portugis (label, tooltip, pesan error, email kode login)
 - [ ] Helper bersama `lib/sla.ts` (`relativeLabel`) dan `lib/minutos.ts`. Catatan: tes `clientes.test.ts` (rotuloTempo) dan `caixa-de-entrada.test.ts` sudah usang dan gagal sejak sebelum refactor ini
 - [ ] Pesan yang dikembalikan tool MCP ke model (`instrucoes`, `sugestoes`, `hits`) → Inggris
