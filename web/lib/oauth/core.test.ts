@@ -58,7 +58,7 @@ describe("autorização", () => {
   it("exige cliente conhecido, redirect registrado e PKCE S256", () => {
     const { e, clientId } = preparar();
     expect(validarAutorizacao(e, pedido(clientId)).nome).toBe("Claude");
-    expect(() => validarAutorizacao(e, { ...pedido(clientId), clientId: "outro" })).toThrow(/desconhecido/);
+    expect(() => validarAutorizacao(e, { ...pedido(clientId), clientId: "outro" })).toThrow(/Unknown/);
     expect(() => validarAutorizacao(e, { ...pedido(clientId), redirectUri: "https://mal.com/cb" })).toThrow(
       /redirect_uri/,
     );
@@ -74,7 +74,7 @@ describe("fluxo completo", () => {
     expect(t.scope).toBe("leitura");
     expect(validarAcesso(e, t.access_token, T0 + 2000)?.escopo).toBe("leitura");
     expect(() => trocarCodigo(e, { code, verifier: VERIFIER, clientId, redirectUri: VOLTA }, T0 + 3000)).toThrow(
-      /inválido/,
+      /Invalid/,
     );
     // Nada em claro no estado.
     expect(JSON.stringify(e)).not.toContain(t.access_token);
@@ -90,10 +90,10 @@ describe("fluxo completo", () => {
     const c2 = emitirCodigo(e, { ...pedido(clientId), escopo: "envio" }, T0);
     expect(() =>
       trocarCodigo(e, { code: c2, verifier: VERIFIER, clientId, redirectUri: VOLTA }, T0 + DURACAO.codigo + 1),
-    ).toThrow(/expirado/);
+    ).toThrow(/expired/);
     const c3 = emitirCodigo(e, { ...pedido(clientId), escopo: "envio" }, T0);
     expect(() => trocarCodigo(e, { code: c3, verifier: VERIFIER, clientId: "x", redirectUri: VOLTA }, T0)).toThrow(
-      /outro cliente/,
+      /another client/,
     );
   });
 
@@ -106,7 +106,7 @@ describe("fluxo completo", () => {
     expect(t2.scope).toBe("envio");
     expect(validarAcesso(e, t2.access_token, T0 + DURACAO.acesso + 2)?.escopo).toBe("envio");
     expect(() => renovar(e, { refreshToken: t1.refresh_token, clientId }, T0 + DURACAO.acesso + 3)).toThrow(
-      /renovação/,
+      /refresh/,
     );
   });
 

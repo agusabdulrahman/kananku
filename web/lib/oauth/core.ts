@@ -98,7 +98,7 @@ export function registrarCliente(
     ? pedido.redirect_uris.filter((u): u is string => typeof u === "string")
     : [];
   if (!uris.length || uris.length > 10 || !uris.every(redirectValido)) {
-    throw new ErroOAuth("invalid_redirect_uri", "redirect_uris precisa de 1 a 10 URLs https.");
+    throw new ErroOAuth("invalid_redirect_uri", "redirect_uris needs 1 to 10 https URLs.");
   }
   const nome =
     typeof pedido.client_name === "string" && pedido.client_name.trim()
@@ -121,12 +121,12 @@ export interface PedidoAutorizacao {
 /** Validates the /authorize parameters. An error here does NOT go back to the redirect_uri (it may be forged). */
 export function validarAutorizacao(e: EstadoOAuth, p: Partial<PedidoAutorizacao>): Cliente {
   const cliente = p.clientId ? e.clientes[p.clientId] : undefined;
-  if (!cliente) throw new ErroOAuth("invalid_client", "Cliente desconhecido. Reconecte pelo app.");
+  if (!cliente) throw new ErroOAuth("invalid_client", "Unknown client. Reconnect from the app.");
   if (!p.redirectUri || !cliente.redirectUris.includes(p.redirectUri)) {
-    throw new ErroOAuth("invalid_request", "redirect_uri não registrado para este cliente.");
+    throw new ErroOAuth("invalid_request", "redirect_uri not registered for this client.");
   }
   if (!p.desafio || p.metodo !== "S256") {
-    throw new ErroOAuth("invalid_request", "PKCE com S256 é obrigatório.");
+    throw new ErroOAuth("invalid_request", "PKCE with S256 is required.");
   }
   return cliente;
 }
@@ -185,14 +185,14 @@ export function trocarCodigo(
   const chave = p.code ? sha(p.code) : "";
   const c = e.codigos[chave];
   delete e.codigos[chave];
-  if (!c || c.expira < agora) throw new ErroOAuth("invalid_grant", "Código inválido ou expirado.");
+  if (!c || c.expira < agora) throw new ErroOAuth("invalid_grant", "Invalid or expired code.");
   if (c.clientId !== p.clientId || c.redirectUri !== p.redirectUri) {
-    throw new ErroOAuth("invalid_grant", "Código emitido para outro cliente.");
+    throw new ErroOAuth("invalid_grant", "Code issued to another client.");
   }
   const desafio = createHash("sha256")
     .update(p.verifier ?? "")
     .digest("base64url");
-  if (!p.verifier || desafio !== c.desafio) throw new ErroOAuth("invalid_grant", "code_verifier não confere.");
+  if (!p.verifier || desafio !== c.desafio) throw new ErroOAuth("invalid_grant", "code_verifier does not match.");
   const concessao = aleatorio(12);
   e.concessoes[concessao] = { clientId: c.clientId, escopo: c.escopo, criadaEm: agora };
   return emitirTokens(e, c.clientId, c.escopo, concessao, agora);
@@ -207,9 +207,9 @@ export function renovar(
   const chave = p.refreshToken ? sha(p.refreshToken) : "";
   const t = e.tokens[chave];
   if (!t || t.tipo !== "renovacao" || t.expira < agora || !e.concessoes[t.concessao]) {
-    throw new ErroOAuth("invalid_grant", "Token de renovação inválido ou expirado.");
+    throw new ErroOAuth("invalid_grant", "Invalid or expired refresh token.");
   }
-  if (t.clientId !== p.clientId) throw new ErroOAuth("invalid_grant", "Token de outro cliente.");
+  if (t.clientId !== p.clientId) throw new ErroOAuth("invalid_grant", "Token belongs to another client.");
   delete e.tokens[chave];
   return emitirTokens(e, t.clientId, t.escopo, t.concessao, agora);
 }

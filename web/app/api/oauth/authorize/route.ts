@@ -13,9 +13,9 @@ export async function POST(req: Request) {
   // Form from this panel only: blocks a forged POST from another site.
   const origem = req.headers.get("origin");
   if (origem && origem !== origemPublica(req) && origem !== new URL(req.url).origin) {
-    return new NextResponse("Origem não permitida.", { status: 403 });
+    return new NextResponse("Origin not allowed.", { status: 403 });
   }
-  if (!(await ehDono())) return new NextResponse("Só o dono do painel autoriza conexões.", { status: 403 });
+  if (!(await ehDono())) return new NextResponse("Only the panel owner can authorize connections.", { status: 403 });
 
   const f = await req.formData();
   const campo = (k: string) => {
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
       await comEstado((e) => {
         // Validates before returning anything to the redirect_uri.
         if (!e.clientes[pedido.clientId]?.redirectUris.includes(pedido.redirectUri)) {
-          throw new ErroOAuth("invalid_request", "redirect_uri não registrado.");
+          throw new ErroOAuth("invalid_request", "redirect_uri not registered.");
         }
       }, false);
       volta.searchParams.set("error", "access_denied");
@@ -47,7 +47,7 @@ export async function POST(req: Request) {
     if (estado) volta.searchParams.set("state", estado);
     return NextResponse.redirect(volta, 303);
   } catch (err) {
-    const msg = err instanceof ErroOAuth ? err.descricao : "Pedido de autorização inválido.";
+    const msg = err instanceof ErroOAuth ? err.descricao : "Invalid authorization request.";
     return new NextResponse(msg, { status: 400 });
   }
 }

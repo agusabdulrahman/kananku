@@ -21,5 +21,5 @@ export function erroOAuth(err: unknown) {
   if (err instanceof ErroOAuth) {
     return jsonCors({ error: err.codigo, error_description: err.descricao }, err.status);
   }
-  return jsonCors({ error: "server_error", error_description: "Erro interno." }, 500);
+  return jsonCors({ error: "server_error", error_description: "Internal error." }, 500);
 }

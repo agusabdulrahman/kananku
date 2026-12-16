@@ -10,7 +10,7 @@ export async function POST(req: Request) {
   try {
     pedido = (await req.json()) as Record<string, unknown>;
   } catch {
-    return jsonCors({ error: "invalid_client_metadata", error_description: "JSON inválido." }, 400);
+    return jsonCors({ error: "invalid_client_metadata", error_description: "Invalid JSON." }, 400);
   }
   try {
     const { client_id, cliente } = await comEstado((e, agora) => registrarCliente(e, pedido, agora));

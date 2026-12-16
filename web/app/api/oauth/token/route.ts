@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   try {
     p = await lerCorpo(req);
   } catch {
-    return jsonCors({ error: "invalid_request", error_description: "Corpo inválido." }, 400);
+    return jsonCors({ error: "invalid_request", error_description: "Invalid body." }, 400);
   }
   try {
     if (p.grant_type === "authorization_code") {
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
       );
       return jsonCors(tokens);
     }
-    return jsonCors({ error: "unsupported_grant_type", error_description: "Use authorization_code ou refresh_token." }, 400);
+    return jsonCors({ error: "unsupported_grant_type", error_description: "Use authorization_code or refresh_token." }, 400);
   } catch (err) {
     return erroOAuth(err);
   }
