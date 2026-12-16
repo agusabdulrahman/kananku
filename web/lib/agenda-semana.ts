@@ -14,19 +14,22 @@ const ALTURA_MINIMA_MIN = 20;
 const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const MESES = [
-  'Janeiro',
-  'Fevereiro',
-  'Março',
-  'Abril',
-  'Maio',
-  'Junho',
-  'Julho',
-  'Agosto',
-  'Setembro',
-  'Outubro',
-  'Novembro',
-  'Dezembro',
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ];
+/** English labels for the panel UI (the MCP/chat labels above stay in Portuguese). */
+const DIAS_CURTOS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MESES_CURTOS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** A chat name shorter than this does not link an event to a conversation: "Ana" would match everything. */
 const NOME_MINIMO = 5;
 
@@ -76,33 +79,31 @@ export function numeroDaSemana(dia: string): number {
   return 1 + Math.floor((quinta - inicioDoAno) / (7 * DIA_MS));
 }
 
-const maiuscula = (s: string) => s.charAt(0).toLocaleUpperCase('pt-BR') + s.slice(1);
-
-/** Week title: "Outubro 2026", "Set – Out 2026" or "Dez 2026 – Jan 2027". */
+/** Week title: "October 2026", "Sep – Oct 2026" or "Dec 2026 – Jan 2027". */
 export function rotuloDoMes(dias: string[]): string {
   const a = dias[0] ?? '';
   const b = dias[dias.length - 1] ?? '';
   const [anoA, mesA] = [a.slice(0, 4), Number(a.slice(5, 7)) - 1];
   const [anoB, mesB] = [b.slice(0, 4), Number(b.slice(5, 7)) - 1];
-  const curto = (m: number) => maiuscula(MESES_CURTOS[m] ?? '');
+  const curto = (m: number) => MESES_CURTOS_EN[m] ?? '';
   if (anoA === anoB && mesA === mesB) return `${MESES[mesA] ?? ''} ${anoA}`;
   if (anoA === anoB) return `${curto(mesA)} – ${curto(mesB)} ${anoA}`;
   return `${curto(mesA)} ${anoA} – ${curto(mesB)} ${anoB}`;
 }
 
-/** "qua, 7 out". */
+/** "Wed, 7 Oct". */
 function diaPorExtenso(dia: string): string {
-  const semana = DIAS_CURTOS[new Date(`${dia}T00:00:00Z`).getUTCDay()];
-  return `${semana}, ${Number(dia.slice(8, 10))} ${MESES_CURTOS[Number(dia.slice(5, 7)) - 1]}`;
+  const semana = DIAS_CURTOS_EN[new Date(`${dia}T00:00:00Z`).getUTCDay()];
+  return `${semana}, ${Number(dia.slice(8, 10))} ${MESES_CURTOS_EN[Number(dia.slice(5, 7)) - 1]}`;
 }
 
-/** When, for the event panel: "qua, 7 out · 11:00–12:00". */
+/** When, for the event panel: "Wed, 7 Oct · 11:00–12:00". */
 export function rotuloDoEvento(ev: Evento): string {
   if (ev.diaInteiro) {
     const ultimo = somarDias(ev.fim, -1);
     return ultimo <= ev.inicio
-      ? `${diaPorExtenso(ev.inicio)} · dia inteiro`
-      : `${diaPorExtenso(ev.inicio)} → ${diaPorExtenso(ultimo)} · dia inteiro`;
+      ? `${diaPorExtenso(ev.inicio)} · all day`
+      : `${diaPorExtenso(ev.inicio)} → ${diaPorExtenso(ultimo)} · all day`;
   }
   const s = Date.parse(ev.inicio);
   const e = Date.parse(ev.fim);

@@ -11,7 +11,7 @@ const PX_POR_MIN = PX_POR_HORA / 60;
 const ALTURA_DIA = 24 * PX_POR_HORA;
 const COLUNAS = "64px repeat(7, minmax(0, 1fr))";
 const HORAS = Array.from({ length: 23 }, (_, i) => i + 1);
-const DIAS_CURTOS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+const DIAS_CURTOS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export const chaveDoEvento = (ev: Pick<Evento, "agenda" | "id">) => `${ev.agenda}|${ev.id}`;
 
@@ -81,13 +81,13 @@ export function SemanaGrade({ dias, eventos, hoje, selecionado, aoClicarHorario,
                 {Number(d.slice(8, 10))}
               </span>
               {DIAS_CURTOS[new Date(`${d}T00:00:00Z`).getUTCDay()]}
-              {eHoje && <span className="sr-only">, hoje</span>}
+              {eHoje && <span className="sr-only">, today</span>}
             </div>
           );
         })}
 
         <div className="sticky top-14 z-[3] flex min-h-[34px] items-center justify-end whitespace-nowrap border-b border-line bg-surface pr-2.5 text-[10.5px] text-fg-faint">
-          dia todo
+          all day
         </div>
         {dias.map((d) => (
           <div key={d} className="sticky top-14 z-[3] flex min-h-[34px] flex-col gap-1 border-b border-l border-line bg-surface p-1">
@@ -176,7 +176,7 @@ export function SemanaGrade({ dias, eventos, hoje, selecionado, aoClicarHorario,
             {d === hoje && agoraMin !== null && (
               <div className="pointer-events-none absolute inset-x-0 z-[2] border-t border-danger" style={{ top: agoraMin * PX_POR_MIN }}>
                 <span className="absolute -left-1 -top-1 h-[7px] w-[7px] rounded-full bg-danger" />
-                <span className="sr-only">Agora, {hhmm(agoraMin)}</span>
+                <span className="sr-only">Now, {hhmm(agoraMin)}</span>
               </div>
             )}
           </div>

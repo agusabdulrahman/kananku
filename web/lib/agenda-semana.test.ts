@@ -194,24 +194,24 @@ describe('numeroDaSemana (ISO)', () => {
 });
 
 describe('rotuloDoMes', () => {
-  it('semana num mês só', () => expect(rotuloDoMes(diasDaSemana('2026-10-05'))).toBe('Outubro 2026'));
-  it('semana entre dois meses', () => expect(rotuloDoMes(diasDaSemana('2026-09-28'))).toBe('Set – Out 2026'));
-  it('semana na virada do ano', () => expect(rotuloDoMes(diasDaSemana('2026-12-28'))).toBe('Dez 2026 – Jan 2027'));
+  it('semana num mês só', () => expect(rotuloDoMes(diasDaSemana('2026-10-05'))).toBe('October 2026'));
+  it('semana entre dois meses', () => expect(rotuloDoMes(diasDaSemana('2026-09-28'))).toBe('Sep – Oct 2026'));
+  it('semana na virada do ano', () => expect(rotuloDoMes(diasDaSemana('2026-12-28'))).toBe('Dec 2026 – Jan 2027'));
 });
 
 describe('rotuloDoEvento', () => {
   it('com hora no mesmo dia', () =>
     expect(rotuloDoEvento(ev({ inicio: '2026-10-07T11:00:00-03:00', fim: '2026-10-07T12:00:00-03:00' }))).toBe(
-      'qua, 7 out · 11:00–12:00',
+      'Wed, 7 Oct · 11:00–12:00',
     ));
   it('com hora atravessando a meia-noite', () =>
     expect(rotuloDoEvento(ev({ inicio: '2026-10-07T23:00:00-03:00', fim: '2026-10-08T01:00:00-03:00' }))).toBe(
-      'qua, 7 out 23:00 → qui, 8 out 01:00',
+      'Wed, 7 Oct 23:00 → Thu, 8 Oct 01:00',
     ));
   it('dia inteiro de um dia e de vários', () => {
-    expect(rotuloDoEvento(ev({ diaInteiro: true, inicio: '2026-10-07', fim: '2026-10-08' }))).toBe('qua, 7 out · dia inteiro');
+    expect(rotuloDoEvento(ev({ diaInteiro: true, inicio: '2026-10-07', fim: '2026-10-08' }))).toBe('Wed, 7 Oct · all day');
     expect(rotuloDoEvento(ev({ diaInteiro: true, inicio: '2026-10-30', fim: '2026-11-03' }))).toBe(
-      'sex, 30 out → seg, 2 nov · dia inteiro',
+      'Fri, 30 Oct → Mon, 2 Nov · all day',
     );
   });
 });

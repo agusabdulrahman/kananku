@@ -10,13 +10,13 @@ type Conn = CollectorStatus["connection"];
 
 /** Header badge, short navigation state and tone of each state. */
 const ESTADOS: Record<Conn, { selo: string; curto: string; badge: "ok" | "accent" | "danger" | "neutral"; tom?: Resumo["tom"] }> = {
-  open: { selo: "Conectado", curto: "conectado", badge: "ok", tom: "ok" },
-  connecting: { selo: "Conectando", curto: "conectando", badge: "accent", tom: "accent" },
-  qr: { selo: "Aguardando o QR", curto: "QR", badge: "accent", tom: "accent" },
-  close: { selo: "Desconectado", curto: "desconectado", badge: "danger", tom: "danger" },
-  logged_out: { selo: "Sessão encerrada", curto: "sessão caiu", badge: "danger", tom: "danger" },
-  unknown: { selo: "Sem estado", curto: "sem estado", badge: "neutral" },
-  offline: { selo: "Coletor offline", curto: "offline", badge: "neutral" },
+  open: { selo: "Connected", curto: "connected", badge: "ok", tom: "ok" },
+  connecting: { selo: "Connecting", curto: "connecting", badge: "accent", tom: "accent" },
+  qr: { selo: "Waiting for QR", curto: "QR", badge: "accent", tom: "accent" },
+  close: { selo: "Disconnected", curto: "disconnected", badge: "danger", tom: "danger" },
+  logged_out: { selo: "Session ended", curto: "session lost", badge: "danger", tom: "danger" },
+  unknown: { selo: "No status", curto: "no status", badge: "neutral" },
+  offline: { selo: "Collector offline", curto: "offline", badge: "neutral" },
 };
 
 function explicacao(conn: Conn, status: CollectorStatus | null): ReactNode {
@@ -25,24 +25,24 @@ function explicacao(conn: Conn, status: CollectorStatus | null): ReactNode {
       const n = status?.watchedCount ?? 0;
       return (
         <>
-          Monitorando <span className="font-mono tabular-nums text-fg">{n}</span> {n === 1 ? "grupo" : "grupos"}.
+          Monitoring <span className="font-mono tabular-nums text-fg">{n}</span> {n === 1 ? "group" : "groups"}.
         </>
       );
     }
     case "connecting":
-      return "Conectando ao WhatsApp…";
+      return "Connecting to WhatsApp…";
     case "close":
-      return "A conexão caiu. Com o coletor rodando, ele tenta reconectar sozinho.";
+      return "The connection dropped. While the collector is running, it tries to reconnect on its own.";
     case "logged_out":
-      return "A sessão foi encerrada no celular. Um QR novo aparece aqui em instantes para conectar de novo.";
+      return "The session was ended on the phone. A new QR will show up here shortly so you can connect again.";
     case "unknown":
-      return "O coletor ainda não informou o estado da conexão.";
+      return "The collector has not reported the connection status yet.";
     case "offline":
       return (
         <>
-          O coletor não está rodando. Inicie com{" "}
-          <code className="rounded-tag bg-elevated px-1.5 py-0.5 font-mono text-[12.5px] text-fg">npm run dev</code> na raiz do
-          projeto.
+          The collector is not running. Start it with{" "}
+          <code className="rounded-tag bg-elevated px-1.5 py-0.5 font-mono text-[12.5px] text-fg">npm run dev</code> in the project
+          root.
         </>
       );
     default:
@@ -85,7 +85,7 @@ export function ConexaoCard({ aoResumir }: { aoResumir: AoResumir }) {
       id="conexao"
       largura="inteiro"
       className={ANCORA_CARD}
-      titulo="Conexão com o WhatsApp"
+      titulo="WhatsApp connection"
       icone={<Icone nome="phone" />}
       acoes={
         <Badge variant={estado.badge} dot>
@@ -103,9 +103,9 @@ export function ConexaoCard({ aoResumir }: { aoResumir: AoResumir }) {
 }
 
 const PASSOS = [
-  "No celular, abra o WhatsApp.",
-  "Toque em Aparelhos conectados › Conectar um aparelho.",
-  "Aponte a câmera para este código.",
+  "On your phone, open WhatsApp.",
+  "Tap Linked devices › Link a device.",
+  "Point the camera at this code.",
 ];
 
 function Pareamento({ qr }: { qr: string }) {
@@ -122,9 +122,9 @@ function Pareamento({ qr }: { qr: string }) {
       <div className="grid h-[232px] w-[232px] shrink-0 place-items-center overflow-hidden rounded-card border border-line bg-surface-2">
         {src ? (
           // biome-ignore lint/performance/noImgElement: local data URL, next/image does not fit
-          <img src={src} alt="QR code para conectar o WhatsApp" width={232} height={232} />
+          <img src={src} alt="QR code to connect WhatsApp" width={232} height={232} />
         ) : (
-          <span className="text-[12.5px] text-fg-faint">Gerando o QR…</span>
+          <span className="text-[12.5px] text-fg-faint">Generating QR…</span>
         )}
       </div>
       <div className="min-w-[220px] flex-1">
@@ -139,8 +139,8 @@ function Pareamento({ qr }: { qr: string }) {
           ))}
         </ol>
         <p className="mt-4 max-w-[52ch] text-[12.5px] leading-relaxed text-fg-faint">
-          Use o celular do número que este painel atende. O código se renova sozinho; deixe esta tela aberta até aparecer
-          Conectado.
+          Use the phone of the number this panel serves. The code renews itself; keep this screen open until it shows
+          Connected.
         </p>
       </div>
     </div>

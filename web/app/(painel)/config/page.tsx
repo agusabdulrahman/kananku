@@ -8,8 +8,8 @@ export default function ConfigPage() {
     <>
       <CabecalhoPagina
         variante="barra"
-        titulo="Configurações"
-        subtitulo={<span className="max-[860px]:hidden">Conexão, grupos, avisos e transcrição</span>}
+        titulo="Settings"
+        subtitulo={<span className="max-[860px]:hidden">Connection, groups, alerts and transcription</span>}
       />
       <ConfigView />
     </>

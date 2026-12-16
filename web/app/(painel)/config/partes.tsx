@@ -68,7 +68,7 @@ export function RodapeSalvar({
   erro,
   alterado,
   aoSalvar,
-  rotulo = "Salvar",
+  rotulo = "Save",
 }: {
   info?: React.ReactNode;
   estado: EstadoSalvar;
@@ -86,11 +86,11 @@ export function RodapeSalvar({
           {estado === "salvo" && (
             <span className="inline-flex items-center gap-1 text-ok">
               <Icone nome="check" tamanho={14} />
-              Salvo
+              Saved
             </span>
           )}
           {estado === "erro" && <span className="text-danger">{erro}</span>}
-          {estado !== "salvo" && estado !== "erro" && alterado && <span className="text-fg-faint">Alterações não salvas</span>}
+          {estado !== "salvo" && estado !== "erro" && alterado && <span className="text-fg-faint">Unsaved changes</span>}
         </span>
         <Button size="sm" variant={alterado ? "primary" : "subtle"} loading={estado === "salvando"} onClick={aoSalvar}>
           {rotulo}
@@ -101,7 +101,7 @@ export function RodapeSalvar({
 }
 
 /** Card body while the data arrives: discreet bars in place of the content. */
-export function Carregando({ linhas = 3, rotulo = "Carregando…" }: { linhas?: number; rotulo?: string }) {
+export function Carregando({ linhas = 3, rotulo = "Loading…" }: { linhas?: number; rotulo?: string }) {
   return (
     <div aria-busy="true" className="flex flex-col gap-2.5 py-1">
       <span className="sr-only">{rotulo}</span>
@@ -125,7 +125,7 @@ export function FalhaAoCarregar({ erro, aoTentar }: { erro: string; aoTentar: ()
       tom="erro"
       acoes={
         <Button size="sm" variant="subtle" onClick={aoTentar}>
-          Tentar de novo
+          Try again
         </Button>
       }
     >

@@ -12,13 +12,13 @@ export type AoResumir = (id: IdSecao, resumo: Resumo) => void;
 
 /** Page order. The navigation groups by `grupo`, in the order the groups appear. */
 export const SECOES: Array<{ id: IdSecao; rotulo: string; grupo: string; icone: NomeIcone }> = [
-  { id: "conexao", rotulo: "Conexão", grupo: "WhatsApp", icone: "phone" },
-  { id: "sincronizacao", rotulo: "Sincronização", grupo: "WhatsApp", icone: "refresh" },
-  { id: "grupos", rotulo: "Grupos", grupo: "WhatsApp", icone: "users" },
-  { id: "radar", rotulo: "Radar", grupo: "Avisos e áudio", icone: "bell" },
-  { id: "transcricao", rotulo: "Transcrição", grupo: "Avisos e áudio", icone: "mic" },
-  { id: "time", rotulo: "Meu time", grupo: "Pessoas", icone: "user" },
-  { id: "apps", rotulo: "Apps de IA", grupo: "Pessoas", icone: "link" },
+  { id: "conexao", rotulo: "Connection", grupo: "WhatsApp", icone: "phone" },
+  { id: "sincronizacao", rotulo: "Sync", grupo: "WhatsApp", icone: "refresh" },
+  { id: "grupos", rotulo: "Groups", grupo: "WhatsApp", icone: "users" },
+  { id: "radar", rotulo: "Radar", grupo: "Alerts and audio", icone: "bell" },
+  { id: "transcricao", rotulo: "Transcription", grupo: "Alerts and audio", icone: "mic" },
+  { id: "time", rotulo: "My team", grupo: "People", icone: "user" },
+  { id: "apps", rotulo: "AI apps", grupo: "People", icone: "link" },
 ];
 
 /** Scroll margin of the cards: below the bar pinned to the top (and the section strip on mobile). */

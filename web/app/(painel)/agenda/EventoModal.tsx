@@ -52,10 +52,10 @@ export function EventoModal({ rascunho, agendas, aoFechar, aoSalvar, aoRecarrega
             });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (res.status === 404) aoRecarregar();
-      if (!res.ok) throw new Error(data.error ?? "falha ao salvar");
+      if (!res.ok) throw new Error(data.error ?? "failed to save");
       aoSalvar();
     } catch (e) {
-      setErro(e instanceof Error ? e.message : "erro");
+      setErro(e instanceof Error ? e.message : "error");
       setOcupado(false);
     }
   }
@@ -78,20 +78,20 @@ export function EventoModal({ rascunho, agendas, aoFechar, aoSalvar, aoRecarrega
         }}
       >
         <h2 id="ev-modal-titulo" className="text-[16px] font-semibold tracking-[-0.01em] text-fg">
-          {novo ? "Novo evento" : leitura ? "Evento" : "Editar evento"}
+          {novo ? "New event" : leitura ? "Event" : "Edit event"}
         </h2>
         {leitura && (
           <p className="text-[12.5px] text-fg-dim">
             {r.organizador
-              ? `Quem organizou (${r.organizador}) é quem pode alterar este evento.`
-              : "Esta agenda é só de leitura."}
+              ? `The organizer (${r.organizador}) is the one who can change this event.`
+              : "This calendar is read-only."}
           </p>
         )}
         {r.recorrente && !leitura && (
-          <p className="text-[12.5px] text-fg-dim">Evento que se repete: a alteração vale só para este dia.</p>
+          <p className="text-[12.5px] text-fg-dim">Recurring event: the change applies to this day only.</p>
         )}
         <fieldset disabled={leitura || ocupado} className="flex flex-col gap-3">
-          <Field label="Título" htmlFor="ev-titulo">
+          <Field label="Title" htmlFor="ev-titulo">
             <Input id="ev-titulo" autoFocus value={r.titulo} onChange={(e) => mudar("titulo", e.target.value)} />
           </Field>
           <label className="flex min-h-8 items-center gap-2 text-[13px] text-fg">
@@ -101,28 +101,28 @@ export function EventoModal({ rascunho, agendas, aoFechar, aoSalvar, aoRecarrega
               checked={r.diaInteiro}
               onChange={(e) => mudar("diaInteiro", e.target.checked)}
             />
-            Dia inteiro
+            All day
           </label>
           <div className="grid grid-cols-2 gap-2">
-            <Field label="Início" htmlFor="ev-dia">
+            <Field label="Start" htmlFor="ev-dia">
               <Input id="ev-dia" type="date" value={r.dia} onChange={(e) => mudar("dia", e.target.value)} />
             </Field>
             {!r.diaInteiro && (
-              <Field label="Hora" htmlFor="ev-hi">
+              <Field label="Time" htmlFor="ev-hi">
                 <Input id="ev-hi" type="time" value={r.horaInicio} onChange={(e) => mudar("horaInicio", e.target.value)} />
               </Field>
             )}
-            <Field label="Fim" htmlFor="ev-diafim">
+            <Field label="End" htmlFor="ev-diafim">
               <Input id="ev-diafim" type="date" value={r.diaFim} onChange={(e) => mudar("diaFim", e.target.value)} />
             </Field>
             {!r.diaInteiro && (
-              <Field label="Hora" htmlFor="ev-hf">
+              <Field label="Time" htmlFor="ev-hf">
                 <Input id="ev-hf" type="time" value={r.horaFim} onChange={(e) => mudar("horaFim", e.target.value)} />
               </Field>
             )}
           </div>
           {novo && (
-            <Field label="Agenda" htmlFor="ev-agenda">
+            <Field label="Calendar" htmlFor="ev-agenda">
               <Select id="ev-agenda" value={r.agenda} onChange={(e) => mudar("agenda", e.target.value)}>
                 {gravaveis.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -132,29 +132,29 @@ export function EventoModal({ rascunho, agendas, aoFechar, aoSalvar, aoRecarrega
               </Select>
             </Field>
           )}
-          <Field label="Local" htmlFor="ev-local">
+          <Field label="Location" htmlFor="ev-local">
             <Input id="ev-local" value={r.local} onChange={(e) => mudar("local", e.target.value)} />
           </Field>
-          <Field label="Descrição" htmlFor="ev-desc">
+          <Field label="Description" htmlFor="ev-desc">
             <Textarea id="ev-desc" rows={3} value={r.descricao} onChange={(e) => mudar("descricao", e.target.value)} />
           </Field>
-          <Field label="Convidados" htmlFor="ev-conv" hint="E-mails separados por vírgula. O Google manda convite para eles.">
+          <Field label="Guests" htmlFor="ev-conv" hint="Emails separated by commas. Google sends them an invite.">
             <Input id="ev-conv" value={r.convidados} onChange={(e) => mudar("convidados", e.target.value)} />
           </Field>
           {r.linkMeet ? (
             <a href={r.linkMeet} target="_blank" rel="noreferrer" className="self-start text-[13px] font-medium text-accent hover:underline">
-              Entrar no Meet
+              Join Meet
             </a>
           ) : (
             <label className="flex min-h-8 items-center gap-2 text-[13px] text-fg">
               <input type="checkbox" className="h-4 w-4 accent-accent" checked={r.meet} onChange={(e) => mudar("meet", e.target.checked)} />
-              Criar link do Google Meet
+              Create Google Meet link
             </label>
           )}
         </fieldset>
         {r.link && (
           <a href={r.link} target="_blank" rel="noreferrer" className="self-start text-[12.5px] text-fg-faint underline-offset-2 hover:text-fg hover:underline">
-            Abrir no Google Agenda
+            Open in Google Calendar
           </a>
         )}
         {erro && (
@@ -167,19 +167,19 @@ export function EventoModal({ rascunho, agendas, aoFechar, aoSalvar, aoRecarrega
             !leitura &&
             (confirmando ? (
               <Button type="button" variant="danger" size="sm" disabled={ocupado} onClick={() => void enviar("DELETE")}>
-                Confirmar exclusão
+                Confirm deletion
               </Button>
             ) : (
               <Button type="button" variant="ghost" size="sm" onClick={() => setConfirmando(true)}>
-                Apagar
+                Delete
               </Button>
             ))}
           <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={aoFechar}>
-            {leitura ? "Fechar" : "Cancelar"}
+            {leitura ? "Close" : "Cancel"}
           </Button>
           {!leitura && (
             <Button type="submit" size="sm" disabled={ocupado || !r.titulo.trim()}>
-              {ocupado ? "Salvando…" : "Salvar"}
+              {ocupado ? "Saving…" : "Save"}
             </Button>
           )}
         </div>

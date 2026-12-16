@@ -30,10 +30,10 @@ const OCULTAS_KEY = "wac-agenda-ocultas";
 const TOQUE = "max-[860px]:h-10";
 const TOQUE_ICONE = "max-[860px]:h-10 max-[860px]:w-10";
 const AVISOS: Record<string, string> = {
-  conexao: "Não deu para conectar com o Google. Tente de novo.",
-  permissao: "Faltou autorizar a agenda na tela do Google. Conecte de novo e deixe as caixas marcadas.",
-  nao_configurado: "Faltam as credenciais do Google no servidor.",
-  google_indisponivel: "O Google Agenda não respondeu. Tente de novo em instantes.",
+  conexao: "Could not connect to Google. Try again.",
+  permissao: "Calendar access was not authorized on the Google screen. Connect again and leave the boxes checked.",
+  nao_configurado: "Google credentials are missing on the server.",
+  google_indisponivel: "Google Calendar did not respond. Try again shortly.",
 };
 
 /** What is happening or the next event, for the panel to open on its own. */
@@ -154,7 +154,7 @@ function AgendaConectada({
           aoDesconectar();
           return;
         }
-        setAviso(falha.error ?? "falha ao carregar a agenda");
+        setAviso(falha.error ?? "failed to load the calendar");
         return;
       }
       setEventos(data);
@@ -162,7 +162,7 @@ function AgendaConectada({
       setSelecionado((atual) => (atual && data.some((e) => chaveDoEvento(e) === atual) ? atual : chaveEmFoco(data)));
       setAviso(null);
     } catch {
-      if (meu === pedido.current) setAviso("sem conexão com o painel");
+      if (meu === pedido.current) setAviso("no connection to the panel");
     } finally {
       if (meu === pedido.current) setCarregando(false);
     }
@@ -214,7 +214,7 @@ function AgendaConectada({
       aoDesconectar();
       return;
     }
-    setAviso("Não deu para desconectar o Google. A agenda continua conectada; tente de novo.");
+    setAviso("Could not disconnect Google. The calendar is still connected; try again.");
   }
 
   const semana = numeroDaSemana(segunda);
@@ -227,7 +227,7 @@ function AgendaConectada({
         subtitulo={
           <span className="inline-flex items-center gap-2">
             <span
-              title={`Semana ${semana}: ${rotuloDaSemana(dias)}`}
+              title={`Week ${semana}: ${rotuloDaSemana(dias)}`}
               className="inline-flex h-[22px] items-center rounded-tag bg-elevated px-2 font-mono text-[12px] font-medium tabular-nums text-fg-dim"
             >
               S{semana}
@@ -237,18 +237,18 @@ function AgendaConectada({
         }
         acoes={
           <>
-            <IconButton size="sm" aria-label="Semana anterior" className={TOQUE_ICONE} onClick={() => irPara(somarDias(segunda, -7))}>
+            <IconButton size="sm" aria-label="Previous week" className={TOQUE_ICONE} onClick={() => irPara(somarDias(segunda, -7))}>
               <IcAnterior />
             </IconButton>
             <Button variant="subtle" size="sm" className={TOQUE} onClick={() => irPara(inicioDaSemana(diaBrt(Date.now())))}>
-              Hoje
+              Today
             </Button>
-            <IconButton size="sm" aria-label="Próxima semana" className={TOQUE_ICONE} onClick={() => irPara(somarDias(segunda, 7))}>
+            <IconButton size="sm" aria-label="Next week" className={TOQUE_ICONE} onClick={() => irPara(somarDias(segunda, 7))}>
               <IcProximo />
             </IconButton>
             <IconButton
               size="sm"
-              aria-label="Agendas e evento selecionado"
+              aria-label="Calendars and selected event"
               aria-expanded={gaveta}
               className={`hidden max-[1180px]:grid ${TOQUE_ICONE}`}
               onClick={() => setGaveta(true)}
@@ -259,11 +259,11 @@ function AgendaConectada({
               size="sm"
               className={TOQUE}
               disabled={!principal}
-              title={principal ? undefined : "Nenhuma agenda aceita evento novo"}
+              title={principal ? undefined : "No calendar accepts new events"}
               onClick={() => principal && setRascunho(rascunhoNovo(dias.includes(hoje) ? hoje : segunda, 9 * 60, principal.id))}
             >
               <IcMais className="h-3.5 w-3.5" />
-              Evento
+              Event
             </Button>
           </>
         }

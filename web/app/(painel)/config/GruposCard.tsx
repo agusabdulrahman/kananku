@@ -65,56 +65,56 @@ export function GruposCard({ aoResumir }: { aoResumir: AoResumir }) {
       id="grupos"
       largura="inteiro"
       className={ANCORA_CARD}
-      titulo="Grupos monitorados"
+      titulo="Monitored groups"
       icone={<Icone nome="users" />}
       meta={
         grupos && grupos.length > 0 ? (
           <span>
-            <span className="font-mono tabular-nums">{monitorados}</span> de <span className="font-mono tabular-nums">{total}</span> monitorados
+            <span className="font-mono tabular-nums">{monitorados}</span> of <span className="font-mono tabular-nums">{total}</span> monitored
           </span>
         ) : undefined
       }
-      rodape={grupos && grupos.length > 0 ? <span>Monitorar liga a captura das mensagens do grupo. Grupo novo começa desligado.</span> : undefined}
+      rodape={grupos && grupos.length > 0 ? <span>Monitoring turns on message capture for the group. New groups start off.</span> : undefined}
     >
       {erro ? (
         <FalhaAoCarregar erro={erro} aoTentar={() => void recarregar()} />
       ) : !grupos ? (
-        <Carregando linhas={4} rotulo="Carregando os grupos…" />
+        <Carregando linhas={4} rotulo="Loading groups…" />
       ) : grupos.length === 0 ? (
         <EmptyState
-          title="Nenhum grupo ainda"
-          description="Conecte o WhatsApp na seção Conexão. Os grupos aparecem aqui sozinhos."
+          title="No groups yet"
+          description="Connect WhatsApp in the Connection section. Groups show up here on their own."
         />
       ) : (
         <>
           {erroAcao && (
             <Aviso tom="erro" aoFechar={() => setErroAcao(null)} className="mb-3">
-              Não deu para salvar: {erroAcao}
+              Could not save: {erroAcao}
             </Aviso>
           )}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-            <CampoBusca valor={busca} aoMudar={setBusca} placeholder="Buscar por nome ou tag" rotulo="Buscar grupos por nome ou tag" className="w-full max-w-[320px]" />
+            <CampoBusca valor={busca} aoMudar={setBusca} placeholder="Search by name or tag" rotulo="Search groups by name or tag" className="w-full max-w-[320px]" />
             <label className="flex cursor-pointer items-center gap-2.5 text-[12.5px] text-fg-dim">
-              <Toggle size="sm" checked={soMonitorados} onChange={setSoMonitorados} aria-label="Mostrar só os monitorados" />
-              Só monitorados
+              <Toggle size="sm" checked={soMonitorados} onChange={setSoMonitorados} aria-label="Show only monitored" />
+              Monitored only
             </label>
             {filtrando && (
               <span className="text-[12.5px] text-fg-faint">
-                <span className="font-mono tabular-nums">{n}</span> no filtro
+                <span className="font-mono tabular-nums">{n}</span> in filter
               </span>
             )}
             {n > 0 && (
               <div className="ml-auto flex flex-wrap items-center gap-2">
                 <Button size="sm" variant="subtle" onClick={() => void enviar({ ids: filtrados.map((g) => g.id), watch: true })}>
-                  {todos ? "Monitorar todos" : `Monitorar ${n}`}
+                  {todos ? "Monitor all" : `Monitor ${n}`}
                 </Button>
                 <BotaoConfirmar
                   variante="ghost"
-                  pergunta={`Parar de monitorar ${n} ${n === 1 ? "grupo" : "grupos"}?`}
-                  confirmar="Parar"
+                  pergunta={`Stop monitoring ${n} ${n === 1 ? "group" : "groups"}?`}
+                  confirmar="Stop"
                   aoConfirmar={() => enviar({ ids: filtrados.map((g) => g.id), watch: false })}
                 >
-                  {todos ? "Parar todos" : `Parar ${n}`}
+                  {todos ? "Stop all" : `Stop ${n}`}
                 </BotaoConfirmar>
               </div>
             )}
@@ -140,11 +140,11 @@ export function GruposCard({ aoResumir }: { aoResumir: AoResumir }) {
 
           {n === 0 ? (
             <EmptyState
-              title="Nenhum grupo com esse filtro"
-              description="Mude a busca ou desmarque as tags."
+              title="No groups match this filter"
+              description="Change the search or unselect the tags."
               acao={
                 <Button size="sm" variant="subtle" onClick={limparFiltros}>
-                  Limpar filtros
+                  Clear filters
                 </Button>
               }
             />
@@ -191,7 +191,7 @@ function GrupoLinha({
           }}
         />
       </div>
-      <Toggle checked={grupo.watch} onChange={aoMonitorar} aria-label={`Monitorar ${grupo.name}`} />
+      <Toggle checked={grupo.watch} onChange={aoMonitorar} aria-label={`Monitor ${grupo.name}`} />
     </li>
   );
 }
@@ -206,7 +206,7 @@ function TagRemovivel({ nome, aoRemover }: { nome: string; aoRemover: () => void
       <button
         type="button"
         onClick={aoRemover}
-        aria-label={`Remover a tag ${nome}`}
+        aria-label={`Remove tag ${nome}`}
         className="focus-ring -ml-1 grid h-4 w-4 place-items-center rounded-full text-fg-faint transition-colors hover:bg-elevated hover:text-danger"
       >
         <Icone nome="x" tamanho={10} />
@@ -232,7 +232,7 @@ function AdicionarTag({ grupo, aoAdicionar }: { grupo: string; aoAdicionar: (tag
       <button
         type="button"
         onClick={() => setAberto(true)}
-        aria-label={`Adicionar tag em ${grupo}`}
+        aria-label={`Add tag to ${grupo}`}
         className="focus-ring inline-flex h-5 items-center gap-0.5 rounded-full px-1.5 text-[11.5px] font-medium text-fg-faint transition-colors hover:bg-elevated hover:text-fg"
       >
         <Icone nome="plus" tamanho={11} />
@@ -256,8 +256,8 @@ function AdicionarTag({ grupo, aoAdicionar }: { grupo: string; aoAdicionar: (tag
         }
       }}
       onBlur={() => concluir(true)}
-      placeholder="nova tag"
-      aria-label={`Nova tag em ${grupo}`}
+      placeholder="new tag"
+      aria-label={`New tag on ${grupo}`}
       className="focus-ring h-5 w-28 rounded-full border border-line-2 bg-surface px-2 text-[11.5px] text-fg placeholder:text-fg-faint"
     />
   );

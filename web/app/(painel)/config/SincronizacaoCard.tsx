@@ -49,9 +49,9 @@ export function SincronizacaoCard({ aoResumir }: { aoResumir: AoResumir }) {
 
   const ultima = dados?.status?.ultimaExecucao ?? null;
   const info = !dados ? null : ultima ? (
-    <span title={instanteLongo(ultima)}>Última execução {haQuanto(ultima)}</span>
+    <span title={instanteLongo(ultima)}>Last run {haQuanto(ultima)}</span>
   ) : (
-    "Ainda não rodou"
+    "Has not run yet"
   );
 
   return (
@@ -59,7 +59,7 @@ export function SincronizacaoCard({ aoResumir }: { aoResumir: AoResumir }) {
       id="sincronizacao"
       largura="inteiro"
       className={ANCORA_CARD}
-      titulo="Sincronização automática"
+      titulo="Automatic sync"
       icone={<Icone nome="refresh" />}
       rodape={
         dados ? (
@@ -74,10 +74,10 @@ export function SincronizacaoCard({ aoResumir }: { aoResumir: AoResumir }) {
       ) : (
         <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
           <p className="max-w-[56ch] min-w-0 flex-1 basis-[320px] text-[13.5px] leading-relaxed text-fg-dim">
-            De tempos em tempos o coletor confere os nomes dos grupos e busca buracos no histórico, direto do WhatsApp. Para
-            rodar fora de hora, use o botão de sincronizar em Clientes.
+            From time to time the collector checks group names and looks for gaps in the history, straight from WhatsApp. To
+            run it off-schedule, use the sync button in Clients.
           </p>
-          <Field label="Intervalo" htmlFor="sync-intervalo" error={invalido ?? undefined} className="w-44">
+          <Field label="Interval" htmlFor="sync-intervalo" error={invalido ?? undefined} className="w-44">
             <CampoMinutos
               id="sync-intervalo"
               valor={intervalo}

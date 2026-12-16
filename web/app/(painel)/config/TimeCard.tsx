@@ -51,26 +51,26 @@ export function TimeCard({ aoResumir }: { aoResumir: AoResumir }) {
       id="time"
       largura="inteiro"
       className={ANCORA_CARD}
-      titulo="Meu time"
+      titulo="My team"
       icone={<Icone nome="user" />}
       acoes={
         dados && dados.length > 0 ? (
           <Segmentado
-            rotulo="Mostrar"
+            rotulo="Show"
             valor={vista}
             aoMudar={setVista}
             opcoes={[
-              { valor: "todos", rotulo: "Todos", num: dados.length },
-              { valor: "time", rotulo: "No time", num: noTime },
+              { valor: "todos", rotulo: "All", num: dados.length },
+              { valor: "time", rotulo: "On the team", num: noTime },
             ]}
           />
         ) : undefined
       }
       rodape={
         <>
-          <span>As contas de acesso ao painel ficam em Equipe.</span>
+          <span>Panel access accounts live in Team.</span>
           <Link href="/equipe" className="focus-ring ml-auto rounded-tag font-medium text-accent hover:underline">
-            Abrir Equipe
+            Open Team
           </Link>
         </>
       }
@@ -78,23 +78,23 @@ export function TimeCard({ aoResumir }: { aoResumir: AoResumir }) {
       {erro ? (
         <FalhaAoCarregar erro={erro} aoTentar={() => void recarregar()} />
       ) : !dados ? (
-        <Carregando linhas={4} rotulo="Carregando as pessoas…" />
+        <Carregando linhas={4} rotulo="Loading people…" />
       ) : dados.length === 0 ? (
-        <EmptyState title="Ninguém ainda" description="Aparece aqui quem mandar mensagem nos grupos." />
+        <EmptyState title="No one yet" description="Anyone who sends a message in the groups shows up here." />
       ) : (
         <>
           <p className="max-w-[72ch] text-[13.5px] leading-relaxed text-fg-dim">
-            Marque quem é da sua equipe. Os resumos usam isso para separar o que o cliente disse do que vocês responderam.
+            Mark who is on your team. Summaries use this to separate what the client said from what you replied.
           </p>
           {erroAcao && (
             <Aviso tom="erro" aoFechar={() => setErroAcao(null)} className="mt-3">
-              Não deu para salvar: {erroAcao}
+              Could not save: {erroAcao}
             </Aviso>
           )}
-          <CampoBusca valor={busca} aoMudar={setBusca} placeholder="Buscar pessoa" rotulo="Buscar pessoa pelo nome" className="mt-4 w-full max-w-[320px]" />
+          <CampoBusca valor={busca} aoMudar={setBusca} placeholder="Search people" rotulo="Search people by name" className="mt-4 w-full max-w-[320px]" />
           {mostrados.length === 0 ? (
             <p className="py-6 text-center text-[13px] text-fg-faint">
-              {vista === "time" && !busca ? "Ninguém marcado ainda." : "Ninguém com esse nome."}
+              {vista === "time" && !busca ? "No one marked yet." : "No one with that name."}
             </p>
           ) : (
             <ul className="mt-3 -mr-2 max-h-[360px] overflow-y-auto border-t border-line pr-2">
@@ -102,16 +102,16 @@ export function TimeCard({ aoResumir }: { aoResumir: AoResumir }) {
                 <li key={c.id} className="flex items-center gap-3 border-b border-line py-2 last:border-b-0">
                   <Avatar nome={c.name} tipo="dm" tamanho="sm" />
                   <span className="min-w-0 flex-1 truncate text-[13.5px] text-fg">{c.name}</span>
-                  <Toggle checked={c.role === "team"} onChange={(v) => void alternar(c, v)} aria-label={`${c.name} é do time`} />
+                  <Toggle checked={c.role === "team"} onChange={(v) => void alternar(c, v)} aria-label={`${c.name} is on the team`} />
                 </li>
               ))}
             </ul>
           )}
           {filtrados.length > LIMITE && (
             <p className="mt-2 text-[12.5px] text-fg-faint">
-              Mostrando <span className="font-mono tabular-nums">{LIMITE}</span> de{" "}
-              <span className="font-mono tabular-nums">{filtrados.length.toLocaleString("pt-BR")}</span>. Busque pelo nome para achar
-              quem falta.
+              Showing <span className="font-mono tabular-nums">{LIMITE}</span> of{" "}
+              <span className="font-mono tabular-nums">{filtrados.length.toLocaleString("en-US")}</span>. Search by name to find
+              who is missing.
             </p>
           )}
         </>

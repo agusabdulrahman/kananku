@@ -3,7 +3,7 @@
 import { cn, Icone } from "@/app/components/ui";
 import { type IdSecao, type Resumo, SECOES } from "./secoes";
 
-/** Counts ("21/201", "7") go in mono; words ("desligado", "15 min") stay in the text font. */
+/** Counts ("21/201", "7") go in mono; words ("off", "15 min") stay in the text font. */
 const SO_NUMERO = /^[\d.,/ ]+$/;
 
 const TOM_RESUMO: Record<NonNullable<Resumo["tom"]>, string> = {
@@ -32,7 +32,7 @@ export function NavSecoes({
   };
 
   return (
-    <nav aria-label="Seções das configurações" className="sticky top-0 z-10 min-[1021px]:top-8">
+    <nav aria-label="Settings sections" className="sticky top-0 z-10 min-[1021px]:top-8">
       {/* Computador: lista agrupada. */}
       <div className="flex flex-col gap-4 max-[1020px]:hidden">
         {grupos.map((grupo) => (

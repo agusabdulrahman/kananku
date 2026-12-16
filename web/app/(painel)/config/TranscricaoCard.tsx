@@ -8,8 +8,8 @@ import { Carregando, FalhaAoCarregar, RodapeSalvar, useSalvar } from "./partes";
 import { ANCORA_CARD, type AoResumir } from "./secoes";
 
 const MODELOS = [
-  { value: "mlx-community/whisper-large-v3-mlx", label: "large-v3 (máxima precisão)" },
-  { value: "mlx-community/whisper-large-v3-turbo", label: "large-v3-turbo (mais rápido)" },
+  { value: "mlx-community/whisper-large-v3-mlx", label: "large-v3 (maximum accuracy)" },
+  { value: "mlx-community/whisper-large-v3-turbo", label: "large-v3-turbo (faster)" },
 ];
 
 /** Model and language of the audio transcription on the Mac (MLX). */
@@ -53,11 +53,11 @@ export function TranscricaoCard({ aoResumir }: { aoResumir: AoResumir }) {
       id="transcricao"
       largura="inteiro"
       className={ANCORA_CARD}
-      titulo="Transcrição"
+      titulo="Transcription"
       icone={<Icone nome="mic" />}
       rodape={
         campos ? (
-          <RodapeSalvar info="Vale para os próximos áudios." estado={salvar.estado} erro={salvar.erro} alterado={alterado} aoSalvar={() => void aoSalvar()} />
+          <RodapeSalvar info="Applies to the next audios." estado={salvar.estado} erro={salvar.erro} alterado={alterado} aoSalvar={() => void aoSalvar()} />
         ) : undefined
       }
     >
@@ -67,7 +67,7 @@ export function TranscricaoCard({ aoResumir }: { aoResumir: AoResumir }) {
         <Carregando linhas={2} />
       ) : (
         <div className="grid grid-cols-[minmax(0,1fr)_160px] gap-4 max-[860px]:grid-cols-1">
-          <Field label="Modelo (MLX, local)" htmlFor="transcricao-modelo">
+          <Field label="Model (MLX, local)" htmlFor="transcricao-modelo">
             <Select id="transcricao-modelo" value={campos.model} onChange={(e) => setCampos({ ...campos, model: e.target.value })}>
               {modelos.map((m) => (
                 <option key={m.value} value={m.value}>
@@ -76,7 +76,7 @@ export function TranscricaoCard({ aoResumir }: { aoResumir: AoResumir }) {
               ))}
             </Select>
           </Field>
-          <Field label="Idioma" htmlFor="transcricao-idioma" error={idiomaVazio ? "Informe o idioma." : undefined} hint="Código, como pt ou en.">
+          <Field label="Language" htmlFor="transcricao-idioma" error={idiomaVazio ? "Enter the language." : undefined} hint="Code, like pt or en.">
             <Input
               id="transcricao-idioma"
               value={campos.language}
