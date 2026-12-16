@@ -8,7 +8,7 @@ import type { CopilotAction, NeutralPrompt } from "./copilot";
  *  - "anthropic": native Anthropic SDK.
  * Switching provider/model is only env — no code.
  *
- * Mixed per action: `rascunhar` may use a different model (more natural pt-BR) from the one
+ * Mixed per action: `rascunhar` may use a different model (more natural drafting) from the one
  * used to summarize/interpret/chat (reasoning). Configurable by env.
  */
 
@@ -61,7 +61,7 @@ export function resolveProvider(): CopilotProvider | null {
       baseUrl,
       apiKey: orKey,
       fallbacks,
-      // sugerir = pt-BR drafting (same as rascunhar) → draft model.
+      // sugerir = natural drafting (same as rascunhar) → draft model.
       modelFor: (a) =>
         a === "rascunhar" || a === "sugerir" || a === "followup" ? draft : model,
     };
@@ -75,7 +75,7 @@ export function resolveProvider(): CopilotProvider | null {
       label: "Anthropic",
       apiKey: anthropicKey,
       fallbacks: [],
-      // sugerir = pt-BR drafting (same as rascunhar) → draft model.
+      // sugerir = natural drafting (same as rascunhar) → draft model.
       modelFor: (a) =>
         a === "rascunhar" || a === "sugerir" || a === "followup" ? draft : model,
     };

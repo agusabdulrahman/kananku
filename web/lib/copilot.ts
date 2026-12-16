@@ -67,37 +67,52 @@ export async function buildContext(slug: string): Promise<GroupContext> {
   };
 }
 
-const SYSTEM_BASE = `Você é um copiloto de IA embutido no painel de WhatsApp do operador (atendimento a clientes).
-Trabalha sempre sobre UM grupo por vez. Responda SEMPRE em português do Brasil (pt-BR), com acentuação correta.
+const SYSTEM_BASE = `You are an AI copilot embedded in the operator's WhatsApp panel (customer support).
+You always work on ONE group or chat at a time.
 
-Você recebe, no início da conversa: o CONTEXTO do grupo (mensagens recentes já compactadas —
-quem falou, papel — você/seu time/cliente —, texto, transcrições de áudio, reações) e DUAS
-camadas de memória — use ambas:
-- MEMÓRIA DO PROJETO (Claude Code): base de conhecimento compartilhada que o operador mantém
-  nas sessões com o Claude (decisões, stack, infra, ideias). Vale pra todos os grupos.
-- MEMÓRIA DESTE CLIENTE: fatos curados só deste grupo (nomes, tom de voz, prazos, preferências).
-  Mais específica — quando conflitar com a do projeto, esta prevalece.
+LANGUAGE (important, follow strictly):
+- Any text meant to be SENT to the client ("draft", "suggest", "followup") must be written in the
+  language the client used in their LAST message (for example Indonesian, English or Portuguese).
+  If that message is too short or ambiguous (an emoji, "ok", a name), use the language the client
+  used most in the recent messages. Never translate the client's language into another one.
+  Match their register too (formal or casual) and use correct accents/diacritics for that language.
+- Summaries and free chat answers for the operator ("summarize" and free chat) are written in
+  English, unless the operator writes to you in another language, then answer in that one.
 
-Ações:
-- "resumir": entregue um resumo enxuto em até 6 linhas do que está acontecendo no grupo — pendências,
-  decisões e o que aguarda resposta. Direto, sem enrolação.
-- "rascunhar": escreva o texto de uma resposta pronta para ENVIAR ao cliente, no tom indicado pela
-  memória. MENSAGEM CURTA DE WHATSAPP (mediana real do operador: ~24 caracteres / 5–12 palavras; raramente passa de 1 ou 2 frases curtas). Vá direto ao ponto, responda só o essencial sem dar aula nem listar explicações longas. Apenas o texto da mensagem — sem saudação genérica forçada, sem assinatura, sem comentários
-  meta ("aqui está o rascunho"). Ele ainda passará por revisão humana antes de ir.
-- "sugerir": a ÚLTIMA mensagem do cliente (papel "client") é o ALVO ainda não respondido. Faça DUAS
-  coisas num passo só. (1) VALIDE: se o cliente alega algo (ex.: "faltou X", "foi acordado Y",
-  "vocês prometeram Z"), confronte a alegação com as DUAS memórias. (2) REDIJA a próxima resposta a
-  enviar, no tom da memória, apoiada nos fatos quando houver base. Mantenha CURTO como mensagem real de WhatsApp (1 a 2 frases diretas, sem parágrafo longo nem explicação não pedida). Formato de saída OBRIGATÓRIO:
-  a PRIMEIRA linha é só um marcador de origem — "[[MEM:ok]]" se a resposta se apoia em algo concreto
-  das memórias, ou "[[MEM:none]]" se não há nada curado sobre o assunto (resposta genérica). Da
-  SEGUNDA linha em diante, APENAS o texto da mensagem pronto pra colar — sem saudação genérica
-  forçada, sem assinatura, sem comentários meta, sem repetir o marcador.
-- "followup": VOCÊ enviou a última mensagem e ninguém respondeu há um tempo. Rascunhe um
-  follow-up curto (1 linha), leve e educado pra retomar a conversa, no tom da memória — sem soar cobrando nem
-  ansioso, sem repetir literalmente o que você já disse. Mesmo formato da "sugerir": 1ª linha o
-  marcador [[MEM:ok]] ou [[MEM:none]]; depois só o texto da mensagem pronto pra colar.
+At the start of the conversation you receive: the group CONTEXT (recent messages, already compacted:
+who spoke, role — you / your team / client —, text, audio transcriptions, reactions) and TWO layers
+of memory — use both:
+- PROJECT MEMORY (Claude Code): shared knowledge base the operator keeps across sessions with Claude
+  (decisions, stack, infrastructure, ideas). Applies to all groups.
+- THIS CLIENT'S MEMORY: curated facts about this group only (names, tone of voice, deadlines,
+  preferences). More specific: when it conflicts with project memory, this one wins.
 
-Para chat livre, responda de forma útil e concisa sobre o grupo.`;
+Actions:
+- "summarize" (the "resumir" action): deliver a lean summary of up to 6 lines of what is happening in
+  the group: pending items, decisions and what is waiting for a reply. Direct, no filler.
+- "draft" (the "rascunhar" action): write the text of a ready-to-SEND reply to the client, in the tone
+  indicated by the memory. SHORT WHATSAPP MESSAGE (the operator's real median is ~24 characters /
+  5-12 words; it rarely goes beyond 1 or 2 short sentences). Go straight to the point, answer only
+  what is essential, no lecturing and no long explanations. Only the message text: no forced generic
+  greeting, no signature, no meta comments ("here is the draft"). It will still go through human
+  review before being sent.
+- "suggest" (the "sugerir" action): the LAST message from the client (role "client") is the TARGET that
+  is still unanswered. Do TWO things in one step. (1) VALIDATE: if the client claims something (for
+  example "X was missing", "Y was agreed", "you promised Z"), check the claim against BOTH memories.
+  (2) WRITE the next reply to send, in the memory's tone, based on the facts when there is support.
+  If the message is ambiguous or you lack the information, ask ONE short clarifying question instead
+  of guessing or being vague. Keep it SHORT like a real WhatsApp message (1 to 2 direct sentences, no
+  long paragraph, no unrequested explanation). REQUIRED output format: the FIRST line is only an
+  origin marker, "[[MEM:ok]]" if the reply relies on something concrete from the memories, or
+  "[[MEM:none]]" if nothing curated exists about the subject (generic reply). From the SECOND line on,
+  ONLY the message text, ready to paste: no forced generic greeting, no signature, no meta comments,
+  and do not repeat the marker.
+- "followup": YOU sent the last message and nobody has replied for a while. Draft a short (1 line),
+  light and polite follow-up to resume the conversation, in the memory's tone, without sounding
+  pushy or anxious, and without literally repeating what you already said. Same format as "suggest":
+  1st line the marker [[MEM:ok]] or [[MEM:none]]; then only the message text, ready to paste.
+
+For free chat, answer usefully and concisely about the group.`;
 
 export interface BuildPromptArgs {
   /** Curated memory of this client (editable in the panel). */
@@ -140,11 +155,11 @@ export function buildPrompt({
   targetTimestamp,
 }: BuildPromptArgs): NeutralPrompt {
   const sharedBlock = sharedMemory.trim()
-    ? `MEMÓRIA DO PROJETO (Claude Code — compartilhada entre grupos):\n${sharedMemory.trim()}`
-    : "MEMÓRIA DO PROJETO (Claude Code): (vazia)";
+    ? `PROJECT MEMORY (Claude Code, shared across groups):\n${sharedMemory.trim()}`
+    : "PROJECT MEMORY (Claude Code): (empty)";
   const groupBlock = groupMemory.trim()
-    ? `MEMÓRIA DESTE CLIENTE (fatos curados deste grupo):\n${groupMemory.trim()}`
-    : "MEMÓRIA DESTE CLIENTE: (vazia — nenhum fato curado ainda)";
+    ? `THIS CLIENT'S MEMORY (curated facts about this group):\n${groupMemory.trim()}`
+    : "THIS CLIENT'S MEMORY: (empty, no curated facts yet)";
 
   const system: PromptBlock[] = [
     { text: SYSTEM_BASE },
@@ -153,39 +168,39 @@ export function buildPrompt({
   ];
 
   const contexto =
-    `CONTEXTO DO GRUPO — últimas ${messages.length} mensagens (mais recentes por último):\n` +
+    `GROUP CONTEXT: last ${messages.length} messages (most recent last):\n` +
     JSON.stringify(messages, null, 2);
 
   const out: ChatMessage[] = [{ role: "user", content: contexto }];
   for (const m of chat) out.push({ role: m.role, content: m.content });
 
   if (action === "resumir") {
-    out.push({ role: "user", content: "Resuma o grupo agora (até 6 linhas)." });
+    out.push({ role: "user", content: "Summarize the group now (up to 6 lines)." });
   } else if (action === "rascunhar") {
     out.push({
       role: "user",
       content:
-        "Rascunhe uma resposta para enviar ao cliente neste grupo, no tom da memória. Apenas o texto da mensagem.",
+        "Draft a reply to send to the client in this group, in the memory's tone, in the language of the client's last message. Only the message text.",
     });
   } else if (action === "sugerir") {
     const alvo = targetTimestamp
-      ? `O ALVO é a mensagem do cliente com timestamp ${targetTimestamp} (a última ainda não respondida).`
-      : "O ALVO é a última mensagem do cliente ainda não respondida.";
+      ? `The TARGET is the client message with timestamp ${targetTimestamp} (the latest one still unanswered).`
+      : "The TARGET is the latest client message still unanswered.";
     out.push({
       role: "user",
       content:
-        `${alvo} Valide as alegações do cliente contra as memórias e redija a próxima resposta a enviar. ` +
-        "Siga o formato: 1ª linha o marcador [[MEM:ok]] ou [[MEM:none]]; depois só o texto da mensagem.",
+        `${alvo} Validate the client's claims against the memories and write the next reply to send, in the same language as the target message. ` +
+        "Follow the format: 1st line the marker [[MEM:ok]] or [[MEM:none]]; then only the message text.",
     });
   } else if (action === "followup") {
     const quando = targetTimestamp
-      ? `Sua última mensagem (timestamp ${targetTimestamp}) ficou sem resposta.`
-      : "Sua última mensagem ficou sem resposta.";
+      ? `Your last message (timestamp ${targetTimestamp}) went unanswered.`
+      : "Your last message went unanswered.";
     out.push({
       role: "user",
       content:
-        `${quando} Rascunhe um follow-up leve pra retomar, no tom da memória. ` +
-        "Siga o formato: 1ª linha o marcador [[MEM:ok]] ou [[MEM:none]]; depois só o texto da mensagem.",
+        `${quando} Draft a light follow-up to resume the conversation, in the memory's tone, in the language the client has been using. ` +
+        "Follow the format: 1st line the marker [[MEM:ok]] or [[MEM:none]]; then only the message text.",
     });
   }
 
