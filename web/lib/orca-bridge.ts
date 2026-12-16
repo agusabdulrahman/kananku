@@ -687,7 +687,7 @@ export async function executeLocalOrcaCommand(
       id: cmd.id,
       ok: false,
       completedAt: nowIso,
-      error: 'Orca CLI não encontrado nesta máquina.',
+      error: 'Orca CLI not found on this machine.',
     };
   }
 
@@ -696,7 +696,7 @@ export async function executeLocalOrcaCommand(
       const slug = (cmd.slug ?? '').trim();
       const folder = (cmd.folder ?? '').trim();
       if (!slug || (cmd.acao === 'vincular_repo' && !folder)) {
-        return { id: cmd.id, ok: false, completedAt: nowIso, error: 'slug e pasta obrigatórios.' };
+        return { id: cmd.id, ok: false, completedAt: nowIso, error: 'slug and folder are required.' };
       }
       if (cmd.acao === 'vincular_repo') await vincularRepoOrca(slug, folder);
       else await desvincularRepoOrca(slug, folder || undefined);
@@ -708,7 +708,7 @@ export async function executeLocalOrcaCommand(
         message:
           cmd.acao === 'vincular_repo'
             ? `Pasta "${folder}" vinculada ao chat.`
-            : 'Vínculo com o worktree removido.',
+            : 'Worktree link removed.',
       };
     }
 
@@ -741,7 +741,7 @@ export async function executeLocalOrcaCommand(
     if (cmd.acao === 'remover_ambiente') {
       const envId = (cmd.environmentId ?? '').trim();
       if (!envId) {
-        return { id: cmd.id, ok: false, completedAt: nowIso, error: 'Ambiente não informado.' };
+        return { id: cmd.id, ok: false, completedAt: nowIso, error: 'Environment not provided.' };
       }
       const res = await runOrcaJson<{ ok?: boolean; error?: { message?: string } }>(
         ['environment', 'rm', '--environment', envId],
@@ -818,7 +818,7 @@ export async function executeLocalOrcaCommand(
         completedAt: nowIso,
         terminalHandle: cmd.terminalHandle,
         screenTail: screen?.tail,
-        message: 'Sinal de interrupção enviado ao terminal.',
+        message: 'Interrupt signal sent to the terminal.',
       };
     }
 
@@ -828,7 +828,7 @@ export async function executeLocalOrcaCommand(
           id: cmd.id,
           ok: false,
           completedAt: nowIso,
-          error: 'worktreePath obrigatório para iniciar agente.',
+          error: 'worktreePath is required to start an agent.',
         };
       }
       // The path becomes a CLI argument: only worktrees that Orca knows.
@@ -837,7 +837,7 @@ export async function executeLocalOrcaCommand(
           id: cmd.id,
           ok: false,
           completedAt: nowIso,
-          error: 'worktreePath não é um worktree registrado no Orca desta máquina.',
+          error: 'worktreePath is not a worktree registered in Orca on this machine.',
         };
       }
       const agentId = cmd.agentType || 'claude';
@@ -950,7 +950,7 @@ export async function executeLocalOrcaCommand(
       id: cmd.id,
       ok: false,
       completedAt: nowIso,
-      error: `Ação desconhecida: ${cmd.acao}`,
+      error: `Unknown action: ${cmd.acao}`,
     };
   } catch (err) {
     return {

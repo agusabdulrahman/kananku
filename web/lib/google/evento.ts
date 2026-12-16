@@ -11,7 +11,7 @@ const MIN_MS = 60_000;
 const DIA_MS = 86_400_000;
 const OFFSET_MS = 3 * 3_600_000;
 /** Title shown for an event with no title on Google; never written back. */
-export const SEM_TITULO = '(sem título)';
+export const SEM_TITULO = '(no title)';
 const DIA = /^\d{4}-\d{2}-\d{2}$/;
 const DATA_HORA = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})(:\d{2}(?:\.\d+)?)?$/;
 const COM_FUSO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
@@ -26,12 +26,12 @@ export type CodigoErroAgenda =
   | 'google_indisponivel';
 
 const MENSAGENS: Record<CodigoErroAgenda, string> = {
-  nao_configurado: 'agenda não configurada na nuvem (faltam GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET)',
+  nao_configurado: 'calendar not configured in the cloud (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET missing)',
   desconectado: 'agenda desconectada, reconecte em /agenda',
-  entrada_invalida: 'dados do evento inválidos',
-  somente_leitura: 'essa agenda é só de leitura',
-  nao_existe: 'evento não existe mais',
-  google_indisponivel: 'Google Agenda indisponível agora, tente de novo em instantes',
+  entrada_invalida: 'invalid event data',
+  somente_leitura: 'this calendar is read-only',
+  nao_existe: 'the event no longer exists',
+  google_indisponivel: 'Google Calendar unavailable right now, try again shortly',
 };
 
 /** Error with a stable code: routes map it to a status, the MCP passes the message on. */
@@ -155,7 +155,7 @@ export function comFuso(valor: string): string {
     const iso = `${m[1]}${m[2] ?? ':00'}${OFFSET_BRT}`;
     if (!Number.isNaN(Date.parse(iso))) return iso;
   }
-  throw new ErroAgenda('entrada_invalida', `data-hora inválida: ${valor}`);
+  throw new ErroAgenda('entrada_invalida', `invalid date-time: ${valor}`);
 }
 
 /** Instant → ISO in Brasília time (`2026-10-08T14:00:00-03:00`). */
@@ -223,34 +223,34 @@ function invalida(mensagem: string): ErroAgenda {
 }
 
 export function validarEntrada(e: EntradaEvento): EntradaValida {
-  if (typeof e.titulo !== 'string' || !e.titulo.trim()) throw invalida('título obrigatório');
+  if (typeof e.titulo !== 'string' || !e.titulo.trim()) throw invalida('title is required');
   const titulo = e.titulo.trim();
-  if (titulo.length > 300) throw invalida('título passa de 300 caracteres');
-  if (typeof e.inicio !== 'string' || !e.inicio.trim()) throw invalida('início obrigatório');
+  if (titulo.length > 300) throw invalida('title is over 300 characters');
+  if (typeof e.inicio !== 'string' || !e.inicio.trim()) throw invalida('start is required');
   const diaInteiro = e.diaInteiro === true;
   let inicio: string;
   let fim: string;
   if (diaInteiro) {
     inicio = e.inicio.trim().slice(0, 10);
-    if (!diaValido(inicio)) throw invalida(`data inválida: ${e.inicio}`);
+    if (!diaValido(inicio)) throw invalida(`invalid date: ${e.inicio}`);
     fim = e.fim ? e.fim.trim().slice(0, 10) : somarDias(inicio, 1);
-    if (!diaValido(fim)) throw invalida(`data inválida: ${e.fim}`);
-    if (fim <= inicio) throw invalida('fim precisa ser depois do início');
+    if (!diaValido(fim)) throw invalida(`invalid date: ${e.fim}`);
+    if (fim <= inicio) throw invalida('end must be after start');
   } else {
     inicio = comFuso(e.inicio);
     if (e.fim) {
       fim = comFuso(e.fim);
     } else {
       const dur = e.duracaoMin ?? 30;
-      if (!Number.isInteger(dur) || dur < 1 || dur > 1440) throw invalida('duração entre 1 e 1440 minutos');
+      if (!Number.isInteger(dur) || dur < 1 || dur > 1440) throw invalida('duration between 1 and 1440 minutes');
       fim = isoBrt(Date.parse(inicio) + dur * MIN_MS);
     }
-    if (Date.parse(fim) <= Date.parse(inicio)) throw invalida('fim precisa ser depois do início');
+    if (Date.parse(fim) <= Date.parse(inicio)) throw invalida('end must be after start');
   }
   const convidados = [...new Set((e.convidados ?? []).map((c) => c.trim().toLowerCase()).filter(Boolean))];
   const ruim = convidados.find((c) => !EMAIL.test(c));
-  if (ruim) throw invalida(`e-mail de convidado inválido: ${ruim}`);
-  if (convidados.length > 50) throw invalida('no máximo 50 convidados');
+  if (ruim) throw invalida(`invalid guest email: ${ruim}`);
+  if (convidados.length > 50) throw invalida('at most 50 guests');
   const local = e.local?.trim();
   const descricao = e.descricao?.trim();
   return {
@@ -298,7 +298,7 @@ export function corpoDaEdicao(
   const diaInteiro = patch.diaInteiro ?? atual.diaInteiro;
   const mudouTipo = diaInteiro !== atual.diaInteiro;
   if (mudouTipo && patch.inicio === undefined) {
-    throw invalida('ao trocar entre dia inteiro e horário, mande o início');
+    throw invalida('when switching between all day and timed, send the start');
   }
   const inicio = patch.inicio ?? atual.inicio;
   let fim = patch.fim;
@@ -380,7 +380,7 @@ export function entradaDeJson(x: unknown): PatchEvento & { agenda?: string } {
     r[k] = o[k];
   }
   if (o.duracaoMin !== undefined) {
-    if (typeof o.duracaoMin !== 'number') throw invalida('duracaoMin precisa ser número');
+    if (typeof o.duracaoMin !== 'number') throw invalida('duracaoMin must be a number');
     r.duracaoMin = o.duracaoMin;
   }
   if (o.convidados !== undefined) {

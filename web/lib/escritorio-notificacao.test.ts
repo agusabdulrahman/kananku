@@ -98,11 +98,11 @@ describe('epochDaMensagem', () => {
 
 describe('previaDaMensagem', () => {
   it('rótulo por tipo quando não há texto', () => {
-    expect(previaDaMensagem({ type: 'audio', text: '' })).toBe('[áudio]');
-    expect(previaDaMensagem({ type: 'image' })).toBe('[imagem]');
-    expect(previaDaMensagem({ type: 'video' })).toBe('[vídeo]');
-    expect(previaDaMensagem({ type: 'document' })).toBe('[documento]');
-    expect(previaDaMensagem({ type: 'sticker' })).toBe('[figurinha]');
+    expect(previaDaMensagem({ type: 'audio', text: '' })).toBe('[audio]');
+    expect(previaDaMensagem({ type: 'image' })).toBe('[image]');
+    expect(previaDaMensagem({ type: 'video' })).toBe('[video]');
+    expect(previaDaMensagem({ type: 'document' })).toBe('[document]');
+    expect(previaDaMensagem({ type: 'sticker' })).toBe('[sticker]');
     expect(previaDaMensagem({ type: 'desconhecido' })).toBe('[mensagem]');
   });
 

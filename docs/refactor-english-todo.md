@@ -19,6 +19,7 @@ dari bahasa Portugis ke bahasa Inggris. Urutannya dari yang **paling aman (inter
 | Teks UI panel: layar izin OAuth + pesan error OAuth | 1 | 1 | selesai (`9402c92`) |
 | Teks UI panel: komponen bersama `web/app/components/` | ±20 | ? | selesai (langkah 1) |
 | Teks UI panel: `novo`, `links`, `equipe`, `privacidade` (+ `dashboard`, `_hoje`, `login`, `atendimento` yang sudah Inggris) | 4 | 4 | selesai |
+| Teks UI panel: helper `web/lib` yang tampil di UI (langkah 3) | ±20 | ? | selesai |
 | Teks UI panel: `escritorio` (±17k baris, banyak berkas) | 0 | 1 | belum |
 | Pesan tool MCP, `web/lib/estilo`, notifikasi self-chat `src/` | 0 | - | belum |
 
@@ -255,7 +256,8 @@ tulis nama baru**, plus skrip migrasi sekali jalan.
 - [x] Halaman `novo`, `links`, `equipe`, `privacidade` (`dashboard`, `_hoje`, `login`, `atendimento` ternyata sudah Inggris)
 - [ ] Halaman `escritorio` (`EscritorioView`, `PainelClienteEscritorio`, `OrcaStatusPanel`, `QuickActionHud`, `OrganogramaClientesView`, dst.)
 - [ ] Inventaris sisa teks Portugis (label, tooltip, pesan error, email kode login)
-- [ ] Helper bersama `lib/sla.ts` (`relativeLabel`) dan `lib/minutos.ts`. Catatan: tes `clientes.test.ts` (rotuloTempo) dan `caixa-de-entrada.test.ts` sudah usang dan gagal sejak sebelum refactor ini
+- [x] Helper `web/lib` yang tampil di UI: `minutos`, `numero-whatsapp`, `copiar-texto`, `google/evento` + `calendario`, `equipe/admin`, `equipe/codigo-email` (email kode login), `contratos`, `links`, `orca-*`, `notificacoes`, `inbox`, `escritorio-notificacao`, `saude-ia`, `caixa` (`autoria`). `lib/sla.ts` (`relativeLabel`) sudah Inggris. Sengaja belum: `data.ts`, `novidades.ts`, `copilot.ts`, `context.ts`, `contacts.ts`, `assistir-video.ts`, `cloud.ts`, `transcribe.ts` (dibaca AI/MCP atau prompt model; masuk Fase 8 bagian pesan MCP)
+- [ ] Catatan: tes `clientes.test.ts` (rotuloTempo) dan `caixa-de-entrada.test.ts` sudah usang dan gagal sejak sebelum refactor ini. Gagal sebelum refactor juga: `orca-relay-loop.test.ts` dan `google/oauth.test.ts` (izin 0600 di Windows)
 - [ ] Pesan yang dikembalikan tool MCP ke model (`instrucoes`, `sugestoes`, `hits`) → Inggris
 
 ## Fase 9: Skill, agen & dokumentasi akhir

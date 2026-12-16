@@ -351,13 +351,13 @@ export function autoria(
   if (!m.fromMe) return null;
   if (m.ator === 'painel') {
     const dono = !m.usuario || (donoLogin !== null && m.usuario === donoLogin);
-    return dono ? { id: 'painel', quem: 'Você', via: 'pelo painel' } : { id: 'equipe', quem: m.usuario as string, via: 'pelo painel' };
+    return dono ? { id: 'painel', quem: 'You', via: 'via the panel' } : { id: 'equipe', quem: m.usuario as string, via: 'via the panel' };
   }
-  if (m.origem === 'celular') return { id: 'celular', quem: 'Você', via: 'pelo celular' };
-  if (m.origem === 'web') return { id: 'web', quem: 'Você', via: 'pelo WhatsApp Web' };
-  if (m.origem === 'ia_meta') return { id: 'meta', quem: 'IA da Meta', via: 'em nome da conta' };
-  if (m.origem === 'coletor' && daEntrega) return { id: 'ia', quem: 'IA', via: 'pelo agente' };
-  return { id: 'voce', quem: 'Você', via: null };
+  if (m.origem === 'celular') return { id: 'celular', quem: 'You', via: 'via the phone' };
+  if (m.origem === 'web') return { id: 'web', quem: 'You', via: 'via WhatsApp Web' };
+  if (m.origem === 'ia_meta') return { id: 'meta', quem: 'Meta AI', via: 'on behalf of the account' };
+  if (m.origem === 'coletor' && daEntrega) return { id: 'ia', quem: 'AI', via: 'via the agent' };
+  return { id: 'voce', quem: 'You', via: null };
 }
 
 const SEQUENCIA_MS = 5 * 60_000;

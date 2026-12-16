@@ -151,9 +151,9 @@ export async function writeClientFiles(slug: string, entry: LinkEntry): Promise<
   try {
     st = await stat(entry.repoPath);
   } catch {
-    throw new Error(`repoPath não existe: ${entry.repoPath}`);
+    throw new Error(`repoPath does not exist: ${entry.repoPath}`);
   }
-  if (!st.isDirectory()) throw new Error(`repoPath não é um diretório: ${entry.repoPath}`);
+  if (!st.isDirectory()) throw new Error(`repoPath is not a directory: ${entry.repoPath}`);
 
   // .claude/whatsapp.json
   const dotClaude = join(entry.repoPath, '.claude');

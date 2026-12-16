@@ -110,7 +110,7 @@ async function anexarTelas(snapshot: OrcaSnapshot): Promise<void> {
 /** Fresh CLI snapshot with the screens already attached; throws if the CLI did not respond. */
 export async function lerSnapshotParaRelay(): Promise<OrcaSnapshot> {
   const snapshot = await readLocalOrcaSnapshot(true);
-  if (!snapshot) throw new Error('CLI do Orca não devolveu snapshot');
+  if (!snapshot) throw new Error('Orca CLI returned no snapshot');
   await anexarTelas(snapshot);
   return snapshot;
 }
@@ -212,7 +212,7 @@ export function startOrcaRemoteRelayLoop(
         opts.onCycle?.({ destino, lock: false, executed: 0 });
         return;
       }
-      if (!snapshot) throw new Error('CLI do Orca não devolveu snapshot');
+      if (!snapshot) throw new Error('Orca CLI returned no snapshot');
 
       const pendentes = queuedResults.get(destino.url) ?? [];
       queuedResults.set(destino.url, []);

@@ -14,13 +14,13 @@ describe('lerMinutos', () => {
 
   it('vazio, zero, negativo, menos de 1 e texto são recusados', () => {
     for (const t of ['', '0', '-5', '0.6', 'abc', '2,5']) {
-      expect(lerMinutos(t)).toEqual({ ok: false, erro: 'Use um número de minutos maior que zero.' });
+      expect(lerMinutos(t)).toEqual({ ok: false, erro: 'Enter a number of minutes greater than zero.' });
     }
   });
 
   it('com teto, recusa o que passa dele e diz a faixa', () => {
     expect(lerMinutos('10080', { max: 10080 })).toEqual({ ok: true, valor: 10080 });
-    expect(lerMinutos('10081', { max: 10080 })).toEqual({ ok: false, erro: 'Use de 1 a 10.080 minutos.' });
-    expect(lerMinutos('0', { max: 10080 })).toEqual({ ok: false, erro: 'Use de 1 a 10.080 minutos.' });
+    expect(lerMinutos('10081', { max: 10080 })).toEqual({ ok: false, erro: 'Use 1 to 10,080 minutes.' });
+    expect(lerMinutos('0', { max: 10080 })).toEqual({ ok: false, erro: 'Use 1 to 10,080 minutes.' });
   });
 });

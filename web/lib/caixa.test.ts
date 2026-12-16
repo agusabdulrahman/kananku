@@ -291,25 +291,25 @@ describe('autoria', () => {
     expect(autoria({ fromMe: false }, 'dono')).toBeNull();
   });
   it('separa celular, web, painel, equipe, IA e IA da Meta', () => {
-    expect(autoria({ fromMe: true, origem: 'celular' }, 'dono')).toEqual({ id: 'celular', quem: 'Você', via: 'pelo celular' });
-    expect(autoria({ fromMe: true, origem: 'web' }, 'dono')).toEqual({ id: 'web', quem: 'Você', via: 'pelo WhatsApp Web' });
+    expect(autoria({ fromMe: true, origem: 'celular' }, 'dono')).toEqual({ id: 'celular', quem: 'You', via: 'via the phone' });
+    expect(autoria({ fromMe: true, origem: 'web' }, 'dono')).toEqual({ id: 'web', quem: 'You', via: 'via WhatsApp Web' });
     expect(autoria({ fromMe: true, origem: 'coletor', ator: 'painel', usuario: 'dono' }, 'dono')).toEqual({
       id: 'painel',
-      quem: 'Você',
-      via: 'pelo painel',
+      quem: 'You',
+      via: 'via the panel',
     });
     expect(autoria({ fromMe: true, origem: 'coletor', ator: 'painel', usuario: 'ana' }, 'dono')).toEqual({
       id: 'equipe',
       quem: 'ana',
-      via: 'pelo painel',
+      via: 'via the panel',
     });
-    expect(autoria({ fromMe: true, origem: 'coletor' }, 'dono', true)).toEqual({ id: 'ia', quem: 'IA', via: 'pelo agente' });
-    expect(autoria({ fromMe: true, origem: 'ia_meta' }, 'dono')).toEqual({ id: 'meta', quem: 'IA da Meta', via: 'em nome da conta' });
-    expect(autoria({ fromMe: true }, null)).toEqual({ id: 'voce', quem: 'Você', via: null });
+    expect(autoria({ fromMe: true, origem: 'coletor' }, 'dono', true)).toEqual({ id: 'ia', quem: 'AI', via: 'via the agent' });
+    expect(autoria({ fromMe: true, origem: 'ia_meta' }, 'dono')).toEqual({ id: 'meta', quem: 'Meta AI', via: 'on behalf of the account' });
+    expect(autoria({ fromMe: true }, null)).toEqual({ id: 'voce', quem: 'You', via: null });
   });
   it('envio do coletor sem entrega da fila (painel antigo, API) fica neutro, não vira IA', () => {
-    expect(autoria({ fromMe: true, origem: 'coletor' }, 'dono')).toEqual({ id: 'voce', quem: 'Você', via: null });
-    expect(autoria({ fromMe: true, origem: 'coletor' }, 'dono', false)).toEqual({ id: 'voce', quem: 'Você', via: null });
+    expect(autoria({ fromMe: true, origem: 'coletor' }, 'dono')).toEqual({ id: 'voce', quem: 'You', via: null });
+    expect(autoria({ fromMe: true, origem: 'coletor' }, 'dono', false)).toEqual({ id: 'voce', quem: 'You', via: null });
   });
 });
 

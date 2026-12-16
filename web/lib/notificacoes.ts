@@ -43,16 +43,16 @@ export interface EventoEntregaCru {
 }
 
 const TYPE_LABEL: Record<string, string> = {
-  audio: 'áudio',
-  image: 'imagem',
-  video: 'vídeo',
+  audio: 'audio',
+  image: 'image',
+  video: 'video',
   gif: 'GIF',
-  document: 'documento',
-  sticker: 'figurinha',
-  location: 'localização',
-  contact: 'contato',
-  poll: 'enquete',
-  event: 'evento',
+  document: 'document',
+  sticker: 'sticker',
+  location: 'location',
+  contact: 'contact',
+  poll: 'poll',
+  event: 'event',
 };
 
 const JANELA_PADRAO_MS = 24 * 60 * 60_000;

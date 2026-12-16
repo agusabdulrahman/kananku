@@ -48,10 +48,10 @@ export function analisarNumero(texto: string): AnaliseNumero {
   const digitos = soDigitos(texto);
   if (!digitos) return { valido: false, digitos, erro: null };
   if (digitos.length < MIN_DIGITOS) {
-    return { valido: false, digitos, erro: `Número incompleto. Informe pelo menos ${MIN_DIGITOS} dígitos, com o DDI.` };
+    return { valido: false, digitos, erro: `Incomplete number. Enter at least ${MIN_DIGITOS} digits, including the country code.` };
   }
   if (digitos.length > MAX_DIGITOS) {
-    return { valido: false, digitos, erro: `Número longo demais. Com o DDI, um telefone tem no máximo ${MAX_DIGITOS} dígitos.` };
+    return { valido: false, digitos, erro: `Number too long. With the country code, a phone number has at most ${MAX_DIGITOS} digits.` };
   }
   return {
     valido: true,
@@ -59,6 +59,6 @@ export function analisarNumero(texto: string): AnaliseNumero {
     jid: `${digitos}@s.whatsapp.net`,
     slug: `dm-${digitos}`,
     exibicao: formatarTelefone(digitos),
-    aviso: pareceBrasilSemDdi(digitos) ? 'Parece faltar o DDI. Números do Brasil começam com 55.' : null,
+    aviso: pareceBrasilSemDdi(digitos) ? 'The country code seems to be missing. Brazilian numbers start with 55.' : null,
   };
 }

@@ -26,6 +26,6 @@ export function duracaoAvisoMs(r: ResultadoCopia): number {
 /** Text shown in the bubble for each result. */
 export function textoCopia(r: ResultadoCopia): string {
   if (r === "copiado") return "Copiado";
-  if (r === "sem-clipboard") return "Não copiou: sem https neste endereço. Selecione o texto.";
-  return "Não copiou: o navegador recusou. Selecione o texto.";
+  if (r === "sem-clipboard") return "Not copied: no https on this address. Select the text.";
+  return "Not copied: the browser refused. Select the text.";
 }

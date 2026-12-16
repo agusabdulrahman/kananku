@@ -46,7 +46,7 @@ function validarComando(c: unknown): asserts c is Comando {
         return true;
     }
   })();
-  if (!ok) throw new Error('comando inválido');
+  if (!ok) throw new Error('invalid command');
 }
 
 /**
@@ -62,7 +62,7 @@ function versaoInicial(): number {
 
 function achar(lista: Usuario[], login: string): Usuario {
   const u = lista.find((x) => x.login === login);
-  if (!u) throw new Error(`conta "${login}" não existe`);
+  if (!u) throw new Error(`account "${login}" does not exist`);
   return u;
 }
 
@@ -75,14 +75,14 @@ export async function executar(
   const login = c.login.trim().toLowerCase();
 
   if (c.acao === 'criar') {
-    if (!LOGIN_RE.test(login)) throw new Error('login: use 2 a 32 letras minúsculas, números, ponto, hífen ou _');
-    if (login === donoLogin.toLowerCase()) throw new Error('esse login é o do dono');
+    if (!LOGIN_RE.test(login)) throw new Error('login: use 2 to 32 lowercase letters, numbers, dot, hyphen or _');
+    if (login === donoLogin.toLowerCase()) throw new Error('that login belongs to the owner');
     const nome = c.nome.trim();
-    if (!nome) throw new Error('nome é obrigatório');
+    if (!nome) throw new Error('name is required');
     const { senha, gerada } = senhaOuGerada(c.senha);
     const hash = await hashSenha(senha);
     const usuario = await alterarUsuarios((lista) => {
-      if (lista.some((u) => u.login === login)) throw new Error(`login "${login}" já existe`);
+      if (lista.some((u) => u.login === login)) throw new Error(`login "${login}" already exists`);
       const novo: Usuario = {
         login, nome, senha: hash, ativo: true, versao: versaoInicial(), chats: [],
         criadoEm: agora.toISOString(), ultimoAcesso: null,
@@ -108,7 +108,7 @@ export async function executar(
   if (c.acao === 'apagar') {
     await alterarUsuarios((lista) => {
       const i = lista.findIndex((u) => u.login === login);
-      if (i < 0) throw new Error(`conta "${login}" não existe`);
+      if (i < 0) throw new Error(`account "${login}" does not exist`);
       lista.splice(i, 1);
     });
     try {
@@ -124,7 +124,7 @@ export async function executar(
     const u = achar(lista, login);
     if (c.acao === 'editar') {
       const nome = c.nome.trim();
-      if (!nome) throw new Error('nome é obrigatório');
+      if (!nome) throw new Error('name is required');
       u.nome = nome;
     } else if (c.acao === 'ativo') {
       u.ativo = c.ativo;
@@ -132,7 +132,7 @@ export async function executar(
     } else {
       const chats = [...new Set(c.chats.map((s) => s.trim()).filter(Boolean))];
       const ruim = chats.find((s) => !SLUG_RE.test(s));
-      if (ruim) throw new Error(`slug inválido: ${ruim}`);
+      if (ruim) throw new Error(`invalid slug: ${ruim}`);
       u.chats = chats;
     }
     return publico(u);

@@ -12,7 +12,7 @@ describe('saúde da IA', () => {
   it('chave recusada avisa já na primeira falha, com o início da sequência', () => {
     const avisos = avisosDeSaude(falhar({}, 1, 'OpenRouter HTTP 401: User not found'));
     expect(avisos).toHaveLength(1);
-    expect(avisos[0]).toContain('revisão de postura');
+    expect(avisos[0]).toContain('posture review');
     expect(avisos[0]).toContain('1 falha desde 28/10, 09:00');
     expect(avisos[0]).toContain('401');
   });

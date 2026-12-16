@@ -58,8 +58,8 @@ export async function syncOrcaReposFromSnapshot(mapa: unknown): Promise<boolean>
 export async function vincularRepoOrca(slug: string, folder: string): Promise<OrcaReposMap> {
   const s = slug.trim();
   const f = folder.trim();
-  if (!s) throw new Error('slug obrigatório');
-  if (!f) throw new Error('pasta do worktree obrigatória');
+  if (!s) throw new Error('slug is required');
+  if (!f) throw new Error('worktree folder is required');
   const mapa = await readOrcaRepos();
   const atual = (mapa[s] ?? []).filter((p) => p.toLowerCase() !== f.toLowerCase());
   mapa[s] = [f, ...atual];
@@ -70,7 +70,7 @@ export async function vincularRepoOrca(slug: string, folder: string): Promise<Or
 /** Removes `folder` from the slug; without `folder`, deletes the whole link. A slug with no folders disappears from the map. */
 export async function desvincularRepoOrca(slug: string, folder?: string): Promise<OrcaReposMap> {
   const s = slug.trim();
-  if (!s) throw new Error('slug obrigatório');
+  if (!s) throw new Error('slug is required');
   const mapa = await readOrcaRepos();
   if (!(s in mapa)) return mapa;
   const f = folder?.trim();

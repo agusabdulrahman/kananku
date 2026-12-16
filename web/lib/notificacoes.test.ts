@@ -28,9 +28,9 @@ describe('formatação de notificações', () => {
     expect(previaMensagemNotificacao({ type: 'text', text: '  Bom dia, tudo certo?  ' })).toBe(
       'Bom dia, tudo certo?',
     );
-    expect(previaMensagemNotificacao({ type: 'audio', text: '' })).toBe('[áudio]');
-    expect(previaMensagemNotificacao({ type: 'image', text: '' })).toBe('[imagem]');
-    expect(previaMensagemNotificacao({ type: 'document', text: '' })).toBe('[documento]');
+    expect(previaMensagemNotificacao({ type: 'audio', text: '' })).toBe('[audio]');
+    expect(previaMensagemNotificacao({ type: 'image', text: '' })).toBe('[image]');
+    expect(previaMensagemNotificacao({ type: 'document', text: '' })).toBe('[document]');
   });
 
   it('ignora mensagens enviadas pela própria conta (fromMe: true)', () => {
@@ -211,7 +211,7 @@ describe('listarNotificacoes', () => {
       slug: 'chat-ativo',
       chatNome: 'Oficina Alfa',
       remetente: 'Cliente Alfa',
-      texto: '[áudio]',
+      texto: '[audio]',
     });
   });
 });

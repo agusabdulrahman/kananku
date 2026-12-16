@@ -147,23 +147,23 @@ export interface EmailDeCodigo {
 
 export function emailDoCodigo(codigo: string, remetente: string, para: string): EmailDeCodigo {
   const text = [
-    'Seu código para entrar no WACrew:',
+    'Your code to sign in to WACrew:',
     '',
     codigo,
     '',
-    'Ele vale por 10 minutos e funciona uma vez só.',
-    'Se você não pediu este código, ignore este e-mail: ninguém entra sem ele.',
+    'It is valid for 10 minutes and works only once.',
+    'If you did not ask for this code, ignore this email: no one gets in without it.',
   ].join('\n');
-  const html = `<!doctype html><html lang="pt-BR"><body style="margin:0;padding:32px 16px;background:#eef0f3;font-family:-apple-system,'Segoe UI',Roboto,sans-serif;color:#121417">
+  const html = `<!doctype html><html lang="en"><body style="margin:0;padding:32px 16px;background:#eef0f3;font-family:-apple-system,'Segoe UI',Roboto,sans-serif;color:#121417">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="100%" style="max-width:440px;background:#ffffff;border:1px solid #d9dde3;border-radius:12px" cellpadding="0" cellspacing="0"><tr><td style="padding:28px">
 <p style="margin:0 0 20px;font-size:15px;font-weight:600">WACrew</p>
-<p style="margin:0 0 12px;font-size:14px;color:#353c46">Seu código para entrar:</p>
+<p style="margin:0 0 12px;font-size:14px;color:#353c46">Your sign-in code:</p>
 <p style="margin:0 0 20px;font-family:'SF Mono',Menlo,Consolas,monospace;font-size:32px;font-weight:600;letter-spacing:6px">${codigo}</p>
-<p style="margin:0 0 8px;font-size:13px;color:#535c68">Ele vale por 10 minutos e funciona uma vez só.</p>
-<p style="margin:0;font-size:13px;color:#535c68">Se você não pediu este código, ignore este e-mail: ninguém entra sem ele.</p>
+<p style="margin:0 0 8px;font-size:13px;color:#535c68">It is valid for 10 minutes and works only once.</p>
+<p style="margin:0;font-size:13px;color:#535c68">If you did not ask for this code, ignore this email: no one gets in without it.</p>
 </td></tr></table></td></tr></table></body></html>`;
-  return { from: remetente, to: [para], subject: `${codigo} é o seu código do WACrew`, text, html };
+  return { from: remetente, to: [para], subject: `${codigo} is your WACrew code`, text, html };
 }
 
 /** Sends through Resend; true when Resend accepted the email. */

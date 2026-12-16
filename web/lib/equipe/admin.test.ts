@@ -34,8 +34,8 @@ describe('executar', () => {
   });
   it('recusa login inválido, repetido, igual ao do dono e senha curta', async () => {
     await expect(admin.executar({ acao: 'criar', login: 'a', nome: 'x' }, 'operador')).rejects.toThrow(/login/);
-    await expect(admin.executar({ acao: 'criar', login: 'ana', nome: 'x' }, 'operador')).rejects.toThrow(/já existe/);
-    await expect(admin.executar({ acao: 'criar', login: 'operador', nome: 'x' }, 'operador')).rejects.toThrow(/dono/);
+    await expect(admin.executar({ acao: 'criar', login: 'ana', nome: 'x' }, 'operador')).rejects.toThrow(/already exists/);
+    await expect(admin.executar({ acao: 'criar', login: 'operador', nome: 'x' }, 'operador')).rejects.toThrow(/owner/);
     await expect(admin.executar({ acao: 'criar', login: 'bia', nome: 'x', senha: 'curta' }, 'operador')).rejects.toThrow(/8/);
   });
   it('trocar senha, desativar e apagar sobem a versão (derrubam sessões)', async () => {
@@ -53,7 +53,7 @@ describe('executar', () => {
     await expect(admin.executar({ acao: 'chats', login: 'ana', chats: ['../x'] }, 'operador')).rejects.toThrow(/slug/);
   });
   it('conta inexistente é erro; apagar remove', async () => {
-    await expect(admin.executar({ acao: 'editar', login: 'zeca', nome: 'Z' }, 'operador')).rejects.toThrow(/não existe/);
+    await expect(admin.executar({ acao: 'editar', login: 'zeca', nome: 'Z' }, 'operador')).rejects.toThrow(/does not exist/);
     await admin.executar({ acao: 'apagar', login: 'ana' }, 'operador');
     expect(await store.acharUsuario('ana')).toBeNull();
   });
@@ -95,7 +95,7 @@ describe('executar', () => {
 });
 
 describe('executar: corpo vindo da rede', () => {
-  const recusa = (c: unknown) => expect(admin.executar(c as never, 'operador')).rejects.toThrow('comando inválido');
+  const recusa = (c: unknown) => expect(admin.executar(c as never, 'operador')).rejects.toThrow('invalid command');
 
   it('recusa o que não é objeto, ação desconhecida e login que não é texto', async () => {
     await recusa(null);

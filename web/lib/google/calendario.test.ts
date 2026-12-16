@@ -314,7 +314,7 @@ describe('escrita', () => {
       });
     });
     const { editarEvento } = await import('./calendario');
-    await expect(editarEvento('eu@exemplo.com', 'c', { titulo: 'x' })).rejects.toThrow('só quem organizou');
+    await expect(editarEvento('eu@exemplo.com', 'c', { titulo: 'x' })).rejects.toThrow('only the organizer');
   });
   it('apagar evento que já sumiu responde nao_existe', async () => {
     google((url, init) => (init?.method === 'DELETE' ? new Response('', { status: 410 }) : undefined));

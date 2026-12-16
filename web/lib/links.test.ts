@@ -107,7 +107,7 @@ describe('lado do repo do cliente', () => {
         tipo: 'projeto',
         notas: '',
       }),
-    ).rejects.toThrow(/não existe/);
+    ).rejects.toThrow(/does not exist/);
   });
 });
 
@@ -124,7 +124,7 @@ describe('writeClientFiles vs índice', () => {
         tipo: 'projeto',
         notas: '',
       }),
-    ).rejects.toThrow(/não existe/);
+    ).rejects.toThrow(/does not exist/);
   });
 
   it('escreve os arquivos quando o repo existe de verdade', async () => {

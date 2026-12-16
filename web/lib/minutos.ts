@@ -13,7 +13,7 @@ export function lerMinutos(texto: string, opcoes: { max?: number } = {}): Leitur
   if (!dentro) {
     return {
       ok: false,
-      erro: max === undefined ? 'Use um número de minutos maior que zero.' : `Use de 1 a ${max.toLocaleString('pt-BR')} minutos.`,
+      erro: max === undefined ? 'Enter a number of minutes greater than zero.' : `Use 1 to ${max.toLocaleString('en-US')} minutes.`,
     };
   }
   return { ok: true, valor: Math.round(n) };

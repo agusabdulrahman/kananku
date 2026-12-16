@@ -29,12 +29,12 @@ export interface InboxItem {
 }
 
 const TYPE_LABEL: Record<string, string> = {
-  audio: "áudio",
-  image: "imagem",
-  video: "vídeo",
+  audio: "audio",
+  image: "image",
+  video: "video",
   gif: "GIF",
-  document: "documento",
-  sticker: "figurinha",
+  document: "document",
+  sticker: "sticker",
 };
 
 /** Short preview of a message: text/transcription or media label. */

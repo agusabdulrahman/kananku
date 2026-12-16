@@ -44,7 +44,7 @@ describe('analisarNumero', () => {
   it('menos de 8 dígitos pede o número completo', () => {
     const r = analisarNumero('1234567');
     expect(r.valido).toBe(false);
-    expect(r.valido ? null : r.erro).toMatch(/8 dígitos/);
+    expect(r.valido ? null : r.erro).toMatch(/8 digits/);
   });
 
   it('8 dígitos é o mínimo aceito', () => {
@@ -54,7 +54,7 @@ describe('analisarNumero', () => {
   it('mais de 15 dígitos não é telefone', () => {
     const r = analisarNumero('1234567890123456');
     expect(r.valido).toBe(false);
-    expect(r.valido ? null : r.erro).toMatch(/15 dígitos/);
+    expect(r.valido ? null : r.erro).toMatch(/15 digits/);
   });
 
   it('15 dígitos ainda passa', () => {

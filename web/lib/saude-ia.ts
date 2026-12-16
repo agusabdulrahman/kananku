@@ -23,9 +23,9 @@ export interface EstadoServico {
 export type SaudeIa = Partial<Record<ServicoIa, EstadoServico>>;
 
 const NOME: Record<ServicoIa, string> = {
-  postura: 'revisão de postura do responder (as mensagens da IA saem sem essa checagem)',
+  postura: 'posture review of replies (AI messages go out without this check)',
   video: 'assistir_video',
-  transcricao: 'transcrição de áudio',
+  transcricao: 'audio transcription',
 };
 
 /** A refused, out-of-balance or absent key does not improve on its own: warns right at the first failure. */

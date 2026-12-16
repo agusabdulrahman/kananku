@@ -81,7 +81,7 @@ describe('eventoDoGoogle', () => {
     )!;
     expect([ev.diaInteiro, ev.titulo, ev.recorrente, ev.editavel, ev.inicio, ev.fim]).toEqual([
       true,
-      '(sem título)',
+      '(no title)',
       true,
       false,
       '2026-10-12',
@@ -130,12 +130,12 @@ describe('validarEntrada', () => {
   });
   it('recusa fim antes do início, título vazio, data impossível e e-mail ruim', () => {
     expect(() => validarEntrada({ titulo: 'x', inicio: '2026-10-08T14:00', fim: '2026-10-08T13:00' })).toThrow(
-      'fim precisa ser depois do início',
+      'end must be after start',
     );
-    expect(() => validarEntrada({ titulo: '  ', inicio: '2026-10-08T14:00' })).toThrow('título obrigatório');
+    expect(() => validarEntrada({ titulo: '  ', inicio: '2026-10-08T14:00' })).toThrow('title is required');
     expect(() => validarEntrada({ titulo: 'x', inicio: '2026-02-30', diaInteiro: true })).toThrow(ErroAgenda);
     expect(() => validarEntrada({ titulo: 'x', inicio: '2026-10-08T14:00', convidados: ['não é email'] })).toThrow(
-      'e-mail de convidado inválido',
+      'invalid guest email',
     );
   });
   it('convidados normalizados e sem repetição', () =>
@@ -188,7 +188,7 @@ describe('corpoDaEdicao', () => {
   });
   it('local vazio limpa o campo no Google', () => expect(corpoDaEdicao(atual, { local: '' }, 'r').corpo.location).toBe(''));
   it('virar dia inteiro exige o início novo', () =>
-    expect(() => corpoDaEdicao(atual, { diaInteiro: true }, 'r')).toThrow('mande o início'));
+    expect(() => corpoDaEdicao(atual, { diaInteiro: true }, 'r')).toThrow('send the start'));
   it('lista de convidados igual à atual não regrava attendees', () => {
     const r = corpoDaEdicao(atual, { titulo: 'Call', convidados: ['C@ex.com'] }, 'r');
     expect(r.corpo).not.toHaveProperty('attendees');

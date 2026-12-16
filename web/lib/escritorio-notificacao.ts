@@ -57,13 +57,13 @@ export interface MensagemInterpretada {
 export const PREVIA_MAX_CHARS = 90;
 
 const ROTULO_POR_TIPO: Record<string, string> = {
-  audio: '[áudio]',
-  ptt: '[áudio]',
-  image: '[imagem]',
-  video: '[vídeo]',
-  gif: '[vídeo]',
-  document: '[documento]',
-  sticker: '[figurinha]',
+  audio: '[audio]',
+  ptt: '[audio]',
+  image: '[image]',
+  video: '[video]',
+  gif: '[video]',
+  document: '[document]',
+  sticker: '[sticker]',
 };
 
 /** Shortened message text, or the type label when there is no text. */

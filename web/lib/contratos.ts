@@ -59,7 +59,7 @@ export function validarPatch(patch: unknown): Partial<Contrato> {
     if (p.valorMensal === null || p.valorMensal === '') out.valorMensal = null;
     else {
       const n = Number(p.valorMensal);
-      if (!Number.isFinite(n) || n < 0) throw new Error('valorMensal deve ser número maior ou igual a zero');
+      if (!Number.isFinite(n) || n < 0) throw new Error('valorMensal must be a number greater than or equal to zero');
       out.valorMensal = n;
     }
   }
@@ -67,7 +67,7 @@ export function validarPatch(patch: unknown): Partial<Contrato> {
     if (p.limiteMensagens === null || p.limiteMensagens === '') out.limiteMensagens = null;
     else {
       const n = Number(p.limiteMensagens);
-      if (!Number.isInteger(n) || n < 1) throw new Error('limiteMensagens deve ser um número inteiro maior que zero');
+      if (!Number.isInteger(n) || n < 1) throw new Error('limiteMensagens must be an integer greater than zero');
       out.limiteMensagens = n;
     }
   }
@@ -75,7 +75,7 @@ export function validarPatch(patch: unknown): Partial<Contrato> {
     if (typeof p.nota !== 'string') throw new Error('nota deve ser texto');
     out.nota = p.nota.trim();
   }
-  if (out.inicio && out.fim && out.fim < out.inicio) throw new Error('fim não pode ser antes do início');
+  if (out.inicio && out.fim && out.fim < out.inicio) throw new Error('end cannot be before start');
   return out;
 }
 
@@ -113,7 +113,7 @@ export async function setContrato(slug: string, patch: Partial<Contrato>): Promi
   const todos = await readContratos();
   const atual = todos[key] ?? CONTRATO_PADRAO;
   const novo: Contrato = { ...atual, ...validarPatch(patch) };
-  if (novo.inicio && novo.fim && novo.fim < novo.inicio) throw new Error('fim não pode ser antes do início');
+  if (novo.inicio && novo.fim && novo.fim < novo.inicio) throw new Error('end cannot be before start');
   todos[key] = novo;
   await writeJsonAtomic(ARQUIVO(), todos);
   return novo;

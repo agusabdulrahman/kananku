@@ -29,7 +29,7 @@ describe('validarPatch', () => {
     expect(() => mod.validarPatch({ estado: 'vip' })).toThrow(/estado/);
     expect(() => mod.validarPatch({ fim: '10/01/2026' })).toThrow(/YYYY-MM-DD/);
     expect(() => mod.validarPatch({ valorMensal: -1 })).toThrow(/valorMensal/);
-    expect(() => mod.validarPatch({ inicio: '2026-05-01', fim: '2026-04-01' })).toThrow(/fim/);
+    expect(() => mod.validarPatch({ inicio: '2026-05-01', fim: '2026-04-01' })).toThrow(/end/);
   });
 });
 
@@ -44,7 +44,7 @@ describe('setContrato / readContratos', () => {
   });
   it('fim antes do início considerando o que já está gravado é recusado', async () => {
     await mod.setContrato('cliente-b', { inicio: '2026-06-01' });
-    await expect(mod.setContrato('cliente-b', { fim: '2026-05-01' })).rejects.toThrow(/fim/);
+    await expect(mod.setContrato('cliente-b', { fim: '2026-05-01' })).rejects.toThrow(/end/);
   });
   it('contrato gravado antes do limite existir vale como sem limite', async () => {
     await writeFile(

@@ -17,24 +17,24 @@ const grande = (v?: string) => typeof v === 'string' && Buffer.byteLength(v, 'ut
 /** Returns the error message or `null` when the command is in order. */
 export function validarComandoOrca(cmd: OrcaPendingCommand): string | null {
   if (cmd.terminalHandle !== undefined && !RE_TERMINAL.test(cmd.terminalHandle)) {
-    return 'terminalHandle inválido';
+    return 'invalid terminalHandle';
   }
-  if (cmd.slug !== undefined && !RE_SLUG.test(cmd.slug)) return 'slug inválido';
-  if (cmd.agentType !== undefined && !RE_AGENTE.test(cmd.agentType)) return 'agentType inválido';
+  if (cmd.slug !== undefined && !RE_SLUG.test(cmd.slug)) return 'invalid slug';
+  if (cmd.agentType !== undefined && !RE_AGENTE.test(cmd.agentType)) return 'invalid agentType';
   if (grande(cmd.text)) return 'text acima de 64 KB';
   if (grande(cmd.data)) return 'data acima de 64 KB';
 
   switch (cmd.acao) {
     case 'enviar_teclas':
-      return vazio(cmd.terminalHandle) || !cmd.data ? 'terminalHandle e data obrigatórios' : null;
+      return vazio(cmd.terminalHandle) || !cmd.data ? 'terminalHandle and data are required' : null;
     case 'vincular_repo':
-      return vazio(cmd.slug) || vazio(cmd.folder) ? 'slug e folder obrigatórios' : null;
+      return vazio(cmd.slug) || vazio(cmd.folder) ? 'slug and folder are required' : null;
     case 'desvincular_repo':
-      return vazio(cmd.slug) ? 'slug obrigatório' : null;
+      return vazio(cmd.slug) ? 'slug is required' : null;
     case 'parear_ambiente':
-      return vazio(cmd.pairingCode) ? 'pairingCode obrigatório' : null;
+      return vazio(cmd.pairingCode) ? 'pairingCode is required' : null;
     case 'remover_ambiente':
-      return vazio(cmd.environmentId) ? 'id do ambiente obrigatório' : null;
+      return vazio(cmd.environmentId) ? 'environment id is required' : null;
     default:
       return null;
   }
