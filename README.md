@@ -6,7 +6,7 @@
   <b>An AI that answers your WhatsApp in your own voice, so clients talk to you, not to a bot.</b><br>
   It sorts every group and chat by who has waited longest, writes with your punctuation and rhythm,<br>
   and delivers at a human pace. You approve each reply or leave a chat on auto.<br>
-  Open source, self-hosted, with an MCP server so Claude Code, Cursor or Codex can work the chats too.
+ With an MCP server so Claude Code, Cursor or Codex can work the chats too.
 </p>
 
 <p align="center">
@@ -31,7 +31,7 @@
 
 <p align="center"><a href="https://vibehub.academy/"><img alt="Supported by Vibehub Academy" src="docs/assets/apoio-vibehub-en.svg" height="32"></a></p>
 
-<p align="center"><a href="https://wacrew.com.br">wacrew.com.br</a> · <a href="./README.pt-BR.md">Leia em português</a> · <a href="./README.es.md">Leer en español</a> · <a href="./README.de.md">Auf Deutsch lesen</a> · ⭐ <b>If WACrew helps you, a star helps others find it.</b></p>
+<p align="center"> <a href · ⭐ <b>If WACrew helps you, a star helps others find it.</b></p>
 
 <p align="center"><img src="docs/screenshots/demo-auto.gif" width="551" alt="The AI drafts a reply; flipping AUTO on, it types and answers on its own"></p>
 
