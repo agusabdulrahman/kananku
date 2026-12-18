@@ -42,6 +42,8 @@ export interface AutoMsg {
 }
 
 const STEP_MS = 5_000;
+/** Skips that need no note to the operator: someone already answered, or the switch is off. */
+const QUIET_SKIPS = new Set(['already_answered', 'auto_send_off']);
 
 /**
  * AI auto-send trigger. Watches the incoming flow: a message meant for the AI (a DM, or a group
@@ -83,6 +85,7 @@ export class AutoResposta {
     // (`run`), so a chat turned on meanwhile still gets answered instead of the message being lost.
     const now = this.agora();
     const addressed = msg.text.trim() ? addressedToMe(msg, this.deps.selfJids()) : null;
+    if (addressed) logger.info({ chat: msg.groupName, addressed }, '🤖 Message for the AI queued.');
     const current = this.pending.get(slug);
     if (addressed) {
       this.pending.set(slug, {
@@ -134,6 +137,8 @@ export class AutoResposta {
         logger.info({ chat: p.chatName, addressed: p.addressed }, '🤖 AI replied.');
       } else if (r.status === 'skipped') {
         logger.info({ chat: p.chatName, reason: r.reason }, '🤖 AI did not reply.');
+        // A silent skip looked like "auto-send does nothing": say why, except the harmless ones.
+        if (!QUIET_SKIPS.has(r.reason)) await this.tellOperator(`🤖 Did not reply in "${p.chatName}": ${r.reason}.`);
       } else {
         logger.warn({ chat: p.chatName, reason: r.reason }, '🤖 AI held a reply.');
         await this.tellOperator(
