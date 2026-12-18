@@ -1842,7 +1842,11 @@ server.registerTool(
       "Define se um chat está em modo AUTÔNOMO (a IA envia sem confirmar) ou CONFIRMAR (default: a IA " +
       "mostra o texto e espera OK do operador antes de enviar). Persiste por chat — você liga uma vez e " +
       "vale até desligar, sem depender de re-combinar a cada msg. O `responder` lê esse modo. É " +
-      "convenção respeitada pela IA, não trava de código. Também liga o agente de triagem do chat " +
+      "convenção respeitada pela IA, não trava de código. É o MESMO interruptor do 'Auto-send' do " +
+      "copiloto no painel: com o copiloto do chat ligado, 'autonomo' faz o painel responder sozinho " +
+      "(DM: toda mensagem; grupo: só quando mencionam ou citam a conta), pelo mesmo caminho do responder " +
+      "(revisão, anti-flood, latência humana). Se você também atende esse chat, dê ler_mensagens antes de " +
+      "responder: o painel pode já ter respondido. Também liga o agente de triagem do chat " +
       "(agente: off/issue/pr) e escolhe o executor (claude/copilot).",
     inputSchema: {
       grupo: z.string().describe("slug do grupo ou DM (de listar_grupos; DM = dm-<id>)"),
@@ -1880,6 +1884,9 @@ server.registerTool(
       if (autonomo !== undefined) await dsSetAutonomo(grupo, autonomo);
       if (typos !== undefined) await dsSetTypos(grupo, typos);
       if (latencia_maxima_s !== undefined) await dsSetLatenciaMaxima(grupo, latencia_maxima_s);
+      const triagem = await dsTriage().catch(() => null);
+      const chave = slugify(grupo);
+      const auto_envio_pelo_painel = triagem ? triagem.autonomo?.[chave] === true && triagem.copilot?.[chave] === true : undefined;
       if (agente !== undefined) await dsSetAgente(grupo, agente);
       if (executor !== undefined) await dsSetExecutor(grupo, executor);
       const partes: string[] = [];
@@ -1889,7 +1896,7 @@ server.registerTool(
       if (typos !== undefined) partes.push(`typos ${typos ? "on" : "off"}`);
       if (latencia_maxima_s !== undefined) partes.push(`latência máxima ${latencia_maxima_s === null ? "padrão" : `${latencia_maxima_s} s`}`);
       return ok(
-        { grupo, modo: autonomo === undefined ? undefined : autonomo ? "autonomo" : "confirmar", typos, agente, executor, latencia_maxima_s },
+        { grupo, modo: autonomo === undefined ? undefined : autonomo ? "autonomo" : "confirmar", typos, agente, executor, latencia_maxima_s, auto_envio_pelo_painel },
         partes.length ? `"${grupo}": ${partes.join(", ")}.` : `"${grupo}": nada alterado.`,
       );
     } catch (e) {
@@ -2132,13 +2139,16 @@ server.registerTool(
     description:
       "Retorna o estado de triagem inteiro (resolved/muted/notes/lastSeen/copilot/alertar/autonomo/etiquetas/agente/executor) pra " +
       "IA saber o que já foi tratado, quais chats acompanha (copilot), quais alertam, e o modo de envio " +
-      "de cada um (autonomo: true = envia direto; ausente = confirmar antes). Contrato de cliente não vem aqui: " +
-      "ele fica nas tools dashboard e definir_contrato.",
+      "de cada um (autonomo: true = envia direto; ausente = confirmar antes). `auto_envio_ativo` lista os chats em que o " +
+      "painel responde sozinho (autonomo + copiloto ligados; em grupo só quando mencionam ou citam a conta). " +
+      "Contrato de cliente não vem aqui: ele fica nas tools dashboard e definir_contrato.",
     inputSchema: {},
   },
   async () => {
     try {
-      return text(await dsTriage());
+      const t = await dsTriage();
+      const auto_envio_ativo = Object.keys(t.autonomo ?? {}).filter((slug) => t.autonomo[slug] === true && t.copilot?.[slug] === true);
+      return text({ ...t, auto_envio_ativo });
     } catch (e) {
       return fail(e instanceof Error ? e.message : "falha ao ler triagem");
     }
