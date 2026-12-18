@@ -35,9 +35,23 @@ export const DEFAULT_REPORT: GroupReport = {
 
 const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
-/** Digits only; accepts 10–15 digits (E.164 range). Returns null when invalid. */
+/** Default country code (Indonesia): a local number such as 0812… becomes 62812…. */
+export const DEFAULT_COUNTRY_CODE = '62';
+
+/**
+ * Normalizes a phone number to digits with the country code (what WhatsApp needs). Returns null
+ * when it cannot be a valid number. Idempotent, so stored numbers survive another pass.
+ *  - "0812-3456-7890"   -> 6281234567890  (local format: leading 0 becomes 62)
+ *  - "+62 812 3456 7890" -> 6281234567890
+ *  - "62 0812…"          -> 6281234567890  (stray 0 after the country code is dropped)
+ *  - "0062812…"          -> 62812…         (00 international prefix)
+ *  - "14155550123"       -> as is          (another country: type it with its code)
+ */
 export function normalizePhone(input: string): string | null {
-  const digits = String(input).replace(/\D/g, '');
+  let digits = String(input).replace(/\D/g, '');
+  if (digits.startsWith('00')) digits = digits.slice(2);
+  else if (digits.startsWith('0')) digits = DEFAULT_COUNTRY_CODE + digits.slice(1);
+  if (digits.startsWith(DEFAULT_COUNTRY_CODE + '0')) digits = DEFAULT_COUNTRY_CODE + digits.slice(3);
   return digits.length >= 10 && digits.length <= 15 ? digits : null;
 }
 

@@ -82,7 +82,15 @@ export function dueReports(groups: ReportGroup[], nowMs: number): Array<{ group:
   return out;
 }
 
-/** WhatsApp JID of a recipient phone number (digits only). */
+/**
+ * WhatsApp JID of a recipient phone number. Mirrors the panel's normalization, so a number saved
+ * before it existed ("0812…") still reaches the right account: leading 0 becomes 62 (Indonesia),
+ * "00" is dropped, a stray 0 after 62 is removed.
+ */
 export function jidOfPhone(phone: string): string {
-  return `${phone.replace(/\D/g, '')}@s.whatsapp.net`;
+  let d = phone.replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  else if (d.startsWith('0')) d = `62${d.slice(1)}`;
+  if (d.startsWith('620')) d = `62${d.slice(3)}`;
+  return `${d}@s.whatsapp.net`;
 }

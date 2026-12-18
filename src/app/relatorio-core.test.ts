@@ -63,5 +63,8 @@ describe('dueReports', () => {
 describe('jidOfPhone', () => {
   it('builds a user JID from digits', () => {
     expect(jidOfPhone('+62 812-3456-7890')).toBe('6281234567890@s.whatsapp.net');
+    expect(jidOfPhone('0812-3456-7890')).toBe('6281234567890@s.whatsapp.net');
+    expect(jidOfPhone('62 0812 3456 7890')).toBe('6281234567890@s.whatsapp.net');
+    expect(jidOfPhone('14155550123')).toBe('14155550123@s.whatsapp.net');
   });
 });

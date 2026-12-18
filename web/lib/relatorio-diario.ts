@@ -125,8 +125,12 @@ export const defaultReportDeps: ReportDeps = {
   async complete(prompt) {
     const provider = resolveProvider();
     if (!provider) throw new Error('No AI provider configured (set COPILOT_OPENAI_API_KEY or ANTHROPIC_API_KEY).');
+    // WAC_REPORT_MODEL lets the report use a different model from the copilot. Reasoning models
+    // (e.g. the free Nemotron) can spend every token thinking and return no text: use a plain one.
+    const model = process.env.WAC_REPORT_MODEL?.trim();
+    const reportProvider = model ? { ...provider, modelFor: () => model } : provider;
     let out = '';
-    for await (const chunk of streamCopilot(provider, { prompt, action: 'resumir', maxTokens: 900 })) out += chunk;
+    for await (const chunk of streamCopilot(reportProvider, { prompt, action: 'resumir', maxTokens: 1500 })) out += chunk;
     return out.trim();
   },
 };
@@ -147,7 +151,7 @@ export async function generateGroupReport(
   const input = buildReportInput(await deps.readMessages(args.slug), args.day, tz);
   if (input.total === 0) return { status: 'empty', total: 0 };
   const body = await deps.complete(buildReportPrompt(args.groupName, args.day, input, tz));
-  if (!body) throw new Error('The model returned an empty report.');
+  if (!body) throw new Error('The model returned an empty report. It may be a reasoning model: set WAC_REPORT_MODEL (e.g. openai/gpt-4o-mini).');
   const header = `Daily report · ${args.groupName} · ${args.day}`;
   return { status: 'ok', text: `${header}\n\n${body}`, total: input.total };
 }

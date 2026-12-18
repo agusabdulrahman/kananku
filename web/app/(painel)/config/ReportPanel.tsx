@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { ContactEntry } from "@/app/api/contacts/route";
 import { pedirJson, mensagemDe } from "@/app/components/pedirJson";
 import { BotaoConfirmar, Button, Toggle } from "@/app/components/ui";
 import {
@@ -37,6 +38,9 @@ export function ReportPanel({
   const [phone, setPhone] = useState("");
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [contacts, setContacts] = useState<ContactEntry[] | null>(null);
+  const [search, setSearch] = useState("");
+  const [picking, setPicking] = useState(false);
   const [testing, setTesting] = useState(false);
   const [test, setTest] = useState<TestResult | null>(null);
   const [testError, setTestError] = useState<string | null>(null);
@@ -44,12 +48,30 @@ export function ReportPanel({
   // Follow the server state when it changes (after a save or reload).
   useEffect(() => setDraft(report ?? DEFAULT_REPORT), [report]);
 
+  // Contacts of this account, loaded the first time the picker opens.
+  useEffect(() => {
+    if (!picking || contacts) return;
+    pedirJson<ContactEntry[]>("/api/contacts").then(setContacts).catch(() => setContacts([]));
+  }, [picking, contacts]);
+
+  const nameOf = useMemo(() => new Map((contacts ?? []).map((c) => [c.number, c.name])), [contacts]);
+  const matches = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return (contacts ?? [])
+      .filter((c) => c.dmReady && !draft.recipients.includes(c.number))
+      .filter((c) => !q || c.name.toLowerCase().includes(q) || c.number.includes(q.replace(/\D/g, "") || "\u0000"))
+      .slice(0, 8);
+  }, [contacts, search, draft.recipients]);
+
   const dirty = JSON.stringify({ ...draft, lastSentDay: undefined }) !== JSON.stringify({ ...saved, lastSentDay: undefined });
+  /** The test runs on the SAVED settings, so it needs a saved, enabled report with no pending edits. */
+  const canTest = saved.enabled && !dirty;
   const canSave = dirty && (!draft.enabled || draft.recipients.length > 0);
 
   function addPhone() {
+    if (!phone.trim()) return;
     const n = normalizePhone(phone);
-    if (!n) return setPhoneError("Use digits with country code, e.g. 5511999990000");
+    if (!n) return setPhoneError("Invalid number. Use 08123456789 or include the country code, e.g. 62812… (Indonesia).");
     setPhoneError(null);
     setPhone("");
     if (!draft.recipients.includes(n)) setDraft({ ...draft, recipients: [...draft.recipients, n] });
@@ -84,7 +106,7 @@ export function ReportPanel({
   }
 
   return (
-    <div className="mb-3 ml-10 rounded-lg border border-line bg-elevated/40 p-3 text-[13px]">
+    <div className="mt-1 rounded-lg border border-line bg-elevated/40 p-3 text-[13px]">
       <label className="flex items-center justify-between gap-3">
         <span className="font-medium text-fg">Daily report</span>
         <Toggle size="sm" checked={draft.enabled} onChange={(enabled) => setDraft({ ...draft, enabled })} aria-label="Send daily report" />
@@ -134,7 +156,7 @@ export function ReportPanel({
             <ul className="mb-2 flex flex-wrap gap-1">
               {draft.recipients.map((r) => (
                 <li key={r} className="flex items-center gap-1 rounded-md border border-line px-2 py-1 font-mono text-[12px]">
-                  +{r}
+                  {nameOf.get(r) ? `${nameOf.get(r)} · ` : ""}+{r}
                   <button
                     type="button"
                     aria-label={`Remove ${r}`}
@@ -146,12 +168,48 @@ export function ReportPanel({
                 </li>
               ))}
             </ul>
+            <div className="mb-2">
+              <Button size="sm" variant="subtle" onClick={() => setPicking(!picking)}>
+                {picking ? "Close contacts" : "Pick from contacts"}
+              </Button>
+              {picking && (
+                <div className="mt-2 rounded-md border border-line bg-surface p-2">
+                  <input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search by name or number"
+                    aria-label="Search contacts"
+                    className="focus-ring mb-1 w-full rounded-md border border-line bg-surface px-2 py-1"
+                  />
+                  {contacts === null ? (
+                    <p className="text-fg-faint">Loading contacts…</p>
+                  ) : matches.length === 0 ? (
+                    <p className="text-fg-faint">No matching contact with a known phone number.</p>
+                  ) : (
+                    <ul>
+                      {matches.map((c) => (
+                        <li key={c.number}>
+                          <button
+                            type="button"
+                            onClick={() => setDraft({ ...draft, recipients: [...draft.recipients, c.number] })}
+                            className="focus-ring flex w-full items-center justify-between gap-2 rounded px-2 py-1 text-left hover:bg-elevated"
+                          >
+                            <span className="truncate">{c.name}</span>
+                            <span className="font-mono text-[12px] text-fg-faint">+{c.number}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </div>
             <div className="flex gap-2">
               <input
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addPhone())}
-                placeholder="5511999990000"
+                placeholder="08123456789 or 62812…"
                 inputMode="tel"
                 aria-label="Recipient phone number"
                 className="focus-ring min-w-0 flex-1 rounded-md border border-line bg-surface px-2 py-1 font-mono"
@@ -159,6 +217,7 @@ export function ReportPanel({
               <Button size="sm" variant="subtle" onClick={addPhone}>Add</Button>
             </div>
             {phoneError && <p className="mt-1 text-danger">{phoneError}</p>}
+            <p className="mt-1 text-fg-faint">A number starting with 0 is saved with 62 (Indonesia). For another country, type its code, e.g. +60….</p>
             {draft.recipients.length === 0 && <p className="mt-1 text-fg-faint">Add at least one number to enable the report.</p>}
           </div>
 
@@ -169,10 +228,10 @@ export function ReportPanel({
         </div>
       )}
 
-      {saved.enabled && !dirty && (
+      {(draft.enabled || saved.enabled) && (
         <div className="mt-3 border-t border-line pt-3">
           <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" variant="subtle" onClick={() => void runTest(false)} disabled={testing}>
+            <Button size="sm" variant="subtle" onClick={() => void runTest(false)} disabled={testing || !canTest}>
               {testing ? "Working…" : "Preview today's report"}
             </Button>
             <BotaoConfirmar
@@ -180,12 +239,13 @@ export function ReportPanel({
               perigo={false}
               pergunta={`Send a test report to ${saved.recipients.length} recipient${saved.recipients.length === 1 ? "" : "s"} now?`}
               confirmar="Send test"
-              disabled={testing || saved.recipients.length === 0}
+              disabled={testing || !canTest || saved.recipients.length === 0}
               aoConfirmar={() => runTest(true)}
             >
               Send test now
             </BotaoConfirmar>
           </div>
+          {!canTest && <p className="mt-2 text-fg-faint">Save your changes to test the report. The test uses the saved settings.</p>}
           {testError && <p className="mt-2 text-danger">{testError}</p>}
           {test?.status === "empty" && <p className="mt-2 text-fg-faint">No messages yet today ({test.day}), so there is nothing to report.</p>}
           {test && test.status !== "empty" && (

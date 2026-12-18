@@ -6,7 +6,7 @@ import { Avatar, Aviso, BotaoConfirmar, Button, CampoBusca, Card, EmptyState, Ic
 import { corDoMatiz, matizDaEtiqueta } from "@/lib/aparencia";
 import { casaBusca } from "@/lib/busca";
 import type { GroupWithTags } from "@/lib/config";
-import type { GroupReport } from "@/lib/report-config";
+import type { GroupReport, ReportTimezone } from "@/lib/report-config";
 import { Chip } from "./Chip";
 import { ReportPanel } from "./ReportPanel";
 import { Carregando, FalhaAoCarregar } from "./partes";
@@ -169,6 +169,8 @@ export function GruposCard({ aoResumir }: { aoResumir: AoResumir }) {
   );
 }
 
+const ZONE_SHORT: Record<ReportTimezone, string> = { "Asia/Jakarta": "WIB", "Asia/Makassar": "WITA", "Asia/Jayapura": "WIT" };
+
 function GrupoLinha({
   grupo,
   aoMonitorar,
@@ -180,6 +182,11 @@ function GrupoLinha({
   aoMudarTags: (tags: string[]) => void;
   aoSalvarRelatorio: (report: GroupReport) => Promise<void>;
 }) {
+  const [aberto, setAberto] = useState(false);
+  const r = grupo.report;
+  const resumo = r?.enabled
+    ? `Daily report · ${r.time} ${ZONE_SHORT[r.timezone]} · ${r.recipients.length} recipient${r.recipients.length === 1 ? "" : "s"}`
+    : "Daily report · off";
   return (
     <li className="border-b border-line last:border-b-0">
     <div className="flex min-h-12 items-center gap-3 py-2">
@@ -199,7 +206,25 @@ function GrupoLinha({
       </div>
       <Toggle checked={grupo.watch} onChange={aoMonitorar} aria-label={`Monitor ${grupo.name}`} />
     </div>
-    {grupo.watch && <ReportPanel groupId={grupo.id} report={grupo.report} onSave={aoSalvarRelatorio} />}
+    {grupo.watch && (
+      <div className="mb-2 ml-10">
+        <button
+          type="button"
+          onClick={() => setAberto(!aberto)}
+          aria-expanded={aberto}
+          className="focus-ring flex items-center gap-1.5 rounded-md px-1.5 py-1 text-[12.5px] text-fg-faint transition-colors hover:bg-elevated hover:text-fg"
+        >
+          <span className={`inline-block transition-transform ${aberto ? "rotate-180" : ""}`}>
+            <Icone nome="chev-d" tamanho={12} />
+          </span>
+          <span className={r?.enabled ? "text-fg" : ""}>{resumo}</span>
+        </button>
+        {/* Stays mounted while collapsed, so unsaved edits are not lost. */}
+        <div hidden={!aberto}>
+          <ReportPanel groupId={grupo.id} report={grupo.report} onSave={aoSalvarRelatorio} />
+        </div>
+      </div>
+    )}
     </li>
   );
 }
