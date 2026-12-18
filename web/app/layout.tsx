@@ -46,7 +46,8 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body>{children}</body>
+      {/* Browser extensions (Grammarly, password managers) add attributes to <body> before React loads. */}
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }
