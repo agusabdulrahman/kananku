@@ -69,6 +69,18 @@ describe('AutoResposta', () => {
     expect(call).toHaveBeenCalledTimes(1);
   });
 
+  it('queues a DM while auto-send is off and answers it if turned on before the wait ends', async () => {
+    let on = false;
+    let t = 1_000_000;
+    const call = vi.fn(async () => ({ status: 'sent', text: 'hi' }) as AutoOutcome);
+    const auto = new AutoResposta({ connected: () => true, enabled: async () => on, selfJids: () => SELF, call, notify: async () => {}, agora: () => t });
+    await auto.onMensagem(msg());
+    on = true;
+    t += 16_000;
+    await auto.passo();
+    expect(call).toHaveBeenCalledWith({ slug: 'dm-62811', messageId: 'm1' });
+  });
+
   it('does nothing when auto-send is off for the chat', async () => {
     const { auto, call, advance } = setup({ enabled: false });
     await auto.onMensagem(msg());

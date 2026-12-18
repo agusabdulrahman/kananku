@@ -79,7 +79,8 @@ export class AutoResposta {
       this.pending.delete(slug);
       return;
     }
-    if (!(await this.deps.enabled(slug))) return;
+    // Queue even when auto-send is off right now: the switch is checked when the wait ends
+    // (`run`), so a chat turned on meanwhile still gets answered instead of the message being lost.
     const now = this.agora();
     const addressed = msg.text.trim() ? addressedToMe(msg, this.deps.selfJids()) : null;
     const current = this.pending.get(slug);
@@ -123,7 +124,10 @@ export class AutoResposta {
 
   private async run(p: Pending): Promise<void> {
     // Re-check at the last moment: the operator may have turned it off while we waited.
-    if (!(await this.deps.enabled(p.slug))) return;
+    if (!(await this.deps.enabled(p.slug))) {
+      logger.info({ chat: p.chatName, slug: p.slug }, '🤖 Auto-send is off for this chat (needs Auto-send AND copilot on): left for the operator.');
+      return;
+    }
     try {
       const r = await this.deps.call({ slug: p.slug, messageId: p.messageId });
       if (r.status === 'sent') {
