@@ -34,6 +34,8 @@ export interface MessageRecord {
   quotedText: string | null;
   /** JID of whoever wrote the quoted message (reply), if any. */
   quotedSender?: string | null;
+  /** JIDs tagged (@) in the message, when any (phone JIDs or LIDs). */
+  mentionedJids?: string[];
   mediaPath: string | null;
   /** Only on a message from the account itself (or a bot). See `Origem`. */
   origem?: Origem;

@@ -17,6 +17,36 @@ function recebidaNaDm(extra: Partial<WAMessage> = {}): WAMessage {
   } as WAMessage;
 }
 
+describe('mentions', () => {
+  const GRP = '120363000000000000@g.us';
+  const grupo = (message: WAMessage['message']): WAMessage =>
+    ({
+      key: { remoteJid: GRP, fromMe: false, id: 'M1', participant: '5511777777777@s.whatsapp.net' },
+      message,
+      messageTimestamp: 1_700_000_000,
+      pushName: 'Fulano',
+    }) as WAMessage;
+
+  it('keeps the tagged JIDs, deduplicated', () => {
+    const m = mapMessage(
+      grupo({
+        extendedTextMessage: {
+          text: '@bot quanto custa?',
+          contextInfo: { mentionedJid: ['5511888888888@s.whatsapp.net', '5511888888888@s.whatsapp.net', '1234@lid'] },
+        },
+      }),
+      sock,
+      'Grupo',
+    );
+    expect(m?.mentionedJids).toEqual(['5511888888888@s.whatsapp.net', '1234@lid']);
+  });
+
+  it('has no mentionedJids field when nobody is tagged', () => {
+    const m = mapMessage(grupo({ conversation: 'oi' }), sock, 'Grupo');
+    expect(m).not.toHaveProperty('mentionedJids');
+  });
+});
+
 describe('remetente em DM com participant vazio', () => {
   it('a received message has the remoteJid as sender', () => {
     const m = mapMessage(recebidaNaDm(), sock, 'Fulano');

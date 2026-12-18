@@ -87,6 +87,8 @@ export interface InboundMessage {
   quotedText: string | null;
   /** JID of whoever wrote the quoted message (reply), if any. */
   quotedSender: string | null;
+  /** JIDs tagged (@) in the message, when any (phone JIDs or LIDs). */
+  mentionedJids?: string[];
   media: MediaDescriptor | null;
   /** Duration in seconds (video/audio), when WhatsApp reports it. */
   duracao_s?: number;
@@ -253,6 +255,8 @@ export interface MessageRecord {
   text: string;
   quotedText: string | null;
   quotedSender: string | null;
+  /** JIDs tagged (@) in the message, when any. */
+  mentionedJids?: string[];
   /** Relative path of the media file (from DATA_DIR), or null. */
   mediaPath: string | null;
   duracao_s?: number;

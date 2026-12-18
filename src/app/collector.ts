@@ -70,6 +70,7 @@ export class Collector {
       text: msg.text,
       quotedText: msg.quotedText,
       quotedSender: msg.quotedSender,
+      ...(msg.mentionedJids?.length ? { mentionedJids: msg.mentionedJids } : {}),
       mediaPath,
       ...(msg.duracao_s ? { duracao_s: msg.duracao_s } : {}),
       ...(msg.paginas ? { paginas: msg.paginas } : {}),

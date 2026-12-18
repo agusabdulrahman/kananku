@@ -159,6 +159,7 @@ export function mapMessage(
 
   const fromMe = key.fromMe ?? false;
   const quoted = extractQuoted(content, ctype);
+  const mentionedJids = extractMentions(content, ctype);
   // pushName only names the DM conversation when it comes from the OTHER side (on fromMe it is my name).
   const conv = resolveConversation(key.remoteJid, groupName, fromMe ? null : wa.pushName);
   // In a DM, `key.participant` is null or empty: the "other side" is the `remoteJid`.
@@ -182,6 +183,7 @@ export function mapMessage(
     text,
     quotedText: quoted.text,
     quotedSender: quoted.sender,
+    ...(mentionedJids.length ? { mentionedJids } : {}),
     media,
     ...(duracao && duracao > 0 ? { duracao_s: duracao } : {}),
     ...(paginas && paginas > 0 ? { paginas } : {}),
@@ -513,6 +515,16 @@ function describeEvent(e: proto.Message.IEventMessage | null | undefined): strin
     e.location?.name?.trim() || e.location?.address?.trim() || (e.joinLink?.trim() ?? null);
   const parts = [name, when, where].filter(Boolean);
   return `📅 ${parts.join(' · ')}`;
+}
+
+/** JIDs tagged (@) in the message; empty when nobody is. Can be phone JIDs or LIDs. */
+export function extractMentions(content: proto.IMessage, ctype: keyof proto.IMessage): string[] {
+  const node = (content as Record<string, unknown>)[ctype] as
+    | { contextInfo?: { mentionedJid?: (string | null)[] | null } }
+    | undefined;
+  const list = node?.contextInfo?.mentionedJid;
+  if (!Array.isArray(list)) return [];
+  return [...new Set(list.filter((j): j is string => typeof j === 'string' && j.length > 0))];
 }
 
 function extractQuoted(
