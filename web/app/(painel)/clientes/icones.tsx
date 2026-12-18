@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** 1.75 stroke like the rest of WACrew; the size comes from the class (default 16 px). */
+/** 1.75 stroke like the rest of kananku; the size comes from the class (default 16 px). */
 function Ic({ children, className = "h-4 w-4" }: { children: ReactNode; className?: string }) {
   return (
     <svg

@@ -2,7 +2,7 @@ import type { ReactNode, SVGProps } from "react";
 import { cn } from "./cn";
 
 /**
- * WACrew stroke icons (24 grid, 1.75 stroke), one set for the whole app. The names
+ * kananku stroke icons (24 grid, 1.75 stroke), one set for the whole app. The names
  * and drawings follow the prototype sprite; those it does not have come in the same style. Always
  * decorative: whoever needs an accessible name puts the text beside it or the aria-label on the button.
  */

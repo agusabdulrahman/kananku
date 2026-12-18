@@ -21,7 +21,7 @@ MCP endpoint: `https://wacrew-production-d5547588.up.railway.app/mcp`.
 
 ### 4. Read and send scope
 1. Panel → `/config` → **AI apps** → Disconnect.
-2. claude.ai → Settings → Connectors → remove WACrew → Add custom connector again (same URL).
+2. claude.ai → Settings → Connectors → remove kananku → Add custom connector again (same URL).
 3. On the authorization screen choose **Leitura e envio** (= Read and send) → **Permitir** (= Allow).
 
 ### 5. Send test (use only a test chat: group "research" or a DM to yourself)

@@ -1,5 +1,5 @@
 /**
- * Computations for the WACrew appearance: hue by name, initials and the wait ruler.
+ * Computations for the kananku appearance: hue by name, initials and the wait ruler.
  * Pure and with no React dependency, to serve the server, the client and the tests.
  */
 

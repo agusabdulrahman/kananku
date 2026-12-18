@@ -1,6 +1,6 @@
 # Remote MCP (claude.ai Connector)
 
-With the panel running (Railway, VPS, Docker), WACrew also acts as a remote MCP server at `https://<your-panel>/mcp`. It works for claude.ai's custom connector (including the mobile app) and for any MCP client with OAuth.
+With the panel running (Railway, VPS, Docker), kananku also acts as a remote MCP server at `https://<your-panel>/mcp`. It works for claude.ai's custom connector (including the mobile app) and for any MCP client with OAuth.
 
 ## Connect
 

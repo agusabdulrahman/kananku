@@ -12,9 +12,9 @@ const serif = Source_Serif_4({
 });
 
 export const metadata: Metadata = {
-  title: "WACrew",
+  title: "kananku",
   description: "Customer support on WhatsApp: who is waiting, who replied, contracts and calendar.",
-  appleWebApp: { capable: true, title: "WACrew", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "kananku", statusBarStyle: "default" },
   icons: { apple: "/apple-touch-icon.png" },
 };
 

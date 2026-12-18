@@ -1,6 +1,6 @@
-# WACrew web panel
+# kananku web panel
 
-This is the browser panel for [WACrew](../README.md) — the interface at <http://localhost:3000> where you pair the WhatsApp session (QR code under `/config`), pick the groups to follow, review AI drafts and approve or auto-send replies.
+This is the browser panel for [kananku](../README.md) — the interface at <http://localhost:3000> where you pair the WhatsApp session (QR code under `/config`), pick the groups to follow, review AI drafts and approve or auto-send replies.
 
 It is not standalone: the panel only makes sense together with the collector, transcriber and notifier processes, started from the repository root (`npm run dev` runs all of them, including this one via `dev:panel`).
 

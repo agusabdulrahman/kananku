@@ -11,7 +11,7 @@ export function GET(req: Request) {
     authorization_servers: [base],
     scopes_supported: ["leitura", "envio"],
     bearer_methods_supported: ["header"],
-    resource_name: "WACrew",
+    resource_name: "kananku",
   });
 }
 

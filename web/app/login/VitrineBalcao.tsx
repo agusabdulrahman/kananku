@@ -6,7 +6,7 @@ import escura from "./campainha-escura.webp";
 const CARTAO =
   "vitrine-cartao absolute rounded-[12px] border border-line bg-surface p-3.5 [box-shadow:var(--float)] max-[1180px]:p-3";
 
-/** WACrew AI icon (the same spark as the Inbox). */
+/** kananku AI icon (the same spark as the Inbox). */
 function Faisca() {
   return (
     <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -17,7 +17,7 @@ function Faisca() {
 }
 
 /**
- * Login showcase: the WACrew service bell (light on the light theme, dark on the dark one, swapped
+ * Login showcase: the kananku service bell (light on the light theme, dark on the dark one, swapped
  * in CSS as .vitrine-balcao in globals.css) and two pieces of the product, who is waiting and the
  * AI draft. The cards are illustration, as in an ad: they read no data.
  */
@@ -30,7 +30,7 @@ export function VitrineBalcao({ className }: { className?: string }) {
   } as CSSProperties;
   return (
     <aside
-      aria-label="About WACrew"
+      aria-label="About kananku"
       className={cn("vitrine-balcao relative isolate flex flex-col overflow-hidden bg-elevated", className)}
       style={fotos}
     >

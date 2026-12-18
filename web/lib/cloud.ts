@@ -63,7 +63,7 @@ export async function cloudJson<T>(path: string): Promise<T> {
   } catch {
     const tipo = res.headers.get('content-type')?.split(';')[0]?.trim() || 'sem content-type';
     throw new Error(
-      `nuvem ${path}: WAC_CLOUD_URL não parece um painel WACrew (veio ${tipo})`,
+      `nuvem ${path}: WAC_CLOUD_URL não parece um painel kananku (veio ${tipo})`,
     );
   }
 }

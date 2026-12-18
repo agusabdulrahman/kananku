@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 /** PWA manifest: makes the panel installable (Mac Dock, its own window). */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "WACrew",
-    short_name: "WACrew",
+    name: "kananku",
+    short_name: "kananku",
     description: "Customer support on WhatsApp.",
     start_url: "/",
     display: "standalone",

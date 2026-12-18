@@ -4,7 +4,7 @@ import { ehDono } from "@/lib/oauth/dono";
 import { comEstado } from "@/lib/oauth/store";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Connect to WACrew" };
+export const metadata: Metadata = { title: "Connect to kananku" };
 
 type Params = Record<string, string | string[] | undefined>;
 const um = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -17,7 +17,7 @@ function Moldura({ children }: { children: React.ReactNode }) {
           <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-ink">
             <span className="h-[3px] w-3.5 rounded-sm bg-on-ink" />
           </span>
-          <span className="text-[15px] font-semibold tracking-[-0.01em] text-fg">WACrew</span>
+          <span className="text-[15px] font-semibold tracking-[-0.01em] text-fg">kananku</span>
         </div>
         {children}
       </div>
@@ -77,7 +77,7 @@ export default async function AutorizarPage({ searchParams }: { searchParams: Pr
         Connect <span className="font-semibold">{nome}</span> to this WhatsApp?
       </h1>
       <p className="mt-2 text-[14px] text-fg-dim">
-        The app will use WACrew's tools through this account. After you allow, you will return to{" "}
+        The app will use kananku's tools through this account. After you allow, you will return to{" "}
         <span className="font-medium text-fg">{destino}</span>.
       </p>
       <form method="post" action="/api/oauth/authorize" className="mt-6 space-y-3">

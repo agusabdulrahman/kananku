@@ -114,7 +114,7 @@ describe('cloudJson', () => {
     );
     const { cloudJson } = await import('./cloud');
     await expect(cloudJson('/api/x')).rejects.toThrow(
-      /WAC_CLOUD_URL não parece um painel WACrew \(veio text\/html\)/,
+      /WAC_CLOUD_URL não parece um painel kananku \(veio text\/html\)/,
     );
   });
   it('faz GET e parseia JSON', async () => {

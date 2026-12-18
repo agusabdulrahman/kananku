@@ -10,7 +10,7 @@ You will get a first answer within 3 business days. Once the issue is confirmed,
 
 ## Supported versions
 
-WACrew is self-hosted and released from `main`. Security fixes land on the latest release and on `main`; older versions do not receive patches, so keep your deployment updated (`docker compose pull && docker compose up -d`, or `npx -y wacrew-mcp@latest` for the MCP package).
+kananku is self-hosted and released from `main`. Security fixes land on the latest release and on `main`; older versions do not receive patches, so keep your deployment updated (`docker compose pull && docker compose up -d`, or `npx -y wacrew-mcp@latest` for the MCP package).
 
 ## Scope
 
@@ -23,7 +23,7 @@ In scope:
 Out of scope:
 
 - Vulnerabilities in WhatsApp itself or in [Baileys](https://github.com/WhiskeySockets/Baileys); report those upstream.
-- Account bans or restrictions applied by WhatsApp. WACrew uses an unofficial client, as stated in the README.
+- Account bans or restrictions applied by WhatsApp. kananku uses an unofficial client, as stated in the README.
 - Deployments that ignore the hardening below.
 
 ## Hardening checklist for self-hosting

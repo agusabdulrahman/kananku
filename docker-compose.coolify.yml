@@ -1,4 +1,4 @@
-# WACrew on Coolify (or any Docker host): builds from this repo's Dockerfile.
+# kananku on Coolify (or any Docker host): builds from this repo's Dockerfile.
 #
 # In Coolify: New Resource -> Docker Compose -> pick this repo/branch -> compose file
 # `docker-compose.coolify.yml`. Under Domains set `https://your.domain:3000`

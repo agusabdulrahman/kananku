@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/app/components/ui";
 
-/** WACrew focus outline for links that are not buttons. */
+/** kananku focus outline for links that are not buttons. */
 export const FOCO = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 /** Card list row (52 px, border between rows); with href, the row is a link. */

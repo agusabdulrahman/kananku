@@ -123,7 +123,7 @@ export function FaixasResposta({ faixas, total }: { faixas: Painel["faixas"]; to
 
 const ESTILO_QUEM: Record<QuemRespondeu, { cor: string; icone: NomeIcone; dica: string }> = {
   celular: { cor: "var(--color-id-celular)", icone: "phone", dica: "you on your phone or WhatsApp Web" },
-  painel: { cor: "var(--color-id-painel)", icone: "monitor", dica: "you here in WACrew" },
+  painel: { cor: "var(--color-id-painel)", icone: "monitor", dica: "you here in kananku" },
   equipe: { cor: "var(--color-id-equipe)", icone: "user", dica: "someone on the team, via the panel or in the group" },
   ia: { cor: "var(--color-id-ia)", icone: "spark", dica: "the AI, at a human pace" },
   "sem-registro": { cor: "var(--color-fg-mute)", icone: "history", dica: "no record of who sent it: old messages or collector messages outside the AI queue" },

@@ -57,7 +57,7 @@ jobs:
         with:
           images: ${{ env.IMAGEM }}
           labels: |
-            org.opencontainers.image.title=WACrew
+            org.opencontainers.image.title=kananku
             org.opencontainers.image.description=Open-source WhatsApp AI agent: collector, panel and MCP server
             org.opencontainers.image.licenses=Apache-2.0
       - id: build

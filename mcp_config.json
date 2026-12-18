@@ -17,7 +17,7 @@
         {
           "name": "WAC_CLOUD_URL",
           "title": "Panel URL",
-          "description": "Address of your WACrew panel, for example https://wacrew.example.com. More than one WhatsApp? Add the other panels after a space as name=https://login:password@address.",
+          "description": "Address of your kananku panel, for example https://wacrew.example.com. More than one WhatsApp? Add the other panels after a space as name=https://login:password@address.",
           "link": "https://github.com/sumioshi/wacrew#install"
         },
         {

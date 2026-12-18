@@ -1,6 +1,6 @@
 #!/bin/sh
 # Grava um secret do GitHub Actions em TODOS os repositórios vinculados a grupo (campo
-# `github` do índice de links da nuvem) e no próprio repositório do WACrew. O valor vem do stdin,
+# `github` do índice de links da nuvem) e no próprio repositório do kananku. O valor vem do stdin,
 # nunca de argumento (não fica no histórico do shell nem em log).
 #   printf '%s' "$TOKEN" | scripts/agente-secrets.sh CLAUDE_CODE_OAUTH_TOKEN
 set -eu

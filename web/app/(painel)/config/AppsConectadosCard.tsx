@@ -41,7 +41,7 @@ export function AppsConectadosCard({ aoResumir }: { aoResumir: AoResumir }) {
         <div className="space-y-4">
           <div className="text-[13.5px] leading-relaxed text-fg-dim">
             <p className="max-w-[62ch]">
-              To use WACrew in claude.ai (or another app with remote MCP): Settings, Connectors, Add custom
+              To use kananku in claude.ai (or another app with remote MCP): Settings, Connectors, Add custom
               connector, paste the address below and authorize. You choose whether the app only reads or also sends.
             </p>
             <div className="mt-2.5 flex max-w-[560px] items-center gap-2 rounded-lg border border-line bg-surface-2 py-1.5 pl-3 pr-1.5">

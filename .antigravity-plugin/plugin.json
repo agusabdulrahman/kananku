@@ -1,9 +1,9 @@
 {
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "wacrew",
-  "displayName": "WACrew",
+  "displayName": "kananku",
   "version": "0.1.4",
-  "description": "WhatsApp for AI agents: read and search groups and chats, transcribe voice notes, see screenshots and videos, and reply at a human pace from your self-hosted WACrew panel.",
+  "description": "WhatsApp for AI agents: read and search groups and chats, transcribe voice notes, see screenshots and videos, and reply at a human pace from your self-hosted kananku panel.",
   "logo": "web/public/icon-512.png",
   "skills": ["./.agents/skills"],
   "suggestedPrompts": [

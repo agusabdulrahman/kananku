@@ -40,7 +40,7 @@ const AVISO_FALHA_MS = 60 * 60_000;
 /**
  * On-call in the cloud: when a client message arrives in a chat with alerts on,
  * waits for the burst to close and fires the on-call scheduled task with the list of
- * chats. The session reads and replies through the WACrew connector. A reply from the operator by phone
+ * chats. The session reads and replies through the kananku connector. A reply from the operator by phone
  * takes the chat off the queue: the conversation is theirs.
  */
 export class Despertador {

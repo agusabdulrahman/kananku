@@ -23,7 +23,7 @@ export interface CardProps {
   children: ReactNode;
   /** Section anchor (section navigation); with a title, the card becomes named by it. */
   id?: string;
-  /** With a title, the card uses the WACrew frame: header, body and optional footer. */
+  /** With a title, the card uses the kananku frame: header, body and optional footer. */
   titulo?: ReactNode;
   icone?: ReactNode;
   meta?: ReactNode;

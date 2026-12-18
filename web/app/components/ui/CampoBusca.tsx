@@ -5,7 +5,7 @@ import { cn } from "./cn";
 import { Icone } from "./Icone";
 import { Input } from "./Input";
 
-/** WACrew search field: magnifier on the left, inside the field (the prototype `.search`). */
+/** kananku search field: magnifier on the left, inside the field (the prototype `.search`). */
 export function CampoBusca({
   valor,
   aoMudar,

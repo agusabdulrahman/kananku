@@ -93,7 +93,7 @@ instalar_em() (
     --title "ci: executor de PR do despacho" \
     --body "Quando uma issue recebe a label \`claude\` (aplicada pelo despacho com \`ok N\`), o workflow reutilizável \`$AGENTES_REPO\` roda o Claude, implementa só o que a issue pede e abre um PR draft com \`Closes #n\`.
 
-Requer o secret \`CLAUDE_CODE_OAUTH_TOKEN\` neste repositório (\`scripts/agente-secrets.sh\` do WACrew grava em lote)." 2>"$ERRLOG"); then
+Requer o secret \`CLAUDE_CODE_OAUTH_TOKEN\` neste repositório (\`scripts/agente-secrets.sh\` do kananku grava em lote)." 2>"$ERRLOG"); then
     rm -f "$ERRLOG"
   elif URL=$(gh pr view "$BRANCH" --repo "$REPO" --json url -q .url 2>>"$ERRLOG"); then
     rm -f "$ERRLOG"

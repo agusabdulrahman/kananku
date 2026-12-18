@@ -7,4 +7,4 @@ contact_links:
     about: Consulte os requisitos e o guia de instalação / Read the requirements and installation guide.
   - name: Configuração do MCP / MCP setup
     url: https://github.com/sumioshi/wacrew/blob/main/README.md#mcp-tools
-    about: Veja como conectar seu cliente MCP ao WACrew / Learn how to connect your MCP client to WACrew.
+    about: Veja como conectar seu cliente MCP ao kananku / Learn how to connect your MCP client to kananku.
