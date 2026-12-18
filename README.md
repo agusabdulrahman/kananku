@@ -1,115 +1,187 @@
-<p align="center"><img src="docs/assets/wacrew-mark.svg" alt="WACrew" width="96"></p>
+# kananku
 
-<h1 align="center">WACrew</h1>
+> An AI that answers WhatsApp in the operator's own voice, so clients talk to a person, not a bot.
 
-<p align="center">
-  <b>An AI that answers your WhatsApp in your own voice, so clients talk to you, not to a bot.</b><br>
-  It sorts every group and chat by who has waited longest, writes with your punctuation and rhythm,<br>
-  and delivers at a human pace. You approve each reply or leave a chat on auto.<br>
- With an MCP server so Claude Code, Cursor or Codex can work the chats too.
+<p>
+  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-20+-339933?style=flat-square&logo=nodedotjs&logoColor=white">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white">
+  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white">
+  <img alt="React" src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black">
+  <img alt="WhatsApp" src="https://img.shields.io/badge/WhatsApp-Baileys-25D366?style=flat-square&logo=whatsapp&logoColor=white">
+  <img alt="MCP" src="https://img.shields.io/badge/MCP-37%20tools-6366F1?style=flat-square&logo=modelcontextprotocol&logoColor=white">
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white">
+  <img alt="Vitest" src="https://img.shields.io/badge/Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white">
 </p>
-
-<p align="center">
-  <a href="https://railway.com/deploy/wacrew?referralCode=8ZIi5q&utm_medium=integration&utm_source=template&utm_campaign=readme"><img alt="Deploy on Railway" src="https://railway.com/button.svg" height="32"></a>
-  <a href="https://www.hostinger.com/vps-hosting?REFERRALCODE=ORISHODIRBUH"><img alt="Deploy on Hostinger" src="docs/assets/deploy-hostinger-en.svg" height="32"></a>
-  <br><sub>One click on Railway, a VPS with 20% off on Hostinger (referral links that help fund the project), or <a href="#quick-start">run it on your machine</a>.</sub>
-</p>
-
-<p align="center">
-  <a href="./LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache_2.0-blue.svg" height="20"></a>
-  <a href="https://nodejs.org"><img alt="Node 20+" src="https://img.shields.io/badge/node-%E2%89%A520-43853d.svg" height="20"></a>
-  <a href="https://github.com/WhiskeySockets/Baileys"><img alt="Built with Baileys" src="https://img.shields.io/badge/built%20with-Baileys-25D366.svg" height="20"></a>
-  <a href="https://github.com/sponsors/sumioshi"><img alt="Sponsor" src="https://img.shields.io/github/sponsors/sumioshi?label=Sponsor&logo=githubsponsors&color=ea4aaa" height="20"></a>
-  <a href="https://modelcontextprotocol.io"><img alt="MCP server" src="https://img.shields.io/badge/MCP-37%20tools-6366f1.svg" height="20"></a>
-  <a href="https://www.npmjs.com/package/wacrew-mcp"><img alt="npm" src="https://img.shields.io/npm/v/wacrew-mcp.svg?label=npm" height="20"></a>
-  <a href="https://glama.ai/mcp/servers/sumioshi/wacrew"><img alt="Glama score" src="https://glama.ai/mcp/servers/sumioshi/wacrew/badges/score.svg" height="20"></a>
-</p>
-
-<p align="center">
-  <a href="https://m8ven.ai/mcp/sumioshi-wacrew-nirsqy?s=readme"><img alt="M8ven Score" src="https://m8ven.ai/badge/mcp/sumioshi-wacrew-nirsqy" height="20"></a>
-</p>
-
-<p align="center"><a href="https://vibehub.academy/"><img alt="Supported by Vibehub Academy" src="docs/assets/apoio-vibehub-en.svg" height="32"></a></p>
-
-<p align="center"> <a href · ⭐ <b>If WACrew helps you, a star helps others find it.</b></p>
-
-<p align="center"><img src="docs/screenshots/demo-auto.gif" width="551" alt="The AI drafts a reply; flipping AUTO on, it types and answers on its own"></p>
-
-<p align="center"><a href="https://wacrew.com.br/en/#video"><img src="docs/assets/vsl-en.jpg" width="640" alt="Watch the 55-second video: from WhatsApp chaos to every client answered"></a><br><sub>▶ Watch the 55-second video</sub></p>
-
-## Why
-
-If you sell or deliver work over WhatsApp, you know the scene: forty client groups, a four-minute voice note in the middle of a thread, the bug screenshot lost in the scroll, and the client who wrote three days ago that nobody saw.
-
-A chatbot does not fix that. Canned answers read like a robot, clients notice, and the relationship cools down. WACrew works differently:
-
-- **Nobody waits.** Every group and chat goes into one queue, oldest wait first, with voice notes already transcribed.
-- **It sounds like you.** Replies follow your punctuation, openings and rhythm, measured on your own messages, and pass a review that blocks robotic tells before they leave.
-- **It moves like a person.** Read receipt, typing, pauses between bubbles, and it stops if the client writes again or you answer from your phone.
-- **You stay in charge.** Confirm mode is the default: nothing goes out without your OK. If a client asks whether it is AI, it does not lie; it stops and hands the chat back to you.
-
-![A client conversation in WACrew: AI replies delivered in bubbles, with the client's contract, people and notes on the side](docs/screenshots/caixa-conversa.webp)
-
-**The engine that makes it read like a person:**
-
-| 2 | 25+ | 60 | ~30 s |
-|:---:|:---:|:---:|:---:|
-| writing skills: your voice and client conduct | code rules that block robot tells | history messages read before replying | median until typing starts in a live chat |
-
-## What it does
-
-**Nobody waits.** Every group and direct chat lands in one queue sorted by waiting time. A client's group and their private chats show up together, back-to-back messages collapse into one block, and voice notes arrive transcribed.
-
-**Writes like you, delivers like a person.** The AI reads the history and writes with your punctuation, openings and rhythm, measured on your own past messages. Before anything leaves, a deterministic review blocks robot clichés, repeated apologies and duplicate bubbles (the generic part of it is also a standalone library, [botsmell](https://github.com/sumioshi/botsmell)). Delivery comes with read receipt, typing indicator and pauses, and it stops on its own if the client writes again or you answer from your phone.
-
-**You stay in control.** In *Confirm* mode (the default) nothing is sent without your OK. *Autonomous* mode is turned on per chat. Every message records who wrote it: you on the phone, you on the panel, a teammate, or the AI.
 
 | | |
 |---|---|
-| ![Today view: who is waiting, AI activity, signals and today's calendar](docs/screenshots/hoje.webp) **Today.** Who is waiting and for how long, what the AI is doing, signals and today's agenda. | ![2D pixel-art office with one desk per client project](docs/screenshots/escritorio.webp) **2D office.** One desk per project. When a client writes, the desk turns red right away, with sound. |
-| ![Dashboard with message volume, first-reply time and who replied](docs/screenshots/dashboard.webp) **Dashboard.** Volume, first-reply time, who answered, busiest clients and deliveries per month. | ![Clients kanban board with waiting time, tags and last message](docs/screenshots/clientes-quadro.webp) **Clients.** Table and board views with contract, deliveries and waiting time per client. |
-| ![Client drawer with the coding agent running in the project's repository](docs/screenshots/ficha-agente-orca.webp) **Agent bridge (optional).** If you use [Orca](https://onorca.dev), the client drawer shows the coding agent working on that project's repo and lets you send it commands. | ![Weekly Google Calendar view inside the panel](docs/screenshots/agenda.webp) **Calendar.** Your Google Calendar inside the panel, editable by you or by the AI. |
+| **Status** | In development (solo project) |
+| **Model** | SaaS (commercial, closed source) |
+| **Owner** | Agus |
+| **Last updated** | 2026-12-18 |
 
-More screens in [`docs/screenshots/`](docs/screenshots): org chart, team access, notifications, project links, settings and the command palette.
+## Contents
 
-## How it works
+1. [Overview](#1-overview)
+2. [Features](#2-features)
+3. [Architecture](#3-architecture)
+4. [Getting started](#4-getting-started)
+5. [Deployment](#5-deployment)
+6. [MCP server](#6-mcp-server)
+7. [Configuration](#7-configuration)
+8. [Data storage](#8-data-storage)
+9. [Risks and limits](#9-risks-and-limits)
+10. [Development](#10-development)
+11. [Roadmap](#11-roadmap)
+12. [License and ownership](#12-license-and-ownership)
+
+---
+
+## 1. Overview
+
+### Problem
+
+Anyone who sells or delivers work over WhatsApp knows the scene: dozens of client groups, a four-minute voice note in the middle of a thread, a bug screenshot lost in the scroll, and a client who wrote three days ago that nobody saw.
+
+A chatbot does not fix this. Canned answers read like a robot, clients notice, and the relationship cools down.
+
+### Solution
+
+kananku puts every chat into one queue and writes replies that sound like the operator.
+
+- **Nobody waits.** Every group and chat goes into one queue, longest wait first, with voice notes already transcribed.
+- **Sounds like the operator.** Replies follow the operator's punctuation, openings and rhythm, measured on their own messages, and pass a review that blocks robotic tells before they leave.
+- **Moves like a person.** Read receipt, typing indicator and pauses between bubbles. Delivery stops if the client writes again or the operator answers from their phone.
+- **The operator stays in charge.** Confirm mode is the default: nothing goes out without approval. If a client asks whether it is an AI, the system does not lie. It stops and hands the chat back.
+
+### Key numbers
+
+| 2 | 25+ | 60 | ~30 s |
+|:---:|:---:|:---:|:---:|
+| writing skills (voice and client conduct) | code rules that block robot tells | history messages read before replying | median until typing starts in a live chat |
+
+### Target customer
+
+Freelancers, agencies and small teams that run client work over WhatsApp groups and DMs.
+
+> TODO: define the ideal customer profile, pricing and plans (see [Roadmap](#11-roadmap)).
+
+---
+
+## 2. Features
+
+### Inbox and triage
+
+Every group and direct chat lands in one queue sorted by waiting time. A client's group and private chats show up together, back-to-back messages collapse into one block, and voice notes arrive transcribed.
+
+### Writing and delivery
+
+The AI reads the history and writes with the operator's punctuation, openings and rhythm. Before anything leaves, a deterministic review blocks robot clichés, repeated apologies and duplicate bubbles. Delivery comes with a read receipt, typing indicator and pauses.
+
+### Send modes
+
+| Mode | Behavior |
+|---|---|
+| **Confirm** (default) | Nothing is sent without the operator's OK. |
+| **Autonomous** | Turned on per chat. The panel writes and sends by itself (see [AI auto-send](#ai-auto-send)). |
+
+Every message records who wrote it: the operator on the phone, the operator on the panel, a teammate, or the AI.
+
+### AI auto-send
+
+Needs the chat's **Auto-send** flag and the **copilot** both on.
+
+- **When it fires:** in a DM, every text message. In a group, only a message that tags the account or quotes one of its messages.
+- **Flow:** the collector waits about 15 s of quiet, then asks the panel to write and send. The reply goes through the same style review, posture review, anti-flood and human latency as any other send.
+- **Held (nothing sent, note in the operator's self-chat):** the client asked if it is a bot, the client memory has nothing to base the reply on, a review refused it, or the model returned nothing.
+- **Skipped silently:** the operator answered by hand in the last 15 min, someone already answered, or the message is older than 30 min.
+
+### Panel screens
+
+| Screen | Purpose |
+|---|---|
+| Today | Who is waiting and for how long, AI activity, signals, today's agenda. |
+| Inbox and conversation | The queue and the chat view, with contract, people and notes on the side. |
+| Clients | Table and board views with contract, deliveries and waiting time. |
+| Dashboard | Volume, first-reply time, who answered, busiest clients, deliveries per month. |
+| 2D office (`/escritorio`) | One desk per project. The desk turns red right away when a client writes. |
+| Calendar (`/agenda`) | The operator's Google Calendar, editable by the operator or the AI. |
+| Team (`/equipe`) | Attendant accounts with per-chat access. |
+| Settings (`/config`) | QR pairing, groups to follow, connected AI apps. |
+
+Screenshots are in [`docs/screenshots/`](docs/screenshots).
+
+### Optional integrations
+
+- **Google Calendar** for the agenda screen and the `agenda_*` MCP tools.
+- **Orca bridge** to show and command the coding agent working on a client's repository.
+- **Gemini via OpenRouter** for watching videos and for the posture check.
+
+---
+
+## 3. Architecture
 
 ```
                           ┌────────────────────────────┐
   WhatsApp ─► collector ─►│  data/<chat>/              │◄─► web panel (Next.js, :3000)
   (Baileys)   (daemon)    │  messages.jsonl + media    │
-                          │  transcripts, notes, state │◄─► MCP server (your coding agent)
+                          │  transcripts, notes, state │◄─► MCP server (AI agents)
                           └─────────────┬──────────────┘
                      transcriber (MLX on Apple Silicon, or an API)
 ```
 
-- **Collector** (`src/`): a Baileys daemon (WhatsApp Web multi-device, no browser). Baileys is isolated behind ports and adapters in `src/whatsapp/`. It writes every message, reaction and media file to `data/<chat>/` and runs the delivery queue that sends replies at a human pace.
-- **Panel** (`web/`): Next.js 16 + React 19. Inbox, conversation view, clients, dashboard, calendar, team, 2D office, settings. Live updates over SSE.
-- **MCP server** (`web/mcp/server.ts`): 37 tools over the same data, for Claude Code, Codex, Antigravity, Gemini CLI, Qwen Code or any MCP client.
-- **Transcriber** (`transcriber/`): Whisper large-v3 via MLX, loaded on demand and released when idle. Off a Mac, set `TRANSCRIBE_BACKEND=openrouter`.
-- **Local or cloud.** Run everything on your machine, or deploy the collector and panel 24/7 with the included `Dockerfile` (a `railway.json` is provided). The local MCP can read straight from the cloud panel (`WAC_MCP_REMOTE=1`), downloading media on demand.
+| Component | Path | Description |
+|---|---|---|
+| Collector | `src/` | Baileys daemon (WhatsApp Web multi-device, no browser). Baileys is isolated behind ports and adapters in `src/whatsapp/`. Writes every message, reaction and media file to `data/<chat>/` and runs the delivery queue. |
+| Panel | `web/` | Next.js 16 and React 19. Inbox, conversation, clients, dashboard, calendar, team, 2D office, settings. Live updates over SSE. |
+| MCP server | `web/mcp/server.ts` | 37 tools over the same data, for Claude Code, Codex and other MCP clients. |
+| Transcriber | `transcriber/` | Whisper large-v3 via MLX, loaded on demand and released when idle. Off a Mac, use `TRANSCRIBE_BACKEND=openrouter`. |
+| Shared logic | `web/lib/` | Used by both the panel and the MCP server. |
 
-## Quick start
+**Local or cloud.** Everything can run on one machine, or the collector and panel can run 24/7 from the included `Dockerfile` (`railway.json` is provided). The local MCP can read straight from the cloud panel (`WAC_MCP_REMOTE=1`), downloading media on demand.
 
-Requirements: Node.js 20+, `ffmpeg`, and a WhatsApp account to pair. Local transcription needs Apple Silicon (`uv tool install mlx-whisper`).
+---
+
+## 4. Getting started
+
+### Requirements
+
+- Node.js 20+
+- `ffmpeg`
+- A WhatsApp account to pair
+- For local transcription: Apple Silicon (`uv tool install mlx-whisper`)
+
+### Run locally
 
 ```bash
-git clone https://github.com/sumioshi/wacrew && cd wacrew
+git clone <repository-url> wacrew && cd wacrew
 npm install && npm --prefix web install
 cp .mcp.json.example .mcp.json
 npm run dev          # collector + panel + transcriber + notifier
 ```
 
-Open `http://localhost:3000/config`, scan the QR code (WhatsApp › Linked devices › Link a device), pick the groups to follow and mark who is on your team. The session is saved in `auth/` and reconnects on its own.
+1. Open `http://localhost:3000/config`.
+2. Scan the QR code (WhatsApp › Linked devices › Link a device).
+3. Pick the groups to follow and mark who is on the team.
 
-**Run it 24/7 on a VPS.** WACrew only records what arrives while it is running: if your computer is off, messages from that period never reach the history or the queue. The repo ships a `docker-compose.yml` with a persistent volume for the WhatsApp session and data:
+The session is saved in `auth/` and reconnects on its own.
+
+---
+
+## 5. Deployment
+
+kananku only records what arrives while it is running. If the machine is off, messages from that period never reach the history or the queue, so production needs an always-on host.
+
+### Docker Compose
 
 ```bash
 cp .env.example .env   # set PANEL_USER and PANEL_PASS
 docker compose up -d
 ```
 
-**Without compose.** The same image runs with plain Docker. The named volume keeps the WhatsApp session and data when the container is recreated:
+The compose file keeps a persistent volume for the WhatsApp session and data.
+
+### Plain Docker
 
 ```bash
 docker run -d --name wacrew --restart unless-stopped \
@@ -121,50 +193,42 @@ docker run -d --name wacrew --restart unless-stopped \
   -e GROUPS_CONFIG=/data/groups.config.json \
   -e WAC_GROUPS_CONFIG=/data/groups.config.json \
   -e PANEL_USER=admin -e PANEL_PASS='change-this-password' \
-  ghcr.io/sumioshi/wacrew:latest
+  <image>
 ```
 
 Then open `http://localhost:3000/config` to scan the QR code.
 
-<a href="https://www.hostinger.com/vps-hosting?REFERRALCODE=ORISHODIRBUH"><img alt="Deploy on Hostinger" src="docs/assets/deploy-hostinger-en.svg" height="32"></a> <a href="https://railway.com/deploy/wacrew?referralCode=8ZIi5q&utm_medium=integration&utm_source=template&utm_campaign=generic"><img alt="Deploy on Railway" src="https://railway.com/button.svg" height="32"></a>
+### Other hosts
 
-<sub>Referral links: you get a discount or credits, and the project earns a commission that helps keep it maintained. On Railway the template sets up the volume, the login and a generated password for you.</sub>
+Run the image or build the `Dockerfile` on any host with a volume at `/data`. Set `PANEL_USER` and `PANEL_PASS` to protect the panel. Without them the panel is open, which is only acceptable on localhost.
 
-**Other clouds.** Run the prebuilt image `ghcr.io/sumioshi/wacrew` or build the `Dockerfile` on any host with a volume at `/data`. Set `PANEL_USER` and `PANEL_PASS` to protect the panel with login; without them the panel is open, which is only fine on localhost.
+> TODO: decide the production setup for SaaS (one instance per customer or multi-tenant), the image registry, and the domain.
 
-## MCP tools
+---
 
-The server is registered by `.mcp.json` (project scope). Claude Code and Qwen Code read it and ask for approval on first use.
+## 6. MCP server
 
-**On claude.ai (no install).** With the panel online, add it as a custom connector: Settings → Connectors → Add custom connector, paste `https://your-panel.example.com/mcp` and sign in with your panel login. You choose read-only or read and send; connected apps are listed (and can be disconnected) in Settings → AI apps. Works on the Claude mobile apps too. Details in [docs/mcp-remoto.md](./docs/mcp-remoto.md).
+Registered through `.mcp.json` (project scope). It exposes 37 tools over the same data as the panel.
 
-**From npm, without cloning.** With the panel running on a VPS, add the MCP to any client with [`wacrew-mcp`](./packages/mcp):
+### Connecting a client
+
+| Client | How |
+|---|---|
+| claude.ai | Settings › Connectors › Add custom connector, URL `https://<panel-host>/mcp`, sign in with the panel login. Choose read-only or read and send. Connected apps are listed in Settings › AI apps. Details in [`docs/mcp-remoto.md`](docs/mcp-remoto.md). |
+| Any MCP client | `wacrew-mcp` package in [`packages/mcp`](./packages/mcp) pointed at the panel. |
 
 ```bash
-claude mcp add wacrew -e WAC_CLOUD_URL=https://your-panel.example.com \
+claude mcp add wacrew -e WAC_CLOUD_URL=https://<panel-host> \
   -e WAC_CLOUD_USER=admin -e WAC_CLOUD_PASS=change-me -- npx -y wacrew-mcp
 ```
 
-**Antigravity plugin.** The repo is also an Antigravity plugin, with the MCP and the skills (`plantao`, `autonomo`, `link-whatsapp`, `comunicacao-cliente`):
+### Several WhatsApp accounts
 
-```bash
-agy plugin install https://github.com/sumioshi/wacrew
-```
+One server can talk to several panels. Add the others in `WAC_CONTAS` as `name=https://login:password@address`, separated by spaces. Every tool then takes an optional `conta` parameter. `WAC_CONTA_NOME` names the default account.
 
-It installs turned off. Open `/plugin` (or Customizations in the editor), turn on WACrew and fill in the panel URL, login and password; other accounts go in the URL field after a space, as below. To add only the MCP, flags go before the name:
+### Tools
 
-```bash
-agy mcp add -e WAC_CLOUD_URL=https://your-panel.example.com \
-  -e WAC_CLOUD_USER=admin -e WAC_CLOUD_PASS=change-me wacrew npx -y wacrew-mcp
-```
-
-**More than one WhatsApp.** One server can talk to several panels. Add the others in `WAC_CONTAS` as `name=https://login:password@address`, separated by spaces (or put them after the main address in `WAC_CLOUD_URL`). Every tool then takes an optional `conta` parameter, and the agent picks the account per call. `WAC_CONTA_NOME` names the default one:
-
-```bash
-claude mcp add wacrew -e WAC_CLOUD_URL=https://work.example.com \
-  -e WAC_CLOUD_USER=admin -e WAC_CLOUD_PASS=change-me -e WAC_CONTA_NOME=work \
-  -e WAC_CONTAS="personal=https://admin:other-pass@personal.example.com" -- npx -y wacrew-mcp
-```
+Tool names are in Portuguese because the project started in Brazil.
 
 | Area | Tools |
 |---|---|
@@ -174,122 +238,137 @@ claude mcp add wacrew -e WAC_CLOUD_URL=https://work.example.com \
 | Triage and CRM | `marcar_resolvido`, `silenciar_grupo`, `anotar`, `etiquetar`, `alertar_chat`, `definir_modo`, `definir_contrato`, `registrar_feature`, `dashboard`, `editar_perfil` |
 | Calendar | `agenda_ver`, `agenda_marcar`, `agenda_editar`, `agenda_apagar` |
 
-Highlights:
+Behavior worth knowing:
 
-- `buscar` finds text **inside transcripts** too.
-- `ver_imagem` and `ver_video` hand the media to the model, which is handy for bug screenshots. `assistir_video` has a Gemini model watch a video with its audio, attached or from a link.
-- `responder` returns a **ticket**. The message leaves later at a human pace: seconds in a live chat, minutes to hours in a cold one. The ticket is interrupted if the client writes or you answer by hand. `status_envio` tracks it and `cancelar_envio` cancels it.
-- `gerar_voz` measures how you write from the messages you typed yourself (what the automation sent is left out) and returns a ready voice skill for your agent, split into work and personal.
-- `preparar_resposta` returns your recent style and what the client left open. Pass 2 or 3 `candidatos` to `responder` and the least out-of-character one is sent.
-
-Tool names are in Portuguese because the project started in Brazil. Descriptions are clear enough for any model, but if you are writing English prompts, here is what each name means.
+- `buscar` also searches inside transcripts.
+- `responder` returns a **ticket**. The message leaves later at a human pace (seconds in a live chat, minutes to hours in a cold one) and is interrupted if the client writes or the operator answers by hand. Use `status_envio` to track it and `cancelar_envio` to cancel.
+- `preparar_resposta` returns the recent style and what the client left open. Passing 2 or 3 `candidatos` to `responder` sends the least out-of-character one.
+- `gerar_voz` measures how the operator writes from messages they typed themselves and returns a ready voice skill.
 
 <details>
-<summary><strong>All 37 tools, with the English meaning and when to use them</strong></summary>
+<summary>All 37 tools, with the English meaning</summary>
 
 | Tool | English | When to use it |
 |---|---|---|
-| `listar_grupos` | list groups | Start here: lists every collected chat (groups and DMs) and the `slug` the other tools take. |
-| `ler_mensagens` | read messages | Read one chat's history, text plus transcripts already made; filter by date and limit. |
+| `listar_grupos` | list groups | Start here: every collected chat and the `slug` the other tools take. |
+| `ler_mensagens` | read messages | One chat's history, text plus transcripts; filter by date and limit. |
 | `buscar` | search | Find a term in messages and transcripts. |
-| `transcrever` | transcribe | Transcribe one audio/video by `mediaPath` or `id`, or a batch of up to 8 pending ones; reuses the cache. |
-| `resumo_do_dia` | summary of the day | Get every message of one chat on a given day so you can summarize it. |
-| `ver_imagem` | see image | Hand a real image (screenshot, sticker) to the model. |
-| `ver_video` | see video | Pull a few still frames out of a video or GIF, no audio and no cost. |
-| `assistir_video` | watch video | Have Gemini watch the whole video with audio and report what is shown and said, with timestamps. |
-| `ler_documento` | read document | Read the text content of a document a client sent (PDF, .docx, .txt, .csv). |
-| `listar_contatos` | list contacts | Find who is who: name, role (me/team/client), DM jid and the DM slug. Always pass `busca`. |
-| `preparar_resposta` | prepare reply | Step 1 of sending: call before writing anything; returns recent style and what the client left open. |
-| `revisar_texto` | review text | Step 2: reviews an already written draft without sending it. |
-| `responder` | reply | Send text to a group or a DM; returns a ticket and the message leaves at a human pace. |
-| `responder_midia` | reply with media | Send a file: image with caption, document/PDF, voice note or video. |
-| `cancelar_envio` | cancel send | Cancel a scheduled or in-flight delivery; balloons that already left stay. |
-| `status_envio` | send status | Check the state of a delivery, by chat or by ticket. |
-| `editar_mensagem` | edit message | Edit a message already sent by you or by the automation. |
-| `reagir` | react | React to a message with an emoji. |
-| `editar_perfil` | edit profile | Change the operator's WhatsApp profile: name, about/status and/or photo. |
-| `marcar_resolvido` | mark resolved | Take a chat out of the pending queue until a given moment; a later client message puts it back. |
-| `silenciar_grupo` | mute group | Mute or unmute a chat: messages are still collected, but it leaves the queue and stops alerting. |
-| `anotar` | annotate | Write the free-form mini-CRM note of a chat, replacing the whole previous note. |
-| `ler_notas` | read notes | Read the notes saved with `anotar`. |
-| `alertar_chat` | alert chat | Turn the Mac notification for the human on or off when a client writes in a chat. |
-| `definir_modo` | set mode | Set a chat to autonomous (the AI sends without asking) or confirm (default: waits for your OK). |
-| `novidades` | what's new | Pull new messages from the chats marked for alert since the last check, and mark them seen. |
-| `etiquetar` | tag | Set the tags of a chat (company/contract/personal). |
-| `definir_contrato` | set contract | Set the commercial state of a chat: state, start/end, monthly value and note. |
+| `transcrever` | transcribe | Transcribe one audio/video by `mediaPath` or `id`, or a batch of up to 8 pending ones. |
+| `resumo_do_dia` | summary of the day | Every message of one chat on a given day. |
+| `ver_imagem` | see image | Hand a real image to the model. |
+| `ver_video` | see video | A few still frames from a video or GIF, no audio, no cost. |
+| `assistir_video` | watch video | Gemini watches the whole video with audio and reports what is shown and said. |
+| `ler_documento` | read document | Text of a document a client sent (PDF, .docx, .txt, .csv). |
+| `listar_contatos` | list contacts | Who is who: name, role, DM jid and DM slug. Always pass `busca`. |
+| `preparar_resposta` | prepare reply | Call before writing: recent style and open items. |
+| `revisar_texto` | review text | Review a draft without sending it. |
+| `responder` | reply | Send text to a group or DM; returns a ticket. |
+| `responder_midia` | reply with media | Send an image with caption, document, voice note or video. |
+| `cancelar_envio` | cancel send | Cancel a scheduled or in-flight delivery. |
+| `status_envio` | send status | State of a delivery, by chat or ticket. |
+| `editar_mensagem` | edit message | Edit a message already sent. |
+| `reagir` | react | React with an emoji. |
+| `editar_perfil` | edit profile | Change the operator's WhatsApp name, about or photo. |
+| `marcar_resolvido` | mark resolved | Take a chat out of the queue until a later client message. |
+| `silenciar_grupo` | mute group | Keep collecting but leave the queue and stop alerting. |
+| `anotar` | annotate | Write the chat's note, replacing the previous one. |
+| `ler_notas` | read notes | Read notes saved with `anotar`. |
+| `alertar_chat` | alert chat | Screen notification for the human when a client writes. |
+| `definir_modo` | set mode | Autonomous or confirm for a chat. |
+| `novidades` | what's new | New messages from alert-marked chats since the last check. |
+| `etiquetar` | tag | Set the tags of a chat. |
+| `definir_contrato` | set contract | State, dates, monthly value and note. |
 | `registrar_feature` | register feature | Record a feature delivered to a client. |
-| `dashboard` | dashboard | Business view per client: activity, contract, deliveries and the warning signals. |
-| `caixa_de_entrada` | inbox | Who is waiting for a reply, and in which project, across every collected chat. |
-| `estado_triagem` | triage state | Full triage state: resolved, muted, notes, last seen, copilot, alert, autonomy, tags, agent and executor. |
-| `agenda_ver` | view calendar | Read the operator's Google Calendar over a date window (default today plus 7 days). |
-| `agenda_marcar` | create event | Create an event in the Google Calendar. |
-| `agenda_editar` | edit event | Change an event; only the fields you pass. |
-| `agenda_apagar` | delete event | Delete an event from the Google Calendar. |
-| `gerar_voz` | generate voice | Measure how the operator writes and return a ready voice skill, split into work and personal. |
+| `dashboard` | dashboard | Business view per client. |
+| `caixa_de_entrada` | inbox | Who is waiting for a reply, and in which project. |
+| `estado_triagem` | triage state | Full triage state of the chats. |
+| `agenda_ver` | view calendar | Read Google Calendar over a date window. |
+| `agenda_marcar` | create event | Create an event. |
+| `agenda_editar` | edit event | Change an event. |
+| `agenda_apagar` | delete event | Delete an event. |
+| `gerar_voz` | generate voice | Measure writing style and return a voice skill. |
 
 </details>
 
-## Configuration
+A public REST API is documented in [`docs/api-v1.md`](docs/api-v1.md).
 
-Everything has a default. Copy `.env.example` to `.env` and adjust what you need.
+---
 
-| Variable | What it does |
+## 7. Configuration
+
+Every variable has a default. Copy `.env.example` to `.env` and adjust what you need. The full list is in [`.env.example`](.env.example).
+
+| Variable | Purpose |
 |---|---|
 | `PANEL_USER`, `PANEL_PASS` | Panel login. Required when the panel is reachable from the internet. |
 | `OPENROUTER_API_KEY` | Posture check before sending, video watching and API transcription. |
 | `COPILOT_PROVIDER`, `ANTHROPIC_API_KEY`, `COPILOT_OPENAI_API_KEY` | The in-panel copilot (Anthropic or any OpenAI-compatible API). |
-| `TRANSCRIBE_BACKEND` | `mlx` (local, default on a Mac), `openrouter`, or `whispercpp` (local whisper.cpp on Linux/Windows). |
-| `WAC_WHISPERCPP_BIN`, `WAC_WHISPERCPP_MODEL` | With `TRANSCRIBE_BACKEND=whispercpp`: path to the `whisper-cli` binary (default `whisper-cli`, looked up on PATH) and to the ggml model file (for example `ggml-large-v3.bin`). |
-| `WAC_MCP_REMOTE`, `WAC_CLOUD_URL`, `WAC_CLOUD_USER`, `WAC_CLOUD_PASS` | Point the local MCP and sync at your cloud panel. |
-| `WAC_NOME_OPERADOR`, `WAC_SKILL_VOZ` | Your first name and the voice skill the AI loads before writing. |
+| `TRANSCRIBE_BACKEND` | `mlx` (local, default on a Mac), `openrouter`, or `whispercpp`. |
+| `WAC_WHISPERCPP_BIN`, `WAC_WHISPERCPP_MODEL` | With `whispercpp`: the `whisper-cli` binary and the ggml model file. |
+| `WAC_MCP_REMOTE`, `WAC_CLOUD_URL`, `WAC_CLOUD_USER`, `WAC_CLOUD_PASS` | Point the local MCP and sync at the cloud panel. |
+| `WAC_NOME_OPERADOR`, `WAC_SKILL_VOZ` | Operator first name and the voice skill the AI loads before writing. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Calendar and Google sign-in. |
 | `CONTROL_TOKEN` | Bearer token for the external control API. |
 | `DATA_DIR`, `AUTH_DIR`, `LOG_LEVEL` | Where data and the session live, and log verbosity. |
 
-See [`.env.example`](.env.example) for the full list of variables, with defaults.
+---
 
-There is also a public REST API documented in [`docs/api-v1.md`](docs/api-v1.md).
-
-## What gets stored
+## 8. Data storage
 
 ```
 data/<chat>/
-  messages.jsonl     one line per message (the AI's "database")
+  messages.jsonl     one line per message
   reactions.jsonl    emoji reactions
   log.md             the same conversation, human-readable
   audio/ video/ image/ document/ transcripts/
 ```
 
-`data/`, `auth/`, `.env` and `groups.config.json` are git-ignored. Never commit them.
+`data/`, `auth/`, `.env` and `groups.config.json` are git-ignored. Never commit them. The `auth.bak-*` folders are session backups and hold the same credentials as `auth/`.
 
-## Read this before using it
+---
 
-- **This is not the official WhatsApp API.** WACrew links to your account as one more device, through Baileys. It is built to answer people who already talk to you. Bulk messaging and cold outreach can get your number banned.
-- **No old history.** Capture starts when you pair the number.
-- **Sending is real.** The panel and the control API send messages as you. Keep them on localhost or behind login.
-- WACrew is an independent project, not affiliated with WhatsApp or Meta.
+## 9. Risks and limits
 
-## Contributing
+- **Not the official WhatsApp API.** kananku links to an account as one more device, through Baileys. It is meant to answer people who already talk to the operator. Bulk messaging and cold outreach can get the number banned.
+- **No old history.** Capture starts when the number is paired.
+- **Sending is real.** The panel and the control API send messages as the operator. Keep them on localhost or behind login.
+- **Auto-send has no confidentiality filter yet.** Memory is isolated per chat, but shared project memory linked to several chats can leak between them, and nothing blocks sensitive topics. Tracked in [`docs/Improvemt-ai.md`](docs/Improvemt-ai.md). Until it is fixed, enable auto-send only on chats whose memory is clean.
+- **Third-party risk for SaaS.** Selling a product built on an unofficial WhatsApp client puts customers' numbers at risk. Decide how to communicate and limit this before selling.
+- Not affiliated with WhatsApp or Meta.
 
-If WACrew saves you time, consider [sponsoring the project](https://github.com/sponsors/sumioshi). It pays for the hours that keep it maintained.
+---
 
-Issues and pull requests are welcome.
+## 10. Development
 
 ```bash
 npm test            # Vitest
 npx tsc --noEmit    # typecheck
 ```
 
-Shared logic between the panel and the MCP lives in `web/lib/`. See [CONTRIBUTING.md](./CONTRIBUTING.md).
+- The panel lives in `web/`, shared logic in `web/lib/`, the MCP server in `web/mcp/server.ts`.
+- Start everything with `npm run dev` from the repo root.
+- Data lives in `WAC_DATA_DIR`, config comes from the root `.env`.
+- npm is the only supported package manager. Do not use yarn, pnpm or bun.
+- Every new route or page needs a line in `web/lib/classificacao-rotas.ts`, or the test fails.
 
-The `web/` folder holds the panel, `web/lib/` (shared with the MCP server) and the MCP server itself in `web/mcp/server.ts`. Start everything with `npm run dev` from the repo root. Data lives in `WAC_DATA_DIR` and config comes from the root `.env`. npm is the only supported package manager, so don't use yarn, pnpm or bun.
+Related docs: [`CLAUDE.md`](CLAUDE.md) (agent instructions and operating rules), [`docs/anti-flood.md`](docs/anti-flood.md), [`docs/mcp-remoto.md`](docs/mcp-remoto.md), [`docs/api-v1.md`](docs/api-v1.md), [`docs/plantao-nuvem.md`](docs/plantao-nuvem.md), [`docs/Improvemt-ai.md`](docs/Improvemt-ai.md).
 
-## Sponsors
+---
 
-WACrew is free and open source. Sponsors keep it maintained and get their name or logo here.
+## 11. Roadmap
 
-<a href="https://github.com/sponsors/sumioshi"><img src="https://img.shields.io/badge/Become%20the%20first%20sponsor-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Become the first sponsor" height="28"></a>
+- [ ] Confidentiality filter and per-chat memory isolation for auto-send ([`docs/Improvemt-ai.md`](docs/Improvemt-ai.md))
+- [ ] SaaS architecture: single-tenant per customer or multi-tenant
+- [ ] Customer onboarding flow (signup, QR pairing, first chats)
+- [ ] Pricing and plans (see [`docs/FREEMIUM.md`](docs/FREEMIUM.md))
+- [ ] Billing and subscription management
+- [ ] Terms of service, privacy policy and a notice about the unofficial WhatsApp client
+- [ ] Production hosting, monitoring and backups of customer sessions
 
-## License
+---
 
-[Apache 2.0](./LICENSE) © [Rodrigo Sumioshi](https://rodrigosumioshi.com). See [NOTICE](./NOTICE).
+## 12. License and ownership
+
+This project was previously published as open source under Apache 2.0 and is moving to a private, commercial SaaS. The [`LICENSE`](./LICENSE) and [`NOTICE`](./NOTICE) files still carry the original terms and the original author's attribution.
+
+> TODO: review the license situation before selling. Code already released under Apache 2.0 stays available under those terms, and the attribution in `NOTICE` must be kept for derived work. Decide with a lawyer what changes for new code, and update `LICENSE`, `NOTICE` and the `package.json` license field accordingly.
