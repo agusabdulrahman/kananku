@@ -2,6 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { z } from 'zod';
 import type { GroupInfo } from '../core/message.js';
 import { logger } from '../logger.js';
+import type { ReportGroup } from '../app/relatorio-core.js';
 import { slugify } from '../storage/paths.js';
 
 const GroupEntrySchema = z.object({
@@ -11,6 +12,18 @@ const GroupEntrySchema = z.object({
   // Stable directory slug under data/: set when the group is first seen
   // and preserved across renames, so history is not fragmented.
   slug: z.string().optional(),
+  // Daily AI report settings, written by the web panel; the collector must preserve it.
+  report: z
+    .object({
+      enabled: z.boolean().default(false),
+      time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).default('17:00'),
+      timezone: z.enum(['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura']).default('Asia/Jakarta'),
+      days: z.array(z.number().int().min(0).max(6)).default([0, 1, 2, 3, 4, 5, 6]),
+      recipients: z.array(z.string()).default([]),
+      skipIfEmpty: z.boolean().default(true),
+      lastSentDay: z.string().optional(),
+    })
+    .optional(),
 });
 
 const GroupsConfigSchema = z.array(GroupEntrySchema);
@@ -47,6 +60,8 @@ export class GroupConfig {
    * that was in the file, so a rename never changes the data directory.
    */
   async sync(groups: GroupInfo[]): Promise<void> {
+    // Pick up edits made by the web panel (watch, report settings) before rewriting the file.
+    await this.load();
     for (const g of groups) {
       const existing = this.entries.get(g.id);
       const slug = existing?.slug ?? slugify(existing?.name ?? g.name);
@@ -61,8 +76,24 @@ export class GroupConfig {
         name: g.name,
         watch: existing?.watch ?? false,
         slug,
+        ...(existing?.report ? { report: existing.report } : {}),
       });
     }
+    await this.persist();
+  }
+
+  /** Groups with daily report settings, read fresh from disk (the web panel edits the file). */
+  async reportGroups(): Promise<ReportGroup[]> {
+    await this.load();
+    return [...this.entries.values()].filter((e) => e.report).map((e) => ({ ...e }));
+  }
+
+  /** Records that the report of `day` went out, so it is not sent twice. */
+  async markReportSent(jid: string, day: string): Promise<void> {
+    await this.load();
+    const e = this.entries.get(jid);
+    if (!e?.report) return;
+    e.report = { ...e.report, lastSentDay: day };
     await this.persist();
   }
 

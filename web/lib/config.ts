@@ -1,5 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { type GroupReport, sanitizeReport } from './report-config';
 import { GROUPS_CONFIG, SETTINGS_FILE, STATUS_FILE, TAGS_FILE, TEAM_FILE } from './paths';
 
 // ---------- Grupos ----------
@@ -10,6 +11,8 @@ export interface GroupEntry {
   watch: boolean;
   /** Stable slug persisted by the collector — preserve on every rewrite. */
   slug?: string;
+  /** Daily AI report settings; only honored while `watch` is true. */
+  report?: GroupReport;
 }
 
 export interface GroupWithTags extends GroupEntry {
@@ -28,6 +31,7 @@ export async function readGroupsConfig(): Promise<GroupEntry[]> {
         name: String(e.name ?? e.id),
         watch: e.watch === true,
         ...(typeof e.slug === 'string' && e.slug ? { slug: e.slug } : {}),
+        ...(e.report ? { report: sanitizeReport(e.report) } : {}),
       }));
   } catch {
     return [];
@@ -68,6 +72,18 @@ export async function setManyWatch(ids: string[], watch: boolean): Promise<Group
     if (set.has(g.id)) g.watch = watch;
   }
   groups.sort((a, b) => a.name.localeCompare(b.name));
+  await writeJsonAtomic(GROUPS_CONFIG, groups);
+  return readGroupsWithTags();
+}
+
+/** Saves the daily report settings of a group. Keeps `lastSentDay` (the collector owns it). */
+export async function setGroupReport(id: string, input: unknown): Promise<GroupWithTags[]> {
+  const groups = await readGroupsConfig();
+  const g = groups.find((e) => e.id === id);
+  if (!g) throw new Error(`group not found: ${id}`);
+  const next = sanitizeReport(input);
+  const lastSentDay = g.report?.lastSentDay;
+  g.report = { ...next, ...(lastSentDay ? { lastSentDay } : {}) };
   await writeJsonAtomic(GROUPS_CONFIG, groups);
   return readGroupsWithTags();
 }

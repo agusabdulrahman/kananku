@@ -25,6 +25,7 @@ import { Despacho } from './app/despacho.js';
 import { Despertador, enviarPelaTarefa } from './app/despertador.js';
 import { githubIssues } from './app/github-issues.js';
 import { Radar } from './app/radar.js';
+import { gerarPeloPainel, Relatorio } from './app/relatorio.js';
 import { Reconciler } from './app/reconciler.js';
 import { buscarUpstream, versaoBaileysInstalada } from './app/upstream-fetch.js';
 import { env } from './config/env.js';
@@ -131,6 +132,22 @@ async function main(): Promise<void> {
     github: env.AGENTE_GITHUB_TOKEN ? githubIssues(env.AGENTE_GITHUB_TOKEN) : null,
   });
   void despacho.start();
+
+  // Daily AI report of monitored groups: asks the panel for the text, sends it to the recipients.
+  // Uses PANEL_USER/PANEL_PASS when the panel has a login; without them the panel is open (local dev).
+  const relatorio = new Relatorio({
+    connected: () => conectado,
+    groups: () => groupConfig.reportGroups(),
+    markSent: (jid, day) => groupConfig.markReportSent(jid, day),
+    generate: gerarPeloPainel({
+      panelUrl: process.env.WAC_PANEL_URL?.trim() || 'http://127.0.0.1:3000',
+      user: process.env.PANEL_USER,
+      pass: process.env.PANEL_PASS,
+    }),
+    sendText: (jid, text) => gateway.sendText(jid, text),
+    selfJid: () => gateway.selfJid(),
+  });
+  relatorio.start();
 
   // When the group list arrives, merge it into the file and guide the user.
   // EventEmitter ignores the listener's promise: any failure (e.g. full disk)

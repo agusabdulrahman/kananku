@@ -6,7 +6,9 @@ import { Avatar, Aviso, BotaoConfirmar, Button, CampoBusca, Card, EmptyState, Ic
 import { corDoMatiz, matizDaEtiqueta } from "@/lib/aparencia";
 import { casaBusca } from "@/lib/busca";
 import type { GroupWithTags } from "@/lib/config";
+import type { GroupReport } from "@/lib/report-config";
 import { Chip } from "./Chip";
+import { ReportPanel } from "./ReportPanel";
 import { Carregando, FalhaAoCarregar } from "./partes";
 import { ANCORA_CARD, type AoResumir } from "./secoes";
 
@@ -156,6 +158,7 @@ export function GruposCard({ aoResumir }: { aoResumir: AoResumir }) {
                   grupo={g}
                   aoMonitorar={(w) => monitorar(g, w)}
                   aoMudarTags={(tags) => void enviar({ id: g.id, tags })}
+                  aoSalvarRelatorio={(report) => enviar({ id: g.id, report })}
                 />
               ))}
             </ul>
@@ -170,13 +173,16 @@ function GrupoLinha({
   grupo,
   aoMonitorar,
   aoMudarTags,
+  aoSalvarRelatorio,
 }: {
   grupo: GroupWithTags;
   aoMonitorar: (watch: boolean) => void;
   aoMudarTags: (tags: string[]) => void;
+  aoSalvarRelatorio: (report: GroupReport) => Promise<void>;
 }) {
   return (
-    <li className="flex min-h-12 items-center gap-3 border-b border-line py-2 last:border-b-0">
+    <li className="border-b border-line last:border-b-0">
+    <div className="flex min-h-12 items-center gap-3 py-2">
       <Avatar nome={grupo.name} tipo="grupo" tamanho="sm" />
       {/* Name and tags on the same line; the tags drop down when the name leaves no room. */}
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
@@ -192,6 +198,8 @@ function GrupoLinha({
         />
       </div>
       <Toggle checked={grupo.watch} onChange={aoMonitorar} aria-label={`Monitor ${grupo.name}`} />
+    </div>
+    {grupo.watch && <ReportPanel groupId={grupo.id} report={grupo.report} onSave={aoSalvarRelatorio} />}
     </li>
   );
 }

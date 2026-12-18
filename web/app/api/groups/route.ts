@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readGroupsWithTags, setGroupTags, setManyWatch } from "@/lib/config";
+import { readGroupsWithTags, setGroupReport, setGroupTags, setManyWatch } from "@/lib/config";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,6 +13,7 @@ interface Body {
   ids?: string[];
   watch?: boolean;
   tags?: string[];
+  report?: unknown;
 }
 
 export async function POST(req: Request) {
@@ -26,6 +27,15 @@ export async function POST(req: Request) {
   // Tags of a group
   if (typeof body.id === "string" && Array.isArray(body.tags)) {
     return NextResponse.json(await setGroupTags(body.id, body.tags));
+  }
+
+  // Daily report settings of a group
+  if (typeof body.id === "string" && body.report !== undefined) {
+    try {
+      return NextResponse.json(await setGroupReport(body.id, body.report));
+    } catch (err) {
+      return NextResponse.json({ error: (err as Error).message }, { status: 404 });
+    }
   }
 
   // Watch in batch or individual
