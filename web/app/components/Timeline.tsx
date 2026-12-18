@@ -141,10 +141,17 @@ export function Timeline({
     return [{ valor: "all", rotulo: "All" }, ...order.filter((t) => present.has(t)).map((t) => ({ valor: t, rotulo: ROTULO_TIPO[t] ?? t }))];
   }, [messages]);
 
-  const shown = useMemo(
-    () => (mediaFilter === "all" ? messages : messages.filter((m) => m.type === mediaFilter)),
-    [messages, mediaFilter],
-  );
+  // One entry per id: the same message can arrive twice (initial load + refresh, merged DMs), and a
+  // repeated id would give two React children with the same key.
+  const shown = useMemo(() => {
+    const vistos = new Set<string>();
+    return messages.filter((m) => {
+      if (mediaFilter !== "all" && m.type !== mediaFilter) return false;
+      if (vistos.has(m.id)) return false;
+      vistos.add(m.id);
+      return true;
+    });
+  }, [messages, mediaFilter]);
 
   // Pinned to the end: while the person does not scroll up, whatever grows (image, audio, new message) keeps the end in view.
   // Only a gesture by the person (wheel, touch, key) releases the end; the scrolling the content
