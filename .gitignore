@@ -49,5 +49,6 @@ docs/superpowers/
 
 
 # Data 
-/auth.bak-2026-12-14T14-41-07-683Z
-/auth.bak-2026-12-18T04-37-03-311Z
+
+# Backups do auth (Baileys)
+auth.bak-*
