@@ -142,11 +142,17 @@ describe('AutoResposta', () => {
     expect(held.notify.mock.calls[0]?.[0]).toContain('no basis');
     expect(held.notify.mock.calls[0]?.[0]).toContain('Halo');
 
-    const skipped = setup({ outcome: { status: 'skipped', reason: 'operator_took_over' } });
+    const skipped = setup({ outcome: { status: 'skipped', reason: 'already_answered' } });
     await skipped.auto.onMensagem(msg());
     skipped.advance(16_000);
     await skipped.auto.passo();
     expect(skipped.notify).not.toHaveBeenCalled();
+
+    const took = setup({ outcome: { status: 'skipped', reason: 'operator_took_over' } });
+    await took.auto.onMensagem(msg());
+    took.advance(16_000);
+    await took.auto.passo();
+    expect(took.notify.mock.calls[0]?.[0]).toContain('operator_took_over');
   });
 
   it('retries a failing panel call, then tells the operator once', async () => {
