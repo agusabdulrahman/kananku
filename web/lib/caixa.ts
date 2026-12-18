@@ -353,6 +353,8 @@ export function autoria(
     const dono = !m.usuario || (donoLogin !== null && m.usuario === donoLogin);
     return dono ? { id: 'painel', quem: 'You', via: 'via the panel' } : { id: 'equipe', quem: m.usuario as string, via: 'via the panel' };
   }
+  // The panel's AI auto-send stamps its own messages: always the AI, no queue lookup needed.
+  if (m.ator === 'ia') return { id: 'ia', quem: 'AI', via: 'auto-send' };
   if (m.origem === 'celular') return { id: 'celular', quem: 'You', via: 'via the phone' };
   if (m.origem === 'web') return { id: 'web', quem: 'You', via: 'via WhatsApp Web' };
   if (m.origem === 'ia_meta') return { id: 'meta', quem: 'Meta AI', via: 'on behalf of the account' };

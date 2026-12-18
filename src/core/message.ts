@@ -46,11 +46,11 @@ export interface MediaDescriptor {
 export type Origem = 'coletor' | 'celular' | 'web' | 'ia_meta';
 
 /**
-* Who requested the send, when it was a person in the panel. `origem` is still the
-* channel (coletor/celular/web/ia_meta); `ator` + `usuario` say who, inside
-* the collector, sent it.
+* Who requested the send. `origem` is still the channel (coletor/celular/web/ia_meta); `ator` +
+* `usuario` say who, inside the collector, sent it: `painel` = a person in the panel, `ia` = the
+* panel's AI auto-send (it is automation: anti-flood and the "operator took over" rule treat it as such).
  */
-export type Ator = 'painel';
+export type Ator = 'painel' | 'ia';
 export interface MetaEnvio {
   ator: Ator;
   usuario: string;

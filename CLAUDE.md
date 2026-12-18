@@ -77,6 +77,28 @@ Cada chat tem um modo, persistido (tool `definir_modo`, lido pelo `responder`):
 O retorno do `responder` traz o `modo` do chat. É **convenção que a IA respeita**, não trava de
 código — então NÃO burle o `confirmar`. Pra saber o modo de um chat sem enviar, use `estado_triagem`.
 
+### AI auto-send (the panel replies by itself)
+
+The per-chat `autonomo` flag (`definir_modo`, or the **Auto-send** toggle in the panel's Copilot tab) is
+also the switch of a panel-side auto-reply. It needs the chat's **copilot ON** too; both are read from
+`.triage.json`, so MCP and panel always agree (`estado_triagem.auto_envio_ativo` lists the chats).
+
+- **When it fires:** DM = every text message; group = only a message that **tags the account** (phone JID or
+  LID, `mentionedJids` on the record) or **quotes one of its messages**. Plain group talk is ignored.
+- **Flow:** the collector (`src/app/auto-resposta.ts`) waits ~15 s of quiet in the chat, then asks the panel
+  (`POST /api/copilot/auto-reply`, `web/lib/auto-resposta.ts`) to write and send. Same credentials and URL
+  as the daily report: `WAC_PANEL_URL` (default `http://127.0.0.1:3000`), `PANEL_USER`/`PANEL_PASS`.
+- **The reply** uses the client memory and the tone/reference rules of the copilot's "suggest" action, then
+  goes through the same gates as `responder`: style review, posture review, anti-flood and human latency
+  (a ticket, not instant). Sent messages carry `ator: "ia"` and show the **AI** label in the chat.
+- **When it stays quiet (nothing sent):** the operator answered by hand in the last 15 min (`travaAutonoma`,
+  the cooldown), someone already answered, the message is older than 30 min. **Held, with a note in the
+  operator's self-chat:** the client asked if it is a bot, the client memory has nothing to base the reply
+  on (`[[MEM:none]]`), a review refused it, or the model returned nothing.
+- **Agents on the MCP:** if you also serve a chat in `autonomo`, `ler_mensagens` before replying: the panel
+  may have answered already (a repeated bubble is dropped anyway).
+- Turning it on in the panel asks for a confirmation; the default for every chat is off.
+
 ## Equipe no painel (acesso por chat)
 
 O operador cria contas em `/equipe` (login, senha, chats liberados). O atendente entra pelo

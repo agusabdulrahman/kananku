@@ -337,6 +337,12 @@ export class BaileysGateway implements WhatsAppGateway {
     return this.sock?.user?.id ? jidNormalizedUser(this.sock.user.id) : null;
   }
 
+  /** The account's phone JID and LID (a group tag can use either); empty without a session. */
+  selfJids(): string[] {
+    const user = this.sock?.user as { id?: string; lid?: string } | undefined;
+    return [user?.id, user?.lid].filter((j): j is string => !!j).map((j) => jidNormalizedUser(j));
+  }
+
   async sendText(
     jid: string,
     text: string,
@@ -436,6 +442,7 @@ export class BaileysGateway implements WhatsAppGateway {
     plano: Passo[],
     signal?: AbortSignal,
     aoEnviar?: (enviados: number) => void,
+    meta?: MetaEnvio,
   ): Promise<{ enviados: number; total: number; cancelado: boolean }> {
     if (!this.sock) throw new Error('Coletor não está conectado ao WhatsApp.');
     const total = plano.filter((p) => p.tipo === 'enviar').length;
@@ -490,7 +497,7 @@ export class BaileysGateway implements WhatsAppGateway {
                 cancelado = true;
                 break;
               }
-              this.echoSent(jid, sent);
+              this.echoSent(jid, sent, meta);
               enviados += 1;
               aoEnviar?.(enviados);
             } catch (e) {

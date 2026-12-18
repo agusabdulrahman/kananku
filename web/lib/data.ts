@@ -39,8 +39,8 @@ export interface MessageRecord {
   mediaPath: string | null;
   /** Only on a message from the account itself (or a bot). See `Origem`. */
   origem?: Origem;
-  /** Send made by a person in the panel; `usuario` is their login. */
-  ator?: 'painel';
+  /** `painel` = sent by a person in the panel (`usuario` is their login); `ia` = the panel's AI auto-send. */
+  ator?: 'painel' | 'ia';
   usuario?: string;
 }
 

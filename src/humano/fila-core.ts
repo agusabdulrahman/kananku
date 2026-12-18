@@ -3,6 +3,8 @@
  * parameters, no timers or I/O; the worker (fila.ts) is what schedules and
  * persists. One live ticket per chat; transitions record `atualizadoEm`.
  */
+import type { MetaEnvio } from '../core/message.js';
+
 export type EstadoTicket = 'agendado' | 'entregando' | 'entregue' | 'cancelado' | 'interrompido';
 export type MotivoTicket =
   | 'mensagem_nova'
@@ -16,6 +18,8 @@ export type Regime = 'agora' | 'ativa' | 'fria';
 export type OrigemTicket = 'mcp' | 'despacho' | 'api';
 
 export interface OptsTicket {
+  /** Who asked (stamped on the sent messages), e.g. the panel's AI auto-send. */
+  meta?: MetaEnvio;
   typos: boolean;
   umBalao: boolean;
   citar?: string;

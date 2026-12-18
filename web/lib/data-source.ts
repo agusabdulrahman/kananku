@@ -147,6 +147,8 @@ export interface SendOpts {
   latenciaMaxima_s?: number;
   /** How long a person would take to arrive at this reply (only a fraction becomes wait). */
   tempoHumano_s?: number;
+  /** Stamp the sent messages as written by the panel's AI auto-send (label "AI"). */
+  ator?: 'ia';
 }
 
 /**

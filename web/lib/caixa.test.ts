@@ -289,6 +289,7 @@ describe('dividirPrevia', () => {
 describe('autoria', () => {
   it('recebida não tem autoria própria', () => {
     expect(autoria({ fromMe: false }, 'dono')).toBeNull();
+    expect(autoria({ fromMe: true, origem: 'coletor', ator: 'ia', usuario: 'ai' }, 'dono')).toEqual({ id: 'ia', quem: 'AI', via: 'auto-send' });
   });
   it('separa celular, web, painel, equipe, IA e IA da Meta', () => {
     expect(autoria({ fromMe: true, origem: 'celular' }, 'dono')).toEqual({ id: 'celular', quem: 'You', via: 'via the phone' });

@@ -94,6 +94,7 @@ export interface WhatsAppGateway {
     plano: import('../humano/plano.js').Passo[],
     signal?: AbortSignal,
     aoEnviar?: (enviados: number) => void,
+    meta?: MetaEnvio,
   ): Promise<{ enviados: number; total: number; cancelado: boolean }>;
   /** Marks the last message received in the chat as read (the "seen"). Best-effort. */
   marcarLido(jid: string): Promise<void>;

@@ -9,6 +9,7 @@ import { randomUUID } from 'node:crypto';
 import { EventEmitter } from 'node:events';
 import { appendFile, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import type { MetaEnvio } from '../core/message.js';
 import type { WhatsAppGateway } from '../core/ports.js';
 import { logger } from '../logger.js';
 import { writeJsonAtomicNode } from '../storage/atomic.js';
@@ -51,6 +52,8 @@ import { Presenca } from './presenca.js';
 import { aoPresenca, aoReceberMensagem, type MsgVigia, type PresencaVigia } from './vigia.js';
 
 export interface PedidoEnvio {
+  /** Who asked, stamped on the sent messages (`ator`). */
+  meta?: MetaEnvio;
   jid: string;
   slug?: string;
   texto?: string;
@@ -227,6 +230,7 @@ export class FilaEnvio extends EventEmitter {
       baloes,
       origem: p.origem,
       opts: {
+        ...(p.meta ? { meta: p.meta } : {}),
         typos: p.typos === true,
         umBalao: p.umBalao === true,
         urgencia: p.urgencia ?? 'normal',
@@ -422,10 +426,16 @@ export class FilaEnvio extends EventEmitter {
       this.presenca.aoEntregar();
       // Count updated on every bubble: whoever cancels or interrupts midway
       // (and the status) sees what has already gone out, without waiting for the delivery to finish.
-      const r = await this.deps.gateway.entregarHumano(t.jid, plano, ac.signal, (enviados) => {
-        marcarProgresso(this.estado, t.id, enviados, this.agora());
-        void this.persistir();
-      });
+      const r = await this.deps.gateway.entregarHumano(
+        t.jid,
+        plano,
+        ac.signal,
+        (enviados) => {
+          marcarProgresso(this.estado, t.id, enviados, this.agora());
+          void this.persistir();
+        },
+        t.opts.meta,
+      );
       fechadoFora = terminal(t);
       marcarEntregue(this.estado, t.id, r.enviados, this.agora());
       logger.info(

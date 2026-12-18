@@ -34,11 +34,17 @@ function isWithin(path: string, allowedDirs: string[]): boolean {
   return allowedDirs.some((dir) => abs === dir || abs.startsWith(dir + sep));
 }
 
-/** Stamp of who sent from the panel; anything else is ignored. */
+/** Stamp of who sent from the panel (a person, or its AI auto-send); anything else is ignored. */
 function metaDoCorpo(b: { ator?: unknown; usuario?: unknown }): MetaEnvio | undefined {
+  if (b.ator === 'ia') return { ator: 'ia', usuario: 'ai' };
   return b.ator === 'painel' && typeof b.usuario === 'string' && b.usuario
     ? { ator: 'painel', usuario: b.usuario }
     : undefined;
+}
+
+/** Only a PERSON in the panel gets the human anti-flood regime; the AI auto-send is automation. */
+function regimeDoCorpo(b: { ator?: unknown; usuario?: unknown }): Regime {
+  return metaDoCorpo(b)?.ator === 'painel' ? 'painel' : 'automacao';
 }
 
 interface SendBody {
@@ -422,7 +428,8 @@ export function startControlServer(
               '🔎 JID de envio corrigido pelo WhatsApp.',
             );
           }
-          const regime: Regime = metaDoCorpo(body) ? 'painel' : 'automacao';
+          const regime: Regime = regimeDoCorpo(body);
+          const meta = metaDoCorpo(body);
           const citar = typeof body.citar === 'string' && body.citar ? body.citar : undefined;
           // A live ticket with nothing sent is replaced by this one: it does not count twice.
           const substituido = humano
@@ -451,6 +458,7 @@ export function startControlServer(
               slug,
               texto: text,
               origem: 'api',
+              ...(meta ? { meta } : {}),
               urgencia,
               typos: typos === true,
               umBalao: umBalao === true,
@@ -605,7 +613,7 @@ export function startControlServer(
           }
           const { media } = result;
           const destino = await resolverJid((parsed as SendMediaBody).jid as string);
-          const regimeMidia: Regime = metaDoCorpo(parsed as SendMediaBody) ? 'painel' : 'automacao';
+          const regimeMidia: Regime = regimeDoCorpo(parsed as SendMediaBody);
           if (
             !passaAntiFlood({
               jid: destino.jid,

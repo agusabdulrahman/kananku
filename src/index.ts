@@ -20,6 +20,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { AntiFlood } from './app/anti-flood.js';
+import { AutoResposta, autoEnvioLigado, pedirRespostaAoPainel } from './app/auto-resposta.js';
 import { Collector } from './app/collector.js';
 import { Despacho } from './app/despacho.js';
 import { Despertador, enviarPelaTarefa } from './app/despertador.js';
@@ -149,6 +150,24 @@ async function main(): Promise<void> {
   });
   relatorio.start();
 
+  // AI auto-send: a DM, or a group message that tags/quotes the account, in a chat with Auto-send on
+  // (the `autonomo` flag + copilot) makes the panel write and send the reply. Same panel credentials.
+  const autoResposta = new AutoResposta({
+    connected: () => conectado,
+    enabled: autoEnvioLigado(env.DATA_DIR),
+    selfJids: () => gateway.selfJids(),
+    call: pedirRespostaAoPainel({
+      panelUrl: process.env.WAC_PANEL_URL?.trim() || 'http://127.0.0.1:3000',
+      user: process.env.PANEL_USER,
+      pass: process.env.PANEL_PASS,
+    }),
+    notify: async (text) => {
+      const self = gateway.selfJid();
+      if (self) await gateway.sendText(self, text);
+    },
+  });
+  autoResposta.start();
+
   // When the group list arrives, merge it into the file and guide the user.
   // EventEmitter ignores the listener's promise: any failure (e.g. full disk)
   // becomes an unhandled rejection and brings the process down on Node 22. We log here.
@@ -204,6 +223,7 @@ async function main(): Promise<void> {
     void antiFlood.onMensagem(msg);
     void collector.handle(msg);
     void despacho.onMensagem(msg);
+    void autoResposta.onMensagem(msg);
     fila.aoMensagem(msg);
   });
 

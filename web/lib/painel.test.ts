@@ -54,6 +54,7 @@ describe('autorDaMensagem', () => {
   });
   it('sem dono configurado, carimbo do painel sem usuário conta como o próprio operador', () => {
     expect(autorDaMensagem({ fromMe: true, papel: 'me', ator: 'painel' }, null)).toBe('painel');
+    expect(autorDaMensagem({ fromMe: true, papel: 'me', origem: 'coletor', ator: 'ia', usuario: 'ai' }, 'dono')).toBe('ia');
   });
 });
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { comportamentoDeRolagem } from "@/lib/movimento";
 import { ehPonteiroGrosso } from "@/lib/ponteiro-grosso";
@@ -171,12 +172,118 @@ export function CopilotPanel({ slug, onDraft }: CopilotPanelProps) {
       {/* ── Chat + memory (only when on) ──────────────────────────────── */}
       {enabled === true && (
         <>
+          <AutoSendCard slug={slug} />
           <CopilotChat slug={slug} onDraft={onDraft} provider={provider} />
           <MemoryCard slug={slug} />
           <MemorySourcesCard slug={slug} />
         </>
       )}
     </div>
+  );
+}
+
+/* ── Auto-send: the AI replies by itself, no draft ──────────────────── */
+
+/**
+ * Per-chat switch of the AI auto-send. It is the same `autonomo` flag the MCP's `definir_modo`
+ * writes, so panel and MCP always agree. Needs the copilot on (this card only shows then).
+ * Turning it ON asks for a confirmation; turning it OFF is immediate.
+ */
+function AutoSendCard({ slug }: { slug: string }) {
+  const router = useRouter();
+  const [on, setOn] = useState<boolean | undefined>(undefined);
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    setOn(undefined);
+    setAsking(false);
+    fetch("/api/triage", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((t: { autonomo?: Record<string, boolean> }) => {
+        if (alive) setOn(Boolean(t.autonomo?.[slug]));
+      })
+      .catch(() => {
+        if (alive) setOn(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [slug]);
+
+  const save = useCallback(
+    async (next: boolean) => {
+      setBusy(true);
+      setFailed(false);
+      try {
+        const res = await fetch("/api/triage", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "autonomo", slug, value: next }),
+        });
+        const data = (await res.json()) as { ok?: boolean };
+        if (!res.ok || !data.ok) throw new Error("failed to save");
+        setOn(next);
+        setAsking(false);
+        // The header badge ("autonomous" / "confirm first") reads the saved state.
+        router.refresh();
+      } catch {
+        setFailed(true);
+      } finally {
+        setBusy(false);
+      }
+    },
+    [slug, router],
+  );
+
+  const isDm = slug.startsWith("dm-");
+
+  return (
+    <section className="rounded-control border border-line-2 p-3">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <span className="text-[13px] text-fg">Auto-send</span>
+          <span className="text-[12px] leading-snug text-fg-faint">
+            {on
+              ? isDm
+                ? "On: the AI replies to every message here by itself."
+                : "On: the AI replies by itself when someone tags or quotes the account."
+              : "Off: the AI only drafts, you send."}
+          </span>
+        </div>
+        {on === undefined ? (
+          <div className="h-6 w-11 animate-pulse rounded-full bg-line-2 opacity-60" />
+        ) : (
+          <Toggle
+            checked={on || asking}
+            onChange={(next) => (next ? setAsking(true) : asking ? setAsking(false) : void save(false))}
+            disabled={busy}
+            aria-label={on ? "Turn off auto-send" : "Turn on auto-send"}
+          />
+        )}
+      </div>
+
+      {asking && !on && (
+        <div className="mt-2.5 rounded-control bg-elevated p-2.5">
+          <p className="text-[12.5px] leading-relaxed text-fg">The AI will reply to this client without your approval.</p>
+          <p className="mt-1 text-[12px] leading-relaxed text-fg-faint">
+            It stays quiet when you answer by hand (for 15 min), when the client asks if it is a bot, or when the
+            client memory has nothing to base the reply on. Those cases are sent to your self-chat instead.
+          </p>
+          <div className="mt-2 flex gap-2">
+            <Button size="sm" variant="subtle" loading={busy} disabled={busy} onClick={() => void save(true)}>
+              Turn on
+            </Button>
+            <Button size="sm" variant="subtle" disabled={busy} onClick={() => setAsking(false)}>
+              Cancel
+            </Button>
+          </div>
+        </div>
+      )}
+      {failed && <p className="mt-2 text-[12px] text-danger">Could not save. Try again.</p>}
+    </section>
   );
 }
 

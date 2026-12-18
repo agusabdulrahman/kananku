@@ -75,6 +75,7 @@ export const CLASSIFICACAO: Record<string, 'dono' | 'atendimento' | 'publico'> =
   'api/groups/summary/route.ts': 'dono',
   'api/reports/generate/route.ts': 'dono',
   'api/reports/test/route.ts': 'dono',
+  'api/copilot/auto-reply/route.ts': 'dono',
   'api/kanban/route.ts': 'dono',
   'api/links/route.ts': 'dono',
   'api/login/codigo/route.ts': 'publico',

@@ -1,4 +1,5 @@
 import { logger } from '../logger.js';
+import { type PainelHttp, postarNoPainel } from './painel-http.js';
 import { dueReports, jidOfPhone, type ReportGroup } from './relatorio-core.js';
 
 export type GeneratedReport = { status: 'ok'; text: string } | { status: 'empty' };
@@ -147,24 +148,6 @@ function day0(nowMs: number): string {
  * Report text through the panel: `POST {panelUrl}/api/reports/generate` with Basic auth
  * (the same credentials the MCP uses; none when the panel is open).
  */
-export function gerarPeloPainel(p: {
-  panelUrl: string;
-  /** Omit both when the panel has no login (local dev). */
-  user?: string | undefined;
-  pass?: string | undefined;
-  fetch?: typeof globalThis.fetch;
-}): RelatorioDeps['generate'] {
-  const f = p.fetch ?? globalThis.fetch;
-  const url = `${p.panelUrl.replace(/\/+$/, '')}/api/reports/generate`;
-  const auth = p.user && p.pass ? `Basic ${Buffer.from(`${p.user}:${p.pass}`).toString('base64')}` : null;
-  return async (args) => {
-    const res = await f(url, {
-      method: 'POST',
-      headers: { ...(auth ? { authorization: auth } : {}), 'content-type': 'application/json' },
-      body: JSON.stringify(args),
-      signal: AbortSignal.timeout(90_000),
-    });
-    if (!res.ok) throw new Error(`panel ${res.status}: ${(await res.text().catch(() => '')).slice(0, 120)}`);
-    return (await res.json()) as GeneratedReport;
-  };
+export function gerarPeloPainel(p: PainelHttp): RelatorioDeps['generate'] {
+  return postarNoPainel<GeneratedReport>(p, '/api/reports/generate', 90_000);
 }

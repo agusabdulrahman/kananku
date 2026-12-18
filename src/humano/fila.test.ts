@@ -10,14 +10,17 @@ let dataDir: string;
 
 function gatewayFalso(opts: { falhar?: boolean; demoraMs?: number } = {}) {
   const log: string[] = [];
+  const metas: unknown[] = [];
   const gw = {
     async entregarHumano(
       _jid: string,
       plano: Passo[],
       signal?: AbortSignal,
       aoEnviar?: (enviados: number) => void,
+      meta?: unknown,
     ) {
       log.push('entregar');
+      metas.push(meta);
       const textos = plano.filter((p) => p.tipo === 'enviar');
       if (opts.falhar) throw new Error('socket fechado');
       let enviados = 0;
@@ -38,7 +41,7 @@ function gatewayFalso(opts: { falhar?: boolean; demoraMs?: number } = {}) {
       log.push(`presenca:${e}`);
     },
   };
-  return { gw, log };
+  return { gw, log, metas };
 }
 
 async function fila(gw: ReturnType<typeof gatewayFalso>['gw']) {
@@ -95,6 +98,15 @@ describe('FilaEnvio', () => {
     expect(salvo.tickets).toHaveLength(1);
     const linhas = (await readFile(join(dataDir, '.entregas.jsonl'), 'utf8')).trim().split('\n');
     expect(linhas).toHaveLength(3);
+    await f.parar();
+  });
+
+  it('carries the sender stamp (the AI auto-send) to the delivery of the bubbles', async () => {
+    const { gw, metas } = gatewayFalso();
+    const f = await fila(gw);
+    await f.enfileirar({ jid: JID, slug: 'chat', baloes: ['oi'], origem: 'api', urgencia: 'agora', meta: { ator: 'ia', usuario: 'ai' } });
+    await avancar(6000);
+    expect(metas).toEqual([{ ator: 'ia', usuario: 'ai' }]);
     await f.parar();
   });
 

@@ -55,8 +55,8 @@ export type CompactMsg = {
    * `celular`/`web` (the operator replied by hand) or `ia_meta` (Meta AI on behalf
    * of the account). Says who actually wrote a "Você"; absent = received or old. */
   origem?: Origem;
-  /** Send by a person through the panel; `usuario` is their login. */
-  ator?: 'painel';
+  /** Send through the panel: `painel` = a person (`usuario` is their login), `ia` = the AI auto-send. */
+  ator?: 'painel' | 'ia';
   usuario?: string;
 };
 

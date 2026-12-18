@@ -154,10 +154,12 @@ describe('control /send — canonical JID on first contact', () => {
     await post(base, '/send', { jid: DIGITADO, text: 'oi', ator: 'painel', usuario: 'ana' });
     await post(base, '/send', { jid: DIGITADO, text: 'sem carimbo' });
     await post(base, '/send', { jid: DIGITADO, text: 'ator estranho', ator: 'mcp', usuario: 'x' });
+    await post(base, '/send', { jid: DIGITADO, text: 'da ia', ator: 'ia' });
     expect(estado.textosDiretos.map((t) => t.meta)).toEqual([
       { ator: 'painel', usuario: 'ana' },
       undefined,
       undefined,
+      { ator: 'ia', usuario: 'ai' },
     ]);
   });
 });

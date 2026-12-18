@@ -39,7 +39,7 @@ export interface MensagemParaClassificar {
   /** Role of the sender (contacts): the account itself, someone on the team or a client. */
   papel: 'me' | 'team' | 'client';
   origem?: Origem;
-  ator?: 'painel';
+  ator?: 'painel' | 'ia';
   usuario?: string;
   /** The message went out in an AI queue delivery (see `janelasDaFila`). */
   daFila?: boolean;
@@ -50,6 +50,7 @@ export function autorDaMensagem(m: MensagemParaClassificar, dono: string | null)
     if (m.papel === 'client') return 'cliente';
     return m.papel === 'team' ? 'equipe' : 'sem-registro';
   }
+  if (m.ator === 'ia') return 'ia';
   if (m.ator === 'painel') return !m.usuario || m.usuario === dono ? 'painel' : 'equipe';
   if (m.origem === 'celular' || m.origem === 'web') return 'celular';
   if (m.origem === 'ia_meta') return 'ia';
