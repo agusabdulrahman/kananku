@@ -290,7 +290,7 @@ function resolverContatosDoProjeto(
       const prev = cx?.ultima?.previa ?? sum?.lastPreview ?? null;
       const tsMs = ts ? Date.parse(ts) : 0;
 
-      if (prev && prev.startsWith('Você:') && tsMs > ultimaRespostaMinhaMs) {
+      if (prev && (prev.startsWith('You:') || prev.startsWith('Você:')) && tsMs > ultimaRespostaMinhaMs) {
         ultimaRespostaMinhaMs = tsMs;
       }
 

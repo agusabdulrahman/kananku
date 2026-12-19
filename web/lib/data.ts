@@ -195,7 +195,7 @@ export interface GroupSummary {
   lastTimestamp: string | null;
   /** Relative path (for /api/media/...) of the group photo, if any. */
   avatarPath: string | null;
-  /** Preview of the last message ("Fulano: texto" / "Você: [áudio]"). */
+  /** Preview of the last message ("Fulano: texto" / "You: [áudio]"). */
   lastPreview: string | null;
   /** Unread messages (from third parties) since the last visit (lastSeen). */
   unread: number;
@@ -228,7 +228,7 @@ const TYPE_LABEL: Record<string, string> = {
 
 /** Builds the "Who: text" preview of the last message for the sidebar. */
 function previewOf(r: MessageRecord, contacts: Contacts): string {
-  const who = r.fromMe ? "Você" : displayNameOf(contacts, r.senderName, numberFromJid(r.sender));
+  const who = r.fromMe ? "You" : displayNameOf(contacts, r.senderName, numberFromJid(r.sender));
   const body = r.text?.trim() || (r.type !== "text" ? `[${TYPE_LABEL[r.type] ?? r.type}]` : "");
   return body ? `${who}: ${body}` : who;
 }
@@ -540,7 +540,7 @@ async function readPolls(
       const isMine = contacts.ownIds.has(num);
       if (isMine) youVoted = true;
       const name = isMine
-        ? 'Você'
+        ? 'You'
         : contacts.names.get(num) && contacts.names.get(num) !== num
           ? (contacts.names.get(num) as string)
           : v.voterName || num;

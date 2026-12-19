@@ -138,7 +138,7 @@ export function CopilotPanel({ slug, onDraft }: CopilotPanelProps) {
       <section>
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-[13px] text-fg">{enabled ? "Ligado nesta conversa" : "Desligado nesta conversa"}</span>
+            <span className="text-[13px] text-fg">{enabled ? "On in this conversation" : "Off in this conversation"}</span>
             {provider?.ready && provider.label && (
               <ProviderChip label={provider.label} model={provider.model} />
             )}
