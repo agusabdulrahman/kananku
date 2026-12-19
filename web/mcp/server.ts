@@ -202,8 +202,8 @@ async function anotarPostura(p: { avaliado: boolean; erro?: string }) {
 }
 
 /**
- * No modo autônomo, o agente sai de cena quando o operador assume na mão ou
- * quando o contato pergunta se é IA. No `confirmar` o operador vê o texto antes.
+ * In autonomous mode, the agent steps aside when the operator takes over by hand or
+ * when the contact asks whether it is an AI. In `confirmar` the operator sees the text first.
  */
 function recusaAutonoma(
   modo: "confirmar" | "autonomo",
@@ -214,26 +214,26 @@ function recusaAutonoma(
   const t = travaQueBloqueia(modo, trava, operadorPediu);
   if (!t) return null;
   if (t.regra === "perguntou_ia") {
-    const resposta = { ok: false, trava_autonoma: t, error: `modo autônomo travado (${t.regra}); nada foi ${acao}. ${t.motivo}.` };
+    const resposta = { ok: false, trava_autonoma: t, error: `autonomous mode locked (${t.regra}); nothing was ${acao}. ${t.motivo}.` };
     return { ...text(resposta), structuredContent: resposta, isError: true };
   }
-  const saida = " Se o operador pediu este envio agora, chame de novo com `operador_pediu: true`.";
-  return fail(`modo autônomo travado (${t.regra}); nada foi ${acao}. ${t.motivo}.${saida}`);
+  const saida = " If the operator asked for this send now, call again with `operador_pediu: true`.";
+  return fail(`autonomous mode locked (${t.regra}); nothing was ${acao}. ${t.motivo}.${saida}`);
 }
 
 const OPERADOR_PEDIU = z
   .boolean()
   .optional()
   .describe(
-    "true SÓ quando o operador pediu, nesta conversa, este envio pra este chat. Libera a trava do autônomo " +
-      "de quando ele respondeu pelo celular (`operador_assumiu`); nunca a de 'é IA?' (`perguntou_ia`). " +
-      "Nunca use por conta própria pra contornar a trava.",
+    "true ONLY when the operator asked, in this conversation, for this send to this chat. Releases the autonomous lock " +
+      "set when they replied from their phone (`operador_assumiu`); never the 'is it an AI?' one (`perguntou_ia`). " +
+      "Never use it on your own to get around the lock.",
   );
 
 /**
- * Quando o agente leu cada chat pela última vez (preparar_resposta/ler_mensagens).
- * O responder manda `decorrido_s` = tempo desde essa leitura: a latência humana
- * desconta o que o agente já gastou pensando, senão a espera soma duas vezes.
+ * When the agent last read each chat (preparar_resposta/ler_mensagens).
+ * The responder sends `decorrido_s` = time since that read: human latency
+ * discounts what the agent already spent thinking, otherwise the wait adds up twice.
  */
 const ultimaLeitura = new Map<string, number>();
 
@@ -250,23 +250,23 @@ function formatarPrevisao(s: number | undefined): string {
 }
 
 /**
- * Frase de status pro agente com o tempo que a entrega de fato leva: "0/3" no
- * meio da digitação é normal, não travamento — sem isso o agente conclui que o
- * serviço caiu e reenvia.
+ * Status sentence for the agent with how long delivery really takes: "0/3" in the
+ * middle of typing is normal, not a hang — without this the agent concludes the
+ * service went down and resends.
  */
 export function descreverEntrega(e: EntregaResumo, agora: number = Date.now()): string {
-  const base = `Ticket ${e.ticket}: ${e.estado}${e.motivo ? ` (${e.motivo})` : ""}, ${e.enviados}/${e.total} balões`;
+  const base = `Ticket ${e.ticket}: ${e.estado}${e.motivo ? ` (${e.motivo})` : ""}, ${e.enviados}/${e.total} bubbles`;
   if (e.estado === "agendado") {
     const falta = Math.max(0, (new Date(e.entregarEm).getTime() - agora) / 1000);
-    return `${base}. Começa a digitar em ~${formatarPrevisao(falta)}` + (e.duracao_s !== undefined ? ` e leva mais ~${formatarPrevisao(e.duracao_s)} pra sair inteira.` : ".");
+    return `${base}. Starts typing in ~${formatarPrevisao(falta)}` + (e.duracao_s !== undefined ? ` and takes ~${formatarPrevisao(e.duracao_s)} more to go out in full.` : ".");
   }
   if (e.estado === "entregando") {
     const ha = e.iniciadoEm ? Math.max(0, (agora - new Date(e.iniciadoEm).getTime()) / 1000) : undefined;
     const resta = e.duracao_s !== undefined && ha !== undefined ? Math.max(0, e.duracao_s - ha) : undefined;
     return (
-      `${base}. Digitando${ha !== undefined ? ` há ${formatarPrevisao(ha)}` : ""}` +
-      (resta !== undefined ? `, deve terminar em ~${formatarPrevisao(resta)}` : "") +
-      ". É o ritmo humano da entrega, não travamento; espere antes de reenviar."
+      `${base}. Typing${ha !== undefined ? ` for ${formatarPrevisao(ha)}` : ""}` +
+      (resta !== undefined ? `, should finish in ~${formatarPrevisao(resta)}` : "") +
+      ". This is the human pace of delivery, not a hang; wait before resending."
     );
   }
   return `${base}.`;
@@ -279,9 +279,11 @@ function pendingMedia(msgs: MessageView[]): string[] {
 }
 
 /**
- * Resolve o mediaPath de uma tool de mídia: usa `mediaPath` se veio, senão pega
- * a última mídia do grupo entre `tipos` (quando `ultima` ou nenhum path foi
- * dado). Devolve {path} ou {erro} pra a tool falhar com mensagem clara.
+ * Resolves the mediaPath of a media tool: uses `mediaPath` if given, otherwise takes
+ * the group's latest media among `tipos` (when `ultima` or no path was
+ * given). Returns {path} or {erro} so the tool fails with a clear message.
+ */
+/** Resolves the `grupo` the agent passed (slug, name, jid or new name of a renamed one) to the stable slug.
  */
 /** Resolve o `grupo` que o agente passou (slug, nome, jid ou nome novo de renomeado) pro slug estável. */
 async function slugDeChat(grupo: string): Promise<{ slug: string; nota_slug?: string }> {
@@ -297,61 +299,61 @@ async function resolverMidia(
   const ultima = ultimaMidiaPath((await mensagensDaConversa(grupo)).msgs, tipos);
   return ultima
     ? { path: ultima }
-    : { erro: `nenhuma mídia (${tipos.join("/")}) encontrada em "${grupo}"` };
+    : { erro: `no media (${tipos.join("/")}) found in "${grupo}"` };
 }
 
 /**
- * `instructions` do servidor: o cliente MCP carrega este texto no início da sessão,
- * junto com os nomes das tools (antes mesmo dos schemas, quando o tool search está
- * ligado). É o único lugar que garante que a regra chegue ao agente ANTES de ele
- * decidir enviar. Teto de 2KB no Claude Code — o que passar disso é truncado.
+ * Server `instructions`: the MCP client loads this text at the start of the session,
+ * along with the tool names (even before the schemas, when tool search is
+ * on). It is the only place that guarantees the rule reaches the agent BEFORE it
+ * decides to send. 2KB cap in Claude Code — anything past that is truncated.
  */
 const VOZ = skillDeVoz();
 
 const CONTAS = contas();
 
 const INSTRUCTIONS_BASE = [
-  "Coletor de WhatsApp: ler histórico, acompanhar chats e responder por eles.",
+  "WhatsApp collector: read history, follow chats and reply for them.",
   "",
-  "ANTES DE ESCREVER mensagem pro WhatsApp (responder, responder_midia, editar_mensagem),",
+  "BEFORE WRITING a WhatsApp message (responder, responder_midia, editar_mensagem),",
   VOZ.preenchida
-    ? `CARREGUE a skill de voz do operador (tool Skill): \`${VOZ.nome}\`.`
-    : "CARREGUE a skill de voz do operador (`voz-do-operador` ou a versão preenchida).",
-  "Ela define grafia e registro dele; sem ela a msg sai com cara de IA. Se ainda tiver",
-  "placeholders ou não existir, siga com cuidado normal e avise o operador.",
-  "Depois, `comunicacao-cliente` (conduta). Nunca `humanizer` em balão de conversa.",
+    ? `LOAD the operator's voice skill (Skill tool): \`${VOZ.nome}\`.`
+    : "LOAD the operator's voice skill (`voz-do-operador` or the filled-in version).",
+  "It defines their spelling and register; without it the message comes out sounding like an AI. If it still has",
+  "placeholders or does not exist, proceed with normal care and tell the operator.",
+  "Then `comunicacao-cliente` (conduct). Never `humanizer` on a conversation bubble.",
   "",
-  "ANTES DE REDIGIR: preparar_resposta(grupo) mostra o que a conta já usou no chat e o",
-  "que o cliente deixou em aberto. O responder revisa o texto e recusa repetição, culpa",
-  "ou desculpa repetida, dizendo o que trocar; mande 2-3 `candidatos` e o código escolhe.",
+  "BEFORE DRAFTING: preparar_resposta(grupo) shows what the account already used in the chat and what",
+  "the client left open. The responder reviews the text and refuses repetition, guilt",
+  "or repeated apology, saying what to change; send 2-3 `candidatos` and the code picks.",
   "",
-  "MODO POR CHAT (estado_triagem / definir_modo): em 'confirmar' (default) MOSTRE o texto",
-  "e espere o OK do operador antes de enviar. É convenção, não trava: não burle.",
+  "MODE PER CHAT (estado_triagem / definir_modo): in 'confirmar' (default) SHOW the text",
+  "and wait for the operator's OK before sending. It is a convention, not a lock: do not bypass it.",
   "",
-  "REGISTRE ENTREGAS: ao concluir funcionalidade pra cliente, registrar_feature(grupo, nome, ref).",
+  "RECORD DELIVERIES: when finishing a feature for a client, registrar_feature(grupo, nome, ref).",
   "",
-  "ENTREGA: responder devolve um TICKET; a msg sai depois, com latência humana. status_envio",
-  "acompanha; cancelar_envio cancela (se o operador disser 'cancela', chame NA HORA).",
-  "'Entrega interrompida' no plantão: releia o chat e responda de novo. `urgencia: 'agora'`",
-  "só quando o cliente espera um ok. Depois de cancelar ou interromper, ler_mensagens antes.",
-  "Passe `tempo_humano_s` (quanto uma pessoa levaria): o código atrasa só uma fração disso.",
+  "DELIVERY: responder returns a TICKET; the msg goes out later, with human latency. status_envio",
+  "tracks it; cancelar_envio cancels (if the operator says 'cancela', call IMMEDIATELY).",
+  "'Entrega interrompida' on standby: reread the chat and reply again. `urgencia: 'agora'`",
+  "only when the client is waiting for an ok. After cancelling or interrupting, ler_mensagens first.",
+  "Pass `tempo_humano_s` (how long a person would take): the code delays only a fraction of it.",
 ].join("\n");
 
 const INSTRUCTIONS =
   CONTAS.length > 1
     ? [
-        `CONTAS: ${CONTAS.length} WhatsApps (${CONTAS.map((c) => c.nome).join(", ")}). Toda ferramenta`,
-        `aceita \`conta\` (padrão "${CONTAS[0].nome}"). Slugs e chats são de cada conta: responda na`,
-        "conta em que o chat está.",
+        `ACCOUNTS: ${CONTAS.length} WhatsApps (${CONTAS.map((c) => c.nome).join(", ")}). Every tool`,
+        `accepts \`conta\` (default "${CONTAS[0].nome}"). Slugs and chats belong to each account: reply on the`,
+        "account the chat is on.",
         "",
         INSTRUCTIONS_BASE,
       ].join("\n")
     : INSTRUCTIONS_BASE;
 
 /**
- * MCP server local sobre os dados do coletor de WhatsApp.
- * Reaproveita as mesmas libs do painel (lib/data, lib/config, lib/transcribe).
- * Comunica via stdio — só roda quando o cliente (Claude) chama uma ferramenta.
+ * Local MCP server over the WhatsApp collector's data.
+ * Reuses the same libs as the panel (lib/data, lib/config, lib/transcribe).
+ * Talks over stdio — only runs when the client (Claude) calls a tool.
  */
 const INFO = {
   name: "whatsapp-collector",
@@ -359,9 +361,9 @@ const INFO = {
 };
 
 /**
- * As tools são registradas uma vez, num registro, e montadas num McpServer novo por
- * conexão: o stdio usa um só; o modo HTTP (conector remoto) monta um por requisição,
- * com ou sem as tools de escrita conforme o escopo do acesso.
+ * The tools are registered once, in a registry, and assembled into a new McpServer per
+ * connection: stdio uses a single one; HTTP mode (remote connector) assembles one per request,
+ * with or without the write tools depending on the access scope.
  */
 const TOOLS: Array<{ nome: string; config: unknown; handler: unknown }> = [];
 const server = {
@@ -370,7 +372,7 @@ const server = {
   },
 } as unknown as Pick<McpServer, "registerTool">;
 
-/** Tools que só leem: é o que um acesso "só leitura" enxerga. */
+/** Tools that only read: this is what a "read-only" access sees. */
 const TOOLS_DE_LEITURA = new Set([
   "listar_grupos",
   "ler_mensagens",
@@ -394,11 +396,11 @@ const TOOLS_DE_LEITURA = new Set([
   "gerar_voz",
 ]);
 
-/** Monta um servidor MCP com as tools registradas (todas, ou só as de leitura). */
+/** Builds an MCP server with the registered tools (all of them, or only the read ones). */
 export function novoServidor(somenteLeitura = false): McpServer {
   const s = new McpServer(INFO, {
     instructions: somenteLeitura
-      ? `${INSTRUCTIONS}\n\nACESSO SÓ DE LEITURA: esta conexão lê e busca, mas não envia nem altera nada.`
+      ? `${INSTRUCTIONS}\n\nREAD-ONLY ACCESS: this connection reads and searches, but does not send or change anything.`
       : INSTRUCTIONS,
   });
   const registrar = s.registerTool.bind(s) as (nome: string, config: unknown, handler: unknown) => void;
@@ -425,7 +427,7 @@ if (CONTAS.length > 1) {
       conta: z
         .enum(nomes)
         .optional()
-        .describe(`Qual WhatsApp usar (${nomes.join(", ")}). Sem isso, "${nomes[0]}".`),
+        .describe(`Which WhatsApp to use (${nomes.join(", ")}). Without it, "${nomes[0]}".`),
     };
     const comContaHandler = (args: Record<string, unknown>, extra: unknown) => {
       const { conta, ...resto } = (args ?? {}) as Record<string, unknown> & { conta?: string };
@@ -441,12 +443,12 @@ function text(value: unknown) {
 }
 
 function fail(message: string) {
-  return { content: [{ type: "text" as const, text: `Erro: ${message}` }], isError: true };
+  return { content: [{ type: "text" as const, text: `Error: ${message}` }], isError: true };
 }
 
 function falhaEnvio(erro: unknown) {
   if (!(erro instanceof ErroAntiFlood)) {
-    return fail(erro instanceof Error ? erro.message : "coletor offline?");
+    return fail(erro instanceof Error ? erro.message : "collector offline?");
   }
   const conta = CONTAS.length > 1 ? contaAtiva()?.nome : undefined;
   const feedback = { ...erro.feedback };
@@ -473,9 +475,9 @@ server.registerTool(
   "listar_grupos",
   {
     description:
-      "Lista todos os chats coletados, grupos e DMs (slug, nome, nº de mensagens, data da última), mais os grupos monitorados " +
-      "e os renomeados. Comece por aqui: o slug é o identificador que as outras ferramentas pedem. Pra achar uma pessoa por " +
-      "nome ou número, use 'listar_contatos'.",
+      "Lists all collected chats, groups and DMs (slug, name, message count, date of the last one), plus the monitored groups " +
+      "and the renamed ones. Start here: the slug is the identifier the other tools ask for. To find a person by " +
+      "name or number, use 'listar_contatos'.",
     inputSchema: {},
   },
   async () => {
@@ -491,11 +493,11 @@ server.registerTool(
         grupos,
         monitorados: config.filter((g) => g.watch).map((g) => g.name),
         ...(renomeados.length
-          ? { renomeados, nota: "grupos renomeados: use o `slug` (estável); o nome mudou mas o histórico segue no mesmo diretório" }
+          ? { renomeados, nota: "renamed groups: use the `slug` (stable); the name changed but the history stays in the same directory" }
           : {}),
       });
     } catch (e) {
-      return fail(e instanceof Error ? e.message : "falha ao listar grupos");
+      return fail(e instanceof Error ? e.message : "failed to list groups");
     }
   },
 );
@@ -504,31 +506,31 @@ server.registerTool(
   "ler_mensagens",
   {
     description:
-      "Lê o histórico de UM chat, grupo ou DM (texto + transcrições já feitas). Pra 'quem está esperando' em todos os chats use " +
-      "'caixa_de_entrada'; o que chegou desde a última checagem nos chats com alerta, 'novidades'; um dia inteiro pra resumir, " +
-      "'resumo_do_dia'; achar um termo, 'buscar'. Filtra por data inicial e limita " +
-      "a quantidade. Default: as 50 mais recentes (passe 'limite' maior, ou 'desde', pra ir além) — " +
-      "evita despejar o grupo inteiro quando você só quer o contexto recente. " +
-      "Cada msg traz `timestamp` (UTC) e `hora_brt` (hora de Brasília já convertida) — use a hora_brt " +
-      "pra falar de horário com o operador, NÃO leia o UTC como se fosse local. Mídia com texto junto traz " +
-      "esse texto em `legenda` (descreve a mídia), não em `texto` (que é msg de texto solta) — assim você " +
-      "sabe que a legenda se refere ÀQUELE vídeo/imagem, e não confunde com um texto enviado depois. " +
-      "Mensagens coladas do mesmo remetente (rajada: vídeo+texto+áudio numa tacada) compartilham um " +
-      "`rajada` (id) — trate-as como um bloco do mesmo assunto, não itens soltos.",
+      "Reads the history of ONE chat, group or DM (text + transcriptions already done). For 'who is waiting' across all chats use " +
+      "'caixa_de_entrada'; for what arrived since the last check in chats with alerts, 'novidades'; for a whole day to summarize, " +
+      "'resumo_do_dia'; to find a term, 'buscar'. Filters by start date and limits " +
+      "the count. Default: the 50 most recent (pass a larger 'limite', or 'desde', to go further) — " +
+      "avoids dumping the whole group when you only want recent context. " +
+      "Each msg carries `timestamp` (UTC) and `hora_brt` (Brasília time already converted) — use hora_brt " +
+      "when talking about time with the operator, do NOT read the UTC as if it were local. Media with accompanying text carries " +
+      "that text in `legenda` (it describes the media), not in `texto` (which is a loose text msg) — so you " +
+      "know the caption refers to THAT video/image, and do not confuse it with a text sent afterwards. " +
+      "Messages stuck together from the same sender (rajada: video+text+audio in one go) share a " +
+      "`rajada` (id) — treat them as one block on the same subject, not loose items.",
     inputSchema: {
       grupo: z
         .string()
         .describe(
-          "slug do grupo (de listar_grupos) OU de uma DM: `dm-<55DDDnúmero>` (o número que você já tem, " +
-            "só dígitos) ou o jid. Telefone e LID da mesma pessoa são fundidos na leitura.",
+          "group slug (from listar_grupos) OR of a DM: `dm-<55DDDnumber>` (the number you already have, " +
+            "digits only) or the jid. Phone and LID of the same person are merged on read.",
         ),
-      desde: z.string().optional().describe("ISO date/datetime; só mensagens a partir daí"),
+      desde: z.string().optional().describe("ISO date/datetime; only messages from then on"),
       limite: z
         .number()
         .int()
         .positive()
         .optional()
-        .describe("máximo de mensagens (mais recentes); default 50 quando 'desde' também é ausente"),
+        .describe("maximum messages (most recent); default 50 when 'desde' is also absent"),
     },
   },
   async ({ grupo, desde, limite }) => {
@@ -542,7 +544,7 @@ server.registerTool(
       const totalGrupo = msgs.length;
       const notaFusao =
         conversa.slugs.length > 1
-          ? { nota_fusao: `DM lida de ${conversa.slugs.length} slugs da mesma pessoa: ${conversa.slugs.join(", ")}` }
+          ? { nota_fusao: `DM read from ${conversa.slugs.length} slugs of the same person: ${conversa.slugs.join(", ")}` }
           : {};
       if (desde) msgs = msgs.filter((m) => m.timestamp >= desde);
       // Default de 50 só quando nenhum filtro foi dado — senão respeita o que o
@@ -557,14 +559,14 @@ server.registerTool(
         ...notaFusao,
         total: msgs.length,
         ...(msgs.length < totalGrupo && !desde && !limite
-          ? { nota: `mostrando as ${msgs.length} mais recentes de ${totalGrupo}; passe limite/desde p/ mais` }
+          ? { nota: `showing the ${msgs.length} most recent of ${totalGrupo}; pass limite/desde for more` }
           : {}),
         // marcarRajadas agrupa msgs coladas do mesmo remetente (vídeo+texto+áudio
         // numa tacada só ganham o mesmo `rajada` — a IA não mistura assuntos).
         mensagens: marcarRajadas(msgs.map((m) => compact(m, c))),
       });
     } catch (e) {
-      return fail(e instanceof Error ? e.message : "falha ao ler mensagens");
+      return fail(e instanceof Error ? e.message : "failed to read messages");
     }
   },
 );
@@ -573,29 +575,29 @@ server.registerTool(
   "buscar",
   {
     description:
-      "Busca um texto nas mensagens e transcrições (case and accent insensitive). Sem 'grupo', procura em todos. Retorna os trechos " +
-      "que casam (mais recentes primeiro), limitado a 'limite' (default 50) pra não estourar — se " +
-      "truncar, o retorno avisa em 'truncado'. Pra ler a conversa em volta de um resultado, use 'ler_mensagens' com 'desde'.",
+      "Searches for text in messages and transcriptions (case and accent insensitive). Without 'grupo', searches all. Returns the snippets " +
+      "that match (most recent first), capped at 'limite' (default 50) so it does not blow up — if it " +
+      "truncates, the return says so in 'truncado'. To read the conversation around a result, use 'ler_mensagens' with 'desde'.",
     inputSchema: {
       texto: z
         .string()
         .refine((s) => normalizarBusca(s.trim()).length > 0, {
-          message: "termo de busca não pode ser vazio",
+          message: "search term cannot be empty",
         })
-        .describe("termo a procurar (case and accent insensitive)"),
-      grupo: z.string().optional().describe("slug para restringir a um grupo"),
+        .describe("term to search for (case and accent insensitive)"),
+      grupo: z.string().optional().describe("slug to restrict to one group"),
       limite: z
         .number()
         .int()
         .positive()
         .optional()
-        .describe("máx. de resultados (default 50); evita varrer todos os grupos e estourar"),
+        .describe("max results (default 50); avoids sweeping all groups and blowing up"),
     },
   },
   async ({ texto, grupo, limite }) => {
     try {
       const alvo = normalizarBusca(texto.trim());
-      if (!alvo) return fail("termo de busca não pode ser vazio");
+      if (!alvo) return fail("search term cannot be empty");
       const teto = limite ?? 50;
       const c = await contacts();
       const resolvido = grupo ? await slugDeChat(grupo) : undefined;
@@ -607,7 +609,7 @@ server.registerTool(
           if (casaMensagemBusca(m, alvo)) hits.push({ grupo: slug, ts: m.timestamp, ...compact(m, c) });
         }
       }
-      // Mais recentes primeiro, depois aplica o teto.
+      // Most recent first, then apply the cap.
       hits.sort((a, b) => (a.ts < b.ts ? 1 : -1));
       const total = hits.length;
       const resultados = hits.slice(0, teto).map(({ ts: _ts, ...r }) => r);
@@ -616,10 +618,10 @@ server.registerTool(
         ...(resolvido?.nota_slug ? { nota_slug: resolvido.nota_slug } : {}),
         encontrados: total,
         resultados,
-        ...(total > teto ? { truncado: `mostrando ${teto} de ${total}; refine o termo ou passe limite` } : {}),
+        ...(total > teto ? { truncado: `showing ${teto} of ${total}; refine the term or pass limite` } : {}),
       });
     } catch (e) {
-      return fail(e instanceof Error ? e.message : "falha na busca");
+      return fail(e instanceof Error ? e.message : "search failed");
     }
   },
 );
@@ -628,23 +630,23 @@ server.registerTool(
   "transcrever",
   {
     description:
-      "Transcreve áudio/vídeo (MLX local, large-v3) e devolve o texto; reusa cache. " +
-      "UMA mídia específica: passe `mediaPath` (campo 'midia' de ler_mensagens) OU `id` (campo 'id' " +
-      "da mensagem) — os dois funcionam; qualquer outro nome de parâmetro é ignorado. " +
-      "SEM os dois: transcreve um lote dos pendentes do grupo (até 8 NOVOS por chamada; o que já " +
-      "tem transcrição não ocupa vaga e vem em `em_cache`; os que só estão na nuvem baixam em " +
-      "paralelo). Se sobrar além do teto, o retorno traz `restantes` — chame de novo e o lote AVANÇA. " +
-      "Em modo remoto a transcrição é publicada na nuvem, então ler_mensagens passa a trazer `transcricao`.",
+      "Transcribes audio/video (local MLX, large-v3) and returns the text; reuses cache. " +
+      "ONE specific media: pass `mediaPath` (the 'midia' field of ler_mensagens) OR `id` (the 'id' field " +
+      "of the message) — both work; any other parameter name is ignored. " +
+      "WITHOUT either: transcribes a batch of the group's pending items (up to 8 NEW per call; what already " +
+      "has a transcription takes no slot and comes in `em_cache`; those only in the cloud download in " +
+      "parallel). If more remain beyond the cap, the return has `restantes` — call again and the batch ADVANCES. " +
+      "In remote mode the transcription is published to the cloud, so ler_mensagens starts returning `transcricao`.",
     inputSchema: {
-      grupo: z.string().describe("slug do grupo"),
+      grupo: z.string().describe("group slug"),
       mediaPath: z
         .string()
         .optional()
-        .describe("mediaPath relativo (campo 'midia') de UMA mídia"),
+        .describe("relative mediaPath ('midia' field) of ONE media"),
       id: z
         .string()
         .optional()
-        .describe("id da mensagem (campo 'id' de ler_mensagens) de UMA mídia — alternativa ao mediaPath"),
+        .describe("message id ('id' field of ler_mensagens) of ONE media — alternative to mediaPath"),
     },
   },
   async ({ grupo: grupoPedido, mediaPath, id }) => {
@@ -666,7 +668,7 @@ server.registerTool(
       // transcrever_lote). Pula os que só estão na nuvem e limita por chamada pra
       // não pendurar a chamada baixando/transcrevendo dezenas em série.
       const pend = pendingMedia((await mensagensDaConversa(grupo)).msgs);
-      if (!pend.length) return text("Nenhum áudio/vídeo pendente de transcrição.");
+      if (!pend.length) return text("No audio/video pending transcription.");
       const { textos, restantes, emCache } = await transcribeBatch(grupo, pend);
       return text({
         ...nota,
@@ -674,14 +676,14 @@ server.registerTool(
         transcritos: textos.length,
         textos: textos.map(([midia, texto]) => ({ midia, texto })),
         ...(emCache.length
-          ? { em_cache: emCache.length, nota_cache: "já transcritas antes — ler_mensagens traz o texto; não contam no lote" }
+          ? { em_cache: emCache.length, nota_cache: "already transcribed before — ler_mensagens returns the text; they do not count toward the batch" }
           : {}),
         ...(restantes > 0
-          ? { restantes, nota: "chame de novo pra transcrever o resto (teto por chamada; o lote avança)" }
+          ? { restantes, nota: "call again to transcribe the rest (cap per call; the batch advances)" }
           : {}),
       });
     } catch (e) {
-      return fail(e instanceof Error ? e.message : "falha na transcrição");
+      return fail(e instanceof Error ? e.message : "transcription failed");
     }
   },
 );
@@ -690,11 +692,11 @@ server.registerTool(
   "resumo_do_dia",
   {
     description:
-      "Devolve TODAS as mensagens de um chat num dia (texto + transcrições, transcrevendo os áudios que faltam) pra você resumir. " +
-      "Default: hoje (data em Brasília). Pras mensagens recentes sem recorte por dia, use 'ler_mensagens'.",
+      "Returns ALL the messages of a chat on a given day (text + transcriptions, transcribing any missing audio) for you to summarize. " +
+      "Default: today (Brasília date). For recent messages without a per-day cut, use 'ler_mensagens'.",
     inputSchema: {
-      grupo: z.string().describe("slug do grupo"),
-      data: z.string().optional().describe("YYYY-MM-DD; default = hoje"),
+      grupo: z.string().describe("group slug"),
+      data: z.string().optional().describe("YYYY-MM-DD; default = today"),
     },
   },
   async ({ grupo: grupoPedido, data }) => {
@@ -717,13 +719,13 @@ server.registerTool(
         ...(nota_slug ? { nota_slug } : {}),
         dia,
         ...(restantes > 0
-          ? { faltam_transcrever: restantes, nota: "rode resumo_do_dia de novo pra transcrever mais" }
+          ? { faltam_transcrever: restantes, nota: "run resumo_do_dia again to transcribe more" }
           : {}),
         total: msgs.length,
         mensagens: msgs.map((m) => compact(m, c)),
       });
     } catch (e) {
-      return fail(e instanceof Error ? e.message : "falha ao montar o dia");
+      return fail(e instanceof Error ? e.message : "failed to build the day");
     }
   },
 );
@@ -740,14 +742,14 @@ server.registerTool(
   "ver_imagem",
   {
     description:
-      "Mostra de fato uma imagem (print/screenshot/sticker) de um grupo para a IA enxergar. Use quando precisar entender o conteúdo visual — ex.: print de um bug que o cliente mandou. " +
-      "Sem mediaPath, mostra a ÚLTIMA imagem/figurinha do grupo (atalho pra 'vê a imagem que acabou de chegar', sem precisar de ler_mensagens antes).",
+      "Actually shows an image (print/screenshot/sticker) from a group so the AI can see it. Use when you need to understand the visual content — e.g. a screenshot of a bug the client sent. " +
+      "Without mediaPath, shows the group's LAST image/sticker (shortcut for 'see the image that just arrived', with no need for ler_mensagens first).",
     inputSchema: {
-      grupo: z.string().describe("slug do grupo"),
+      grupo: z.string().describe("group slug"),
       mediaPath: z
         .string()
         .optional()
-        .describe("mediaPath da mensagem (campo 'midia'); ausente = última imagem/figurinha do grupo"),
+        .describe("message mediaPath ('midia' field); absent = the group's last image/sticker"),
     },
   },
   async ({ grupo: grupoPedido, mediaPath }) => {
@@ -823,16 +825,16 @@ server.registerTool(
   "ver_video",
   {
     description:
-      "Tira alguns quadros (imagens paradas) de um vídeo ou GIF do chat, sem áudio e sem custo (ffmpeg local). " +
-      "Use pra GIF/meme ou pra uma olhada rápida no visual. Não ouve nada: pra entender o que é mostrado E falado " +
-      "(ex.: cliente gravando um erro na tela) use 'assistir_video' (pago); pra só a fala, 'transcrever'. " +
-      "Sem mediaPath, usa o ÚLTIMO vídeo/GIF do grupo.",
+      "Grabs a few frames (still images) from a chat video or GIF, with no audio and at no cost (local ffmpeg). " +
+      "Use for a GIF/meme or a quick look at the visuals. It hears nothing: to understand what is shown AND said " +
+      "(e.g. a client recording an error on screen) use 'assistir_video' (paid); for speech only, 'transcrever'. " +
+      "Without mediaPath, uses the group's LAST video/GIF.",
     inputSchema: {
-      grupo: z.string().describe("slug do grupo"),
+      grupo: z.string().describe("group slug"),
       mediaPath: z
         .string()
         .optional()
-        .describe("mediaPath da mensagem (campo 'midia'); ausente = último vídeo/GIF do grupo"),
+        .describe("message mediaPath ('midia' field); absent = the group's last video/GIF"),
       frames: z
         .number()
         .int()
@@ -848,7 +850,7 @@ server.registerTool(
       const r = await resolverMidia(grupo, mediaPath, ["video", "gif"]);
       if ("erro" in r) return fail(r.erro);
       const imgs = await sampleVideoFrames(await ensureLocalMedia(r.path), frames ?? 3);
-      if (!imgs.length) return fail("não consegui extrair frames (ffmpeg disponível?)");
+      if (!imgs.length) return fail("could not extract frames (is ffmpeg available?)");
       return {
         content: [
           ...imgs.map((data) => ({ type: "image" as const, data, mimeType: "image/jpeg" })),
@@ -856,7 +858,7 @@ server.registerTool(
         ],
       };
     } catch (e) {
-      return fail(e instanceof Error ? e.message : "falha ao ler vídeo");
+      return fail(e instanceof Error ? e.message : "failed to read video");
     }
   },
 );
@@ -865,19 +867,19 @@ server.registerTool(
   "assistir_video",
   {
     description:
-      "Assiste um vídeo inteiro com o Gemini (imagem e áudio juntos) e devolve o que aparece e o que é falado, com tempos MM:SS. " +
-      "Diferente de 'ver_video', que só tira quadros sem som. " +
-      "Use quando o conteúdo do vídeo importa: cliente mostrando erro na tela, explicando algo em vídeo, ou mandando LINK " +
-      "de vídeo (YouTube, Instagram, TikTok). Custa ~US$ 0,03–0,05 por minuto de vídeo (OpenRouter): chame sob demanda, nunca em " +
-      "lote. GIF/meme ou só uma olhada rápida: prefira 'ver_video' (grátis). " +
-      "Vídeo do chat: `grupo` + `id` (campo 'id' de ler_mensagens) ou `mediaPath`; sem os dois, o ÚLTIMO vídeo do grupo. " +
-      "Link: `url` (grupo opcional). `pergunta` foca a resposta. Teto: 20 min de vídeo.",
+      "Watches a whole video with Gemini (image and audio together) and returns what appears and what is said, with MM:SS timestamps. " +
+      "Unlike 'ver_video', which only grabs frames with no sound. " +
+      "Use when the video content matters: a client showing an error on screen, explaining something on video, or sending a video LINK " +
+      "(YouTube, Instagram, TikTok). Costs ~US$ 0.03–0.05 per minute of video (OpenRouter): call on demand, never in " +
+      "batch. For a GIF/meme or just a quick look: prefer 'ver_video' (free). " +
+      "Chat video: `grupo` + `id` ('id' field of ler_mensagens) or `mediaPath`; with neither, the group's LAST video. " +
+      "Link: `url` (grupo optional). `pergunta` focuses the answer. Cap: 20 min of video.",
     inputSchema: {
-      grupo: z.string().optional().describe("slug do grupo (obrigatório quando não há url)"),
-      id: z.string().optional().describe("id da mensagem de vídeo (campo 'id' de ler_mensagens)"),
-      mediaPath: z.string().optional().describe("mediaPath do vídeo (campo 'midia')"),
-      url: z.string().optional().describe("link do vídeo (YouTube, Instagram, TikTok…) em vez de um anexo do chat"),
-      pergunta: z.string().optional().describe("o que você quer saber do vídeo; ausente = descrição completa"),
+      grupo: z.string().optional().describe("group slug (required when there is no url)"),
+      id: z.string().optional().describe("video message id ('id' field of ler_mensagens)"),
+      mediaPath: z.string().optional().describe("video mediaPath ('midia' field)"),
+      url: z.string().optional().describe("video link (YouTube, Instagram, TikTok…) instead of a chat attachment"),
+      pergunta: z.string().optional().describe("what you want to know about the video; absent = full description"),
     },
   },
   async ({ grupo: grupoPedido, id, mediaPath, url, pergunta }) => {
@@ -887,7 +889,7 @@ server.registerTool(
         await anotarSaude("video", null);
         return text({ fonte: r.fonte, url, modelo: r.modelo, custo_usd: r.custoUsd, resposta: r.texto });
       }
-      if (!grupoPedido) return fail("passe `grupo` (vídeo do chat) ou `url` (link de vídeo)");
+      if (!grupoPedido) return fail("pass `grupo` (chat video) or `url` (video link)");
       const { slug: grupo, nota_slug } = await slugDeChat(grupoPedido);
       const nota = nota_slug ? { nota_slug } : {};
       if (!mediaPath && id) {
@@ -901,7 +903,7 @@ server.registerTool(
       await anotarSaude("video", null);
       return text({ ...nota, fonte: "anexo do chat", midia: m.path, modelo: r.modelo, custo_usd: r.custoUsd, resposta: r.texto });
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "falha ao assistir o vídeo";
+      const msg = e instanceof Error ? e.message : "failed to watch the video";
       // Vídeo longo demais ou link inválido é problema do pedido, não do serviço.
       if (/OpenRouter|OPENROUTER_API_KEY|Gemini|timeout|aborted|fetch failed/i.test(msg)) await anotarSaude("video", msg);
       return fail(msg);
@@ -913,15 +915,15 @@ server.registerTool(
   "ler_documento",
   {
     description:
-      "Lê o conteúdo de texto de um documento que o cliente mandou (PDF, .docx, .txt, .csv...). Use quando precisar entender o que diz um arquivo recebido — ex.: contrato, orçamento, planilha exportada. " +
-      "Se vier 'note' avisando que não há texto extraível (PDF escaneado), tente 'ver_imagem' no mesmo arquivo. " +
-      "Sem mediaPath, lê o ÚLTIMO documento do grupo.",
+      "Reads the text content of a document the client sent (PDF, .docx, .txt, .csv...). Use when you need to understand what a received file says — e.g. contract, quote, exported spreadsheet. " +
+      "If a 'note' comes back saying there is no extractable text (scanned PDF), try 'ver_imagem' on the same file. " +
+      "Without mediaPath, reads the group's LAST document.",
     inputSchema: {
-      grupo: z.string().describe("slug do grupo"),
+      grupo: z.string().describe("group slug"),
       mediaPath: z
         .string()
         .optional()
-        .describe("mediaPath da mensagem (campo 'midia'); ausente = último documento do grupo"),
+        .describe("message mediaPath ('midia' field); absent = the group's last document"),
     },
   },
   async ({ grupo: grupoPedido, mediaPath }) => {
@@ -941,14 +943,14 @@ server.registerTool(
   "listar_contatos",
   {
     description:
-      "Acha QUEM é quem: nome, papel (me = você, team = seu time, client = cliente), jid de DM e o " +
-      "slug da DM pronto pra ler_mensagens. Telefone e LID da mesma pessoa vêm numa linha só. " +
-      "PASSE `busca` (pedaço do nome ou o número, com ou sem formatação/nono dígito) — a conta pode ter " +
-      "milhares de contatos e sem filtro só vêm os 100 primeiros. Se você JÁ TEM o número, nem precisa: " +
-      "a DM é o slug `dm-<55DDDnúmero>` direto em ler_mensagens/responder.",
+      "Finds WHO is who: name, role (me = you, team = your team, client = client), DM jid and the " +
+      "DM slug ready for ler_mensagens. Phone and LID of the same person come on a single line. " +
+      "PASS `busca` (part of the name or the number, with or without formatting/ninth digit) — the account may have " +
+      "thousands of contacts and without a filter only the first 100 come. If you ALREADY HAVE the number, you do not even need it: " +
+      "the DM is the slug `dm-<55DDDnumber>` straight in ler_mensagens/responder.",
     inputSchema: {
-      busca: z.string().optional().describe("pedaço do nome ou número (ex.: 'ana', '+55 11 98765-4321')"),
-      limite: z.number().int().positive().max(500).optional().describe("máximo de pessoas (default 100)"),
+      busca: z.string().optional().describe("part of the name or number (e.g. 'ana', '+55 11 98765-4321')"),
+      limite: z.number().int().positive().max(500).optional().describe("maximum people (default 100)"),
     },
   },
   async ({ busca, limite }) => {
@@ -965,7 +967,7 @@ server.registerTool(
       return text({
         total: r.total,
         mostrados: r.mostrados.length,
-        ...(r.truncado ? { truncado: true, nota: "passe `busca` (nome ou número) pra achar alguém específico" } : {}),
+        ...(r.truncado ? { truncado: true, nota: "pass `busca` (name or number) to find someone specific" } : {}),
         contatos: r.mostrados,
       });
     } catch (e) {
@@ -1020,11 +1022,11 @@ server.registerTool(
   "preparar_resposta",
   {
     description:
-      "Passo 1 de 2 do envio: chame ANTES de escrever qualquer mensagem pra um chat (não recebe texto). Devolve o que a conta já usou nas últimas 5 mensagens " +
-      "ali (aberturas, verbos, pontuação, tamanhos), o estado da conversa (ativa/fria, o que o cliente deixou em " +
-      "aberto, se o operador já respondeu na mão), `trava_autonoma` quando houver e `instrucoes` pra variar. " +
-      "No autônomo, o sistema revisa menções ambíguas à IA pelo contexto. Se houver trava de identidade, siga o retorno antes de redigir. Escreva seguindo as " +
-      "instruções; o `responder` revisa e recusa o que estourar. Pra conferir um rascunho já escrito, use 'revisar_texto'.",
+      "Step 1 of 2 of sending: call BEFORE writing any message to a chat (takes no text). Returns what the account already used in the last 5 messages " +
+      "there (openings, verbs, punctuation, sizes), the conversation state (active/cold, what the client left " +
+      "open, whether the operator already replied by hand), `trava_autonoma` when there is one, and `instrucoes` to vary. " +
+      "In autonomous mode, the system reviews ambiguous mentions of the AI by context. If there is an identity lock, follow the return before drafting. Write following the " +
+      "instructions; `responder` reviews and refuses what overshoots. To check a draft already written, use 'revisar_texto'.",
     inputSchema: { grupo: z.string().describe("slug, nome exato ou jid do chat") },
   },
   async ({ grupo }) => {
@@ -1039,21 +1041,21 @@ server.registerTool(
       const mediana = ctx.baseline.tamanhoMediana || 24;
       const instrucoes = [
         INSTRUCAO_PRIMEIRA_PESSOA,
-        `tamanho: mediana do operador é ${mediana} chars (~5 palavras por balão, p75 = 51); escreva curto, só o essencial, sem explicar o que não perguntaram`,
+        `size: the operator's median is ${mediana} chars (~5 words per bubble, p75 = 51); write short, only the essentials, without explaining what was not asked`,
         ...estilo.instrucoes,
       ];
-      if (e.estado === "fria" && (ctx.intervaloDesdeMinhaUltima_s ?? Infinity) > 4 * 3600) instrucoes.push(`conversa fria há horas: saudação curta cabe; ${instrucaoDeSaudacao(agora)}`);
-      if (e.estado === "ativa") instrucoes.push("conversa ativa: entra direto no assunto, sem saudação");
+      if (e.estado === "fria" && (ctx.intervaloDesdeMinhaUltima_s ?? Infinity) > 4 * 3600) instrucoes.push(`conversation cold for hours: a short greeting fits; ${instrucaoDeSaudacao(agora)}`);
+      if (e.estado === "ativa") instrucoes.push("active conversation: go straight to the subject, no greeting");
       if (e.perguntasAbertas.length) instrucoes.push(`cliente deixou ${e.perguntasAbertas.length} pergunta(s) em aberto: responde uma e, se precisar, diz quando vem o resto`);
-      if (e.operadorRespondeuNaMao) instrucoes.push("o operador respondeu na mão há pouco: não repita nem responda por cima");
-      if (e.rajadaDoClienteEmAndamento) instrucoes.push("o cliente ainda está mandando: espera a rajada terminar antes de responder");
+      if (e.operadorRespondeuNaMao) instrucoes.push("the operator replied by hand a moment ago: do not repeat or reply on top");
+      if (e.rajadaDoClienteEmAndamento) instrucoes.push("the client is still sending: wait for the burst to end before replying");
       for (const a of postura.alertas) instrucoes.push(`postura, ${a}`);
       const pendente = jid ? await dsStatusEntrega({ jid }).catch(() => null) : null;
       const entrega_pendente =
         pendente && (pendente.estado === "agendado" || pendente.estado === "entregando") ? pendente : null;
       if (entrega_pendente) {
         instrucoes.push(
-          `já existe uma entrega ${entrega_pendente.estado} pra esse chat (ticket ${entrega_pendente.ticket}, ${entrega_pendente.enviados}/${entrega_pendente.total} balões já saíram): um novo responder cancela só o que falta; não repita os que saíram`,
+          `a ${entrega_pendente.estado} delivery already exists for this chat (ticket ${entrega_pendente.ticket}, ${entrega_pendente.enviados}/${entrega_pendente.total} bubbles already went out): a new responder cancels only what is missing; do not repeat those that went out`,
         );
       }
       ultimaLeitura.set(slug, Date.now());
@@ -1081,12 +1083,12 @@ server.registerTool(
   {
     description:
       "Passo 2 de 2 do envio: revisa um rascunho JÁ ESCRITO, sem enviar (o contexto antes de escrever vem de 'preparar_resposta'). " +
-      "Confere repetição contra as últimas mensagens do chat, dois-pontos e outros tells, " +
-      "auto-incriminação, desculpa, tratamento. Devolve ok/score/hits/sugestoes. No modo 'confirmar', revise, " +
-      "corrija e só então mostre o texto ao operador. O 'responder' roda esta mesma revisão ao enviar.",
+      "Checks repetition against the chat's latest messages, colons and other tells, " +
+      "self-incrimination, apology, form of address. Returns ok/score/hits/sugestoes. In 'confirmar' mode, review, " +
+      "fix, and only then show the text to the operator. 'responder' runs this same review on send.",
     inputSchema: {
       grupo: z.string().describe("slug, nome exato ou jid do chat"),
-      baloes: z.array(z.string().min(1)).min(1).max(8).describe("rascunho, um item por balão"),
+      baloes: z.array(z.string().min(1)).min(1).max(8).describe("draft, one item per bubble"),
     },
   },
   async ({ grupo, baloes }) => {
@@ -1114,58 +1116,58 @@ server.registerTool(
   {
     description:
       "Envia uma mensagem de texto no WhatsApp — para um GRUPO (slug/nome/jid) ou um CONTATO em DM " +
-      "(`dm-<55DDDnúmero>`). PRIMEIRO CONTATO funciona: o número NÃO precisa estar em listar_contatos nem ter " +
-      "conversa anterior — passe `dm-<55DDDnúmero>` do jeito que o número veio (com ou sem o nono dígito) e o " +
-      "coletor confirma no WhatsApp qual é a conta antes de enviar. Se o retorno trouxer `jid_corrigido_de`, " +
-      "use o `slug_correto` dali em diante; número fora do WhatsApp é recusado com motivo, nada sai. " +
-      "Primeiro contato SEMPRE passa pelo OK do operador no texto, mesmo se outros chats rodam em modo autônomo " +
+      "(`dm-<55DDDnumber>`). FIRST CONTACT works: the number does NOT need to be in listar_contatos or have " +
+      "a prior conversation — pass `dm-<55DDDnumber>` the way the number came (with or without the ninth digit) and the " +
+      "collector confirms on WhatsApp which account it is before sending. If the return brings `jid_corrigido_de`, " +
+      "use the `slug_correto` from then on; a number not on WhatsApp is refused with a reason, nothing goes out. " +
+      "First contact ALWAYS goes through the operator's OK on the text, even if other chats run in autonomous mode " +
       "(conduta na skill `comunicacao-cliente`). " +
-      `VOZ: carregue a skill de voz do operador (${VOZ.preenchida ? `\`${VOZ.nome}\`` : "`voz-do-operador` ou a preenchida desta máquina"}) ` +
+      `VOICE: load the operator's voice skill (${VOZ.preenchida ? `\`${VOZ.nome}\`` : "`voz-do-operador` or the filled-in one on this machine"}) ` +
       "ANTES de redigir — ela define grafia, registro e a camada " +
       "de venda do operador, medidos no texto real dele. Depois `comunicacao-cliente` (conduta: o que " +
-      "responder, três modos, erro sem se rebaixar, urgencia). " +
-      "CONFIRMAÇÃO: cada chat tem um modo (definir_modo). No modo 'confirmar' (DEFAULT), você DEVE " +
+      "responder, three modes, error without self-deprecation, urgencia). " +
+      "CONFIRMATION: each chat has a mode (definir_modo). In 'confirmar' mode (DEFAULT), you MUST " +
       "ter mostrado o texto e recebido OK do operador antes de chamar. " +
       "No modo 'autonomo', pode enviar direto. O retorno traz o `modo` do chat. " +
-      "(Isto é convenção que você respeita, não trava de código — não burle o 'confirmar'.) " +
-      "BALÕES: por default o texto é fatiado em até 3 balões (parágrafos em branco = quebras " +
-      "explícitas suas). Use `um_balao: true` quando a mensagem deve chegar INTEIRA num balão só — " +
-      "texto coeso/técnico (changelog, lista, instruções passo a passo), ou quando o operador pedir " +
-      "'manda numa mensagem só'. Quando VOCÊ já decidiu a quebra (4, 5 balões…), passe `baloes` " +
-      "(lista, um item = um balão, até 8) em UMA chamada — NUNCA chame responder várias vezes pra " +
-      "simular balões: cada chamada é uma entrega separada com visto/digitando. Conversa curta e " +
-      "informal fica melhor em balões. " +
-      "REVISÃO: antes de enviar, o texto passa por revisão (repetição contra as últimas mensagens do chat, " +
-      "dois-pontos e tells, auto-incriminação, desculpa). Recusa devolve hits e sugestões; reescreva e " +
+      "(This is a convention you respect, not a code lock — do not bypass 'confirmar'.) " +
+      "BUBBLES: by default the text is sliced into up to 3 bubbles (blank paragraphs = your " +
+      "explicit breaks). Use `um_balao: true` when the message must arrive WHOLE in a single bubble — " +
+      "cohesive/technical text (changelog, list, step-by-step instructions), or when the operator asks " +
+      "'send it in one message'. When YOU already decided the split (4, 5 bubbles…), pass `baloes` " +
+      "(list, one item = one bubble, up to 8) in ONE call — NEVER call responder several times to " +
+      "simulate bubbles: each call is a separate delivery with seen/typing. Short, " +
+      "informal conversation works better in bubbles. " +
+      "REVIEW: before sending, the text goes through review (repetition against the chat's latest messages, " +
+      "colons and tells, self-incrimination, apology). A refusal returns hits and suggestions; rewrite and " +
       "chame de novo. Chame preparar_resposta ANTES de redigir. " +
-      "ENTREGA: devolve um TICKET na hora; a mensagem sai depois com latência humana (segundos numa " +
-      "conversa ativa, minutos a horas numa fria), visto antes do digitando, digitação na velocidade do " +
+      "DELIVERY: returns a TICKET at once; the message goes out later with human latency (seconds in an " +
+      "active conversation, minutes to hours in a cold one), seen before typing, typing at the operator's " +
       "operador. Novo responder no mesmo chat SUBSTITUI o ticket anterior. Acompanhe com status_envio; " +
-      "cancelar_envio cancela. Se o plantão avisar 'Entrega interrompida', releia o chat e responda de novo.",
+      "cancelar_envio cancels. If the standby warns 'Entrega interrompida', reread the chat and reply again.",
     inputSchema: {
       grupo: z
         .string()
         .describe(
-          "slug do grupo (o mesmo de ler_mensagens/listar_grupos), nome exato, `dm-<55DDDnúmero>` pra DM " +
-            "(vale pra número novo, sem conversa anterior), OU um jid (grupo @g.us / DM " +
-            "'<numero>@s.whatsapp.net'). Slug é o jeito mais seguro.",
+          "group slug (the same as ler_mensagens/listar_grupos), exact name, `dm-<55DDDnumber>` for a DM " +
+            "(works for a new number, with no prior conversation), OR a jid (group @g.us / DM " +
+            "'<number>@s.whatsapp.net'). Slug is the safest way.",
         ),
-      texto: z.string().optional().describe("mensagem a enviar (obrigatório se não passar `baloes`)"),
+      texto: z.string().optional().describe("message to send (required if `baloes` is not passed)"),
       baloes: z
         .array(z.string().min(1))
         .min(1)
         .max(8)
         .optional()
         .describe(
-          "balões já decididos por você, na ordem (um item = um balão). Substitui `texto`/`um_balao`; " +
-            "tudo sai numa entrega humanizada só.",
+          "bubbles you already decided, in order (one item = one bubble). Replaces `texto`/`um_balao`; " +
+            "everything goes out in a single humanized delivery.",
         ),
       um_balao: z
         .boolean()
         .optional()
         .describe(
-          "true = envia o texto INTEIRO num único balão (sem fatiar), mantendo a entrega " +
-            "humanizada (visto/digitando). Default false = quebra em até 3 balões.",
+          "true = sends the WHOLE text in a single bubble (no slicing), keeping the " +
+            "humanized delivery (seen/typing). Default false = splits into up to 3 bubbles.",
         ),
       candidatos: z
         .array(z.array(z.string().min(1)).min(1).max(8))
@@ -1173,23 +1175,23 @@ server.registerTool(
         .max(3)
         .optional()
         .describe(
-          "2 ou 3 versões alternativas da MESMA resposta (cada uma = lista de balões). O código revisa todas e " +
-            "envia só a que menos destoa do operador. Exclusivo com texto/baloes. Use quando a mensagem " +
+          "2 or 3 alternative versions of the SAME reply (each = a list of bubbles). The code reviews all of them and " +
+            "sends only the one that deviates least from the operator. Exclusive with texto/baloes. Use when the message " +
             "for mais que um 'ok'.",
         ),
       revisao: z
         .enum(["ignorar"])
         .optional()
         .describe(
-          "'ignorar' pula APENAS o score de estilo (nunca bloqueios de tratamento/culpa). Só quando o operador " +
-            "aprovou o texto exatamente assim e a revisão recusou.",
+          "'ignorar' skips ONLY the style score (never the form-of-address/guilt blocks). Only when the operator " +
+            "approved the text exactly as is and the review refused it.",
         ),
       urgencia: z
         .enum(["agora", "normal", "calma"])
         .optional()
         .describe(
-          "'agora' = cliente esperando um ok (só a janela de 5 s); 'normal' (default) = latência humana pelo " +
-            "estado da conversa; 'calma' = update sem pressa (força o regime frio: minutos a horas).",
+          "'agora' = client waiting for an ok (only the 5 s window); 'normal' (default) = human latency by the " +
+            "conversation state; 'calma' = update with no rush (forces the cold regime: minutes to hours).",
         ),
       operador_pediu: OPERADOR_PEDIU,
       tempo_humano_s: z
@@ -1200,19 +1202,19 @@ server.registerTool(
         .describe(
           "quanto uma PESSOA levaria entre ler a mensagem e mandar ESTA resposta: 'blz' = segundos; " +
             "responder depois de pensar = 1-3 min; corrigir um bug e subir = 15-30 min. Pese o clima: " +
-            "cliente insistente ou grosso, estime menos. O código aplica só uma fração (teto de 4 min) e " +
-            "desconta o tempo que você já gastou trabalhando; assistir/ler a mídia do cliente já entra sozinho. " +
-            "Não atrasa o seu trabalho, só a entrega.",
+            "pushy or rude client, estimate less. The code applies only a fraction (cap of 4 min) and " +
+            "discounts the time you already spent working; watching/reading the client's media is already included automatically. " +
+            "It does not delay your work, only the delivery.",
         ),
       citar: z
         .string()
         .optional()
-        .describe("id da mensagem recebida a responder (reply): o 1º balão sai citando ela"),
+        .describe("id of the received message to reply to: the 1st bubble goes out quoting it"),
       aguardar: z
         .boolean()
         .optional()
         .describe(
-          "true = segura a chamada até a entrega terminar (comportamento antigo; Esc cancela). " +
+          "true = holds the call until delivery finishes (old behavior; Esc cancels). " +
             "Default false: devolve o ticket na hora.",
         ),
     },
@@ -1237,7 +1239,7 @@ server.registerTool(
       const listaBase = (baloes ?? []).map((b) => b.trim()).filter(Boolean);
       const textoBase = listaBase.length ? listaBase.join("\n\n") : (textoArg ?? "").trim();
       if (!candidatos && !textoBase) return fail("passe `texto`, `baloes` ou `candidatos`");
-      if (candidatos && textoBase) return fail("`candidatos` é exclusivo com `texto`/`baloes`");
+      if (candidatos && textoBase) return fail("`candidatos` is exclusive with `texto`/`baloes`");
 
       const { slug, label, jid, ctx, modo, typos, latenciaMaxima_s, trava, historico } = await contextoDoChat(grupo);
       if (!jid) return fail(`destination not found: ${grupo}`);
@@ -1256,7 +1258,7 @@ server.registerTool(
         // Candidato vazio é recusado de saída: descartar em silêncio desalinharia os
         // índices de `escolhido`/`descartados` e o registro de calibração.
         const vazio = cands.findIndex((c) => !c.length);
-        if (vazio >= 0) return fail(`candidato ${vazio} está vazio; mande só candidatos com texto`);
+        if (vazio >= 0) return fail(`candidate ${vazio} is empty; send only candidates with text`);
         const r = escolherCandidato(cands, { ...ctx, ignorarScore, agora: new Date() });
         if (r.indice < 0) {
           void registrarRevisao(DATA_DIR, {
@@ -1271,7 +1273,7 @@ server.registerTool(
           });
           return fail(
             `nenhum candidato passou; nada foi enviado. ${r.todas.map((t, i) => `[${i}] ${t.resumo}`).join(" | ")}. ` +
-              `Sugestões: ${[...new Set(r.todas.flatMap((t) => t.sugestoes))].join("; ")}. Reescreva e chame de novo.`,
+              `Suggestions: ${[...new Set(r.todas.flatMap((t) => t.sugestoes))].join("; ")}. Rewrite and call again.`,
           );
         }
         escolhido = r.indice;
@@ -1295,14 +1297,14 @@ server.registerTool(
             enviado: false,
           });
           return fail(
-            `revisão recusou (${rev.resumo}); nada foi enviado. ` +
+            `review refused (${rev.resumo}); nothing was sent. ` +
               `${[...rev.bloqueios, ...rev.hits].map((h) => `${h.regra}: ${h.motivo}`).join(" | ")}. ` +
-              `Sugestões: ${rev.sugestoes.join("; ")}. Reescreva seguindo as sugestões e chame de novo.`,
+              `Suggestions: ${rev.sugestoes.join("; ")}. Rewrite following the suggestions and call again.`,
           );
         }
       }
 
-      if (!rev) return fail("revisão não produzida");
+      if (!rev) return fail("review not produced");
 
       // Texto aprovado pelo operador (revisao: 'ignorar') não passa pela postura.
       if (!ignorarScore) {
@@ -1319,7 +1321,7 @@ server.registerTool(
           });
           return fail(
             `postura recusou; nada foi enviado. ${postura.hits.map((h) => `${h.regra}: ${h.motivo}`).join(" | ")}. ` +
-              `Sugestões: ${postura.hits.map((h) => h.sugestao).join("; ")}. Reescreva e chame de novo.`,
+              `Suggestions: ${postura.hits.map((h) => h.sugestao).join("; ")}. Rewrite and call again.`,
           );
         }
       }
@@ -1361,7 +1363,7 @@ server.registerTool(
           ...(candidatos ? { candidatos: candidatos.length, escolhido } : {}),
         });
         return fail(
-          `${avisoSaudacao}. ${c?.cancelado ? "Cancelei a entrega; nada desta mensagem saiu" : "Não consegui cancelar: confira com status_envio antes de reenviar"}. Reescreva e chame de novo.`,
+          `${avisoSaudacao}. ${c?.cancelado ? "I cancelled the delivery; nothing from this message went out" : "Could not cancel: check with status_envio before resending"}. Rewrite and call again.`,
         );
       }
       void registrarRevisao(DATA_DIR, {
@@ -1404,29 +1406,29 @@ server.registerTool(
               ? { jid: r.jid, jid_corrigido_de: r.jid_corrigido_de, slug_correto: `dm-${r.jid.split("@")[0]}` }
               : {}),
           },
-          `Entrega agendada pra "${label}": ticket ${r.ticket}, começa a digitar em ~${formatarPrevisao(r.previsao_s)} (regime ${r.regime ?? "?"})` +
+          `Delivery scheduled for "${label}": ticket ${r.ticket}, starts typing in ~${formatarPrevisao(r.previsao_s)} (regime ${r.regime ?? "?"})` +
             (r.duracao_s !== undefined
-              ? ` e leva mais ~${formatarPrevisao(r.duracao_s)} pra sair inteira (${r.baloes ?? (lista.length || 1)} balão(ões), no ritmo de digitação do operador). Não conclua que travou antes disso.`
+              ? ` and takes ~${formatarPrevisao(r.duracao_s)} more to go out in full (${r.baloes ?? (lista.length || 1)} bubble(s), at the operator's typing pace). Do not conclude it hung before then.`
               : ".") +
             (r.substituiu
-              ? ` Substituiu o ticket ${r.substituiu}, que JÁ TINHA ENVIADO ${r.substituiu_enviados ?? 0} balão(ões)` +
-                (r.substituiu_baloes_enviados?.length ? `: ${r.substituiu_baloes_enviados.map((b) => `«${b}»`).join(" | ")}. O cliente já recebeu esses; não repita.` : ".")
+              ? ` Replaced ticket ${r.substituiu}, which HAD ALREADY SENT ${r.substituiu_enviados ?? 0} bubble(s)` +
+                (r.substituiu_baloes_enviados?.length ? `: ${r.substituiu_baloes_enviados.map((b) => `«${b}»`).join(" | ")}. The client already received those; do not repeat them.` : ".")
               : "") +
             (r.descartados?.length
-              ? ` ${r.descartados.length} balão(ões) do seu pedido NÃO entraram por repetir mensagem já enviada há pouco: ${r.descartados.map((b) => `«${b}»`).join(" | ")}.`
+              ? ` ${r.descartados.length} bubble(s) of your request did NOT go in because they repeat a message sent a moment ago: ${r.descartados.map((b) => `«${b}»`).join(" | ")}.`
               : "") +
             (r.jid_corrigido_de && r.jid
-              ? ` O WhatsApp corrigiu o destino: a conta desse número é ${r.jid} (o pedido foi ${r.jid_corrigido_de}). Daqui pra frente use o chat \`dm-${r.jid.split("@")[0]}\` pra ler e responder.`
+              ? ` WhatsApp corrected the destination: that number's account is ${r.jid} (the request was ${r.jid_corrigido_de}). From now on use the chat \`dm-${r.jid.split("@")[0]}\` to read and reply.`
               : "") +
             (escolhido !== undefined ? ` Candidato ${escolhido} escolhido (score ${rev.score}).` : "") +
-            " Acompanhe com status_envio; cancelar_envio cancela. Se o plantão avisar 'Entrega interrompida', releia o chat.",
+            " Track with status_envio; cancelar_envio cancels. If the standby warns 'Entrega interrompida', reread the chat.",
         );
       }
       if (r.cancelado) {
         const enviados = r.enviados ?? 0;
         return ok(
           { ...campos, cancelado: true, enviados },
-          `Envio CANCELADO: ${enviados} de ${r.baloes ?? "?"} balões saíram antes. Confira com ler_mensagens o que chegou no chat antes de reenviar.`,
+          `Send CANCELLED: ${enviados} of ${r.baloes ?? "?"} bubbles went out before. Check with ler_mensagens what reached the chat before resending.`,
         );
       }
       return ok(
@@ -1443,16 +1445,16 @@ server.registerTool(
   "responder_midia",
   {
     description:
-      "Envia um arquivo para um grupo no WhatsApp: imagem com legenda, documento/PDF, áudio (nota de voz) ou vídeo. " +
-      "REGRA: só chame DEPOIS de confirmar com o usuário o destinatário e o arquivo. Se houver legenda (caption), o texto deve passar pela skill de voz do operador e ser confirmado, igual ao 'responder'. " +
-      "O 'path' pode ser absoluto (arquivo novo no disco) OU o mediaPath de uma mensagem já recebida (campo 'midia') para reenviar.",
+      "Sends a file to a WhatsApp group: image with caption, document/PDF, audio (voice note) or video. " +
+      "RULE: only call AFTER confirming the recipient and the file with the user. If there is a caption, the text must go through the operator's voice skill and be confirmed, same as 'responder'. " +
+      "The 'path' can be absolute (new file on disk) OR the mediaPath of an already received message ('midia' field) to resend.",
     inputSchema: {
       grupo: z.string().describe("nome exato do grupo OU o jid"),
       kind: z.enum(["image", "document", "audio", "video"]).describe("tipo do arquivo"),
       path: z.string().describe("caminho absoluto do arquivo OU mediaPath relativo (de uma mensagem recebida)"),
-      caption: z.string().optional().describe("legenda (ignorada em audio); escreva na voz do operador, é revisada como o responder"),
-      fileName: z.string().optional().describe("obrigatório para document — nome exibido"),
-      mimetype: z.string().optional().describe("opcional (document); inferido pela extensão se ausente"),
+      caption: z.string().optional().describe("caption (ignored for audio); write in the operator's voice, it is reviewed like responder"),
+      fileName: z.string().optional().describe("required for document — displayed name"),
+      mimetype: z.string().optional().describe("optional (document); inferred from the extension if absent"),
       operador_pediu: OPERADOR_PEDIU,
     },
   },
@@ -1463,7 +1465,7 @@ server.registerTool(
       if (travado) return travado;
       if (caption?.trim()) {
         const rev = revisar({ ...ctx, agora: new Date(), baloes: [caption.trim()] });
-        if (!rev.ok) return fail(`revisão recusou a legenda (${rev.resumo}); nada foi enviado. Sugestões: ${rev.sugestoes.join("; ")}.`);
+        if (!rev.ok) return fail(`review refused the caption (${rev.resumo}); nothing was sent. Suggestions: ${rev.sugestoes.join("; ")}.`);
       }
       const { jid, label } = await resolveDestino(grupo);
       if (!jid) return fail(`destination not found: ${grupo}`);
@@ -1471,7 +1473,7 @@ server.registerTool(
       // Relativo que não existe aqui (mídia recebida, ainda só na nuvem) segue como veio:
       // a nuvem resolve no DATA_DIR dela; virar absoluto local seria recusado lá.
       const abs = caminhoEnvioMidia(path, (rel) => safeDataPath(rel), existsSync);
-      if (kind === "document" && !fileName) return fail("fileName é obrigatório para document");
+      if (kind === "document" && !fileName) return fail("fileName is required for document");
       await dsSendMedia({ jid, kind, path: abs, caption, fileName, mimetype }, { signal: extra.signal });
       return ok({ destino: label, jid, kind }, `Arquivo (${kind}) enviado para "${label}".`);
     } catch (e) {
@@ -1484,12 +1486,12 @@ server.registerTool(
   "cancelar_envio",
   {
     description:
-      "Cancela uma entrega humanizada AGENDADA ou EM ANDAMENTO: o balão que ainda não saiu não sai; " +
-      "o que já saiu fica. Use na hora, SEM confirmar, quando o operador disser 'cancela'/'para'/'não manda'. " +
+      "Cancels a SCHEDULED or IN-PROGRESS humanized delivery: a bubble that has not gone out yet will not; " +
+      "what already went out stays. Use at once, WITHOUT confirming, when the operator says 'cancela'/'para'/'não manda'. " +
       "Por chat (grupo) ou por ticket. Depois chame ler_mensagens no chat pra ver o que chegou a sair antes de reenviar.",
     inputSchema: {
       grupo: z.string().optional().describe("slug, nome exato ou jid do chat cujo envio deve parar"),
-      ticket: z.string().optional().describe("id do ticket devolvido pelo responder"),
+      ticket: z.string().optional().describe("ticket id returned by responder"),
     },
   },
   async ({ grupo, ticket }) => {
@@ -1507,11 +1509,11 @@ server.registerTool(
       return ok(
         { destino: label, jid, cancelado: r.cancelado, ...(r.ticket ? { ticket: r.ticket } : {}), ...(r.enviados !== undefined ? { enviados: r.enviados } : {}) },
         r.cancelado
-          ? `Entrega ${r.ticket ?? ""}${grupo ? ` pra "${label}"` : ""} cancelada (${r.enviados ?? 0} balão(ões) já tinham saído) — confira com ler_mensagens.`
-          : `Nenhuma entrega agendada ou em andamento${grupo ? ` pra "${label}"` : ` com ticket ${ticket}`} (já terminou ou nem começou).`,
+          ? `Delivery ${r.ticket ?? ""}${grupo ? ` for "${label}"` : ""} cancelled (${r.enviados ?? 0} bubble(s) had already gone out) — check with ler_mensagens.`
+          : `No scheduled or in-progress delivery${grupo ? ` for "${label}"` : ` with ticket ${ticket}`} (it already finished or never started).`,
       );
     } catch (e) {
-      return fail(e instanceof Error ? e.message : "coletor offline?");
+      return fail(e instanceof Error ? e.message : "collector offline?");
     }
   },
 );
@@ -1520,15 +1522,15 @@ server.registerTool(
   "liberar_anti_flood",
   {
     description:
-      "Libera o envio automático num chat que o anti-flood bloqueou (recusa com regra 'bloqueado'). " +
-      "Use quando o operador pedir, ou quando a recusa 'bloqueado' chegar e você tiver algo legítimo a responder: " +
-      "primeiro junte tudo que falta numa mensagem só, depois libere e envie essa mensagem uma vez. " +
-      "Não libere para repetir o que já foi recusado nem em sequência no mesmo chat. Sem grupo, lista o que está bloqueado.",
+      "Releases automatic sending in a chat the anti-flood blocked (refusal with rule 'bloqueado'). " +
+      "Use when the operator asks, or when the 'bloqueado' refusal arrives and you have something legitimate to reply: " +
+      "first combine everything that is missing into a single message, then release and send that message once. " +
+      "Do not release to repeat what was already refused nor in sequence in the same chat. Without grupo, lists what is blocked.",
     inputSchema: {
       grupo: z
         .string()
         .optional()
-        .describe("slug, nome exato ou jid do chat; 'todos' libera todos; vazio só lista"),
+        .describe("slug, exact name or jid of the chat; 'todos' releases all; empty only lists"),
     },
   },
   async ({ grupo }) => {
@@ -1554,11 +1556,11 @@ server.registerTool(
       return ok(
         { liberados: r.liberados, bloqueados: r.bloqueados },
         r.liberados.length
-          ? `Anti-flood liberado em ${r.liberados.join(", ")}. As regras de ritmo continuam valendo: mande uma mensagem só.`
-          : `"${label}" não estava bloqueado.`,
+          ? `Anti-flood released in ${r.liberados.join(", ")}. The pacing rules still apply: send a single message.`
+          : `"${label}" was not blocked.`,
       );
     } catch (e) {
-      return fail(e instanceof Error ? e.message : "coletor offline?");
+      return fail(e instanceof Error ? e.message : "collector offline?");
     }
   },
 );
@@ -1567,13 +1569,13 @@ server.registerTool(
   "status_envio",
   {
     description:
-      "Estado de uma entrega humanizada: por chat (grupo) ou por ticket. Devolve estado (agendado/entregando/" +
-      "entregue/cancelado/interrompido), motivo, balões enviados/total e previsão. Use depois do 'responder' pra saber se " +
-      "a mensagem já saiu: 'entregando 0/N' por alguns minutos é o ritmo humano, não travamento. Passe grupo OU ticket; " +
-      "pra cancelar, 'cancelar_envio'.",
+      "State of a humanized delivery: by chat (grupo) or by ticket. Returns state (agendado/entregando/" +
+      "entregue/cancelado/interrompido), reason, bubbles sent/total and forecast. Use after 'responder' to know if " +
+      "the message already went out: 'entregando 0/N' for a few minutes is the human pace, not a hang. Pass grupo OR ticket; " +
+      "to cancel, 'cancelar_envio'.",
     inputSchema: {
-      grupo: z.string().optional().describe("slug, nome exato ou jid"),
-      ticket: z.string().optional().describe("id do ticket devolvido pelo responder"),
+      grupo: z.string().optional().describe("slug, exact name or jid"),
+      ticket: z.string().optional().describe("ticket id returned by responder"),
     },
   },
   async ({ grupo, ticket }) => {
@@ -1589,7 +1591,7 @@ server.registerTool(
       if (!e) return ok({ entrega: null }, "Nenhuma entrega registrada pra esse chat/ticket.");
       return ok({ entrega: e }, descreverEntrega(e));
     } catch (e) {
-      return fail(e instanceof Error ? e.message : "coletor offline?");
+      return fail(e instanceof Error ? e.message : "collector offline?");
     }
   },
 );
@@ -1598,17 +1600,17 @@ server.registerTool(
   "editar_mensagem",
   {
     description:
-      "Edita uma mensagem JÁ ENVIADA por você/pela IA (o WhatsApp marca 'editada'). Use pra corrigir " +
-      "erro ou atualizar info numa msg recente. Só funciona em mensagem PRÓPRIA (fromMe) — ATENÇÃO: " +
-      "mensagens que o OPERADOR mandou do celular também são fromMe (mesma conta) e são editáveis por " +
-      "esta tool. Por isso NUNCA escolha o msgId por posição ('a última'): pegue via ler_mensagens e " +
-      "CONFIRA que o texto da msg alvo é exatamente o que você quer substituir antes de chamar. " +
-      "CONFIRMAÇÃO: mesma convenção do responder — no modo 'confirmar', mostre o texto novo e espere " +
-      "OK antes de chamar.",
+      "Edits a message ALREADY SENT by you/the AI (WhatsApp marks it 'edited'). Use to fix " +
+      "an error or update info in a recent msg. Only works on OWN messages (fromMe) — WARNING: " +
+      "messages the OPERATOR sent from their phone are also fromMe (same account) and are editable by " +
+      "this tool. So NEVER choose the msgId by position ('the last one'): get it via ler_mensagens and " +
+      "CHECK that the target msg's text is exactly what you want to replace before calling. " +
+      "CONFIRMATION: same convention as responder — in 'confirmar' mode, show the new text and wait for " +
+      "OK before calling.",
     inputSchema: {
-      grupo: z.string().describe("slug do grupo/DM, nome exato, OU jid"),
-      msgId: z.string().describe("id da mensagem a editar (de ler_mensagens)"),
-      texto: z.string().describe("texto NOVO completo (substitui o anterior)"),
+      grupo: z.string().describe("group/DM slug, exact name, OR jid"),
+      msgId: z.string().describe("id of the message to edit (from ler_mensagens)"),
+      texto: z.string().describe("complete NEW text (replaces the previous one)"),
       operador_pediu: OPERADOR_PEDIU,
     },
   },
@@ -1618,13 +1620,13 @@ server.registerTool(
       const travado = recusaAutonoma(modo, trava, "editado", operador_pediu === true);
       if (travado) return travado;
       const rev = revisar({ ...ctx, agora: new Date(), baloes: [texto.trim()] });
-      if (!rev.ok) return fail(`revisão recusou (${rev.resumo}); nada foi editado. Sugestões: ${rev.sugestoes.join("; ")}.`);
+      if (!rev.ok) return fail(`review refused (${rev.resumo}); nothing was edited. Suggestions: ${rev.sugestoes.join("; ")}.`);
       const { jid, label } = await resolveDestino(grupo);
       if (!jid) return fail(`destination not found: ${grupo}`);
       await dsEditMessage(jid, msgId, texto);
       return ok({ destino: label, msgId }, `Mensagem editada em "${label}".`);
     } catch (e) {
-      return fail(e instanceof Error ? e.message : "coletor offline?");
+      return fail(e instanceof Error ? e.message : "collector offline?");
     }
   },
 );
@@ -1633,16 +1635,16 @@ server.registerTool(
   "reagir",
   {
     description:
-      "Reage com um emoji a uma mensagem (👍, ❤️, 😂...). Às vezes a resposta humana é SÓ uma reação — " +
-      "prefira isso a um balão de 'ok!' quando couber. Emoji vazio ('') REMOVE a reação. O msgId vem do " +
-      "ler_mensagens. A tool resolve sozinha a key completa (autor/fromMe) pelo histórico — " +
-      "participant/fromMe manuais só como override raro.",
+      "Reacts to a message with an emoji (👍, ❤️, 😂...). Sometimes the human reply is ONLY a reaction — " +
+      "prefer that to an 'ok!' bubble when it fits. An empty emoji ('') REMOVES the reaction. The msgId comes from " +
+      "ler_mensagens. The tool resolves the full key (author/fromMe) on its own from the history — " +
+      "manual participant/fromMe only as a rare override.",
     inputSchema: {
-      grupo: z.string().describe("slug do grupo/DM, nome exato, OU jid"),
-      msgId: z.string().describe("id da mensagem alvo (de ler_mensagens)"),
-      emoji: z.string().describe("emoji da reação; '' remove"),
-      participant: z.string().optional().describe("override raro: jid do autor da msg"),
-      fromMe: z.boolean().optional().describe("override raro: true se a msg alvo é do coletor"),
+      grupo: z.string().describe("group/DM slug, exact name, OR jid"),
+      msgId: z.string().describe("target message id (from ler_mensagens)"),
+      emoji: z.string().describe("reaction emoji; '' removes"),
+      participant: z.string().optional().describe("rare override: jid of the msg author"),
+      fromMe: z.boolean().optional().describe("rare override: true if the target msg is the collector's"),
     },
   },
   async ({ grupo, msgId, emoji, participant, fromMe }) => {
@@ -1659,17 +1661,17 @@ server.registerTool(
         const alvo = alvoDaReacao((await mensagensDaConversa(slug)).msgs, msgId);
         if (!alvo.found) {
           return fail(
-            `mensagem ${msgId} não encontrada no histórico de "${label}" (pasta ${slug}); ` +
-              "confira o msgId em ler_mensagens — reação com key incompleta seria descartada pelo WhatsApp",
+            `message ${msgId} not found in the history of "${label}" (folder ${slug}); ` +
+              "check the msgId in ler_mensagens — a reaction with an incomplete key would be discarded by WhatsApp",
           );
         }
         fromMe = alvo.fromMe;
         participant = alvo.participant;
       }
       await dsReact(jid, msgId, emoji, participant, fromMe);
-      return ok({ destino: label, msgId, emoji }, emoji ? `Reação ${emoji} enviada.` : "Reação removida.");
+      return ok({ destino: label, msgId, emoji }, emoji ? `Reaction ${emoji} sent.` : "Reaction removed.");
     } catch (e) {
-      return fail(e instanceof Error ? e.message : "coletor offline?");
+      return fail(e instanceof Error ? e.message : "collector offline?");
     }
   },
 );
@@ -1678,18 +1680,18 @@ server.registerTool(
   "editar_perfil",
   {
     description:
-      "Edita o PERFIL do WhatsApp do operador: nome, recado/'sobre' (status) e/ou foto. " +
-      "Passe só os campos que quer mudar. 'foto' é caminho absoluto de imagem OU o mediaPath de uma mensagem recebida. " +
-      "CONFIRMAÇÃO: o perfil é PÚBLICO (todo contato vê). Você DEVE mostrar ao operador o que vai mudar e ter o OK ANTES de chamar — " +
-      "mesma convenção do 'responder'. Não é trava de código; não burle. " +
-      "LIMITE: catálogo, localização, link e horário-oficial do business são read-only no WhatsApp (não editáveis por aqui).",
+      "Edits the operator's WhatsApp PROFILE: name, about/status and/or photo. " +
+      "Pass only the fields you want to change. 'foto' is an absolute image path OR the mediaPath of a received message. " +
+      "CONFIRMATION: the profile is PUBLIC (every contact sees it). You MUST show the operator what will change and get the OK BEFORE calling — " +
+      "same convention as 'responder'. It is not a code lock; do not bypass it. " +
+      "LIMIT: catalog, location, link and official hours of the business are read-only on WhatsApp (not editable from here).",
     inputSchema: {
-      nome: z.string().optional().describe("novo nome do perfil (push name)"),
-      recado: z.string().optional().describe("novo recado/'sobre' (status do perfil)"),
+      nome: z.string().optional().describe("new profile name (push name)"),
+      recado: z.string().optional().describe("new about/status text of the profile"),
       foto: z
         .string()
         .optional()
-        .describe("caminho absoluto de uma imagem OU mediaPath relativo (de uma mensagem recebida)"),
+        .describe("absolute path of an image OR relative mediaPath (of a received message)"),
     },
   },
   async ({ nome, recado, foto }) => {
@@ -1709,7 +1711,7 @@ server.registerTool(
       if (foto) aplicado.push("foto");
       return ok({ aplicado }, `Perfil atualizado (${aplicado.join(", ")}).`);
     } catch (e) {
-      const falha = e instanceof Error ? e.message : "coletor offline?";
+      const falha = e instanceof Error ? e.message : "collector offline?";
       return fail(
         aplicado.length
           ? `parcial — aplicado: ${aplicado.join(", ")}; falhou no resto: ${falha}`
@@ -1723,22 +1725,22 @@ server.registerTool(
   "marcar_resolvido",
   {
     description:
-      "Tira um chat (grupo ou DM) da fila de pendências marcando-o como resolvido até um momento: mensagem de cliente que " +
-      "chegar DEPOIS faz ele voltar pra fila. Não envia nada nem avisa o cliente. Sem 'ate', usa agora. Pra parar de alertar " +
-      "o chat de vez, use 'silenciar_grupo'.",
+      "Takes a chat (group or DM) off the pending queue by marking it resolved up to a moment: a client message that " +
+      "arrives AFTER sends it back to the queue. Sends nothing and does not notify the client. Without 'ate', uses now. To stop alerting " +
+      "the chat for good, use 'silenciar_grupo'.",
     inputSchema: {
-      grupo: z.string().describe("slug do grupo (de listar_grupos)"),
+      grupo: z.string().describe("group slug (from listar_grupos)"),
       ate: z
         .string()
         .optional()
-        .describe("ISO timestamp 'resolvido até aqui'; default = agora"),
+        .describe("ISO timestamp 'resolved up to here'; default = now"),
     },
   },
   async ({ grupo, ate }) => {
     try {
       const iso = ate ?? new Date().toISOString();
       await dsSetResolved(grupo, iso);
-      return ok({ grupo, ate: iso }, `Grupo "${grupo}" marcado como resolvido até ${iso}.`);
+      return ok({ grupo, ate: iso }, `Group "${grupo}" marked as resolved until ${iso}.`);
     } catch (e) {
       return fail(e instanceof Error ? e.message : "falha ao marcar resolvido");
     }
@@ -1749,12 +1751,12 @@ server.registerTool(
   "silenciar_grupo",
   {
     description:
-      "Silencia (true) ou reativa (false) um chat, grupo ou DM: as mensagens continuam sendo coletadas e lidas, mas o chat " +
-      "sai da fila de pendências e não alerta. Use em grupo de aviso ou conversa que não pede resposta. Reversível. Pra tirar " +
-      "da fila só até agora (volta se o cliente escrever), use 'marcar_resolvido'.",
+      "Mutes (true) or unmutes (false) a chat, group or DM: messages keep being collected and readable, but the chat " +
+      "leaves the pending queue and does not alert. Use for an announcement group or a conversation that needs no reply. Reversible. To take it " +
+      "off the queue only until now (it returns if the client writes), use 'marcar_resolvido'.",
     inputSchema: {
-      grupo: z.string().describe("slug do grupo (de listar_grupos)"),
-      silenciar: z.boolean().describe("true = silencia; false = dessilencia"),
+      grupo: z.string().describe("group slug (from listar_grupos)"),
+      silenciar: z.boolean().describe("true = mute; false = unmute"),
     },
   },
   async ({ grupo, silenciar }) => {
@@ -1771,12 +1773,12 @@ server.registerTool(
   "anotar",
   {
     description:
-      "Grava a nota livre (mini-CRM) de um chat, SUBSTITUINDO a anterior por inteiro: pra acrescentar, leia antes com " +
-      "'ler_notas'. Use pra contexto que não está nas mensagens (combinados, contatos, preferências do cliente). " +
-      "Fica só no painel, o cliente não vê. Nota vazia apaga.",
+      "Saves the free-form note (mini-CRM) of a chat, REPLACING the previous one entirely: to append, read first with " +
+      "'ler_notas'. Use for context that is not in the messages (agreements, contacts, client preferences). " +
+      "Stays only in the panel, the client does not see it. An empty note deletes it.",
     inputSchema: {
-      grupo: z.string().describe("slug do grupo (de listar_grupos)"),
-      nota: z.string().describe("texto da nota; vazio remove a entrada"),
+      grupo: z.string().describe("group slug (from listar_grupos)"),
+      nota: z.string().describe("note text; empty removes the entry"),
     },
   },
   async ({ grupo, nota }) => {
@@ -1792,9 +1794,9 @@ server.registerTool(
 server.registerTool(
   "ler_notas",
   {
-    description: "Lê as notas livres (mini-CRM) gravadas com 'anotar'. Com 'grupo', só a daquele chat; sem, todas. Só lê.",
+    description: "Reads the free-form notes (mini-CRM) saved with 'anotar'. With 'grupo', only that chat's; without, all. Read-only.",
     inputSchema: {
-      grupo: z.string().optional().describe("slug para restringir a um grupo"),
+      grupo: z.string().optional().describe("slug to restrict to one group"),
     },
   },
   async ({ grupo: grupoPedido }) => {
@@ -1815,14 +1817,14 @@ server.registerTool(
   "alertar_chat",
   {
     description:
-      "Liga/desliga a NOTIFICAÇÃO NO MAC (pro humano) quando chega mensagem de cliente num chat — " +
-      "grupo OU DM — por slug. NÃO acorda o agente nem faz o Claude reagir sozinho: é só um aviso de " +
-      "tela pro operador. (Pra o AGENTE ser acordado por mensagem nova — modo monitor/autônomo — arme " +
-      "um Monitor no `data/<slug>/messages.jsonl`, ver CLAUDE.md.) Opt-in por conversa. Depois de " +
-      "notificado, use `novidades` pra puxar o que chegou.",
+      "Turns the MAC NOTIFICATION (for the human) on/off when a client message arrives in a chat — " +
+      "group OR DM — by slug. It does NOT wake the agent nor make Claude react on its own: it is only a screen " +
+      "notice for the operator. (For the AGENT to be woken by a new message — monitor/autonomous mode — arm " +
+      "a Monitor on `data/<slug>/messages.jsonl`, see CLAUDE.md.) Opt-in per conversation. After being " +
+      "notified, use `novidades` to pull what arrived.",
     inputSchema: {
-      grupo: z.string().describe("slug do grupo ou DM (de listar_grupos; DM = dm-<id>)"),
-      ativar: z.boolean().describe("true = passa a te notificar; false = para"),
+      grupo: z.string().describe("group or DM slug (from listar_grupos; DM = dm-<id>)"),
+      ativar: z.boolean().describe("true = starts notifying you; false = stops"),
     },
   },
   async ({ grupo, ativar }) => {
@@ -1839,26 +1841,26 @@ server.registerTool(
   "definir_modo",
   {
     description:
-      "Define se um chat está em modo AUTÔNOMO (a IA envia sem confirmar) ou CONFIRMAR (default: a IA " +
-      "mostra o texto e espera OK do operador antes de enviar). Persiste por chat — você liga uma vez e " +
-      "vale até desligar, sem depender de re-combinar a cada msg. O `responder` lê esse modo. É " +
-      "convenção respeitada pela IA, não trava de código. É o MESMO interruptor do 'Auto-send' do " +
-      "copiloto no painel: com o copiloto do chat ligado, 'autonomo' faz o painel responder sozinho " +
-      "(DM: toda mensagem; grupo: só quando mencionam ou citam a conta), pelo mesmo caminho do responder " +
-      "(revisão, anti-flood, latência humana). Se você também atende esse chat, dê ler_mensagens antes de " +
-      "responder: o painel pode já ter respondido. Também liga o agente de triagem do chat " +
-      "(agente: off/issue/pr) e escolhe o executor (claude/copilot).",
+      "Sets whether a chat is in AUTONOMOUS mode (the AI sends without confirming) or CONFIRM (default: the AI " +
+      "shows the text and waits for the operator's OK before sending). Persisted per chat — you turn it on once and " +
+      "it holds until turned off, with no need to re-agree on every msg. `responder` reads this mode. It is a " +
+      "convention respected by the AI, not a code lock. It is the SAME switch as the panel copilot's " +
+      "'Auto-send': with the chat's copilot on, 'autonomo' makes the panel reply by itself " +
+      "(DM: every message; group: only when the account is mentioned or quoted), through the same path as responder " +
+      "(review, anti-flood, human latency). If you also serve this chat, run ler_mensagens before " +
+      "replying: the panel may have answered already. It also turns on the chat's triage agent " +
+      "(agente: off/issue/pr) and picks the executor (claude/copilot).",
     inputSchema: {
-      grupo: z.string().describe("slug do grupo ou DM (de listar_grupos; DM = dm-<id>)"),
+      grupo: z.string().describe("group or DM slug (from listar_grupos; DM = dm-<id>)"),
       autonomo: z
         .boolean()
         .optional()
-        .describe("true = IA envia direto; false = volta pro padrão 'confirmar antes'; ausente = não mexe"),
+        .describe("true = AI sends directly; false = back to the default 'confirm first'; absent = leave as is"),
       typos: z
         .boolean()
         .optional()
         .describe(
-          "liga/desliga typo proposital (raro, ~3%) corrigido com um balão '*palavra' — humanização; default OFF",
+          "turns on/off a deliberate typo (rare, ~3%) fixed with a '*word' bubble — humanization; default OFF",
         ),
       latencia_maxima_s: z
         .number()
@@ -1866,17 +1868,17 @@ server.registerTool(
         .positive()
         .nullable()
         .optional()
-        .describe("teto (segundos) da latência humana das entregas desse chat; null = padrão (4 h)"),
+        .describe("cap (seconds) on the human latency of this chat's deliveries; null = default (4 h)"),
       agente: z
         .enum(["off", "issue", "pr"])
         .optional()
         .describe(
-          "agente de triagem do chat: off (não lê), issue (cria issue e espera seu ok), pr (issue já sai marcada pro executor)",
+          "chat triage agent: off (does not read), issue (creates an issue and waits for your ok), pr (issue goes out already flagged for the executor)",
         ),
       executor: z
         .enum(["claude", "copilot"])
         .optional()
-        .describe("quem executa a issue aprovada; default claude"),
+        .describe("who runs the approved issue; default claude"),
     },
   },
   async ({ grupo, autonomo, typos, agente, executor, latencia_maxima_s }) => {
@@ -1894,7 +1896,7 @@ server.registerTool(
       if (agente !== undefined) partes.push(`agente ${agente}`);
       if (executor !== undefined) partes.push(`executor ${executor}`);
       if (typos !== undefined) partes.push(`typos ${typos ? "on" : "off"}`);
-      if (latencia_maxima_s !== undefined) partes.push(`latência máxima ${latencia_maxima_s === null ? "padrão" : `${latencia_maxima_s} s`}`);
+      if (latencia_maxima_s !== undefined) partes.push(`max latency ${latencia_maxima_s === null ? "default" : `${latencia_maxima_s} s`}`);
       return ok(
         { grupo, modo: autonomo === undefined ? undefined : autonomo ? "autonomo" : "confirmar", typos, agente, executor, latencia_maxima_s, auto_envio_pelo_painel },
         partes.length ? `"${grupo}": ${partes.join(", ")}.` : `"${grupo}": nada alterado.`,
@@ -1909,18 +1911,18 @@ server.registerTool(
   "novidades",
   {
     description:
-      "Puxa as mensagens novas dos chats marcados com alerta desde a última vez que você viu, e marca como visto. " +
-      "Pra ver quem espera em todos os chats sem marcar nada, use 'caixa_de_entrada'. " +
-      "FILTRA só mensagens de CLIENTE (descarta as suas e as do time) — em grupo interno isso pode " +
-      "voltar vazio mesmo tendo msg nova; nesse caso o retorno traz `ignoradas_por_papel` e uma nota " +
-      "sugerindo ler_mensagens. Use ao ser notificado de mensagem nova. Avança o checkpoint (não " +
-      "repete na próxima) a menos que marcar=false. Com 'grupo', restringe a um chat.",
+      "Pulls the new messages from chats flagged with an alert since the last time you looked, and marks them as seen. " +
+      "To see who is waiting across all chats without marking anything, use 'caixa_de_entrada'. " +
+      "FILTERS only CLIENT messages (drops yours and the team's) — in an internal group this may " +
+      "come back empty even with new msgs; in that case the return has `ignoradas_por_papel` and a note " +
+      "suggesting ler_mensagens. Use when notified of a new message. Advances the checkpoint (does not " +
+      "repeat next time) unless marcar=false. With 'grupo', restricts to one chat.",
     inputSchema: {
-      grupo: z.string().optional().describe("slug pra restringir a um chat; ausente = todos os alertados"),
+      grupo: z.string().optional().describe("slug to restrict to one chat; absent = all alerted ones"),
       marcar: z
         .boolean()
         .optional()
-        .describe("default true (avança o checkpoint); false = só espia, não marca como visto"),
+        .describe("default true (advances the checkpoint); false = just peeks, does not mark as seen"),
     },
   },
   async ({ grupo, marcar }) => {
@@ -1948,7 +1950,7 @@ server.registerTool(
           grupo: slug,
           nome: msgs.at(-1)?.group ?? slug,
           novas: mensagens.length,
-          mensagens: mensagens.slice(-30), // teto de apresentação
+          mensagens: mensagens.slice(-30), // display cap
         });
       }
       if (marcar !== false) await dsSetAgentSeen(updates);
@@ -1959,7 +1961,7 @@ server.registerTool(
           chats: [],
           total: 0,
           ignoradas_por_papel: ignoradas,
-          nota: `${ignoradas} msg(s) nova(s), mas nenhuma de cliente (são de team/você). Pra ver mesmo assim, use ler_mensagens.`,
+          nota: `${ignoradas} new msg(s), but none from a client (they are from team/you). To see them anyway, use ler_mensagens.`,
         });
       }
       return text({ chats, total });
@@ -1973,15 +1975,15 @@ server.registerTool(
   "etiquetar",
   {
     description:
-      "Define as ETIQUETAS de um chat (empresa/contrato/pessoal — ex.: 'Empresa A', 'Freelance'). " +
-      "É o rótulo que diz de qual contexto de trabalho aquele grupo/contato é — use pra saber COM QUEM " +
-      "está falando antes de redigir. Lista vazia remove todas. Pra LER as etiquetas de todos os chats, " +
-      "use estado_triagem (campo `etiquetas`).",
+      "Sets the LABELS of a chat (company/contract/personal — e.g. 'Company A', 'Freelance'). " +
+      "It is the tag saying which work context that group/contact belongs to — use it to know WHO " +
+      "you are talking to before drafting. An empty list removes all. To READ the labels of all chats, " +
+      "use estado_triagem (`etiquetas` field).",
     inputSchema: {
-      grupo: z.string().describe("slug do grupo ou DM (de listar_grupos; DM = dm-<id>)"),
+      grupo: z.string().describe("group or DM slug (from listar_grupos; DM = dm-<id>)"),
       etiquetas: z
         .array(z.string())
-        .describe("lista completa de etiquetas do chat (substitui as atuais; [] remove)"),
+        .describe("complete list of the chat's labels (replaces the current ones; [] removes)"),
     },
   },
   async ({ grupo, etiquetas }) => {
@@ -1998,30 +2000,30 @@ server.registerTool(
   "definir_contrato",
   {
     description:
-      "Define o estado comercial de um chat: estado (ativo/encerrado/pausado/sem), início e fim (YYYY-MM-DD), " +
-      "valor mensal e nota. Só os campos passados mudam. O dashboard cruza isso com a atividade pra apontar " +
-      "cliente ativo demais pro contrato, renovação próxima e custo por entrega. Pra ler, use a tool dashboard. " +
-      "limite_mensagens = mensagens do cliente em 30 dias que o plano comporta (null tira o limite); acima dele o dashboard aponta acima-do-contrato.",
+      "Sets a chat's commercial state: estado (ativo/encerrado/pausado/sem), start and end (YYYY-MM-DD), " +
+      "monthly value and note. Only the fields passed change. The dashboard crosses this with activity to flag " +
+      "a client too active for the contract, upcoming renewal and cost per delivery. To read, use the dashboard tool. " +
+      "limite_mensagens = client messages in 30 days the plan allows (null removes the limit); above it the dashboard flags acima-do-contrato.",
     inputSchema: {
-      grupo: z.string().describe("slug do grupo ou DM"),
+      grupo: z.string().describe("group or DM slug"),
       estado: z.enum(["ativo", "encerrado", "pausado", "sem"]).optional(),
       inicio: z.string().nullable().optional().describe("YYYY-MM-DD ou null"),
       fim: z.string().nullable().optional().describe("YYYY-MM-DD ou null"),
-      valorMensal: z.number().nullable().optional().describe("reais por mês, ou null"),
+      valorMensal: z.number().nullable().optional().describe("reais per month, or null"),
       limite_mensagens: z
         .number()
         .int()
         .min(1)
         .nullable()
         .optional()
-        .describe("mensagens do cliente em 30 dias que o plano comporta (inteiro ≥ 1); null tira o limite"),
+        .describe("client messages in 30 days the plan allows (integer ≥ 1); null removes the limit"),
       nota: z.string().optional(),
     },
   },
   async ({ grupo, ...args }) => {
     try {
       const contrato = await dsSetContrato(grupo, patchDaTool(args));
-      return ok({ grupo, contrato }, `Contrato de "${grupo}": ${contrato.estado}${contrato.fim ? ` até ${contrato.fim}` : ""}.`);
+      return ok({ grupo, contrato }, `Contract of "${grupo}": ${contrato.estado}${contrato.fim ? ` until ${contrato.fim}` : ""}.`);
     } catch (e) {
       return fail(e instanceof Error ? e.message : "falha ao definir contrato");
     }
@@ -2032,14 +2034,14 @@ server.registerTool(
   "registrar_feature",
   {
     description:
-      "Registra uma funcionalidade ENTREGUE pra um cliente (chame ao concluir uma entrega). Alimenta o contador " +
-      "de entregas por cliente do dashboard. Se passar `ref` (URL do PR/issue) e ela já estiver registrada NESTE " +
-      "chat, não duplica (a mesma ref em outro cliente é outra entrega). PRs mergeados que fecham issues da " +
-      "triagem entram sozinhos; use esta tool pro que não passou por PR.",
+      "Records a feature DELIVERED to a client (call when finishing a delivery). Feeds the dashboard's " +
+      "per-client delivery counter. If you pass `ref` (PR/issue URL) and it is already recorded in THIS " +
+      "chat, it is not duplicated (the same ref in another client is another delivery). Merged PRs that close triage " +
+      "issues are added automatically; use this tool for what did not go through a PR.",
     inputSchema: {
-      grupo: z.string().describe("slug do grupo ou DM do cliente"),
-      nome: z.string().describe("nome curto da funcionalidade, em pt-BR"),
-      ref: z.string().optional().describe("URL do PR, issue ou commit (opcional; deduplica)"),
+      grupo: z.string().describe("client's group or DM slug"),
+      nome: z.string().describe("short name of the feature"),
+      ref: z.string().optional().describe("PR, issue or commit URL (optional; deduplicates)"),
     },
   },
   async ({ grupo, nome, ref }) => {
@@ -2047,7 +2049,7 @@ server.registerTool(
       const r = await dsRegistrarFeature({ slug: grupo, nome, ref: ref ?? null, origem: "mcp", por: "mcp" });
       return ok(
         { grupo, feature: r.feature, duplicada: r.duplicada },
-        r.duplicada ? `Já registrada: "${r.feature.nome}" (${r.feature.em}).` : `Entrega registrada pra "${grupo}": ${nome}.`,
+        r.duplicada ? `Already recorded: "${r.feature.nome}" (${r.feature.em}).` : `Delivery recorded for "${grupo}": ${nome}.`,
       );
     } catch (e) {
       return fail(e instanceof Error ? e.message : "falha ao registrar entrega");
@@ -2059,13 +2061,13 @@ server.registerTool(
   "dashboard",
   {
     description:
-      "Visão de negócio por cliente: atividade 30 d, contrato, entregas 30 d/total, mensagens e valor por entrega, " +
-      "e SINAIS (encerrado-ativo, sem-contrato-ativo, pausado-ativo, renovacao-30d, sem-entrega-30d) com uma frase " +
-      "explicando cada um. Use pra responder 'quem está ativo demais pro contrato', 'quem renova este mês', " +
-      "'quantas entregas o cliente X recebeu'. `so_sinais: true` devolve só as linhas com sinal. Contratos e " +
-      "entregas refletem na hora; atividade de mensagens pode ter até 60 s de atraso.",
+      "Business view per client: 30 d activity, contract, 30 d/total deliveries, messages and value per delivery, " +
+      "and SIGNALS (encerrado-ativo, sem-contrato-ativo, pausado-ativo, renovacao-30d, sem-entrega-30d) with a sentence " +
+      "explaining each one. Use it to answer 'who is too active for the contract', 'who renews this month', " +
+      "'how many deliveries client X received'. `so_sinais: true` returns only the rows with a signal. Contracts and " +
+      "deliveries reflect immediately; message activity can lag by up to 60 s.",
     inputSchema: {
-      so_sinais: z.boolean().optional().describe("true = só clientes com algum sinal"),
+      so_sinais: z.boolean().optional().describe("true = only clients with some signal"),
     },
   },
   async ({ so_sinais }) => {
@@ -2086,27 +2088,27 @@ server.registerTool(
   "caixa_de_entrada",
   {
     description:
-      "Quem está esperando resposta e de qual projeto, em todos os chats coletados (o operador não precisa " +
-      "abrir o WhatsApp). Use pra 'quem me mandou mensagem?', 'tem cliente esperando?', 'o que rolou hoje?'. " +
-      "Cada item traz o chat, o `projeto` (cliente, pasta do repo e GitHub, quando o chat está linkado) e, se " +
-      "alguém espera, `esperando` (quem, prévia, desde quando, há quanto tempo); pendentes vêm primeiro, quem " +
-      "espera há mais tempo no topo. Esperando = a última fala é de cliente (ou te mencionaram) e ninguém da " +
-      "conta respondeu depois; chat silenciado ou marcado resolvido não entra. Só lê: não marca nada como " +
-      "visto (ao contrário de `novidades`). `todos: true` inclui os chats em que cliente escreveu desde `desde` " +
-      "mesmo já respondidos, com `do_cliente_desde`. Conversa que o cliente fechou (\"ok\", \"combinado\", " +
-      "\"valeu\", figurinha) não entra: vem só a contagem em `encerrados`. Espera cuja última fala do cliente " +
-      "passou de `dias` (default 7) vem resumida em `antigos` (nome e tempo). Ao responder o operador, agrupe " +
-      "por projeto, diga em uma linha o que cada um quer e ainda descarte o que for só social; cite os " +
-      "`antigos` numa linha. Num repositório ligado a um chat (`.claude/whatsapp.json`, bloco wa-link no " +
-      "CLAUDE.md), passe `grupos` com o(s) slug(s) dele em vez de ler a caixa inteira; pra 'teve mensagem nova?' " +
-      "esta tool basta, e `ler_mensagens` (bem mais caro) só entra se precisar do conteúdo. Se vier `avisos` " +
-      "(serviço de IA falhando), mostre ANTES de tudo, numa linha cada. Mostre a data e hora de Brasília da última mensagem (`ultima_brt`) com quanto " +
-      "tempo faz em relação a `agora_brt` (ex: \"28/10 09:34, há 2h\"). Pra ler a conversa, `ler_mensagens(grupo)`.",
+      "Who is waiting for a reply and on which project, across all collected chats (the operator does not need to " +
+      "open WhatsApp). Use for 'who messaged me?', 'is any client waiting?', 'what happened today?'. " +
+      "Each item carries the chat, the `projeto` (client, repo folder and GitHub, when the chat is linked) and, if " +
+      "someone is waiting, `esperando` (who, preview, since when, how long); pending ones come first, whoever has " +
+      "waited longest on top. Waiting = the last utterance is from a client (or they mentioned you) and nobody from the " +
+      "account replied afterwards; a muted or resolved chat is excluded. Read-only: it marks nothing as " +
+      "seen (unlike `novidades`). `todos: true` includes the chats where a client wrote since `desde` " +
+      "even if already answered, with `do_cliente_desde`. A conversation the client closed (\"ok\", \"combinado\", " +
+      "\"valeu\", sticker) is excluded: only the count comes in `encerrados`. A wait whose last client utterance " +
+      "is older than `dias` (default 7) comes summarized in `antigos` (name and time). When answering the operator, group " +
+      "by project, say in one line what each one wants and drop what is merely social; cite the " +
+      "`antigos` in one line. In a repository linked to a chat (`.claude/whatsapp.json`, wa-link block in " +
+      "CLAUDE.md), pass `grupos` with its slug(s) instead of reading the whole inbox; for 'any new message?' " +
+      "this tool is enough, and `ler_mensagens` (much more expensive) only comes in if you need the content. If `avisos` " +
+      "(AI service failing) comes back, show it BEFORE everything, one line each. Show the Brasília date and time of the last message (`ultima_brt`) with how " +
+      "long ago relative to `agora_brt` (e.g. \"28/10 09:34, 2h ago\"). To read the conversation, `ler_mensagens(grupo)`.",
     inputSchema: {
-      todos: z.boolean().optional().describe("default false = só quem espera resposta; true = também o que se mexeu desde `desde`"),
-      desde: z.string().optional().describe("ISO (ex 2026-10-28T09:00:00-03:00); só no modo todos; default = últimas 24 h"),
-      grupos: z.array(z.string()).optional().describe("slugs pra restringir"),
-      dias: z.number().int().positive().optional().describe("default 7: espera mais velha que isso vai pra `antigos`"),
+      todos: z.boolean().optional().describe("default false = only who awaits a reply; true = also what moved since `desde`"),
+      desde: z.string().optional().describe("ISO (e.g. 2026-10-28T09:00:00-03:00); only in todos mode; default = last 24 h"),
+      grupos: z.array(z.string()).optional().describe("slugs to restrict to"),
+      dias: z.number().int().positive().optional().describe("default 7: a wait older than this goes to `antigos`"),
     },
   },
   async ({ todos, desde, grupos, dias }) => {
@@ -2125,7 +2127,7 @@ server.registerTool(
         ...(avisos.length ? { avisos } : {}),
         ...c,
         esperando,
-        ...(c.total === 0 ? { nota: c.modo === "pendentes" ? "Ninguém esperando resposta." : "Nenhum cliente escreveu nesse período." } : {}),
+        ...(c.total === 0 ? { nota: c.modo === "pendentes" ? "Nobody waiting for a reply." : "No client wrote in this period." } : {}),
       });
     } catch (e) {
       return fail(e instanceof Error ? e.message : "falha ao montar a caixa de entrada");
@@ -2137,11 +2139,11 @@ server.registerTool(
   "estado_triagem",
   {
     description:
-      "Retorna o estado de triagem inteiro (resolved/muted/notes/lastSeen/copilot/alertar/autonomo/etiquetas/agente/executor) pra " +
-      "IA saber o que já foi tratado, quais chats acompanha (copilot), quais alertam, e o modo de envio " +
-      "de cada um (autonomo: true = envia direto; ausente = confirmar antes). `auto_envio_ativo` lista os chats em que o " +
-      "painel responde sozinho (autonomo + copiloto ligados; em grupo só quando mencionam ou citam a conta). " +
-      "Contrato de cliente não vem aqui: ele fica nas tools dashboard e definir_contrato.",
+      "Returns the whole triage state (resolved/muted/notes/lastSeen/copilot/alertar/autonomo/etiquetas/agente/executor) so the " +
+      "AI knows what was already handled, which chats it follows (copilot), which ones alert, and the send mode " +
+      "of each (autonomo: true = sends directly; absent = confirm first). `auto_envio_ativo` lists the chats where the " +
+      "panel replies by itself (autonomo + copilot on; in a group only when the account is mentioned or quoted). " +
+      "Client contract is not returned here: it lives in the dashboard and definir_contrato tools.",
     inputSchema: {},
   },
   async () => {
@@ -2156,20 +2158,20 @@ server.registerTool(
 );
 
 const AVISO_CONVIDADOS =
-  "CONVIDADOS: o Google manda e-mail de convite na hora. Só inclua convidados quando o operador pedir, " +
-  "e antes mostre a ele o evento (título, quando, quem) e espere o OK. Sem convidados, ninguém recebe nada.";
+  "GUESTS: Google sends the invite email immediately. Only include guests when the operator asks, " +
+  "and first show them the event (title, when, who) and wait for the OK. Without guests, nobody receives anything.";
 
 server.registerTool(
   "agenda_ver",
   {
     description:
-      "Lê o Google Agenda do operador (todas as agendas da conta) numa janela de datas; padrão hoje até daqui a 7 dias. " +
-      "Cada evento traz `agenda` e `id` (use em agenda_editar/agenda_apagar) e `hora_brt` em horário de Brasília; `organizador` = reunião de outra pessoa, que só ela altera. " +
-      "Desconectado = erro pedindo para reconectar em /agenda no painel.",
+      "Reads the operator's Google Calendar (all the account's calendars) in a date window; default today through 7 days ahead. " +
+      "Each event carries `agenda` and `id` (use in agenda_editar/agenda_apagar) and `hora_brt` in Brasília time; `organizador` = someone else's meeting, which only they can change. " +
+      "Disconnected = an error asking to reconnect at /agenda in the panel.",
     inputSchema: {
-      de: z.string().optional().describe("início: YYYY-MM-DD ou data-hora ISO (sem fuso = Brasília)"),
-      ate: z.string().optional().describe("fim exclusivo: YYYY-MM-DD ou data-hora ISO; no máximo 62 dias depois de `de`"),
-      agendas: z.array(z.string()).optional().describe("ids de agenda para filtrar; omitido = todas"),
+      de: z.string().optional().describe("start: YYYY-MM-DD or ISO date-time (no timezone = Brasília)"),
+      ate: z.string().optional().describe("exclusive end: YYYY-MM-DD or ISO date-time; at most 62 days after `de`"),
+      agendas: z.array(z.string()).optional().describe("calendar ids to filter; omitted = all"),
     },
   },
   async ({ de, ate, agendas }) => {
@@ -2195,19 +2197,19 @@ server.registerTool(
   "agenda_marcar",
   {
     description:
-      "Cria um evento no Google Agenda do operador. Marque só o que foi combinado de fato (data e hora claras) ou o que " +
-      `o operador pediu. ${AVISO_CONVIDADOS} Devolve o evento criado com \`id\`, \`agenda\`, \`hora_brt\`, \`link\` e o link do Meet.`,
+      "Creates an event on the operator's Google Calendar. Only schedule what was actually agreed (clear date and time) or what " +
+      `the operator asked for. ${AVISO_CONVIDADOS} Returns the created event with \`id\`, \`agenda\`, \`hora_brt\`, \`link\` and the Meet link.`,
     inputSchema: {
-      titulo: z.string().describe("título do evento"),
-      inicio: z.string().describe("data-hora ISO (sem fuso = Brasília) ou YYYY-MM-DD com dia_inteiro"),
-      fim: z.string().optional().describe("fim; sem ele vale duracao_min"),
-      duracao_min: z.number().int().optional().describe("duração em minutos quando não há fim; padrão 30"),
-      dia_inteiro: z.boolean().optional().describe("true = evento de dia inteiro"),
-      agenda: z.string().optional().describe("id da agenda; padrão a principal"),
+      titulo: z.string().describe("event title"),
+      inicio: z.string().describe("ISO date-time (no timezone = Brasília) or YYYY-MM-DD with dia_inteiro"),
+      fim: z.string().optional().describe("end; without it duracao_min applies"),
+      duracao_min: z.number().int().optional().describe("duration in minutes when there is no end; default 30"),
+      dia_inteiro: z.boolean().optional().describe("true = all-day event"),
+      agenda: z.string().optional().describe("calendar id; default the primary one"),
       descricao: z.string().optional(),
       local: z.string().optional(),
-      convidados: z.array(z.string()).optional().describe("e-mails; o Google manda convite por e-mail"),
-      meet: z.boolean().optional().describe("true = cria link do Google Meet"),
+      convidados: z.array(z.string()).optional().describe("emails; Google sends an email invite"),
+      meet: z.boolean().optional().describe("true = creates a Google Meet link"),
     },
   },
   async ({ titulo, inicio, fim, duracao_min, dia_inteiro, agenda, descricao, local, convidados, meet }) => {
@@ -2235,20 +2237,20 @@ server.registerTool(
   "agenda_editar",
   {
     description:
-      "Altera um evento (só os campos passados). Início sem fim mantém a duração. `convidados` SUBSTITUI a lista. " +
-      `${AVISO_CONVIDADOS} Em evento recorrente, muda só esta ocorrência.`,
+      "Changes an event (only the fields passed). A start without an end keeps the duration. `convidados` REPLACES the list. " +
+      `${AVISO_CONVIDADOS} On a recurring event, changes only this occurrence.`,
     inputSchema: {
-      agenda: z.string().describe("id da agenda (vem do agenda_ver)"),
-      id: z.string().describe("id do evento (vem do agenda_ver)"),
+      agenda: z.string().describe("calendar id (from agenda_ver)"),
+      id: z.string().describe("event id (from agenda_ver)"),
       titulo: z.string().optional(),
       inicio: z.string().optional(),
       fim: z.string().optional(),
       duracao_min: z.number().int().optional(),
       dia_inteiro: z.boolean().optional(),
-      descricao: z.string().optional().describe("'' apaga"),
-      local: z.string().optional().describe("'' apaga"),
-      convidados: z.array(z.string()).optional().describe("lista nova completa de e-mails"),
-      meet: z.boolean().optional().describe("true = cria link do Meet se ainda não houver"),
+      descricao: z.string().optional().describe("'' clears"),
+      local: z.string().optional().describe("'' clears"),
+      convidados: z.array(z.string()).optional().describe("complete new list of emails"),
+      meet: z.boolean().optional().describe("true = creates a Meet link if there is none yet"),
     },
   },
   async ({ agenda, id, titulo, inicio, fim, duracao_min, dia_inteiro, descricao, local, convidados, meet }) => {
@@ -2275,11 +2277,11 @@ server.registerTool(
   "agenda_apagar",
   {
     description:
-      "Apaga um evento do Google Agenda. Só apague o que o operador pediu explicitamente. Se o evento tiver convidados, " +
-      "o Google avisa o cancelamento por e-mail.",
+      "Deletes an event from Google Calendar. Only delete what the operator explicitly asked for. If the event has guests, " +
+      "Google notifies them of the cancellation by email.",
     inputSchema: {
-      agenda: z.string().describe("id da agenda (vem do agenda_ver)"),
-      id: z.string().describe("id do evento (vem do agenda_ver)"),
+      agenda: z.string().describe("calendar id (from agenda_ver)"),
+      id: z.string().describe("event id (from agenda_ver)"),
     },
   },
   async ({ agenda, id }) => {
@@ -2296,22 +2298,22 @@ server.registerTool(
   "gerar_voz",
   {
     description:
-      "Gera a skill de voz do operador (como ele escreve no WhatsApp) medindo as mensagens que ele mesmo digitou no " +
-      "histórico do coletor: tamanho do balão, pontuação, abreviações, tratamento, aberturas, emoji, risada e exemplos " +
-      "reais por situação, separados em modo trabalho e pessoal. O que a automação mandou fica de fora (campo `origem`; " +
-      "WhatsApp Web e mensagens sem origem só contam antes do primeiro envio automático). " +
-      "Use quando o operador pedir pra criar ou atualizar a voz dele, ou quando a skill de voz ainda for o molde com " +
-      "placeholders. Devolve `skill` (o SKILL.md completo), `resumo` e `triagem` (cada chat, score e modo). Mostre o " +
-      "resumo e a triagem ao operador; se ele disser que um chat está no modo errado, chame de novo com `trabalho`/" +
-      "`pessoal`. Depois grave `skill` em ~/.claude/skills/<nome>/SKILL.md (e ~/.agents/skills/<nome>/ para Codex/" +
-      "Qwen; no Antigravity, num plugin local) e, se o nome não for voz-do-operador, ponha WAC_SKILL_VOZ=<nome> no " +
-      "env deste MCP. Nunca publique a skill: os exemplos são conversas reais. Só lê o histórico.",
+      "Generates the operator's voice skill (how they write on WhatsApp) by measuring the messages they typed themselves in the " +
+      "collector history: bubble size, punctuation, abbreviations, form of address, openings, emoji, laughter and " +
+      "real examples per situation, split into work and personal mode. What automation sent is left out (`origem` field; " +
+      "WhatsApp Web and messages without origem only count before the first automatic send). " +
+      "Use when the operator asks to create or update their voice, or when the voice skill is still the template with " +
+      "placeholders. Returns `skill` (the full SKILL.md), `resumo` and `triagem` (each chat, score and mode). Show the " +
+      "summary and the triage to the operator; if they say a chat is in the wrong mode, call again with `trabalho`/" +
+      "`pessoal`. Then save `skill` to ~/.claude/skills/<name>/SKILL.md (and ~/.agents/skills/<name>/ for Codex/" +
+      "Qwen; in Antigravity, in a local plugin) and, if the name is not voz-do-operador, set WAC_SKILL_VOZ=<name> in " +
+      "this MCP's env. Never publish the skill: the examples are real conversations. Only reads the history.",
     inputSchema: {
-      antes: z.string().optional().describe("ISO: mensagens da conta SEM origem só contam antes desta data (a data em que a automação começou a enviar). Default: o primeiro envio automático registrado"),
-      trabalho: z.array(z.string()).optional().describe("slugs que vão para o modo trabalho, por cima do score"),
-      pessoal: z.array(z.string()).optional().describe("slugs que vão para o modo pessoal (amigo e família), por cima do score"),
-      minimo: z.number().int().positive().optional().describe("mínimo de mensagens da pessoa para um chat entrar (default 25)"),
-      nome: z.string().optional().describe("nome da skill gerada, kebab-case (default voz-do-operador)"),
+      antes: z.string().optional().describe("ISO: account messages WITHOUT origem only count before this date (the date automation started sending). Default: the first recorded automatic send"),
+      trabalho: z.array(z.string()).optional().describe("slugs that go to work mode, overriding the score"),
+      pessoal: z.array(z.string()).optional().describe("slugs that go to personal mode (friends and family), overriding the score"),
+      minimo: z.number().int().positive().optional().describe("minimum messages from the person for a chat to be included (default 25)"),
+      nome: z.string().optional().describe("name of the generated skill, kebab-case (default voz-do-operador)"),
     },
   },
   async ({ antes, trabalho, pessoal, minimo, nome }) => {
