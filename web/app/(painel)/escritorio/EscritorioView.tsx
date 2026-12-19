@@ -682,7 +682,7 @@ export function EscritorioView({
         tools[id] = [
           {
             toolId: `pres-${c.slug}`,
-            status: pres?.status === 'recording' ? 'Gravando áudio…' : 'Digitando no WhatsApp…',
+            status: pres?.status === 'recording' ? 'Recording audio…' : 'Typing on WhatsApp…',
             done: false,
           },
         ];
@@ -1153,7 +1153,7 @@ export function EscritorioView({
 
       {/* Office Top Bar — Grouped with Visual Hierarchy and Accessibility */}
       <header
-        aria-label="Barra de controle do Escritório"
+        aria-label="Office control bar"
         className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface px-3 py-2 md:gap-2.5 md:px-4"
       >
         {/* Left Zone: View Mode + Scope + SLA Filters */}
@@ -1161,7 +1161,7 @@ export function EscritorioView({
           {/* 1. Switcher 2D Office vs Org Chart */}
           <div
             role="tablist"
-            aria-label="Modo de visualização"
+            aria-label="View mode"
             className="inline-flex h-8 items-center rounded-lg border border-line bg-elevated p-0.5"
           >
             <button
@@ -1176,7 +1176,7 @@ export function EscritorioView({
               }`}
             >
               <span aria-hidden="true">🏢</span>
-              <span>Escritório 2D</span>
+              <span>2D Office</span>
             </button>
             <button
               type="button"
@@ -1293,7 +1293,7 @@ export function EscritorioView({
               onClick={() =>
                 setStatusFiltro(statusFiltro === 'urgentes' ? 'todos' : 'urgentes')
               }
-              title="Filtrar clientes aguardando retorno há mais de 4 horas"
+              title="Filter clients waiting for a reply for more than 4 hours"
               className={`inline-flex h-full items-center gap-1.5 rounded-md px-2.5 text-[11px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 statusFiltro === 'urgentes'
                   ? 'border border-danger bg-danger-bg text-danger shadow-xs'
@@ -1303,7 +1303,7 @@ export function EscritorioView({
               <span className="text-[10px]" aria-hidden="true">
                 🔥
               </span>
-              <span>Críticos +4h</span>
+              <span>Critical +4h</span>
               <span className="font-mono text-[10px] font-bold tabular-nums">
                 {contadores.urgentes}
               </span>
@@ -1331,7 +1331,7 @@ export function EscritorioView({
           {/* 4. Capacity & Orca Indicators */}
           <span
             className="hidden h-8 items-center gap-1.5 rounded-lg border border-line bg-elevated px-2.5 text-[11px] font-medium tabular-nums text-fg 2xl:inline-flex"
-            title="Capacidade das baias individuais no escritório"
+            title="Capacity of the individual desks in the office"
           >
             <span aria-hidden="true">🪑</span>
             <strong className="font-mono text-fg">{contadores.mesasOcupadas}</strong>/
@@ -1350,7 +1350,7 @@ export function EscritorioView({
               tom === 'off'
                 ? 'Orca offline: sem CLI local nem snapshot sincronizado. Clique para detalhes.'
                 : tom === 'warn'
-                  ? 'Snapshot remoto do Orca parado há mais de 1 min. Clique para detalhes.'
+                  ? 'Remote Orca snapshot stalled for over 1 min. Click for details.'
                   : `Conectado ao Orca (${orcaSnapshot?.source === 'local-cli' ? 'CLI local' : `remoto via ${orcaSnapshot?.hostLabel ?? 'Mac'}`}) · ${orcaSnapshot?.allWorktreesCount ?? 0} worktrees. Clique para detalhes.`;
             return (
               <div className="relative hidden xl:block">
@@ -1408,7 +1408,7 @@ export function EscritorioView({
               type="search"
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
-              aria-label="Buscar projeto, repositório ou contato (atalho: tecla /)"
+              aria-label="Search project, repository or contact (shortcut: / key)"
               placeholder="Buscar projeto ou contato…"
               className="h-8 w-40 rounded-lg border border-line bg-elevated pr-7 pl-7 text-[12px] font-medium text-fg placeholder:text-fg-faint transition-colors focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:w-52"
             />
@@ -1488,17 +1488,17 @@ export function EscritorioView({
                       ? 'border border-line bg-surface text-fg shadow-xs'
                       : 'text-fg-dim hover:text-fg'
                   }`}
-                  title="Mostrar/ocultar balões de mensagens recentes e digitação dos NPCs"
+                  title="Show/hide recent message bubbles and NPC typing"
                 >
                   <span aria-hidden="true">💬</span>
-                  <span className="hidden lg:inline">Balões</span>
+                  <span className="hidden lg:inline">Bubbles</span>
                 </button>
               </div>
 
               {/* Group 2: Environment, Weather & Audio (Lighting, Christmas, Chill Radio, Sound Alert) */}
               <div
                 role="group"
-                aria-label="Ambiente, iluminação e som"
+                aria-label="Ambience, lighting and sound"
                 className="inline-flex h-8 items-center rounded-lg border border-line bg-elevated p-0.5"
               >
                 {/* Ciclo Dia / Tarde / Noite */}
@@ -1508,9 +1508,9 @@ export function EscritorioView({
                     <button
                       type="button"
                       onClick={handleCycleIluminacao}
-                      aria-label={`Iluminação atual: ${infoFase.rotulo} (${cicloModo}). Clique para alternar`}
+                      aria-label={`Current lighting: ${infoFase.rotulo} (${cicloModo}). Click to toggle`}
                       className="inline-flex h-full items-center gap-1 rounded-md px-2 text-[11px] font-semibold text-fg transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                      title={`Iluminação: ${infoFase.rotulo} (${infoFase.descricao}) · Modo: ${cicloModo}. Clique para alternar.`}
+                      title={`Lighting: ${infoFase.rotulo} (${infoFase.descricao}) · Mode: ${cicloModo}. Click to toggle.`}
                     >
                       <span aria-hidden="true">{infoFase.icone}</span>
                       <span className="hidden 2xl:inline">
@@ -1524,14 +1524,14 @@ export function EscritorioView({
                 <button
                   type="button"
                   aria-pressed={natalAtivo}
-                  aria-label={natalAtivo ? 'Desativar decoração de Natal' : 'Ativar decoração de Natal'}
+                  aria-label={natalAtivo ? 'Turn off Christmas decorations' : 'Turn on Christmas decorations'}
                   onClick={handleToggleNatal}
                   className={`inline-flex h-full items-center gap-1 rounded-md px-2 text-[11px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                     natalAtivo
                       ? 'border border-ok/40 bg-ok-bg text-ok shadow-xs'
                       : 'text-fg-dim hover:bg-surface hover:text-fg'
                   }`}
-                  title="Ativar/desativar árvores de Natal iluminadas, pisca-piscas e presentes no parque"
+                  title="Toggle lit Christmas trees, string lights and presents in the park"
                 >
                   <span aria-hidden="true">🎄</span>
                   <span className="hidden 2xl:inline">{natalAtivo ? 'Natal' : 'Natal Off'}</span>
@@ -1556,19 +1556,19 @@ export function EscritorioView({
                         }`}
                         title={
                           musicaAtiva
-                            ? `Pausar música ambiente (${st.label}: ${st.desc})`
-                            : `Tocar música relaxante de fundo (${st.label}: ${st.desc})`
+                            ? `Pause ambient music (${st.label}: ${st.desc})`
+                            : `Play relaxing background music (${st.label}: ${st.desc})`
                         }
                       >
                         <span aria-hidden="true">{musicaAtiva ? '🎵' : '🎧'}</span>
                         <span className="hidden sm:inline">
-                          {musicaAtiva ? st.shortLabel : 'Rádio'}
+                          {musicaAtiva ? st.shortLabel : 'Radio'}
                         </span>
                       </button>
                       <button
                         type="button"
                         onClick={handleCycleEstacaoMusica}
-                        aria-label={`Trocar estação musical (atual: ${st.label})`}
+                        aria-label={`Change music station (current: ${st.label})`}
                         className="inline-flex h-full items-center rounded-r-md border-l border-line px-1.5 text-[10px] font-semibold text-fg-dim transition-colors hover:bg-surface hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                         title={`Trocar estilo musical (atual: ${st.emoji} ${st.label})`}
                       >
@@ -1610,12 +1610,12 @@ export function EscritorioView({
                   setMostrarAvatarModal(true);
                 }}
                 className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-elevated px-2.5 text-[11px] font-semibold text-fg transition-colors hover:border-line-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                title="Personalizar seu personagem ('Você') no mapa"
+                title="Customize your character ('You') on the map"
               >
                 <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded border border-line bg-[#161822]">
                   <CharSprite charIndex={playerPalette} size={16} />
                 </div>
-                <span className="hidden sm:inline">Você</span>
+                <span className="hidden sm:inline">You</span>
               </button>
 
               <button
@@ -1629,8 +1629,8 @@ export function EscritorioView({
                 }`}
                 title={
                   editor.isEditMode
-                    ? 'Sair do modo de edição do mapa (Esc)'
-                    : 'Editar móveis, paredes e pisos do escritório'
+                    ? 'Exit map edit mode (Esc)'
+                    : 'Edit the office furniture, walls and floors'
                 }
               >
                 <span aria-hidden="true">{editor.isEditMode ? '✓' : '🛠️'}</span>
@@ -1680,7 +1680,7 @@ export function EscritorioView({
                       🪑 Nas Mesas ({clientesVisiveis.length}/{TOTAL_MESAS_ESCRITORIO})
                     </span>
                     <div className="text-[11px] font-medium tabular-nums text-fg-dim">
-                      {contadores.mesasVazias} baias vazias no escritório
+                      {contadores.mesasVazias} empty desks in the office
                     </div>
                   </div>
                   <div className="flex items-center gap-1">
@@ -1747,7 +1747,7 @@ export function EscritorioView({
                           aria-pressed={selecionado}
                           aria-label={`${c.nome}, Baia #${baiaNum}, ${
                             c.aguardando
-                              ? `aguardando resposta ${c.waitingLabel ?? 'pendente'}`
+                              ? `aguardando resposta ${c.waitingLabel ?? 'pending'}`
                               : dmsPendentes > 0
                                 ? `${dmsPendentes} DM aguardando`
                                 : 'em dia'
@@ -1843,7 +1843,7 @@ export function EscritorioView({
                                       {working
                                         ? `⚡ ${ag?.toolName || 'Codando'}`
                                         : monitoring
-                                          ? '👁️ Plantão'
+                                          ? '👁️ Standby'
                                           : `${orcaProj.liveTerminalCount} term`}
                                     </span>
                                   </button>
@@ -1883,13 +1883,13 @@ export function EscritorioView({
 
                           <button
                             type="button"
-                            aria-label={`Caminhar até a mesa de ${c.nome}`}
+                            aria-label={`Walk to ${c.nome}'s desk`}
                             onClick={(e) => {
                               e.stopPropagation();
                               handleSelectAgent(id);
                               handleWalkToAgent(id);
                             }}
-                            title="Ir até a mesa com seu personagem"
+                            title="Go to the desk with your character"
                             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs text-fg-dim transition-colors hover:bg-elevated hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                           >
                             🚶
@@ -2066,7 +2066,7 @@ export function EscritorioView({
                                     handleToggleMesa(c.slug, 'ocupar_mesa');
                                   }}
                                   className="shrink-0 rounded border border-ok/40 bg-ok-bg px-2 py-0.5 text-[10px] font-semibold text-ok transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                                  title="Colocar este projeto em uma mesa do escritório"
+                                  title="Put this project on a desk in the office"
                                 >
                                   + Mesa
                                 </button>
@@ -2130,7 +2130,7 @@ export function EscritorioView({
                     panRef={editor.panRef}
                     subagentCharacters={emptySubagents}
                     onSelectAgent={(id) => handleSelectAgent(id)}
-                    playerLabel="Você"
+                    playerLabel="You"
                   />
 
                   <ChatBubblesOverlay
@@ -2216,7 +2216,7 @@ export function EscritorioView({
                             <kbd className="rounded border border-white/20 bg-white/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-white">
                               Arrastar
                             </kbd>
-                            <span>Câmera</span>
+                            <span>Camera</span>
                           </span>
                           <span className="text-white/30" aria-hidden="true">
                             ·
@@ -2259,7 +2259,7 @@ export function EscritorioView({
                     <>
                       <div
                         role="toolbar"
-                        aria-label="Ações de edição do mapa"
+                        aria-label="Map editing actions"
                         style={{
                           position: 'absolute',
                           top: 12,
@@ -2301,10 +2301,10 @@ export function EscritorioView({
                           type="button"
                           onClick={handleResetDefaultMap}
                           className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 text-xs font-medium text-white/85 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-                          title="Restaurar mapa original de fábrica"
+                          title="Restore the original factory map"
                         >
                           <span aria-hidden="true">↺</span>
-                          <span>Restaurar Padrão</span>
+                          <span>Restore Default</span>
                         </button>
                         {showRotateHint && (
                           <span className="ml-1 inline-flex h-8 items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/15 px-2.5 text-xs text-amber-200">

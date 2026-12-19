@@ -10,7 +10,7 @@ export default async function PainelLayout({
   children: React.ReactNode;
 }>) {
   const groups = await conversasDaRequisicao();
-  const usuario = process.env.PANEL_USER?.trim() || "você";
+  const usuario = process.env.PANEL_USER?.trim() || "you";
   return (
     <>
       {/* Desktop: rail | content. Mobile: content on top, the rail becomes a bar at the bottom. */}

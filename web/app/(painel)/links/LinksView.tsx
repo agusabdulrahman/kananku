@@ -148,7 +148,7 @@ export function LinksView() {
                 links.length > 0 ? (
                   <span>
                     Agente de triagem: <b className="font-medium text-fg-dim">Abre issue</b> e espera o seu ok;{" "}
-                    <b className="font-medium text-fg-dim">Issue e PR</b> já marca para o executor abrir o PR. Precisa do GitHub.
+                    <b className="font-medium text-fg-dim">Issue and PR</b> already flags the executor to open the PR. Requires GitHub.
                   </span>
                 ) : undefined
               }

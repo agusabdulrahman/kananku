@@ -77,7 +77,7 @@ export function ZoomControls({ zoom, onZoomChange, onCenterPlayer }: ZoomControl
       {/* Floating Canvas Control Dock — top-right */}
       <div
         role="group"
-        aria-label="Controles de câmera e zoom do mapa"
+        aria-label="Map camera and zoom controls"
         style={{
           position: 'absolute',
           top: 12,
@@ -119,8 +119,8 @@ export function ZoomControls({ zoom, onZoomChange, onCenterPlayer }: ZoomControl
         <button
           type="button"
           onClick={() => onZoomChange(ZOOM_DEFAULT_DPR_FACTOR)}
-          aria-label={`Zoom atual ${zoom}x. Clique para restaurar zoom padrão (${ZOOM_DEFAULT_DPR_FACTOR}x)`}
-          title={`Restaurar zoom padrão (${ZOOM_DEFAULT_DPR_FACTOR}x)`}
+          aria-label={`Current zoom ${zoom}x. Click to restore default zoom (${ZOOM_DEFAULT_DPR_FACTOR}x)`}
+          title={`Restore default zoom (${ZOOM_DEFAULT_DPR_FACTOR}x)`}
           className="flex h-6 w-8 items-center justify-center rounded-md font-mono text-[11px] font-bold tabular-nums text-white/75 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
         >
           {zoom}x
@@ -153,8 +153,8 @@ export function ZoomControls({ zoom, onZoomChange, onCenterPlayer }: ZoomControl
             <button
               type="button"
               onClick={onCenterPlayer}
-              aria-label="Centralizar câmera no seu personagem"
-              title="Centralizar câmera em Você"
+              aria-label="Center camera on your character"
+              title="Center camera on You"
               className="flex h-8 w-8 items-center justify-center rounded-lg text-blue-300 transition-colors hover:bg-blue-500/20 hover:text-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 active:scale-95"
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

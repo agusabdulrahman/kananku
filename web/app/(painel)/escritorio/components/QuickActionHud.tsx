@@ -51,7 +51,7 @@ export function QuickActionHud({
         ? `Contrato: ${cliente.contrato.estado}`
         : null,
       cliente.contrato?.valorMensal
-        ? `Valor: R$ ${cliente.contrato.valorMensal.toLocaleString('pt-BR')}/mês`
+        ? `Value: R$ ${cliente.contrato.valorMensal.toLocaleString('en-US')}/month`
         : null,
     ]
       .filter(Boolean)
@@ -73,7 +73,7 @@ export function QuickActionHud({
   return (
     <div
       role="region"
-      aria-label={`Ações rápidas para ${cliente.nome}`}
+      aria-label={`Quick actions for ${cliente.nome}`}
       style={{
         position: 'absolute',
         bottom: 20,
@@ -103,7 +103,7 @@ export function QuickActionHud({
           <span className="block truncate text-[10.5px] font-medium text-white/65">
             {baiaIndex > 0 ? `Baia #${baiaIndex}` : 'Lounge'} ·{' '}
             {cliente.aguardando
-              ? `${isCritico ? 'Crítico' : 'Sem resposta'} (${cliente.waitingLabel ?? 'pendente'})`
+              ? `${isCritico ? 'Critical' : 'No reply'} (${cliente.waitingLabel ?? 'pending'})`
               : dmsPendentes > 0
                 ? `${dmsPendentes} DM sem resposta`
                 : 'Em dia'}
@@ -132,8 +132,8 @@ export function QuickActionHud({
             href={linkProd}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Abrir app em produção (${linkProd})`}
-            title="Abrir site/app em produção"
+            aria-label={`Open production app (${linkProd})`}
+            title="Open production site/app"
             className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-2.5 text-[11px] font-semibold text-cyan-300 transition-colors hover:bg-cyan-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 active:scale-[0.98] sm:text-xs"
           >
             <span aria-hidden="true">🌐</span>
@@ -147,8 +147,8 @@ export function QuickActionHud({
             href={linkGithub}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Abrir repositório GitHub de ${cliente.nome}`}
-            title="Abrir repositório no GitHub"
+            aria-label={`Open ${cliente.nome}'s GitHub repository`}
+            title="Open repository on GitHub"
             className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/12 bg-white/5 px-2.5 text-[11px] font-medium text-white/85 transition-colors hover:bg-white/12 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 active:scale-[0.98] sm:text-xs"
           >
             <span aria-hidden="true">📦</span>
@@ -173,11 +173,11 @@ export function QuickActionHud({
           type="button"
           onClick={onWalkTo}
           aria-label={`Caminhar até a mesa de ${cliente.nome}`}
-          title="Caminhar até a mesa do cliente"
+          title="Walk to the client's desk"
           className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/12 bg-white/5 px-2.5 text-[11px] font-medium text-white/85 transition-colors hover:bg-white/12 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 active:scale-[0.98] sm:text-xs"
         >
           <span aria-hidden="true">🚶</span>
-          <span className="hidden lg:inline">Ir à Mesa</span>
+          <span className="hidden lg:inline">Go to Desk</span>
         </button>
 
         {/* Abrir Agente Orca */}
@@ -210,8 +210,8 @@ export function QuickActionHud({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Fechar barra de ações rápidas (Esc)"
-          title="Fechar barra rápida (Esc)"
+          aria-label="Close quick actions bar (Esc)"
+          title="Close quick bar (Esc)"
           className="ml-0.5 flex h-8 w-8 items-center justify-center rounded-lg text-white/55 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
         >
           ✕

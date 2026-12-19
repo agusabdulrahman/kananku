@@ -12,12 +12,12 @@ interface PlayerAvatarModalProps {
 }
 
 const PALETTE_NAMES = [
-  'Executivo Clássico',
+  'Classic Executive',
   'Dev Casual',
-  'Tech Lead Sênior',
+  'Senior Tech Lead',
   'Cyberpunk Neon',
   'Minimalista Dark',
-  'Operador (Padrão)',
+  'Operator (Default)',
   'Startup Founder',
   'Hacker Urbano',
   'Engenheiro Cloud',
@@ -75,14 +75,14 @@ export function PlayerAvatarModal({
                 Visual do Seu Personagem
               </h2>
               <p id="avatar-modal-desc" className="text-[11px] text-white/65">
-                Escolha a roupa e paleta do seu avatar no escritório
+                Choose your avatar's outfit and palette in the office
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fechar janela de personalização (Esc)"
+            aria-label="Close customization window (Esc)"
             title="Fechar (Esc)"
             className="flex h-8 w-8 items-center justify-center rounded-lg text-white/60 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
           >
@@ -120,7 +120,7 @@ export function PlayerAvatarModal({
         {/* Palette Selection Grid */}
         <div
           role="group"
-          aria-label="Paletas de personagem disponíveis"
+          aria-label="Available character palettes"
           className="grid grid-cols-6 gap-2"
         >
           {Array.from({ length: PALETTE_COUNT }).map((_, idx) => {

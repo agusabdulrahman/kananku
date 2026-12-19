@@ -94,7 +94,7 @@ const COR_FAIXA = [
 ];
 
 export function FaixasResposta({ faixas, total }: { faixas: Painel["faixas"]; total: number }) {
-  if (total === 0) return <p className="pt-16 text-center text-[12.5px] text-fg-faint">Nenhuma resposta no período.</p>;
+  if (total === 0) return <p className="pt-16 text-center text-[12.5px] text-fg-faint">No replies in the period.</p>;
   const maior = Math.max(1, ...faixas.map((f) => f.pct));
   return (
     <>
@@ -114,7 +114,7 @@ export function FaixasResposta({ faixas, total }: { faixas: Painel["faixas"]; to
           <span className="text-right font-mono text-[12.5px] font-medium tabular-nums">{f.pct}%</span>
         </div>
       ))}
-      <p className="mt-2 text-[12px] text-fg-faint">Do recebimento à primeira resposta sua, da equipe ou da IA.</p>
+      <p className="mt-2 text-[12px] text-fg-faint">From receipt to the first reply from you, the team or the AI.</p>
     </>
   );
 }
@@ -201,7 +201,7 @@ export function QuemRespondeuRosca({ quem }: { quem: Painel["quem"] }) {
 // ── Most active clients ────────────────────────────────────────────────────
 
 export function MaisAtivos({ itens }: { itens: Painel["maisAtivos"] }) {
-  if (itens.length === 0) return <p className="pt-16 text-center text-[12.5px] text-fg-faint">Nenhuma mensagem de cliente no período.</p>;
+  if (itens.length === 0) return <p className="pt-16 text-center text-[12.5px] text-fg-faint">No client messages in the period.</p>;
   const maior = Math.max(1, ...itens.map((c) => c.n));
   return (
     <ol>

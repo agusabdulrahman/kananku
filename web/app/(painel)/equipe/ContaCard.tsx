@@ -237,7 +237,7 @@ function ConversasLiberadas({
           <span className="font-mono tabular-nums">{total}</span> de <span className="font-mono tabular-nums">{chats.length}</span>
         </span>
       </div>
-      <p className="mt-1 text-[12.5px] text-fg-faint">Só estas aparecem para a pessoa; as outras não existem para ela.</p>
+      <p className="mt-1 text-[12.5px] text-fg-faint">Only these appear for this person; the others do not exist for them.</p>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <CampoBusca valor={busca} aoMudar={setBusca} placeholder="Search conversation" rotulo="Search conversation" className="min-w-[200px] flex-1 basis-[220px]" />

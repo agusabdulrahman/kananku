@@ -102,7 +102,7 @@ export function OrcaTerminal({
           setErroEnvio(null);
         }
       })
-      .catch(() => setErroEnvio('Sem conexão com a ponte Orca'));
+      .catch(() => setErroEnvio('No connection to the Orca bridge'));
   };
 
   const enviarTeclas = (data: string) => {
@@ -232,7 +232,7 @@ export function OrcaTerminal({
           >
             {rotuloStatus}
           </span>
-          <span className="shrink-0 font-mono text-[9px]" title="Conexão do stream da tela">
+          <span className="shrink-0 font-mono text-[9px]" title="Screen stream connection">
             {bolinha} {rotuloConexao}
           </span>
         </div>

@@ -187,7 +187,7 @@ export function ChatBubblesOverlay({
               {isRecording ? (
                 <span className="flex items-center gap-1 text-[11px] text-red-400">
                   <span className="inline-block animate-pulse">🎙️</span>
-                  <span className="font-semibold">Gravando áudio…</span>
+                  <span className="font-semibold">Recording audio…</span>
                 </span>
               ) : isTyping ? (
                 <span className="flex items-center gap-1.5 text-[11px] text-blue-300">

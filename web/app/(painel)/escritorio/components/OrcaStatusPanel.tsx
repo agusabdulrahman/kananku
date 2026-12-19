@@ -32,11 +32,11 @@ export function tomStatusOrca(snapshot: OrcaSnapshot | null, idadeMs: number | n
 function formatarIdade(ms: number): string {
   if (ms < 1000) return 'agora';
   const s = Math.round(ms / 1000);
-  if (s < 60) return `há ${s} s`;
+  if (s < 60) return `${s} s ago`;
   const m = Math.floor(s / 60);
-  if (m < 60) return `há ${m} min`;
+  if (m < 60) return `${m} min ago`;
   const h = Math.floor(m / 60);
-  return `há ${h} h ${m % 60} min`;
+  return `${h} h ${m % 60} min ago`;
 }
 
 interface OrcaStatusPanelProps {
@@ -156,7 +156,7 @@ export function OrcaStatusPanel({ snapshot, info, onClose, onRefresh }: OrcaStat
         onRefresh();
       }
     } catch {
-      setFeedback('⚠️ Erro de conexão com a ponte Orca');
+      setFeedback('⚠️ Connection error with the Orca bridge');
     } finally {
       setOcupado(false);
     }
@@ -172,7 +172,7 @@ export function OrcaStatusPanel({ snapshot, info, onClose, onRefresh }: OrcaStat
       setConfirmandoRemocao(null);
       onRefresh();
     } catch {
-      setFeedback('⚠️ Erro de conexão com a ponte Orca');
+      setFeedback('⚠️ Connection error with the Orca bridge');
     } finally {
       setOcupado(false);
     }
@@ -182,7 +182,7 @@ export function OrcaStatusPanel({ snapshot, info, onClose, onRefresh }: OrcaStat
     ['Fonte', !disponivel ? 'nenhuma' : local ? 'CLI local' : 'sync remoto'],
     ['Host', snapshot?.hostLabel || '—'],
     ['Runtime', snapshot?.runtimeId ? snapshot.runtimeId.slice(0, 8) : '—'],
-    ['Versão', snapshot?.appVersion || '—'],
+    ['Version', snapshot?.appVersion || '—'],
     [
       'Estado',
       [snapshot?.runtimeState, snapshot?.connectionState].filter(Boolean).join(' · ') || '—',
@@ -379,7 +379,7 @@ export function OrcaStatusPanel({ snapshot, info, onClose, onRefresh }: OrcaStat
           </button>
         </div>
         <p className="text-[10px] text-fg-dim">
-          O código vai direto para a CLI do Orca no Mac e não fica guardado.
+          The code goes straight to the Orca CLI on the Mac and is not stored.
         </p>
       </form>
 

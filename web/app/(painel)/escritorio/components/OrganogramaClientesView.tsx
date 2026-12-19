@@ -46,8 +46,8 @@ export function OrganogramaClientesView({
   const secoes = [
     {
       id: 'urgentes',
-      titulo: 'Crítico · SLA > 4h',
-      subtitulo: 'Na mesa aguardando retorno prioritário',
+      titulo: 'Critical · SLA > 4h',
+      subtitulo: 'At the desk awaiting priority reply',
       corBorda: 'border-red-500/40',
       corPonto: 'bg-red-500 animate-pulse',
       lista: urgentes,
@@ -62,7 +62,7 @@ export function OrganogramaClientesView({
     },
     {
       id: 'em-dia',
-      titulo: 'Operação · Em Dia',
+      titulo: 'Operations · Up to date',
       subtitulo: 'Clientes respondidos e em desenvolvimento',
       corBorda: 'border-emerald-500/30',
       corPonto: 'bg-emerald-500',
@@ -82,10 +82,10 @@ export function OrganogramaClientesView({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-sm font-bold text-fg">
-                  👑 Central de Operações · kananku
+                  👑 Operations Center · kananku
                 </span>
                 <span className="rounded border border-warn-mark/40 bg-warn-bg px-2 py-0.5 text-[11px] font-bold text-warn">
-                  {itens.length} clientes no escritório
+                  {itens.length} clients in the office
                 </span>
               </div>
               <p className="mt-1 text-xs font-medium text-fg-dim">
@@ -130,7 +130,7 @@ export function OrganogramaClientesView({
                         key={cliente.slug}
                         role="button"
                         tabIndex={0}
-                        aria-label={`Ver ${cliente.nome} no Escritório 2D`}
+                        aria-label={`View ${cliente.nome} in the 2D Office`}
                         onClick={() => onSelectInOffice(id)}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
@@ -173,7 +173,7 @@ export function OrganogramaClientesView({
                             ) : (
                               <p className="mt-1 text-[11px] text-fg-dim">
                                 {cliente.atividadeLabel
-                                  ? `Última interação ${cliente.atividadeLabel}`
+                                  ? `Last interaction ${cliente.atividadeLabel}`
                                   : 'Sem mensagens recentes'}
                               </p>
                             )}

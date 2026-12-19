@@ -134,9 +134,9 @@ export function PainelClienteEscritorio({
       setFeedbackOrca(
         ok
           ? data.queued
-            ? '⏳ Vínculo na fila: o Orca do Mac aplica em instantes.'
-            : `✓ ${data.result?.message || 'Vínculo atualizado.'}`
-          : `⚠️ ${data.result?.error || data.error || 'Falha ao atualizar o vínculo'}`,
+            ? '⏳ Link queued: the Mac Orca will apply it shortly.'
+            : `✓ ${data.result?.message || 'Link updated.'}`
+          : `⚠️ ${data.result?.error || data.error || 'Failed to update the link'}`,
       );
       if (ok) {
         setPastaParaVincular('');
@@ -144,7 +144,7 @@ export function PainelClienteEscritorio({
         setTimeout(() => onRefreshOrca?.(), 2500);
       }
     } catch {
-      setFeedbackOrca('⚠️ Erro de conexão com a ponte Orca');
+      setFeedbackOrca('⚠️ Connection error with the Orca bridge');
     } finally {
       setVinculandoOrca(false);
     }
@@ -223,7 +223,7 @@ export function PainelClienteEscritorio({
         setFeedbackOrca(`⚠️ ${data.error || 'Falha ao enviar para o Orca'}`);
       }
     } catch {
-      setFeedbackOrca('⚠️ Erro de conexão com a ponte Orca');
+      setFeedbackOrca('⚠️ Connection error with the Orca bridge');
     } finally {
       setEnviandoPromptOrca(false);
     }
@@ -527,10 +527,10 @@ export function PainelClienteEscritorio({
             type="button"
             onClick={onWalkTo}
             className="inline-flex items-center gap-1.5 rounded-md border border-line bg-elevated px-2.5 py-1.5 text-[12px] font-semibold text-fg transition-colors hover:border-line-2"
-            title="Caminhar com seu personagem até a mesa deste projeto"
+            title="Walk your character to this project's desk"
           >
             <span>🚶</span>
-            Ir até a mesa
+            Go to desk
           </button>
         )}
 
@@ -549,7 +549,7 @@ export function PainelClienteEscritorio({
             disabled={marcandoResolvido}
             onClick={handleMarcarResolvido}
             className="inline-flex items-center gap-1 rounded-md border border-line bg-elevated px-2.5 py-1.5 text-[11px] font-semibold text-fg hover:border-line-2 disabled:opacity-50"
-            title="Marcar conversa como resolvida até agora"
+            title="Mark conversation as resolved so far"
           >
             ✓ Resolvido
           </button>
@@ -577,7 +577,7 @@ export function PainelClienteEscritorio({
             }`}
           >
             {cliente.emDesenvolvimento
-              ? '🪑 Liberar mesa (Não estou desenvolvendo agora)'
+              ? '🪑 Free desk (not working on it now)'
               : '🪑 Colocar em uma mesa (Em desenvolvimento)'}
           </button>
         )}
@@ -625,7 +625,7 @@ export function PainelClienteEscritorio({
               </span>
             ) : orcaInfo.status === 'monitoring' ? (
               <span className="inline-flex items-center gap-1 rounded border border-accent-line bg-accent-soft px-1.5 py-0.2 text-[9px] font-bold text-info">
-                👁️ Plantão
+                👁️ Standby
               </span>
             ) : orcaInfo.liveTerminalCount > 0 ? (
               <span className="rounded border border-ok/30 bg-ok-bg px-1.5 py-0.2 font-mono text-[9px] font-semibold text-ok">
@@ -675,7 +675,7 @@ export function PainelClienteEscritorio({
                       type="button"
                       disabled={vinculandoOrca}
                       onClick={() => handleVinculoOrca('desvincular_repo')}
-                      title="Remover o vínculo deste chat com o worktree no Orca"
+                      title="Remove this chat's link to the Orca worktree"
                       className="mt-1 text-[10px] font-medium text-fg-dim underline-offset-2 hover:text-danger hover:underline disabled:opacity-50"
                     >
                       Desvincular
@@ -761,7 +761,7 @@ export function PainelClienteEscritorio({
                           {agenteSelecionado.state === 'working'
                             ? 'Trabalhando'
                             : agenteSelecionado.workingMode === 'monitoring'
-                              ? 'Plantão'
+                              ? 'Standby'
                               : 'Aguardando prompt'}
                         </span>
                         {agenteSelecionado.toolName && (
@@ -811,7 +811,7 @@ export function PainelClienteEscritorio({
                 <p className="mt-1 text-[11px] text-fg-dim">
                   {orcaAvailable
                     ? 'Escolha o worktree do Orca que corresponde a este projeto para conversar com o agente daqui.'
-                    : 'O Orca Desktop local não está acessível neste momento.'}
+                    : 'The local Orca Desktop is not reachable right now.'}
                 </p>
                 {orcaAvailable && orcaWorktrees.length > 0 && (
                   <form
@@ -905,7 +905,7 @@ export function PainelClienteEscritorio({
                     {agenteSelecionado.prompt && (
                       <div className="ml-4 rounded-lg border border-accent-line bg-accent-soft p-3 text-[12px] text-fg">
                         <div className="mb-1 flex items-center justify-between text-[10px] font-semibold text-info">
-                          <span>👤 Seu último comando no Orca</span>
+                          <span>👤 Your last command in Orca</span>
                           <span className="font-mono opacity-80">Prompt</span>
                         </div>
                         <p className="whitespace-pre-wrap break-words leading-relaxed text-fg">
@@ -952,7 +952,7 @@ export function PainelClienteEscritorio({
                       </div>
                     ) : (
                       <div className="rounded-lg border border-line bg-surface-2 p-3 text-[11px] font-medium text-fg-dim">
-                        Sem mensagem estruturada recente — exibindo saída do terminal abaixo:
+                        No recent structured message — showing the terminal output below:
                       </div>
                     )}
                   </>
@@ -973,7 +973,7 @@ export function PainelClienteEscritorio({
                     />
                   ) : (
                     <div className="rounded-lg border border-line bg-[#0b0e14] p-2.5 font-mono text-[10.5px] text-zinc-400">
-                      Este agente não tem terminal (PTY) aberto no Orca.
+                      This agent has no terminal (PTY) open in Orca.
                     </div>
                   ))}
               </div>
@@ -1010,7 +1010,7 @@ export function PainelClienteEscritorio({
           </div>
 
           {/* Fixed composer at the bottom of the Orca tab to send a command straight to the agent.
-              Com o terminal aberto o teclado já vai direto, então ele sai de cena. */}
+              With the terminal open the keyboard goes straight to it, so this steps aside. */}
           {orcaInfo && !(mostrarTerminalOrca && terminalHandleAtivo) && (
             <form
               onSubmit={handleEnviarPromptOrca}
@@ -1021,7 +1021,7 @@ export function PainelClienteEscritorio({
                   type="button"
                   onClick={() =>
                     setPromptOrca(
-                      `Leia as últimas mensagens do grupo ${cliente.slug} via MCP whatsapp-collector e me diga o que o cliente pediu e o que precisamos fazer.`,
+                      `Read the latest messages of group ${cliente.slug} via the whatsapp-collector MCP and tell me what the client asked for and what we need to do.`,
                     )
                   }
                   className="rounded border border-line bg-surface px-2 py-0.5 text-[10px] font-medium text-fg-dim hover:border-ok hover:text-fg"
@@ -1040,7 +1040,7 @@ export function PainelClienteEscritorio({
                 <button
                   type="button"
                   onClick={() =>
-                    setPromptOrca('Rode o build e os testes para garantir que está tudo passando.')
+                    setPromptOrca('Run the build and the tests to make sure everything is passing.')
                   }
                   className="rounded border border-line bg-surface px-2 py-0.5 text-[10px] font-medium text-fg-dim hover:border-ok hover:text-fg"
                 >
@@ -1155,7 +1155,7 @@ export function PainelClienteEscritorio({
                 disabled={salvandoContato}
                 className="w-full rounded bg-accent py-1 text-[11px] font-semibold text-accent-ink hover:opacity-90 disabled:opacity-50"
               >
-                {salvandoContato ? 'Vinculando…' : 'Salvar vínculo no projeto'}
+                {salvandoContato ? 'Linking…' : 'Save link to the project'}
               </button>
             </form>
           )}
@@ -1260,7 +1260,7 @@ export function PainelClienteEscritorio({
                             e.stopPropagation();
                             handleRemoverContato(ct.nome);
                           }}
-                          title="Remover vínculo"
+                          title="Remove link"
                           className="rounded px-1 text-[10px] text-fg-dim hover:text-danger"
                         >
                           ✕
@@ -1286,7 +1286,7 @@ export function PainelClienteEscritorio({
             <span>Contrato &amp; Uso (30d)</span>
             {valorMensal != null && (
               <span className="font-mono text-[12px] font-bold text-fg">
-                {BRL.format(valorMensal)}/mês
+                {BRL.format(valorMensal)}/month
               </span>
             )}
           </div>
@@ -1297,7 +1297,7 @@ export function PainelClienteEscritorio({
 
           <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium text-fg-dim">
             <span>
-              Total histórico: <strong className="font-mono text-fg">{cliente.mensagens}</strong>{' '}
+              Total history: <strong className="font-mono text-fg">{cliente.mensagens}</strong>{' '}
               msgs
             </span>
             <span>
@@ -1325,7 +1325,7 @@ export function PainelClienteEscritorio({
         {cliente.sinais.length > 0 && (
           <div className="rounded-lg border border-warn-mark/40 bg-warn-bg p-3">
             <div className="text-[11px] font-bold uppercase tracking-wider text-warn">
-              Sinais de Atenção ({cliente.sinais.length})
+              Attention Signals ({cliente.sinais.length})
             </div>
             <ul className="mt-1.5 space-y-1 text-[12px] font-medium text-fg">
               {cliente.sinais.map((s) => (
@@ -1356,7 +1356,7 @@ export function PainelClienteEscritorio({
             value={nota}
             onChange={(e) => setNota(e.target.value)}
             rows={2}
-            placeholder="Anotações sobre contrato, combinado ou pendência..."
+            placeholder="Notes about contract, agreement or pending items..."
             className="mt-1.5 w-full resize-none rounded border border-line bg-surface px-2 py-1.5 text-[12px] text-fg placeholder:text-fg-faint focus:border-accent focus:outline-none"
           />
         </div>
@@ -1386,7 +1386,7 @@ export function PainelClienteEscritorio({
 
           {carregandoMsgs ? (
             <div className="rounded-lg border border-line bg-surface-2 p-4 text-center text-[12px] font-medium text-fg-dim">
-              Carregando histórico…
+              Loading history…
             </div>
           ) : mensagens.length === 0 ? (
             <div className="rounded-lg border border-line bg-surface-2 p-4 text-center text-[12px] font-medium text-fg-dim">
@@ -1407,7 +1407,7 @@ export function PainelClienteEscritorio({
                   >
                     <div className="mb-0.5 flex items-center justify-between gap-2 text-[10.5px] text-fg-dim">
                       <span className="truncate font-bold text-fg">
-                        {ehMinha ? 'Você' : m.senderName || 'Cliente'}
+                        {ehMinha ? 'You' : m.senderName || 'Client'}
                       </span>
                       <div className="flex shrink-0 items-center gap-1.5">
                         {!ehMinha && m.text && orcaInfo && (
@@ -1415,7 +1415,7 @@ export function PainelClienteEscritorio({
                             type="button"
                             onClick={() => {
                               setPromptOrca(
-                                `Mensagem de ${m.senderName || cliente.nome} no WhatsApp (${cliente.slug}): "${m.text}"\n\nAnalise o que foi pedido e implemente ou prepare a solução.`,
+                                `Message from ${m.senderName || cliente.nome} on WhatsApp (${cliente.slug}): "${m.text}"\n\nAnalyze what was asked and implement or prepare the solution.`,
                               );
                               setAbaAtiva('orca');
                             }}

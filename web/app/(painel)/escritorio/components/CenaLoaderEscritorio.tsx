@@ -109,7 +109,7 @@ export function CenaLoaderEscritorio({
           className="text-center text-[15px] font-semibold tracking-wide text-white"
           style={{ fontFamily: "'FS Pixel Sans', monospace, sans-serif" }}
         >
-          Preparando o Escritório 2D{dots}
+          Preparing the 2D Office{dots}
         </h2>
         <p className="mt-1 text-center text-[12px] text-white/65">{step}</p>
 
@@ -154,7 +154,7 @@ export function CenaLoaderEscritorio({
             {progress >= 25 ? '✓' : '○'} Sprites 2D
           </div>
           <div className={progress >= 70 ? 'font-medium text-emerald-300' : ''}>
-            {progress >= 70 ? '✓' : '○'} 28 Estações
+            {progress >= 70 ? '✓' : '○'} 28 Workstations
           </div>
           <div className={progress >= 95 ? 'font-medium text-emerald-300' : ''}>
             {progress >= 95 ? '✓' : '○'} Clientes

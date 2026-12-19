@@ -38,7 +38,7 @@ export function AgentLabels({
   panRef,
   subagentCharacters,
   onSelectAgent,
-  playerLabel = 'Você',
+  playerLabel = 'You',
 }: AgentLabelsProps) {
   const [, setTick] = useState(0);
   useEffect(() => {
@@ -124,7 +124,7 @@ export function AgentLabels({
         }
 
         const rawLabel = isLeader
-          ? 'Recepção'
+          ? 'Reception'
           : isPlayer
             ? playerLabel
             : isSub

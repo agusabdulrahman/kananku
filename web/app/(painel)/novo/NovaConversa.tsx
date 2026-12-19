@@ -163,7 +163,7 @@ export function NovaConversa({ modo }: { modo: Modo }) {
         variante="barra"
         titulo="New conversation"
         subtitulo={
-          <span className="max-[860px]:hidden">{modo === "grupo" ? "Primeira mensagem num grupo" : "Mensagem direta para um contato ou número"}</span>
+          <span className="max-[860px]:hidden">{modo === "grupo" ? "First message in a group" : "Direct message to a contact or number"}</span>
         }
         acoes={
           <Segmentado
@@ -182,7 +182,7 @@ export function NovaConversa({ modo }: { modo: Modo }) {
             largura="g"
             titulo={modo === "grupo" ? "Choose the group" : "Choose the contact"}
             icone={<Icone nome={modo === "grupo" ? "users" : "user"} />}
-            meta={<span className="max-[860px]:hidden">{modo === "grupo" ? "mesmo sem histórico" : "quem já trocou mensagem com você"}</span>}
+            meta={<span className="max-[860px]:hidden">{modo === "grupo" ? "even without history" : "people you have already messaged"}</span>}
             rodape={contagemLista({ modo, busca, grupos, gruposFiltrados, contatos, contatosFiltrados }) ?? undefined}
             acoes={
               modo === "contato" ? (
@@ -231,7 +231,7 @@ export function NovaConversa({ modo }: { modo: Modo }) {
                 icone={<Icone nome="send" />}
                 rodape={
                   <>
-                    <span className="min-w-0 truncate">Sai na hora, pelo seu número.</span>
+                    <span className="min-w-0 truncate">Goes out right away, from your number.</span>
                     <Button type="submit" size="sm" className="ml-auto" disabled={!podeEnviar} loading={enviando}>
                       {enviando ? "Sending…" : modo === "grupo" ? "Start conversation" : "Send message"}
                     </Button>
@@ -464,7 +464,7 @@ function ListaContatos({
   aoEscolher: (c: ContactEntry) => void;
   aoDigitar: () => void;
 }) {
-  if (erro) return <p className="mt-4 text-[13px] text-danger">Não deu para carregar os contatos. {erro}</p>;
+  if (erro) return <p className="mt-4 text-[13px] text-danger">Could not load the contacts. {erro}</p>;
   if (!contatos) return <p className="mt-4 text-[13px] text-fg-faint">Carregando os contatos…</p>;
   if (filtrados.length === 0) {
     return (
