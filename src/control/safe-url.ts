@@ -19,9 +19,9 @@ export async function assertPublicHttpUrl(raw: string): Promise<URL> {
   const url = parseHttpUrl(raw);
   const host = bareHost(url);
   const ips = isIP(host) ? [host] : (await lookup(host, { all: true })).map((a) => a.address);
-  if (!ips.length) throw new Error('host não resolve');
+  if (!ips.length) throw new Error('host does not resolve');
   for (const ip of ips) {
-    if (isBlockedIp(ip)) throw new Error('url aponta pra endereço interno/privado');
+    if (isBlockedIp(ip)) throw new Error('url points to an internal/private address');
   }
   return url;
 }
@@ -31,7 +31,7 @@ function parseHttpUrl(raw: string): URL {
   try {
     url = new URL(raw);
   } catch {
-    throw new Error('url inválida');
+    throw new Error('invalid url');
   }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     throw new Error('url deve ser http(s)');
@@ -170,11 +170,11 @@ export async function downloadPublicUrl(raw: string, opts: DownloadOptions): Pro
     try {
       url = parseHttpUrl(current);
     } catch (e) {
-      throw new DownloadError(e instanceof Error ? e.message : 'url inválida', 400);
+      throw new DownloadError(e instanceof Error ? e.message : 'invalid url', 400);
     }
     const host = bareHost(url);
     if (isIP(host) && blocked(host)) {
-      throw new DownloadError('url aponta pra endereço interno/privado', 400);
+      throw new DownloadError('url points to an internal/private address', 400);
     }
     const res = await get(url, blocked, deadline);
     const status = res.statusCode ?? 0;
@@ -208,7 +208,7 @@ function get(
           const list = addresses as LookupAddress[];
           const bad = list.find((a) => blocked(a.address));
           if (!list.length || bad) {
-            return cb(new DownloadError('url aponta pra endereço interno/privado', 400), '', 0);
+            return cb(new DownloadError('url points to an internal/private address', 400), '', 0);
           }
           if ((options as { all?: boolean }).all)
             return (cb as unknown as (e: null, a: LookupAddress[]) => void)(null, list);

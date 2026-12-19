@@ -55,7 +55,7 @@ describe('remetente em DM com participant vazio', () => {
 
   it('without pushName, the name does not come out empty', () => {
     const m = mapMessage(recebidaNaDm({ pushName: null }), sock, 'Fulano');
-    expect(m?.senderName).toBe('desconhecido');
+    expect(m?.senderName).toBe('unknown');
   });
 
   it('a quote with an empty participant does not become an empty author', () => {

@@ -300,17 +300,17 @@ export class BaileysGateway implements WhatsAppGateway {
   }
 
   async updateProfileName(nome: string): Promise<void> {
-    if (!this.sock) throw new Error('Coletor não está conectado ao WhatsApp.');
+    if (!this.sock) throw new Error('Collector is not connected to WhatsApp.');
     await this.sock.updateProfileName(nome);
   }
 
   async updateProfileStatus(recado: string): Promise<void> {
-    if (!this.sock) throw new Error('Coletor não está conectado ao WhatsApp.');
+    if (!this.sock) throw new Error('Collector is not connected to WhatsApp.');
     await this.sock.updateProfileStatus(recado);
   }
 
   async updateProfilePicture(path: string): Promise<void> {
-    if (!this.sock) throw new Error('Coletor não está conectado ao WhatsApp.');
+    if (!this.sock) throw new Error('Collector is not connected to WhatsApp.');
     // Baileys accepts `{ url }` (reads from disk) just like media sending.
     await this.sock.updateProfilePicture(this.sock.user?.id ?? '', { url: path });
   }
@@ -350,26 +350,26 @@ export class BaileysGateway implements WhatsAppGateway {
     meta?: MetaEnvio,
     citar?: string,
   ): Promise<void> {
-    if (!this.sock) throw new Error('Coletor não está conectado ao WhatsApp.');
+    if (!this.sock) throw new Error('Collector is not connected to WhatsApp.');
     const content = mentions?.length ? { text, mentions } : { text };
     const quoted = citar
       ? this.recebidasRecentes.get(jid)?.find((m) => m.key.id === citar)
       : undefined;
     if (citar && !quoted) {
-      throw new RecusaEnvio('A mensagem a citar não está no histórico recente deste chat.');
+      throw new RecusaEnvio('The message to quote is not in this chat\'s recent history.');
     }
     const sent = await this.sock.sendMessage(jid, content, quoted ? { quoted } : undefined);
     this.echoSent(jid, sent, meta);
   }
 
   async checkNumber(number: string): Promise<{ exists: boolean; jid: string | null }> {
-    if (!this.sock) throw new Error('Coletor não está conectado ao WhatsApp.');
+    if (!this.sock) throw new Error('Collector is not connected to WhatsApp.');
     const [result] = (await this.sock.onWhatsApp(number)) ?? [];
     return result?.exists ? { exists: true, jid: result.jid } : { exists: false, jid: null };
   }
 
   async sendMedia(jid: string, media: OutboundMedia, meta?: MetaEnvio): Promise<void> {
-    if (!this.sock) throw new Error('Coletor não está conectado ao WhatsApp.');
+    if (!this.sock) throw new Error('Collector is not connected to WhatsApp.');
     if (media.kind !== 'audio') {
       const sent = await this.sock.sendMessage(jid, toMessageContent(media));
       this.echoSent(jid, sent, meta);
@@ -391,7 +391,7 @@ export class BaileysGateway implements WhatsAppGateway {
     key: { id: string; participant?: string; fromMe?: boolean },
     emoji: string,
   ): Promise<void> {
-    if (!this.sock) throw new Error('Coletor não está conectado ao WhatsApp.');
+    if (!this.sock) throw new Error('Collector is not connected to WhatsApp.');
     const targetKey: WAMessageKey = {
       remoteJid: jid,
       id: key.id,
@@ -403,7 +403,7 @@ export class BaileysGateway implements WhatsAppGateway {
   }
 
   async editText(jid: string, msgId: string, texto: string): Promise<void> {
-    if (!this.sock) throw new Error('Coletor não está conectado ao WhatsApp.');
+    if (!this.sock) throw new Error('Collector is not connected to WhatsApp.');
     await this.sock.sendMessage(jid, {
       text: texto,
       edit: { remoteJid: jid, id: msgId, fromMe: true },
@@ -444,7 +444,7 @@ export class BaileysGateway implements WhatsAppGateway {
     aoEnviar?: (enviados: number) => void,
     meta?: MetaEnvio,
   ): Promise<{ enviados: number; total: number; cancelado: boolean }> {
-    if (!this.sock) throw new Error('Coletor não está conectado ao WhatsApp.');
+    if (!this.sock) throw new Error('Collector is not connected to WhatsApp.');
     const total = plano.filter((p) => p.tipo === 'enviar').length;
     let enviados = 0;
     let cancelado = false;
@@ -503,7 +503,7 @@ export class BaileysGateway implements WhatsAppGateway {
             } catch (e) {
               const msg = e instanceof Error ? e.message : String(e);
               throw new Error(
-                `entrega humanizada interrompida no balão ${enviados + 1}/${total} (${enviados} enviado(s)): ${msg}`,
+                `humanized delivery interrupted at bubble ${enviados + 1}/${total} (${enviados} sent): ${msg}`,
               );
             }
             break;
@@ -532,7 +532,7 @@ export class BaileysGateway implements WhatsAppGateway {
       const s = this.sock;
       if (s && s !== diferenteDe) return s;
       const resta = limite - Date.now();
-      if (resta <= 0) throw new Error('Coletor não está conectado ao WhatsApp.');
+      if (resta <= 0) throw new Error('Collector is not connected to WhatsApp.');
       await dormirAbortavel(Math.min(100, resta), signal);
     }
   }
@@ -1118,10 +1118,10 @@ export class BaileysGateway implements WhatsAppGateway {
       .then((code) =>
         logger.info(
           { code },
-          '🔗 Código de pareamento — WhatsApp › Aparelhos conectados › Conectar com número de telefone',
+          '🔗 Pairing code — WhatsApp › Linked devices › Link with phone number',
         ),
       )
-      .catch((err) => logger.error({ err }, 'Falha ao gerar código de pareamento (use o QR).'));
+      .catch((err) => logger.error({ err }, 'Failed to generate pairing code (use the QR).'));
   }
 
   /** Handles the connection drop. Returns true when the session was invalidated. */
@@ -1131,7 +1131,7 @@ export class BaileysGateway implements WhatsAppGateway {
       ?.statusCode;
     if (statusCode === DisconnectReason.loggedOut) {
       logger.error(
-        '⚠️  Sessão invalidada pelo servidor. Arquivando credenciais e voltando ao modo de pareamento (QR no painel /config).',
+        '⚠️  Session invalidated by the server. Archiving credentials and going back to pairing mode (QR in the /config panel).',
       );
       void this.repair();
       return true;
@@ -1142,7 +1142,7 @@ export class BaileysGateway implements WhatsAppGateway {
     this.reconnectAttempts += 1;
     logger.warn(
       { statusCode, delayMs, attempt: this.reconnectAttempts },
-      '🔁 Conexão caiu. Reconectando com backoff...',
+      '🔁 Connection dropped. Reconnecting with backoff...',
     );
     if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
     this.reconnectTimer = setTimeout(() => {
@@ -1163,7 +1163,7 @@ export class BaileysGateway implements WhatsAppGateway {
       if (backup) logger.warn({ backup }, '🗄️  Credenciais antigas arquivadas.');
       await this.connect();
     } catch (err) {
-      logger.error({ err }, 'Falha ao voltar ao modo de pareamento após logout.');
+      logger.error({ err }, 'Failed to go back to pairing mode after logout.');
     }
   }
 
@@ -1292,7 +1292,7 @@ export class BaileysGateway implements WhatsAppGateway {
         isDirect: conv.isDirect,
         conversationSlug: conv.conversationSlug,
         voter: voterJid,
-        voterName: wa.pushName?.trim() || voterJid.split('@')[0] || 'desconhecido',
+        voterName: wa.pushName?.trim() || voterJid.split('@')[0] || 'unknown',
         selectedHashes,
         timestamp: new Date(toMillis(wa.messageTimestamp) * 1000),
       };

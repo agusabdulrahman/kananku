@@ -62,7 +62,7 @@ export class Despertador {
     if (this.timer) return;
     this.timer = setInterval(() => void this.passo(), PASSO_MS);
     this.timer.unref?.();
-    logger.info({ conta: this.deps.conta }, '⏰ Plantão na nuvem ligado.');
+    logger.info({ conta: this.deps.conta }, '⏰ Cloud standby on.');
   }
 
   stop(): void {
@@ -104,7 +104,7 @@ export class Despertador {
       // Operator replied (phone, WhatsApp Web or panel): the chat is theirs now.
       const manual = msg.origem === 'celular' || msg.origem === 'web' || msg.ator === 'painel';
       if (manual && descartar(this.e, slug)) {
-        logger.info({ slug }, '⏰ Plantão: operador respondeu, chat saiu da fila.');
+        logger.info({ slug }, '⏰ Standby: operator replied, chat left the queue.');
       }
       return;
     }
@@ -130,10 +130,10 @@ export class Despertador {
       const r = await this.deps.enviar(texto);
       if (r.ok) {
         confirmar(this.e, d.chats, this.agora());
-        logger.info({ chats: d.chats.map((c) => c.slug) }, '⏰ Plantão: tarefa disparada.');
+        logger.info({ chats: d.chats.map((c) => c.slug) }, '⏰ Standby: task triggered.');
       } else {
         this.pausaAte = this.agora() + ESPERA_FALHA_MS;
-        logger.warn({ erro: r.erro }, '⏰ Plantão: falha ao disparar a tarefa.');
+        logger.warn({ erro: r.erro }, '⏰ Standby: failed to trigger the task.');
         await this.avisarFalha(r.erro ?? 'erro desconhecido');
       }
     } finally {
@@ -148,7 +148,7 @@ export class Despertador {
     await this.deps
       .sendText(
         self,
-        `⏰ plantão na nuvem: não consegui disparar a tarefa do Claude (${erro.slice(0, 160)}). ` +
+        `⏰ cloud standby: could not trigger the Claude task (${erro.slice(0, 160)}). ` +
           'Tento de novo a cada 5 min; as mensagens seguem guardadas.',
       )
       .catch(() => {});

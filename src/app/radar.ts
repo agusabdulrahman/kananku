@@ -152,7 +152,7 @@ export class Radar {
           this.digest = { enviadoEm: new Date(agora).toISOString(), hash };
           digestEnviado = true;
         } catch (err) {
-          logger.warn({ err }, 'radar: digest não enviado — tenta no próximo tick');
+          logger.warn({ err }, 'radar: digest not sent — will retry on the next tick');
         }
       }
     }
@@ -190,7 +190,7 @@ export class Radar {
     try {
       snap = await dep.buscar();
     } catch (err) {
-      logger.warn({ err }, 'radar: upstream do Baileys indisponível — tenta no próximo tick');
+      logger.warn({ err }, 'radar: Baileys upstream unavailable — will retry on the next tick');
       return;
     }
     const novidades = novidadesUpstream(snap, this.upstream, dep.versaoInstalada);
@@ -198,13 +198,13 @@ export class Radar {
     if (texto) {
       const jid = this.deps.connected() ? this.deps.selfJid() : null;
       if (!jid) {
-        logger.warn('radar: upstream com novidade mas sessão fechada — tenta no próximo tick');
+        logger.warn('radar: upstream has news but the session is closed — will retry on the next tick');
         return;
       }
       try {
         await this.deps.sendText(jid, texto);
       } catch (err) {
-        logger.warn({ err }, 'radar: aviso de upstream não enviado — tenta no próximo tick');
+        logger.warn({ err }, 'radar: upstream notice not sent — will retry on the next tick');
         return;
       }
     }

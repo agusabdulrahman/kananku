@@ -68,7 +68,7 @@ export class GroupConfig {
       if (existing && existing.name !== g.name) {
         logger.info(
           { de: existing.name, para: g.name, slug },
-          '✏️  Grupo renomeado — slug/diretório mantidos.',
+          '✏️  Group renamed — slug/directory kept.',
         );
       }
       this.entries.set(g.id, {

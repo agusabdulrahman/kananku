@@ -192,12 +192,12 @@ export function recebidaRecente(
 /** "in 7 min", "in 40 s": relative, so as not to depend on timezone. */
 export function emQuanto(ms: number): string {
   const s = Math.max(1, Math.ceil(ms / 1000));
-  if (s < 60) return `em ${s} s`;
+  if (s < 60) return `in ${s} s`;
   const m = Math.ceil(s / 60);
-  if (m < 60) return `em ${m} min`;
+  if (m < 60) return `in ${m} min`;
   const h = Math.floor(m / 60);
   const resto = m % 60;
-  return resto ? `em ${h} h ${resto} min` : `em ${h} h`;
+  return resto ? `in ${h} h ${resto} min` : `in ${h} h`;
 }
 
 function idade(ms: number): string {
@@ -231,9 +231,9 @@ export function avaliar(cfg: ConfigAntiFlood, p: Pedido, ctx: Contexto): Decisao
       ok: false,
       regra: 'bloqueado',
       mensagem:
-        'Envio automático bloqueado neste chat. Releia as mensagens recentes e, se houver ' +
-        'uma resposta pendente, use liberar_anti_flood para este chat. Os limites de envio continuam valendo.' +
-        (liberaEm ? ` O bloqueio expira ${emQuanto(liberaEm - p.agora)}.` : ''),
+        'Automatic sending is blocked in this chat. Reread the recent messages and, if there is ' +
+        'a pending reply, use liberar_anti_flood for this chat. The send limits still apply.' +
+        (liberaEm ? ` The block expires ${emQuanto(liberaEm - p.agora)}.` : ''),
       limite: cfg.bloqueio.recusas,
       atual: cfg.bloqueio.recusas,
       ...(liberaEm ? { liberaEm } : {}),
@@ -252,8 +252,8 @@ export function avaliar(cfg: ConfigAntiFlood, p: Pedido, ctx: Contexto): Decisao
       ok: false,
       regra: 'intervalo',
       mensagem:
-        `O envio anterior para este ${tipo} saiu há ${Math.round((p.agora - ultimo) / 1000)} s ` +
-        `(mínimo ${Math.round(intervalo / 1000)} s). Junte o conteúdo numa mensagem só ou tente de novo ` +
+        `The previous send to this ${tipo} went out ${Math.round((p.agora - ultimo) / 1000)} s ago ` +
+        `(minimum ${Math.round(intervalo / 1000)} s). Combine the content into a single message or try again ` +
         `${emQuanto(libera - p.agora)}.`,
       limite: Math.round(intervalo / 1000),
       atual: Math.round((p.agora - ultimo) / 1000),
@@ -272,9 +272,9 @@ export function avaliar(cfg: ConfigAntiFlood, p: Pedido, ctx: Contexto): Decisao
         ok: false,
         regra,
         mensagem:
-          `${dentro.length} envios para este ${tipo} em ${rotulo} (limite ${limite}). Uma pessoa não ` +
-          'responde nesse ritmo: consolide o que falta numa mensagem só, com os nomes se precisar, ' +
-          `ou tente de novo ${emQuanto(libera - p.agora)}.`,
+          `${dentro.length} sends to this ${tipo} in ${rotulo} (limit ${limite}). A person does not ` +
+          'reply at this pace: consolidate what is missing into a single message, with names if needed, ' +
+          `or try again ${emQuanto(libera - p.agora)}.`,
         limite,
         atual: dentro.length,
         liberaEm: libera,
@@ -292,8 +292,8 @@ export function avaliar(cfg: ConfigAntiFlood, p: Pedido, ctx: Contexto): Decisao
         ok: false,
         regra: 'ritmo_conta',
         mensagem:
-          `${daConta.length} envios automáticos na última hora somando todos os chats da conta ` +
-          `(limite ${cfg.contaPorHora}). Priorize o que é urgente e tente de novo ${emQuanto(libera - p.agora)}.`,
+          `${daConta.length} automatic sends in the last hour across all the account's chats ` +
+          `(limit ${cfg.contaPorHora}). Prioritize what is urgent and try again ${emQuanto(libera - p.agora)}.`,
         limite: cfg.contaPorHora,
         atual: daConta.length,
         liberaEm: libera,
@@ -315,14 +315,14 @@ export function avaliar(cfg: ConfigAntiFlood, p: Pedido, ctx: Contexto): Decisao
     const depois = idx >= 0 ? ctx.chat.length - 1 - idx : ctx.chat.length;
     const velha = citada ? p.agora - citada.em > idadeMax : cobertura > idadeMax;
     if (velha || depois > g.citacaoDistanciaMax) {
-      const quando = citada ? `é de ${idade(p.agora - citada.em)} atrás` : 'é antiga';
+      const quando = citada ? `is ${idade(p.agora - citada.em)} old` : 'is old';
       return {
         ok: false,
         regra: 'citacao_antiga',
         mensagem:
-          `A mensagem citada ${quando} e tem ${depois} mensagens depois dela (limites ` +
-          `${g.citacaoIdadeMax_min} min e ${g.citacaoDistanciaMax} mensagens). Em grupo não se responde ` +
-          'o histórico item por item: se o assunto ainda importa, trate numa mensagem geral, sem citar.',
+          `The quoted message ${quando} and has ${depois} messages after it (limits ` +
+          `${g.citacaoIdadeMax_min} min and ${g.citacaoDistanciaMax} messages). In a group you do not answer ` +
+          'the history item by item: if the subject still matters, handle it in one general message, without quoting.',
         limite: g.citacaoDistanciaMax,
         atual: depois,
       };
@@ -339,9 +339,9 @@ export function avaliar(cfg: ConfigAntiFlood, p: Pedido, ctx: Contexto): Decisao
         ok: false,
         regra: 'citacoes',
         mensagem:
-          `${citacoes.length} respostas citando alguém neste grupo na última hora (limite ` +
-          `${g.citacoesPorHora}). Responder pessoa por pessoa em grupo vira flood: priorize o que afeta ` +
-          'mais gente e responda numa mensagem geral, sem citar.',
+          `${citacoes.length} replies quoting someone in this group in the last hour (limit ` +
+          `${g.citacoesPorHora}). Replying person by person in a group becomes flooding: prioritize what affects ` +
+          'more people and reply in one general message, without quoting.',
         limite: g.citacoesPorHora,
         atual: citacoes.length,
         liberaEm: libera,
@@ -358,9 +358,9 @@ export function avaliar(cfg: ConfigAntiFlood, p: Pedido, ctx: Contexto): Decisao
       ok: false,
       regra: 'proporcao',
       mensagem:
-        `A conta falou ${minhas} das ${ultimaHora.length} vezes neste grupo na última hora (balões seguidos contam como uma fala) ` +
-        `(limite ${Math.round(g.proporcaoMax * 100)}%, mínimo ${g.proporcaoPiso}). Em grupo a conta participa, ` +
-        'não domina a conversa: escolha só o mais importante e deixe o resto para depois.',
+        `The account spoke ${minhas} of the ${ultimaHora.length} times in this group in the last hour (consecutive bubbles count as one turn) ` +
+        `(limit ${Math.round(g.proporcaoMax * 100)}%, minimum ${g.proporcaoPiso}). In a group the account takes part, ` +
+        'it does not dominate the conversation: pick only what matters most and leave the rest for later.',
       limite: permitidas,
       atual: minhas,
     };

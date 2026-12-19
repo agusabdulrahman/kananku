@@ -119,13 +119,13 @@ function parseOutboundMedia(
   allowedDirs: string[],
 ): { media: OutboundMedia } | { error: string } {
   const { jid, kind, path, caption, fileName, mimetype } = body;
-  if (!jid || !kind || !path) return { error: 'jid, kind e path são obrigatórios' };
+  if (!jid || !kind || !path) return { error: 'jid, kind and path are required' };
   if (!MEDIA_KINDS.has(kind)) {
     return { error: 'kind deve ser image, document, audio, video ou gif' };
   }
   // Security: the path must be inside an allowed directory (DATA_DIR / tmp).
   // Without this, any local process that reaches :4310 could exfiltrate an arbitrary file.
-  if (!isWithin(path, allowedDirs)) return { error: 'path fora do diretório permitido' };
+  if (!isWithin(path, allowedDirs)) return { error: 'path outside the allowed directory' };
   if (!existsSync(path)) return { error: `file not found: ${path}` };
   switch (kind) {
     case 'image':
@@ -137,7 +137,7 @@ function parseOutboundMedia(
     case 'audio':
       return { media: { kind: 'audio', path } };
     case 'document':
-      if (!fileName) return { error: 'fileName é obrigatório para document' };
+      if (!fileName) return { error: 'fileName is required for document' };
       return { media: { kind: 'document', path, fileName, mimetype, caption } };
     default:
       return { error: 'invalid kind' };
@@ -256,9 +256,9 @@ export function startControlServer(
       };
       json(429, {
         error:
-          `anti-flood (${d.regra}): ${d.mensagem} Nada foi enviado.` +
+          `anti-flood (${d.regra}): ${d.mensagem} Nothing was sent.` +
           (requerRevisao
-            ? ` requer_revisao=true. Se a revisão confirmar uma resposta pendente, libere só este chat com ` +
+            ? ` requer_revisao=true. If the review confirms a pending reply, release only this chat with ` +
               `liberar_anti_flood(${JSON.stringify(liberar.args)}) ou POST /api/anti-flood ` +
               `${JSON.stringify(liberar.api.corpo)}.`
             : ''),
@@ -273,10 +273,10 @@ export function startControlServer(
                 ler: { tool: 'ler_mensagens', args: { grupo: p.slug ?? p.jid, limite: 20 } },
                 liberar,
                 orientacao:
-                  'Confira as mensagens recentes e o que já saiu. Se há uma resposta legítima pendente, ' +
-                  'libere só este chat sem pedir aprovação de desbloqueio e faça uma tentativa, ' +
-                  'respeitando o modo de envio do chat. ' +
-                  'Se a conta estiver repetindo respostas ou respondendo o histórico em sequência, mantenha o bloqueio.',
+                  'Check the recent messages and what already went out. If there is a legitimate pending reply, ' +
+                  'release only this chat without asking for unblock approval and make one attempt, ' +
+                  'respecting the chat send mode. ' +
+                  'If the account is repeating replies or answering the history in sequence, keep the block.',
               }
             : {}),
         },
@@ -292,7 +292,7 @@ export function startControlServer(
     // Triggers a reconciler cycle out of schedule (the panel uses it on "now").
     if (req.method === 'POST' && req.url === '/reconcile') {
       if (!reconciler) {
-        json(503, { error: 'reconciliador indisponível' });
+        json(503, { error: 'reconciler unavailable' });
         return;
       }
       reconciler
@@ -305,7 +305,7 @@ export function startControlServer(
     // Triggers a no-reply radar tick out of schedule (the panel uses it on "now").
     if (req.method === 'POST' && req.url === '/radar') {
       if (!radar) {
-        json(503, { error: 'radar indisponível' });
+        json(503, { error: 'radar unavailable' });
         return;
       }
       radar
@@ -321,11 +321,11 @@ export function startControlServer(
           const { number } = (parsed ?? {}) as CheckNumberBody;
           const digits = (number ?? '').replace(/\D/g, '');
           if (!digits) {
-            json(400, { error: 'number é obrigatório (dígitos com DDI)' });
+            json(400, { error: 'number is required (digits with country code)' });
             return;
           }
           const result = await gateway.checkNumber(digits);
-          logger.info({ exists: result.exists }, '🔎 Número verificado via API de controle.');
+          logger.info({ exists: result.exists }, '🔎 Number verified via control API.');
           json(200, result);
         })
         .catch((err) => json(500, { error: err instanceof Error ? err.message : 'erro' }));
@@ -354,7 +354,7 @@ export function startControlServer(
         .then(async (parsed) => {
           const { jid, url, kind, fileName, caption } = (parsed ?? {}) as SendMediaUrlBody;
           if (!jid || !url || !kind) {
-            json(400, { error: 'jid, url e kind são obrigatórios' });
+            json(400, { error: 'jid, url and kind are required' });
             return;
           }
           if (kind !== 'image' && kind !== 'document') {
@@ -384,7 +384,7 @@ export function startControlServer(
                 : { kind: 'image', path: tmpPath, caption };
             await gateway.sendMedia(jid, media);
             antiFlood?.registrar({ jid, regime: 'automacao', citou: false });
-            logger.info({ kind }, '📎🔗 Mídia (via URL) enviada via API de controle.');
+            logger.info({ kind }, '📎🔗 Media (via URL) sent via control API.');
             json(200, { ok: true });
           } finally {
             await unlink(tmpPath).catch(() => {});
@@ -448,7 +448,7 @@ export function startControlServer(
             return;
           if (humano) {
             if (!fila) {
-              json(503, { error: 'fila de entregas indisponível' });
+              json(503, { error: 'delivery queue unavailable' });
               return;
             }
             const urgencia =
@@ -523,7 +523,7 @@ export function startControlServer(
     // State of the humanized deliveries: all live ones, one chat's or one ticket's.
     if (req.method === 'GET' && req.url?.startsWith('/entregas')) {
       if (!fila) {
-        json(503, { error: 'fila de entregas indisponível' });
+        json(503, { error: 'delivery queue unavailable' });
         return;
       }
       const url = new URL(req.url, 'http://localhost');
@@ -531,7 +531,7 @@ export function startControlServer(
       if (partes.length === 2) {
         const ticket = decodificar(partes[1] as string);
         if (ticket === null) {
-          json(400, { error: 'ticket inválido' });
+          json(400, { error: 'invalid ticket' });
           return;
         }
         const t = fila.status({ ticket });
@@ -559,7 +559,7 @@ export function startControlServer(
             return;
           }
           if (!fila) {
-            json(503, { error: 'fila de entregas indisponível' });
+            json(503, { error: 'delivery queue unavailable' });
             return;
           }
           const t = fila.cancelar({ jid, ticket });
@@ -592,7 +592,7 @@ export function startControlServer(
             return;
           }
           if (!antiFlood) {
-            json(503, { error: 'anti-flood indisponível' });
+            json(503, { error: 'anti-flood unavailable' });
             return;
           }
           const liberados = antiFlood.liberar(alvo);
@@ -624,7 +624,7 @@ export function startControlServer(
             return;
           await gateway.sendMedia(destino.jid, media, metaDoCorpo(parsed as SendMediaBody));
           antiFlood?.registrar({ jid: destino.jid, regime: regimeMidia, citou: false });
-          logger.info({ kind: media.kind }, '📎 Mídia enviada via API de controle.');
+          logger.info({ kind: media.kind }, '📎 Media sent via control API.');
           json(200, {
             ok: true,
             ...(destino.corrigidoDe ? { jid_corrigido_de: destino.corrigidoDe } : {}),
@@ -647,7 +647,7 @@ export function startControlServer(
             return;
           }
           await gateway.sendReaction(jid, { id: msgId, participant, fromMe }, emoji);
-          logger.info({ jid, emoji }, '👍 Reação enviada via API de controle.');
+          logger.info({ jid, emoji }, '👍 Reaction sent via control API.');
           json(200, { ok: true });
         })
         .catch((err) => json(500, { error: err instanceof Error ? err.message : 'erro' }));
@@ -675,7 +675,7 @@ export function startControlServer(
         .then(async (parsed) => {
           const { name } = (parsed ?? {}) as ProfileNameBody;
           if (!name || !name.trim()) {
-            json(400, { error: 'name é obrigatório' });
+            json(400, { error: 'name is required' });
             return;
           }
           await gateway.updateProfileName(name.trim());
@@ -691,7 +691,7 @@ export function startControlServer(
         .then(async (parsed) => {
           const { status } = (parsed ?? {}) as ProfileStatusBody;
           if (typeof status !== 'string' || !status.trim()) {
-            json(400, { error: 'status é obrigatório' });
+            json(400, { error: 'status is required' });
             return;
           }
           await gateway.updateProfileStatus(status.trim());
@@ -707,11 +707,11 @@ export function startControlServer(
         .then(async (parsed) => {
           const { path } = (parsed ?? {}) as ProfilePictureBody;
           if (!path) {
-            json(400, { error: 'path é obrigatório' });
+            json(400, { error: 'path is required' });
             return;
           }
           if (!isWithin(path, allowed)) {
-            json(400, { error: 'path fora do diretório permitido' });
+            json(400, { error: 'path outside the allowed directory' });
             return;
           }
           if (!existsSync(path)) {
@@ -726,7 +726,7 @@ export function startControlServer(
       return;
     }
 
-    json(404, { error: 'rota não encontrada' });
+    json(404, { error: 'route not found' });
   };
 
   // A synchronous error in a handler must not bring the process down (and the

@@ -18,7 +18,7 @@ export async function fundirConversa(
   const canonDir = join(dataDir, canonico);
   const dupDir = join(dataDir, duplicado);
   if (canonico === duplicado) return { ok: false, motivo: 'slugs iguais' };
-  if (!existsSync(dupDir)) return { ok: false, motivo: 'duplicado não existe' };
+  if (!existsSync(dupDir)) return { ok: false, motivo: 'duplicate does not exist' };
   await mkdir(canonDir, { recursive: true });
 
   for (const entry of await readdir(dupDir, { withFileTypes: true })) {

@@ -241,7 +241,7 @@ describe('FilaEnvio', () => {
     );
     await expect(
       f.enfileirar({ jid: JID, slug: 'chat', baloes: ['já saiu'], origem: 'mcp' }),
-    ).rejects.toThrow(/repet/);
+    ).rejects.toThrow(/repeat/);
     expect(f.status({ jid: JID })).toBeNull();
     await f.parar();
   });

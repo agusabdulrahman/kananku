@@ -179,7 +179,7 @@ async function main(): Promise<void> {
       await status.setWatchedCount(watched);
       if (watched === 0) {
         logger.warn(
-          `Nenhum grupo monitorado. Use o painel (Configurações › Grupos) ou edite ` +
+          `No monitored group. Use the panel (Settings › Groups) or edit ` +
             `"${env.GROUPS_CONFIG}" marcando "watch": true (recarrego sozinho, sem reiniciar).`,
         );
       } else {
@@ -322,7 +322,7 @@ function watchGroupsConfig(path: string, groupConfig: GroupConfig, status: Statu
       }, 250);
     });
   } catch (err) {
-    logger.warn({ err }, 'Não foi possível observar groups.config.json (hot-reload off).');
+    logger.warn({ err }, 'Could not watch groups.config.json (hot-reload off).');
   }
 }
 
@@ -343,6 +343,6 @@ function registerShutdown(gateway: BaileysGateway, despacho: Despacho, fila: Fil
 }
 
 main().catch((err) => {
-  logger.error({ err }, 'Erro fatal na inicialização.');
+  logger.error({ err }, 'Fatal error on startup.');
   process.exit(1);
 });

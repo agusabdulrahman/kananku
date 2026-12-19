@@ -134,7 +134,7 @@ describe('control /send — canonical JID on first contact', () => {
       text: 'oi',
     });
     expect(res.status).toBe(400);
-    expect(((await res.json()) as { error: string }).error).toMatch(/não está no WhatsApp/);
+    expect(((await res.json()) as { error: string }).error).toMatch(/is not on WhatsApp/);
     const lista = (await (await fetch(`${base}/entregas`)).json()) as { entregas: unknown[] };
     expect(lista.entregas).toHaveLength(0);
     expect(estado.chamadas).toBe(0);

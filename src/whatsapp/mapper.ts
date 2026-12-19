@@ -176,7 +176,7 @@ export function mapMessage(
     isDirect: conv.isDirect,
     conversationSlug: conv.conversationSlug,
     sender,
-    senderName: fromMe ? 'Você' : (wa.pushName ?? key.participant?.split('@')[0]) || 'desconhecido',
+    senderName: fromMe ? 'Você' : (wa.pushName ?? key.participant?.split('@')[0]) || 'unknown',
     fromMe,
     timestamp: toDate(wa.messageTimestamp),
     type,
@@ -310,7 +310,7 @@ export function mapCall(c: WACallEvent): InboundCall | null {
   // The call "belongs" to the conversation: in a group, to the group jid; in a DM, to whoever called.
   const chatJid = c.isGroup && c.groupJid ? c.groupJid : c.from;
   const conv = resolveConversation(chatJid, chatJid, null);
-  const fromName = (c.from.split('@')[0] ?? '').split(':')[0] || 'desconhecido';
+  const fromName = (c.from.split('@')[0] ?? '').split(':')[0] || 'unknown';
   return {
     callId: c.id,
     chatJid,
@@ -393,21 +393,21 @@ function toDate(ts: WAMessage['messageTimestamp']): Date {
 
 /** "📍 -23.5,-46.6 · Name · Address" — missing fields are omitted. */
 function describeLocation(loc: proto.Message.ILocationMessage | null | undefined): string {
-  if (!loc) return '📍 localização';
+  if (!loc) return '📍 location';
   const lat = typeof loc.degreesLatitude === 'number' ? loc.degreesLatitude : null;
   const lng = typeof loc.degreesLongitude === 'number' ? loc.degreesLongitude : null;
   const coords = lat !== null && lng !== null ? `${lat},${lng}` : null;
   const parts = [coords, loc.name?.trim() || null, loc.address?.trim() || null].filter(Boolean);
-  return `📍 ${parts.length ? parts.join(' · ') : 'localização'}`;
+  return `📍 ${parts.length ? parts.join(' · ') : 'location'}`;
 }
 
 function describeLiveLocation(loc: proto.Message.ILiveLocationMessage | null | undefined): string {
-  if (!loc) return '📍 localização ao vivo';
+  if (!loc) return '📍 live location';
   const lat = typeof loc.degreesLatitude === 'number' ? loc.degreesLatitude : null;
   const lng = typeof loc.degreesLongitude === 'number' ? loc.degreesLongitude : null;
   const coords = lat !== null && lng !== null ? ` ${lat},${lng}` : '';
   const caption = loc.caption?.trim() ? ` · ${loc.caption.trim()}` : '';
-  return `📍 localização ao vivo${coords}${caption}`;
+  return `📍 live location${coords}${caption}`;
 }
 
 /** "👤 Name · +5511999998888" — extracts the phone from the vCard when possible. */
@@ -542,6 +542,6 @@ function extractQuoted(
     quoted.extendedTextMessage?.text ??
     quoted.imageMessage?.caption ??
     quoted.videoMessage?.caption ??
-    '[mídia citada]';
+    '[quoted media]';
   return { text, sender: ctx?.participant || null };
 }

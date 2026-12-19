@@ -55,24 +55,24 @@ describe('isBlockedIp', () => {
 describe('assertPublicHttpUrl', () => {
   it('rejects a non-http scheme', async () => {
     await expect(assertPublicHttpUrl('file:///etc/passwd')).rejects.toThrow('http(s)');
-    await expect(assertPublicHttpUrl('nao-e-url')).rejects.toThrow('inválida');
+    await expect(assertPublicHttpUrl('nao-e-url')).rejects.toThrow('invalid url');
   });
 
   it('rejects a host that resolves to loopback', async () => {
     await expect(assertPublicHttpUrl('http://127.0.0.1:4310/send-media')).rejects.toThrow(
-      'interno/privado',
+      'internal/private',
     );
     await expect(assertPublicHttpUrl('http://169.254.169.254/latest/meta-data/')).rejects.toThrow(
-      'interno/privado',
+      'internal/private',
     );
   });
 });
 
 describe('assertPublicHttpUrl with a literal IPv6', () => {
   it('rejects [::1] and hex-mapped IPv4 for the right reason', async () => {
-    await expect(assertPublicHttpUrl('http://[::1]:4310/')).rejects.toThrow('interno/privado');
+    await expect(assertPublicHttpUrl('http://[::1]:4310/')).rejects.toThrow('internal/private');
     await expect(assertPublicHttpUrl('http://[::ffff:127.0.0.1]/')).rejects.toThrow(
-      'interno/privado',
+      'internal/private',
     );
   });
 });
@@ -110,7 +110,7 @@ describe('downloadPublicUrl', () => {
     ).resolves.toEqual(Buffer.from('ok'));
     await expect(
       downloadPublicUrl(`${base}/interno`, { maxBytes: 1024, isBlocked: soLocal }),
-    ).rejects.toMatchObject({ status: 400, message: expect.stringContaining('interno/privado') });
+    ).rejects.toMatchObject({ status: 400, message: expect.stringContaining('internal/private') });
   });
 
   it('checks the IP at connection: a name that resolves to a blocked address does not connect', async () => {
@@ -119,7 +119,7 @@ describe('downloadPublicUrl', () => {
     const porNome = base.replace('127.0.0.1', 'localhost');
     await expect(downloadPublicUrl(`${porNome}/a`, { maxBytes: 1024 })).rejects.toMatchObject({
       status: 400,
-      message: expect.stringContaining('interno/privado'),
+      message: expect.stringContaining('internal/private'),
     });
   });
 

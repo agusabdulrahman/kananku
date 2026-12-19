@@ -63,7 +63,7 @@ describe('avaliar', () => {
     if (!d.ok) {
       expect(d.regra).toBe('intervalo');
       expect(d.liberaEm).toBe(T0 + 12_000);
-      expect(d.mensagem).toMatch(/em 12 s/);
+      expect(d.mensagem).toMatch(/in 12 s/);
     }
   });
 
@@ -114,7 +114,7 @@ describe('avaliar', () => {
     expect(d.ok).toBe(false);
     if (!d.ok) {
       expect(d.regra).toBe('citacao_antiga');
-      expect(d.mensagem).toMatch(/mensagem geral/);
+      expect(d.mensagem).toMatch(/general message/);
     }
   });
 

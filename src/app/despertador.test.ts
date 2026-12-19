@@ -137,7 +137,7 @@ describe('Despertador', () => {
     await d.passo();
     expect(enviados).toHaveLength(1);
     expect(avisos).toHaveLength(1);
-    expect(avisos[0]).toMatch(/plantão na nuvem/);
+    expect(avisos[0]).toMatch(/cloud standby/);
   });
 });
 

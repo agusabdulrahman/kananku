@@ -57,7 +57,7 @@ export function criarResolvedorDeJid(
       }
       cache.set(numero, { em: agora(), jid: canonico });
     }
-    if (!canonico) throw new NumeroInexistente(`o número ${numero} não está no WhatsApp`);
+    if (!canonico) throw new NumeroInexistente(`the number ${numero} is not on WhatsApp`);
     return canonico === pedido ? { jid: canonico } : { jid: canonico, corrigidoDe: jid };
   };
 }

@@ -162,7 +162,7 @@ describe('entregarHumano — cancelamento', () => {
     setTimeout(() => {
       sock.fechado = true;
     }, 400);
-    await expect(gw.entregarHumano(JID, plano)).rejects.toThrow(/balão 2\/2 \(1 enviado/);
+    await expect(gw.entregarHumano(JID, plano)).rejects.toThrow(/bubble 2\/2 \(1 sent/);
     expect(sock.enviadas).toEqual(['primeiro']);
   });
 

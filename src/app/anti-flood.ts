@@ -138,7 +138,7 @@ export class AntiFlood {
     if (decisao.ok) {
       if (podeRetomar) {
         this.liberar(jid);
-        logger.info({ jid }, '🚦 Anti-flood: envio automático retomado após mensagem recente.');
+        logger.info({ jid }, '🚦 Anti-flood: automatic sending resumed after a recent message.');
       }
       return decisao;
     }
@@ -241,7 +241,7 @@ export class AntiFlood {
     const liberados = this.liberar(cmd.alvo);
     const ainda = this.bloqueados().map((b) => b.slug ?? b.jid);
     const resposta = liberados.length
-      ? `anti-flood: automação liberada em ${liberados.join(', ')}.`
+      ? `anti-flood: automation released in ${liberados.join(', ')}.`
       : `anti-flood: nada bloqueado com "${cmd.alvo}".${ainda.length ? ` Bloqueados: ${ainda.join(', ')}.` : ''}`;
     await this.deps.sendText(self, resposta).catch(() => {});
     return resposta;
@@ -255,11 +255,11 @@ export class AntiFlood {
     await this.deps
       .sendText(
         self,
-        `⛔ anti-flood: envios automáticos para "${nome}" bloqueados depois de ` +
-          `${this.cfg.bloqueio.recusas} tentativas de citar mensagens antigas em ${this.cfg.bloqueio.janela_min} min. ` +
-          `O registro está em .anti-flood.jsonl. Para liberar, responda aqui: libera ${chave}`,
+        `⛔ anti-flood: automatic sends to "${nome}" blocked after ` +
+          `${this.cfg.bloqueio.recusas} attempts to quote old messages in ${this.cfg.bloqueio.janela_min} min. ` +
+          `The log is in .anti-flood.jsonl. To release, reply here: libera ${chave}`,
       )
-      .catch((err) => logger.warn({ err }, 'anti-flood: falha ao avisar o operador'));
+      .catch((err) => logger.warn({ err }, 'anti-flood: failed to notify the operator'));
   }
 
   private podar(agora: number): void {
@@ -302,7 +302,7 @@ function lerJson(path: string): unknown {
   try {
     return JSON.parse(readFileSync(path, 'utf8'));
   } catch (err) {
-    logger.warn({ err, path }, 'anti-flood: arquivo ilegível, usando o padrão');
+    logger.warn({ err, path }, 'anti-flood: unreadable file, using the default');
     return null;
   }
 }

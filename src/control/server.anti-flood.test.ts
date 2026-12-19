@@ -96,7 +96,7 @@ describe('anti-flood on the control API', () => {
                   args: { grupo: GRUPO },
                   api: { metodo: 'POST', rota: '/api/anti-flood', corpo: { alvo: GRUPO } },
                 },
-                orientacao: expect.stringContaining('resposta legítima pendente'),
+                orientacao: expect.stringContaining('legitimate pending reply'),
               }
             : {}),
         },
@@ -153,7 +153,7 @@ describe('anti-flood on the control API', () => {
 
     const ausente = await enviar(base, { jid: GRUPO, text: 'oi', citar: 'outra' });
     expect(ausente.status).toBe(400);
-    expect(await ausente.json()).toMatchObject({ error: expect.stringContaining('deste chat') });
+    expect(await ausente.json()).toMatchObject({ error: expect.stringContaining('this chat') });
     expect(sendMessage).not.toHaveBeenCalled();
 
     const comCitacao = await enviar(base, { jid: GRUPO, text: 'resposta', citar: 'citada' });

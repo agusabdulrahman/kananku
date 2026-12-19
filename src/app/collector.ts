@@ -101,7 +101,7 @@ export class Collector {
     try {
       await this.store.saveReaction(slug, record);
     } catch (err) {
-      logger.error({ err, group: reaction.groupName }, 'Falha ao gravar reação.');
+      logger.error({ err, group: reaction.groupName }, 'Failed to save reaction.');
     }
   }
 
@@ -198,7 +198,7 @@ export class Collector {
     try {
       await this.store.saveEdit(edit.conversationSlug, record);
     } catch (err) {
-      logger.error({ err, id: edit.targetId }, 'Falha ao gravar edição.');
+      logger.error({ err, id: edit.targetId }, 'Failed to save edit.');
     }
   }
 
@@ -216,7 +216,7 @@ export class Collector {
     try {
       await this.store.saveDelete(del.conversationSlug, record);
     } catch (err) {
-      logger.error({ err, id: del.targetId }, 'Falha ao gravar remoção.');
+      logger.error({ err, id: del.targetId }, 'Failed to save removal.');
     }
   }
 
@@ -293,10 +293,10 @@ export class Collector {
       }
       const stream = await media.download();
       const path = await this.store.saveMedia(slug, media.kind, fileName, stream);
-      logger.info({ group: msg.groupName, file: fileName }, '⬇️  Mídia salva.');
+      logger.info({ group: msg.groupName, file: fileName }, '⬇️  Media saved.');
       return path;
     } catch (err) {
-      logger.error({ err, group: msg.groupName, id: msg.id }, 'Falha ao baixar mídia.');
+      logger.error({ err, group: msg.groupName, id: msg.id }, 'Failed to download media.');
       return null;
     }
   }

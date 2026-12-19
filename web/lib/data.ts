@@ -220,7 +220,7 @@ const TYPE_LABEL: Record<string, string> = {
   gif: "GIF",
   document: "documento",
   sticker: "figurinha",
-  location: "localização",
+  location: "location",
   contact: "contato",
   poll: "enquete",
   event: "evento",

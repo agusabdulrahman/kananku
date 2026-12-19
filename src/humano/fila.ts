@@ -195,7 +195,7 @@ export class FilaEnvio extends EventEmitter {
     const { mantidos: baloes, descartados } = filtrarRepetidos(rascunho, recentes);
     if (!baloes.length) {
       throw new RecusaEnvio(
-        `nada novo a enviar: ${descartados.length} balão(ões) repetem mensagem já enviada neste chat nos últimos 30 min`,
+        `nothing new to send: ${descartados.length} bubble(s) repeat a message already sent in this chat in the last 30 min`,
       );
     }
     const equipe = await this.lerEquipe();
@@ -440,7 +440,7 @@ export class FilaEnvio extends EventEmitter {
       marcarEntregue(this.estado, t.id, r.enviados, this.agora());
       logger.info(
         { ticket: t.id, jid: t.jid, enviados: r.enviados, total: r.total, estado: t.estado },
-        r.cancelado ? '📵 Entrega interrompida.' : '📤🧍 Entrega concluída.',
+        r.cancelado ? '📵 Delivery interrupted.' : '📤🧍 Delivery completed.',
       );
     } catch (err) {
       const m = /\((\d+) enviado/.exec(err instanceof Error ? err.message : '');
@@ -475,7 +475,7 @@ export class FilaEnvio extends EventEmitter {
       try {
         await writeJsonAtomicNode(join(this.deps.dataDir, ARQUIVO_ESTADO), this.estado);
       } catch (err) {
-        logger.warn({ err }, 'fila: não gravou o estado (segue em memória).');
+        logger.warn({ err }, 'queue: could not save state (continues in memory).');
       }
     });
     return this.gravacao;
