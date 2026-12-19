@@ -23,16 +23,16 @@ interface RawMsg {
 }
 
 const TYPE_LABEL: Record<string, string> = {
-  audio: 'áudio',
-  image: 'imagem',
-  video: 'vídeo',
+  audio: 'audio',
+  image: 'image',
+  video: 'video',
   gif: 'GIF',
-  document: 'documento',
-  sticker: 'figurinha',
-  location: 'localização',
-  contact: 'contato',
-  poll: 'enquete',
-  event: 'evento',
+  document: 'document',
+  sticker: 'sticker',
+  location: 'location',
+  contact: 'contact',
+  poll: 'poll',
+  event: 'event',
 };
 
 function bodyOf(m: RawMsg): string {
@@ -80,7 +80,7 @@ async function main(): Promise<void> {
     10 * 60 * 1000,
   );
 
-  const offsets = new Map<string, number>(); // slug -> bytes já lidos
+  const offsets = new Map<string, number>(); // slug -> bytes already read
   const partials = new Map<string, string>(); // slug -> linha incompleta pendente
   const watchers = new Map<string, FSWatcher>();
   let alertSlugs = new Set<string>();
@@ -98,7 +98,7 @@ async function main(): Promise<void> {
     if (!p || p.items.length === 0) return;
     const n = p.items.length;
     const last = p.items[n - 1];
-    const body = n === 1 ? `${last.quem}: ${last.texto}` : `${n} novas · última — ${last.quem}: ${last.texto}`;
+    const body = n === 1 ? `${last.quem}: ${last.texto}` : `${n} new · latest — ${last.quem}: ${last.texto}`;
     notify(p.nome, body);
     p.items = [];
     p.timer = null;
@@ -127,7 +127,7 @@ async function main(): Promise<void> {
       const { size } = await fh.stat();
       let off = offsets.get(slug) ?? size;
       if (size < off) {
-        off = 0; // arquivo encolheu (truncate/rotação) — relê do começo
+        off = 0; // file shrank (truncate/rotation) — rereads from the start
         partials.set(slug, '');
       }
       if (size <= off) {
@@ -140,7 +140,7 @@ async function main(): Promise<void> {
       offsets.set(slug, size);
       const data = (partials.get(slug) ?? '') + buf.toString('utf8');
       const lines = data.split('\n');
-      partials.set(slug, lines.pop() ?? ''); // última pode estar incompleta
+      partials.set(slug, lines.pop() ?? ''); // last one may be incomplete
       for (const line of lines) {
         const trimmed = line.trim();
         if (!trimmed) continue;
@@ -174,7 +174,7 @@ async function main(): Promise<void> {
       });
       watchers.set(slug, w);
     } catch (e) {
-      console.error(`[notifier] não consegui observar ${slug}:`, (e as Error).message);
+      console.error(`[notifier] could not watch ${slug}:`, (e as Error).message);
     }
   }
 
@@ -213,7 +213,7 @@ async function main(): Promise<void> {
       }
     });
   } catch (e) {
-    console.error('[notifier] não consegui observar a triagem:', (e as Error).message);
+    console.error('[notifier] could not watch the triage:', (e as Error).message);
   }
 
   await reconcile();

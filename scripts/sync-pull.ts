@@ -56,7 +56,7 @@ async function pool<T>(items: T[], n: number, fn: (item: T) => Promise<void>): P
 
 async function main(): Promise<void> {
   if (!cloudEnabled()) {
-    console.log('[sync] WAC_CLOUD_URL não setado — pulando.');
+    console.log('[sync] WAC_CLOUD_URL not set — skipping.');
     return;
   }
   console.log(`[sync] puxando de ${cloudUrl()} …`);
@@ -88,7 +88,7 @@ async function main(): Promise<void> {
         await writeAtomic(localPath, out);
         changed++;
       }
-      state[rel] = mtime; // só marca como sincronizado em caso de sucesso
+      state[rel] = mtime; // only marks as synced on success
     } catch (err) {
       failed++;
       console.error(`[sync] falhou ${rel}:`, (err as Error)?.message ?? err);
@@ -96,7 +96,7 @@ async function main(): Promise<void> {
   });
 
   await writeAtomic(STATE_FILE, JSON.stringify(state));
-  console.log(`[sync] pronto — ${changed} atualizado(s), ${skipped} sem mudança, ${failed} falha(s).`);
+  console.log(`[sync] done — ${changed} updated, ${skipped} unchanged, ${failed} failed.`);
 }
 
 main().catch((err) => {

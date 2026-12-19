@@ -19,7 +19,7 @@ done
 
 # Repositório que hospeda o workflow reutilizável agente-pr.yml (ex.: minha-org/agentes).
 AGENTES_REPO="${AGENTES_REPO:-}"
-[ -n "$AGENTES_REPO" ] || { echo "defina AGENTES_REPO=<org>/<repo> com o workflow reutilizável agente-pr.yml" >&2; exit 2; }
+[ -n "$AGENTES_REPO" ] || { echo "set AGENTES_REPO=<org>/<repo> with the reusable workflow agente-pr.yml" >&2; exit 2; }
 
 ARQUIVO=".github/workflows/agente-pr.yml"
 BRANCH="agente/executor-pr"
@@ -64,7 +64,7 @@ instalar_em() (
     git -C "$TMP" fetch -q --depth 1 origin "$BRANCH"
     git -C "$TMP" checkout -q -b "$BRANCH" FETCH_HEAD
     if [ -f "$TMP/$ARQUIVO" ] && [ "$(cat "$TMP/$ARQUIVO")" = "$CHAMADOR" ]; then
-      echo "$REPO: PR já aberto: $(gh pr view "$BRANCH" --repo "$REPO" --json url -q .url)"
+      echo "$REPO: PR already open: $(gh pr view "$BRANCH" --repo "$REPO" --json url -q .url)"
       return 0
     fi
     mkdir -p "$TMP/.github/workflows"
@@ -76,7 +76,7 @@ instalar_em() (
     git -C "$TMP" push -q -u origin "$BRANCH"
   else
     if [ -f "$TMP/$ARQUIVO" ] && [ "$(cat "$TMP/$ARQUIVO")" = "$CHAMADOR" ]; then
-      echo "$REPO: chamador já instalado"
+      echo "$REPO: caller already installed"
       return 0
     fi
     git -C "$TMP" checkout -q -b "$BRANCH"
@@ -91,9 +91,9 @@ instalar_em() (
   ERRLOG=$(mktemp)
   if URL=$(gh pr create --repo "$REPO" --base "$BASE" --head "$BRANCH" \
     --title "ci: executor de PR do despacho" \
-    --body "Quando uma issue recebe a label \`claude\` (aplicada pelo despacho com \`ok N\`), o workflow reutilizável \`$AGENTES_REPO\` roda o Claude, implementa só o que a issue pede e abre um PR draft com \`Closes #n\`.
+    --body "When an issue receives the \`claude\` label (applied by the dispatch with \`ok N\`), the reusable workflow \`$AGENTES_REPO\` runs Claude, implements only what the issue asks for and opens a draft PR with \`Closes #n\`.
 
-Requer o secret \`CLAUDE_CODE_OAUTH_TOKEN\` neste repositório (\`scripts/agente-secrets.sh\` do kananku grava em lote)." 2>"$ERRLOG"); then
+Requires the \`CLAUDE_CODE_OAUTH_TOKEN\` secret in this repository (kananku's \`scripts/agente-secrets.sh\` writes them in bulk)." 2>"$ERRLOG"); then
     rm -f "$ERRLOG"
   elif URL=$(gh pr view "$BRANCH" --repo "$REPO" --json url -q .url 2>>"$ERRLOG"); then
     rm -f "$ERRLOG"

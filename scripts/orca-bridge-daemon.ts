@@ -33,7 +33,7 @@ async function main(): Promise<void> {
 
   const bin = getOrcaBin();
   if (!bin) {
-    console.error('[orca-bridge] CLI do Orca não encontrada (ORCA_CLI_COMMAND, ~/.local/bin/orca, /Applications/Orca.app).');
+    console.error('[orca-bridge] Orca CLI not found (ORCA_CLI_COMMAND, ~/.local/bin/orca, /Applications/Orca.app).');
     process.exit(2);
   }
   const principal = cloudDestinoDoEnv();

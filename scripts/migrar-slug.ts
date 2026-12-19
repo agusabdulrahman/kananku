@@ -23,7 +23,7 @@ async function main(): Promise<void> {
   const canonDir = join(DATA_DIR, canon);
   const dupDir = join(DATA_DIR, dup);
   if (!existsSync(dupDir)) {
-    console.error(`diretório duplicado não existe: ${dupDir}`);
+    console.error(`duplicate directory does not exist: ${dupDir}`);
     process.exit(1);
   }
   await mkdir(canonDir, { recursive: true });
@@ -63,7 +63,7 @@ async function main(): Promise<void> {
 
   await rm(dupDir, { recursive: true });
   console.log(`✔ removido ${dupDir}`);
-  console.log(`✅ migração concluída: ${dup} → ${canon}`);
+  console.log(`✅ migration complete: ${dup} → ${canon}`);
 }
 
 /** Grava o slug estável na entrada do grupo que hoje aponta pro slug duplicado. */
@@ -77,12 +77,12 @@ async function gravarSlugEstavel(canon: string, dup: string): Promise<void> {
     if (alvo) {
       alvo.slug = canon;
       await writeFile(GROUPS_CONFIG, `${JSON.stringify(raw, null, 2)}\n`, 'utf8');
-      console.log(`✔ groups.config: "${alvo.name}" → slug estável "${canon}"`);
+      console.log(`✔ groups.config: "${alvo.name}" → stable slug "${canon}"`);
     } else {
       console.warn('⚠ nenhuma entrada do groups.config casou com o slug duplicado — ajuste manual');
     }
   } catch (err) {
-    console.warn(`⚠ não consegui atualizar ${GROUPS_CONFIG}: ${String(err)}`);
+    console.warn(`⚠ could not update ${GROUPS_CONFIG}: ${String(err)}`);
   }
 }
 

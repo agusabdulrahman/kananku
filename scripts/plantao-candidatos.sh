@@ -45,17 +45,17 @@ CLOUD="${PLANTAO_CLOUD:-principal}"
 USER_VAR="WAC_CLOUD_USER"
 PASS_VAR="WAC_CLOUD_PASS"
 if [ "$CLOUD" = "pessoal" ]; then
-  : "${WAC_PESSOAL_URL:?WAC_PESSOAL_URL não configurado (trio do coletor pessoal no .env da raiz)}"
+  : "${WAC_PESSOAL_URL:?WAC_PESSOAL_URL not configured (personal collector trio in the root .env)}"
   WAC_CLOUD_URL="$WAC_PESSOAL_URL"
-  WAC_CLOUD_USER="${WAC_PESSOAL_USER:?WAC_PESSOAL_USER não configurado}"
-  WAC_CLOUD_PASS="${WAC_PESSOAL_PASS:?WAC_PESSOAL_PASS não configurado}"
+  WAC_CLOUD_USER="${WAC_PESSOAL_USER:?WAC_PESSOAL_USER not configured}"
+  WAC_CLOUD_PASS="${WAC_PESSOAL_PASS:?WAC_PESSOAL_PASS not configured}"
   USER_VAR="WAC_PESSOAL_USER"
   PASS_VAR="WAC_PESSOAL_PASS"
 fi
 
-: "${WAC_CLOUD_URL:?WAC_CLOUD_URL não configurado (defina no .env da raiz ou em ~/.wacrew/env)}"
-: "${WAC_CLOUD_USER:?WAC_CLOUD_USER não configurado}"
-: "${WAC_CLOUD_PASS:?WAC_CLOUD_PASS não configurado}"
+: "${WAC_CLOUD_URL:?WAC_CLOUD_URL not configured (set it in the root .env or in ~/.wacrew/env)}"
+: "${WAC_CLOUD_USER:?WAC_CLOUD_USER not configured}"
+: "${WAC_CLOUD_PASS:?WAC_CLOUD_PASS not configured}"
 
 TMP="$(mktemp)"
 trap 'rm -f "$TMP"' EXIT
@@ -68,7 +68,7 @@ if [ "$CURL_RC" -ne 0 ]; then
       echo "painel respondeu $HTTP_CODE: verifique $USER_VAR/$PASS_VAR" >&2
       ;;
     000|"")
-      echo "não foi possível conectar ao painel ($WAC_CLOUD_URL)" >&2
+      echo "could not connect to the panel ($WAC_CLOUD_URL)" >&2
       ;;
     *)
       echo "painel respondeu HTTP $HTTP_CODE em $WAC_CLOUD_URL/api/groups/summary" >&2

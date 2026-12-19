@@ -4,16 +4,16 @@ import type { MessageView } from './data';
 
 /** Short label for a message with no text (media, poll, etc.). */
 const TYPE_LABEL: Record<string, string> = {
-  audio: 'áudio',
-  image: 'imagem',
-  video: 'vídeo',
+  audio: 'audio',
+  image: 'image',
+  video: 'video',
   gif: 'GIF',
-  document: 'documento',
-  sticker: 'figurinha',
+  document: 'document',
+  sticker: 'sticker',
   location: 'location',
-  contact: 'contato',
-  poll: 'enquete',
-  event: 'evento',
+  contact: 'contact',
+  poll: 'poll',
+  event: 'event',
   call: 'chamada',
 };
 

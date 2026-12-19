@@ -13,7 +13,7 @@ if [ -f "$ENVFILE" ]; then
   . "$ENVFILE"
   set +a
 fi
-: "${WAC_CLOUD_URL:?WAC_CLOUD_URL não configurado}"
+: "${WAC_CLOUD_URL:?WAC_CLOUD_URL not configured}"
 : "${WAC_CLOUD_USER:?}" "${WAC_CLOUD_PASS:?}"
 
 VALOR=$(cat)

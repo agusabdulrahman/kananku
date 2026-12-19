@@ -41,12 +41,12 @@ async function tick(): Promise<void> {
     const data = (await res.json()) as { ok?: boolean; error?: string };
     if (!res.ok || !data.ok) {
       console.error(`[expediente] falha ao aplicar recado (${acao.estado}):`, data.error ?? res.status);
-      return; // NÃO persiste o estado — tenta de novo no próximo tick
+      return; // does NOT persist the state — retries on the next tick
     }
     await gravarEstadoAplicado(DATA_DIR, acao.estado);
     console.log(`[expediente] recado trocado → ${acao.estado}: "${acao.recado}"`);
   } catch (err) {
-    console.error('[expediente] coletor offline? tentando no próximo tick:', err);
+    console.error('[expediente] collector offline? retrying on the next tick:', err);
   }
 }
 
@@ -55,7 +55,7 @@ async function main(): Promise<void> {
     `[expediente] agendador iniciado (DATA_DIR=${DATA_DIR}, intervalo=${INTERVALO_MS}ms). ` +
       `Edite expediente.json e ponha "ativo": true para ligar.`,
   );
-  await tick(); // aplica o estado atual já no boot (se houver transição vs persistido)
+  await tick(); // applies the current state at boot (if there is a transition vs the persisted one)
   setInterval(() => {
     void tick();
   }, INTERVALO_MS);

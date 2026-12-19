@@ -86,14 +86,14 @@ fi
 
 CLOUD="${PLANTAO_CLOUD:-principal}"
 if [ "$CLOUD" = "pessoal" ]; then
-  : "${WAC_PESSOAL_URL:?WAC_PESSOAL_URL não configurado (trio do coletor pessoal no .env da raiz)}"
+  : "${WAC_PESSOAL_URL:?WAC_PESSOAL_URL not configured (personal collector trio in the root .env)}"
   WAC_CLOUD_URL="$WAC_PESSOAL_URL"
-  WAC_CLOUD_USER="${WAC_PESSOAL_USER:?WAC_PESSOAL_USER não configurado}"
-  WAC_CLOUD_PASS="${WAC_PESSOAL_PASS:?WAC_PESSOAL_PASS não configurado}"
+  WAC_CLOUD_USER="${WAC_PESSOAL_USER:?WAC_PESSOAL_USER not configured}"
+  WAC_CLOUD_PASS="${WAC_PESSOAL_PASS:?WAC_PESSOAL_PASS not configured}"
 fi
-: "${WAC_CLOUD_URL:?WAC_CLOUD_URL não configurado (defina no .env da raiz ou em ~/.wacrew/env)}"
-: "${WAC_CLOUD_USER:?WAC_CLOUD_USER não configurado}"
-: "${WAC_CLOUD_PASS:?WAC_CLOUD_PASS não configurado}"
+: "${WAC_CLOUD_URL:?WAC_CLOUD_URL not configured (set it in the root .env or in ~/.wacrew/env)}"
+: "${WAC_CLOUD_USER:?WAC_CLOUD_USER not configured}"
+: "${WAC_CLOUD_PASS:?WAC_CLOUD_PASS not configured}"
 
 if [ "$1" = "--alertar" ]; then
   QUERY="alertar=1"

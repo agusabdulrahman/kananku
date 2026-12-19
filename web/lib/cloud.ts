@@ -27,7 +27,7 @@ function authHeaders(): Record<string, string> {
  * larger). */
 export async function cloudFetch(path: string): Promise<Response> {
   const base = cloudUrl();
-  if (!base) throw new Error('WAC_CLOUD_URL não configurado');
+  if (!base) throw new Error('WAC_CLOUD_URL not configured');
   const res = await fetch(`${base}${path}`, {
     headers: authHeaders(),
     signal: AbortSignal.timeout(120_000),
@@ -142,7 +142,7 @@ export async function cloudPostTo(
 
 export async function cloudPost(path: string, body: unknown, opts: CloudReqOpts = {}): Promise<Response> {
   const destino = cloudDestinoDoEnv();
-  if (!destino) throw new Error('WAC_CLOUD_URL não configurado');
+  if (!destino) throw new Error('WAC_CLOUD_URL not configured');
   return cloudPostTo(destino, path, body, opts);
 }
 
@@ -155,7 +155,7 @@ export async function cloudPostForm(
   opts: CloudReqOpts = {},
 ): Promise<Response> {
   const base = cloudUrl();
-  if (!base) throw new Error('WAC_CLOUD_URL não configurado');
+  if (!base) throw new Error('WAC_CLOUD_URL not configured');
   const res = await fetch(`${base}${path}`, {
     method: 'POST',
     headers: authHeaders(),
@@ -176,7 +176,7 @@ export async function cloudRequest(
   opts: CloudReqOpts = {},
 ): Promise<Response> {
   const base = cloudUrl();
-  if (!base) throw new Error('WAC_CLOUD_URL não configurado');
+  if (!base) throw new Error('WAC_CLOUD_URL not configured');
   const res = await fetch(`${base}${path}`, {
     method: metodo,
     headers: { ...authHeaders(), ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },

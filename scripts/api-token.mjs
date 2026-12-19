@@ -40,7 +40,7 @@ if (comando === 'criar') {
   const escopos = flag >= 0 ? (resto[flag + 1] ?? 'read').split(',') : ['read'];
   const invalido = escopos.find((e) => e !== 'read' && e !== 'write');
   if (invalido) {
-    console.error(`escopo inválido: ${invalido} (use read e/ou write)`);
+    console.error(`invalid scope: ${invalido} (use read and/or write)`);
     process.exit(1);
   }
   const cru = `wac_${randomBytes(32).toString('base64url')}`;
@@ -56,7 +56,7 @@ if (comando === 'criar') {
   dados.tokens.push(registro);
   await gravar(dados);
   console.log(`\ntoken criado: ${registro.id} (${arg}) escopos=${escopos.join(',')}`);
-  console.log('guarde agora, não dá pra recuperar depois:\n');
+  console.log('save it now, it cannot be recovered later:\n');
   console.log(`  ${cru}\n`);
 } else if (comando === 'listar') {
   const { tokens } = await ler();
@@ -77,7 +77,7 @@ if (comando === 'criar') {
   }
   alvo.revogadoEm = new Date().toISOString();
   await gravar(dados);
-  console.log(`${arg} revogado (vale em até 10s, o cache expira)`);
+  console.log(`${arg} revoked (takes effect within 10s, the cache expires)`);
 } else {
   console.log('comandos: criar <nome> [--escopos read,write] | listar | revogar <id>');
 }
