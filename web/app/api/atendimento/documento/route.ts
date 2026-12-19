@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     exigirChat(a, slug);
     // The open conversation may show media from the DM sibling (phone × LID): valid if it is one of them.
     const slugDaMidia = ehCaminhoDeMidia(mediaPath) ? slugDoCaminho(mediaPath) : null;
-    if (!slugDaMidia || !(await irmaosLiberados(a, slug)).includes(slugDaMidia)) throw new ErroHttp(404, "não encontrado");
+    if (!slugDaMidia || !(await irmaosLiberados(a, slug)).includes(slugDaMidia)) throw new ErroHttp(404, "not found");
     return documentoDoDono(
       new Request(req.url, {
         method: "POST",

@@ -70,7 +70,7 @@ export async function cloudJson<T>(path: string): Promise<T> {
 
 /** Builds the error of a non-2xx response including the route `{error}` body, when
  * there is one — otherwise only the status. Without this, the "HTTP 400" reaches the operator without the cause
- * (e.g. "arquivo não encontrado"). */
+ * (e.g. "file not found"). */
 async function cloudHttpError(path: string, res: Response): Promise<Error> {
   const body = (await res.json().catch(() => null)) as { error?: unknown } | null;
   const detail = typeof body?.error === 'string' && body.error ? `: ${body.error}` : '';

@@ -1240,7 +1240,7 @@ server.registerTool(
       if (candidatos && textoBase) return fail("`candidatos` é exclusivo com `texto`/`baloes`");
 
       const { slug, label, jid, ctx, modo, typos, latenciaMaxima_s, trava, historico } = await contextoDoChat(grupo);
-      if (!jid) return fail(`destino não encontrado: ${grupo}`);
+      if (!jid) return fail(`destination not found: ${grupo}`);
       const travado = recusaAutonoma(modo, trava, "enviado", operador_pediu === true);
       if (travado) return travado;
       const ignorarScore = revisao === "ignorar";
@@ -1466,7 +1466,7 @@ server.registerTool(
         if (!rev.ok) return fail(`revisão recusou a legenda (${rev.resumo}); nada foi enviado. Sugestões: ${rev.sugestoes.join("; ")}.`);
       }
       const { jid, label } = await resolveDestino(grupo);
-      if (!jid) return fail(`destino não encontrado: ${grupo}`);
+      if (!jid) return fail(`destination not found: ${grupo}`);
       // path absoluto = arquivo no disco; relativo = mediaPath dentro de DATA_DIR.
       // Relativo que não existe aqui (mídia recebida, ainda só na nuvem) segue como veio:
       // a nuvem resolve no DATA_DIR dela; virar absoluto local seria recusado lá.
@@ -1499,7 +1499,7 @@ server.registerTool(
       let label = ticket ?? "";
       if (grupo) {
         const d = await resolveDestino(grupo);
-        if (!d.jid) return fail(`destino não encontrado: ${grupo}`);
+        if (!d.jid) return fail(`destination not found: ${grupo}`);
         jid = d.jid;
         label = d.label;
       }
@@ -1546,7 +1546,7 @@ server.registerTool(
       let label = grupo;
       if (grupo.trim().toLowerCase() !== "todos") {
         const d = await resolveDestino(grupo);
-        if (!d.jid) return fail(`destino não encontrado: ${grupo}`);
+        if (!d.jid) return fail(`destination not found: ${grupo}`);
         alvo = d.jid;
         label = d.label;
       }
@@ -1582,7 +1582,7 @@ server.registerTool(
       let jid: string | undefined;
       if (!ticket && grupo) {
         const d = await resolveDestino(grupo);
-        if (!d.jid) return fail(`destino não encontrado: ${grupo}`);
+        if (!d.jid) return fail(`destination not found: ${grupo}`);
         jid = d.jid;
       }
       const e = await dsStatusEntrega(ticket ? { ticket } : { jid });
@@ -1620,7 +1620,7 @@ server.registerTool(
       const rev = revisar({ ...ctx, agora: new Date(), baloes: [texto.trim()] });
       if (!rev.ok) return fail(`revisão recusou (${rev.resumo}); nada foi editado. Sugestões: ${rev.sugestoes.join("; ")}.`);
       const { jid, label } = await resolveDestino(grupo);
-      if (!jid) return fail(`destino não encontrado: ${grupo}`);
+      if (!jid) return fail(`destination not found: ${grupo}`);
       await dsEditMessage(jid, msgId, texto);
       return ok({ destino: label, msgId }, `Mensagem editada em "${label}".`);
     } catch (e) {
@@ -1649,7 +1649,7 @@ server.registerTool(
     try {
       const destino = await resolveDestino(grupo);
       const { jid, label } = destino;
-      if (!jid) return fail(`destino não encontrado: ${grupo}`);
+      if (!jid) return fail(`destination not found: ${grupo}`);
       // A key da reação precisa de fromMe (e, em grupo, do participant autor) —
       // sem eles o WhatsApp descarta a reação em silêncio no aparelho. O
       // histórico sabe de quem é a msg, então resolvemos aqui em vez de exigir

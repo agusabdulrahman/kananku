@@ -10,7 +10,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ path: string[] 
     const a = await atendenteDoPedido();
     const { path } = await ctx.params;
     const rel = path.join("/");
-    if (!ehCaminhoDeMidia(rel)) throw new ErroHttp(404, "não encontrado");
+    if (!ehCaminhoDeMidia(rel)) throw new ErroHttp(404, "not found");
     exigirChat(a, slugDoCaminho(rel));
     return servirMidia(req, { params: Promise.resolve({ path }) });
   } catch (e) {

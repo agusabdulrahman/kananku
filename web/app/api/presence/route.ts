@@ -15,7 +15,7 @@ const SAFE = /^[A-Za-z0-9._-]+$/;
 export async function GET(req: Request) {
   const slug = new URL(req.url).searchParams.get("slug");
   if (!slug || !SAFE.test(slug)) {
-    return NextResponse.json({ error: "slug inválido" }, { status: 400 });
+    return NextResponse.json({ error: "invalid slug" }, { status: 400 });
   }
   const presence = await readPresence(slug);
   return NextResponse.json({ presence });

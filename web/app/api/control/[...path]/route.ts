@@ -33,23 +33,23 @@ async function proxy(req: Request, path: string[]): Promise<NextResponse> {
   const token = process.env.CONTROL_TOKEN;
   if (!token) {
     return NextResponse.json(
-      { error: "CONTROL_TOKEN não configurado no servidor" },
+      { error: "CONTROL_TOKEN not configured on the server" },
       { status: 503 },
     );
   }
   if (!igualSeguro(req.headers.get("authorization") ?? "", `Bearer ${token}`)) {
-    return NextResponse.json({ error: "não autorizado" }, { status: 401 });
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const route = path.join("/");
   // Rejects traversal: a ".." segment would resolve outside the allowlist when the
   // URL is normalized (e.g.: messages/../send-media → /send-media, which exposes a local path).
   if (path.some((seg) => seg === "." || seg === "..")) {
-    return NextResponse.json({ error: "rota inválida" }, { status: 400 });
+    return NextResponse.json({ error: "invalid route" }, { status: 400 });
   }
   const isMessages = route.startsWith("messages/") && path.length === 2;
   const isEntrega = route.startsWith("entregas/") && path.length === 2;
   if (!ALLOWED.has(route) && !isMessages && !isEntrega) {
-    return NextResponse.json({ error: "rota não permitida" }, { status: 404 });
+    return NextResponse.json({ error: "route not allowed" }, { status: 404 });
   }
 
   const search = new URL(req.url).search;
@@ -63,7 +63,7 @@ async function proxy(req: Request, path: string[]): Promise<NextResponse> {
   } catch {
     return NextResponse.json({ error: "collector unreachable" }, { status: 502 });
   }
-  const body = (await upstream.json().catch(() => ({ error: "resposta inválida" }))) as unknown;
+  const body = (await upstream.json().catch(() => ({ error: "invalid response" }))) as unknown;
   return NextResponse.json(body, { status: upstream.status });
 }
 

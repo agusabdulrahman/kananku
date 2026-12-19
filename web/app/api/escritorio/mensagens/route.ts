@@ -33,7 +33,7 @@ export async function GET(req: Request) {
     .slice(0, 4);
 
   if (slugs.length === 0 || slugs.some((s) => !SAFE.test(s))) {
-    return NextResponse.json({ error: 'slug inválido' }, { status: 400 });
+    return NextResponse.json({ error: 'invalid slug' }, { status: 400 });
   }
 
   const rawLimit = Number(url.searchParams.get('limit'));

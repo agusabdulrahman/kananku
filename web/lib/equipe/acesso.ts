@@ -75,7 +75,7 @@ async function atendentePeloToken(token: string | undefined): Promise<Atendente 
  */
 export async function atendenteDoPedido(): Promise<Atendente> {
   const a = await atendentePeloToken((await cookies()).get(SESSION_COOKIE)?.value);
-  if (!a) throw new ErroHttp(401, 'Autenticação necessária.');
+  if (!a) throw new ErroHttp(401, 'Authentication required.');
   return a;
 }
 
@@ -92,7 +92,7 @@ export async function irmaosLiberados(a: Atendente, slug: string): Promise<strin
 
 /** A chat outside the list answers as nonexistent. */
 export function exigirChat(a: Atendente, slug: string): void {
-  if (!a.chats.has(slug)) throw new ErroHttp(404, 'não encontrado');
+  if (!a.chats.has(slug)) throw new ErroHttp(404, 'not found');
 }
 
 export function respostaDeErro(e: unknown): Response {

@@ -55,7 +55,7 @@ function coletorResponde(status: number, error: string) {
 }
 
 describe("POST /messages: recusa do coletor", () => {
-  it("mídia com kind inválido vira 400 invalid_request", async () => {
+  it("mídia com invalid kind vira 400 invalid_request", async () => {
     coletorResponde(400, "tipo de mídia não suportado: foo");
     const res = await post(envio({ media: { url: "https://exemplo.com/a.bin", kind: "foo" } }));
     expect(res.status).toBe(400);

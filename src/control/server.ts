@@ -126,7 +126,7 @@ function parseOutboundMedia(
   // Security: the path must be inside an allowed directory (DATA_DIR / tmp).
   // Without this, any local process that reaches :4310 could exfiltrate an arbitrary file.
   if (!isWithin(path, allowedDirs)) return { error: 'path fora do diretório permitido' };
-  if (!existsSync(path)) return { error: `arquivo não encontrado: ${path}` };
+  if (!existsSync(path)) return { error: `file not found: ${path}` };
   switch (kind) {
     case 'image':
       return { media: { kind: 'image', path, caption } };
@@ -140,7 +140,7 @@ function parseOutboundMedia(
       if (!fileName) return { error: 'fileName é obrigatório para document' };
       return { media: { kind: 'document', path, fileName, mimetype, caption } };
     default:
-      return { error: 'kind inválido' };
+      return { error: 'invalid kind' };
   }
 }
 
@@ -155,7 +155,7 @@ function readJson(req: import('node:http').IncomingMessage): Promise<unknown> {
       try {
         resolve(raw ? JSON.parse(raw) : {});
       } catch {
-        reject(new Error('JSON inválido'));
+        reject(new Error('Invalid JSON'));
       }
     });
     req.on('error', reject);
@@ -338,7 +338,7 @@ export function startControlServer(
       const rawSlug = path.slice('/messages/'.length);
       const slug = rawSlug ? (decodificar(rawSlug) ?? '') : '';
       if (!slug || slug.includes('/') || slug.includes('..')) {
-        json(400, { error: 'slug inválido' });
+        json(400, { error: 'invalid slug' });
         return;
       }
       readRecentMessages(env.DATA_DIR, slug, 30)
@@ -411,7 +411,7 @@ export function startControlServer(
             : [];
           const text = body.text?.trim() || baloes.join('\n\n');
           if (!jidPedido || !text) {
-            json(400, { error: 'jid e text (ou baloes) são obrigatórios' });
+            json(400, { error: 'jid and text (or baloes) are required' });
             return;
           }
           // A phone number becomes the JID WhatsApp recognizes (the typed one may
@@ -535,7 +535,7 @@ export function startControlServer(
           return;
         }
         const t = fila.status({ ticket });
-        if (!t) json(404, { error: 'ticket não encontrado' });
+        if (!t) json(404, { error: 'ticket not found' });
         else json(200, { ok: true, entrega: resumoTicket(t) });
         return;
       }
@@ -555,7 +555,7 @@ export function startControlServer(
         .then((parsed) => {
           const { jid, ticket } = (parsed ?? {}) as { jid?: string; ticket?: string };
           if (!jid && !ticket) {
-            json(400, { error: 'jid ou ticket é obrigatório' });
+            json(400, { error: 'jid or ticket is required' });
             return;
           }
           if (!fila) {
@@ -588,7 +588,7 @@ export function startControlServer(
         .then((parsed) => {
           const { alvo } = (parsed ?? {}) as { alvo?: string };
           if (!alvo?.trim()) {
-            json(400, { error: 'alvo é obrigatório (jid, slug, número ou "todos")' });
+            json(400, { error: 'target is required (jid, slug, number or "todos")' });
             return;
           }
           if (!antiFlood) {
@@ -643,7 +643,7 @@ export function startControlServer(
         .then(async (parsed) => {
           const { jid, msgId, participant, fromMe, emoji } = (parsed ?? {}) as ReactBody;
           if (!jid || !msgId || typeof emoji !== 'string') {
-            json(400, { error: 'jid, msgId e emoji são obrigatórios' });
+            json(400, { error: 'jid, msgId and emoji are required' });
             return;
           }
           await gateway.sendReaction(jid, { id: msgId, participant, fromMe }, emoji);
@@ -659,7 +659,7 @@ export function startControlServer(
         .then(async (parsed) => {
           const { jid, msgId, text } = (parsed ?? {}) as EditBody;
           if (!jid || !msgId || !text?.trim()) {
-            json(400, { error: 'jid, msgId e text são obrigatórios' });
+            json(400, { error: 'jid, msgId and text are required' });
             return;
           }
           await gateway.editText(jid, msgId, text.trim());
@@ -715,7 +715,7 @@ export function startControlServer(
             return;
           }
           if (!existsSync(path)) {
-            json(400, { error: `arquivo não encontrado: ${path}` });
+            json(400, { error: `file not found: ${path}` });
             return;
           }
           await gateway.updateProfilePicture(path);

@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     const kind = String(form.get("kind") ?? "");
     const file = form.get("file");
     const caption = typeof form.get("caption") === "string" ? String(form.get("caption")).trim() : "";
-    if (!KINDS.has(kind)) return NextResponse.json({ error: "kind inválido" }, { status: 400 });
+    if (!KINDS.has(kind)) return NextResponse.json({ error: "invalid kind" }, { status: 400 });
     if (!(file instanceof File) || file.size === 0) return NextResponse.json({ error: "arquivo ausente" }, { status: 400 });
     if (file.size > TETO_BYTES) return NextResponse.json({ error: "arquivo maior que 64 MB" }, { status: 413 });
     if (caption) {
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
       if (recusa) return NextResponse.json({ error: recusa }, { status: 422 });
     }
     const jid = await destinoDoSlug(slug);
-    if (!jid) return NextResponse.json({ error: "não achei o destino deste chat" }, { status: 409 });
+    if (!jid) return NextResponse.json({ error: "could not find this chat's destination" }, { status: 409 });
     const dir = join(tmpdir(), "wa-outbox");
     await mkdir(dir, { recursive: true });
     const fileName = nomeSeguro(file.name, `arquivo-${randomUUID()}`);

@@ -66,10 +66,10 @@ describe('cloudPost', () => {
   it('propaga a mensagem real do erro (corpo {error}) da rota', async () => {
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(JSON.stringify({ error: 'arquivo não encontrado: x.jpg' }), { status: 400 }),
+      new Response(JSON.stringify({ error: 'file not found: x.jpg' }), { status: 400 }),
     );
     const { cloudPost } = await import('./cloud');
-    await expect(cloudPost('/api/send-media-json', {})).rejects.toThrow(/arquivo não encontrado: x\.jpg/);
+    await expect(cloudPost('/api/send-media-json', {})).rejects.toThrow(/file not found: x\.jpg/);
   });
 });
 
@@ -96,10 +96,10 @@ describe('cloudPostForm', () => {
   it('propaga a mensagem real do erro', async () => {
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(JSON.stringify({ error: 'kind inválido' }), { status: 400 }),
+      new Response(JSON.stringify({ error: 'invalid kind' }), { status: 400 }),
     );
     const { cloudPostForm } = await import('./cloud');
-    await expect(cloudPostForm('/api/send-media-json', new FormData())).rejects.toThrow(/kind inválido/);
+    await expect(cloudPostForm('/api/send-media-json', new FormData())).rejects.toThrow(/invalid kind/);
   });
 });
 

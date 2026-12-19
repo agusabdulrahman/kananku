@@ -14,13 +14,13 @@ export const dynamic = "force-dynamic";
 export const GET = rota("read", async ({ req }) => {
   const partes = new URL(req.url).pathname.split("/").filter(Boolean);
   const slug = decodeURIComponent(partes[partes.length - 2] ?? "");
-  if (!slugValido(slug)) throw new ErroApi("invalid_request", "slug inválido");
+  if (!slugValido(slug)) throw new ErroApi("invalid_request", "invalid slug");
 
   const interna = new URL(req.url);
   interna.pathname = "/api/events";
   interna.search = `?slug=${encodeURIComponent(slug)}`;
   const res = await eventosDoPainel(new Request(interna, { headers: req.headers }));
-  if (!(res instanceof Response)) return respostaErro("internal", "stream indisponível");
+  if (!(res instanceof Response)) return respostaErro("internal", "stream unavailable");
   return res as NextResponse;
 });
 

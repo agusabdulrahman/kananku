@@ -15,7 +15,7 @@ export async function GET(req: Request) {
 
   if (!ehPlanoBalcao(planoParam)) {
     return NextResponse.json(
-      { error: "Plano inválido. Use solo, pro ou scale.", planos: PLANOS_BALCAO },
+      { error: "Invalid plan. Use solo, pro or scale.", planos: PLANOS_BALCAO },
       { status: 400 },
     );
   }

@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 function idDaUrl(req: Request): string {
   const partes = new URL(req.url).pathname.split("/").filter(Boolean);
   const id = decodeURIComponent(partes[partes.length - 1] ?? "");
-  if (!/^[\w=+/-]{1,128}$/.test(id)) throw new ErroApi("invalid_request", "id inválido");
+  if (!/^[\w=+/-]{1,128}$/.test(id)) throw new ErroApi("invalid_request", "invalid id");
   return id;
 }
 
@@ -19,11 +19,11 @@ function idDaUrl(req: Request): string {
 export const PATCH = rota("write", async ({ req }) => {
   const id = idDaUrl(req);
   const { chat, text } = await corpoJson<{ chat?: string; text?: string }>(req);
-  if (!chat || !slugValido(chat)) throw new ErroApi("invalid_request", "chat (slug) é obrigatório");
+  if (!chat || !slugValido(chat)) throw new ErroApi("invalid_request", "chat (slug) is required");
   const texto = text?.trim();
-  if (!texto) throw new ErroApi("invalid_request", "text é obrigatório");
+  if (!texto) throw new ErroApi("invalid_request", "text is required");
   const jid = await jidDoSlug(chat);
-  if (!jid) throw new ErroApi("not_found", `chat "${chat}" não encontrado`);
+  if (!jid) throw new ErroApi("not_found", `chat "${chat}" not found`);
   await dsEditMessage(jid, id, texto);
   return respostaOk({ id, chat, text: texto });
 });

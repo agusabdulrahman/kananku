@@ -13,11 +13,11 @@ export async function POST(req: Request) {
     const body = (await req.json().catch(() => ({}))) as { slug?: string; msgId?: string; emoji?: string };
     const slug = typeof body.slug === "string" ? body.slug : "";
     exigirChat(a, slug);
-    if (typeof body.emoji !== "string") return NextResponse.json({ error: "emoji é obrigatório" }, { status: 400 });
-    if (typeof body.msgId !== "string") return NextResponse.json({ error: "msgId é obrigatório" }, { status: 400 });
+    if (typeof body.emoji !== "string") return NextResponse.json({ error: "emoji is required" }, { status: 400 });
+    if (typeof body.msgId !== "string") return NextResponse.json({ error: "msgId is required" }, { status: 400 });
     const registros = await registrosDaConversa(await irmaosLiberados(a, slug), readGroupRecords);
     const alvo = registros.find((r) => r.id === body.msgId);
-    if (!alvo) throw new ErroHttp(404, "mensagem não encontrada neste chat");
+    if (!alvo) throw new ErroHttp(404, "message not found in this chat");
     const res = await fetch(`${CONTROL_URL}/react`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

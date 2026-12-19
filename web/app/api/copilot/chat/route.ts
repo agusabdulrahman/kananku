@@ -31,15 +31,15 @@ export async function POST(req: Request) {
   try {
     body = (await req.json()) as ChatPost;
   } catch {
-    return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
   const { slug, action } = body;
   if (typeof slug !== "string" || !slug) {
-    return NextResponse.json({ error: "slug inválido" }, { status: 400 });
+    return NextResponse.json({ error: "invalid slug" }, { status: 400 });
   }
   if (action && action !== "resumir" && action !== "rascunhar") {
-    return NextResponse.json({ error: "action inválida" }, { status: 400 });
+    return NextResponse.json({ error: "invalid action" }, { status: 400 });
   }
   const chat: ChatMessage[] = Array.isArray(body.messages)
     ? body.messages.filter(

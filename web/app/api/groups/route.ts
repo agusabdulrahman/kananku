@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   try {
     body = (await req.json()) as Body;
   } catch {
-    return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
   // Tags of a group
@@ -47,5 +47,5 @@ export async function POST(req: Request) {
     return NextResponse.json(await setManyWatch(ids, body.watch));
   }
 
-  return NextResponse.json({ error: "payload inválido" }, { status: 400 });
+  return NextResponse.json({ error: "invalid payload" }, { status: 400 });
 }

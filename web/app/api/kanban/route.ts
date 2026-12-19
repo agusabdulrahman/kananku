@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   try {
     a = (await req.json()) as Acao;
   } catch {
-    return NextResponse.json({ ok: false, error: "corpo inválido" }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "invalid body" }, { status: 400 });
   }
 
   let state = await readKanban();
@@ -54,7 +54,7 @@ export async function POST(req: Request) {
       state = recolherColuna(state, a.colunaId, a.recolhida ?? true);
       break;
     default:
-      return NextResponse.json({ ok: false, error: "ação desconhecida" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "unknown action" }, { status: 400 });
   }
   await writeKanban(state);
   return NextResponse.json({ ok: true, state });

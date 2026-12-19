@@ -49,15 +49,15 @@ export async function POST(req: Request) {
   try {
     body = (await req.json()) as SuggestPost;
   } catch {
-    return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
   const { slug, messageId, refresh } = body;
   if (typeof slug !== "string" || !slug) {
-    return NextResponse.json({ error: "slug inválido" }, { status: 400 });
+    return NextResponse.json({ error: "invalid slug" }, { status: 400 });
   }
   if (typeof messageId !== "string" || !messageId) {
-    return NextResponse.json({ error: "messageId inválido" }, { status: 400 });
+    return NextResponse.json({ error: "invalid messageId" }, { status: 400 });
   }
 
   // Opt-in: a group without the copilot on never calls the provider.
@@ -74,7 +74,7 @@ export async function POST(req: Request) {
   const [all, contacts] = await Promise.all([readGroupMessages(slug), buildContacts()]);
   const idx = all.findIndex((m) => m.id === messageId);
   if (idx === -1) {
-    return NextResponse.json({ error: "alvo não encontrado" }, { status: 404 });
+    return NextResponse.json({ error: "alvo not found" }, { status: 404 });
   }
   const target = all[idx];
   // Mode: RECEIVED target (not mine) → suggest a reply; my STALLED target → follow-up.
@@ -82,7 +82,7 @@ export async function POST(req: Request) {
   if (isFollowup) {
     // It must be the last message (nobody replied afterwards)…
     if (idx !== all.length - 1) {
-      return NextResponse.json({ error: "alvo já respondido" }, { status: 409 });
+      return NextResponse.json({ error: "target already answered" }, { status: 409 });
     }
     // …and have stood still long enough (avoids a follow-up right after sending).
     const ageMs = Date.now() - new Date(target.timestamp).getTime();
@@ -95,7 +95,7 @@ export async function POST(req: Request) {
       .slice(idx + 1)
       .some((m) => m.fromMe || roleOf(contacts, numberFromJid(m.sender)) === "me");
     if (respondedAfter) {
-      return NextResponse.json({ error: "alvo já respondido" }, { status: 409 });
+      return NextResponse.json({ error: "target already answered" }, { status: 409 });
     }
   }
   const action = isFollowup ? "followup" : "sugerir";
@@ -209,7 +209,7 @@ export async function POST(req: Request) {
           controller.close();
           return;
         }
-        const message = err instanceof Error ? err.message : "falha na sugestão";
+        const message = err instanceof Error ? err.message : "suggestion failed";
         controller.enqueue(frame(JSON.stringify({ error: message })));
       } finally {
         controller.close();

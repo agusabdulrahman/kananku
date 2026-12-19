@@ -9,7 +9,7 @@ function idDaUrl(req: Request): string {
   const partes = new URL(req.url).pathname.split("/").filter(Boolean);
   // .../messages/<id>/reaction
   const id = decodeURIComponent(partes[partes.length - 2] ?? "");
-  if (!/^[\w=+/-]{1,128}$/.test(id)) throw new ErroApi("invalid_request", "id inválido");
+  if (!/^[\w=+/-]{1,128}$/.test(id)) throw new ErroApi("invalid_request", "invalid id");
   return id;
 }
 
@@ -26,10 +26,10 @@ export const PUT = rota("write", async ({ req }) => {
   const id = idDaUrl(req);
   const corpo = await corpoJson<CorpoReacao>(req);
   if (!corpo.chat || !slugValido(corpo.chat)) {
-    throw new ErroApi("invalid_request", "chat (slug) é obrigatório");
+    throw new ErroApi("invalid_request", "chat (slug) is required");
   }
   const jid = await jidDoSlug(corpo.chat);
-  if (!jid) throw new ErroApi("not_found", `chat "${corpo.chat}" não encontrado`);
+  if (!jid) throw new ErroApi("not_found", `chat "${corpo.chat}" not found`);
   await dsReact(jid, id, corpo.emoji ?? "", corpo.participant, corpo.fromMe);
   return respostaOk({ id, chat: corpo.chat, emoji: corpo.emoji ?? "" });
 });
@@ -38,10 +38,10 @@ export const DELETE = rota("write", async ({ req }) => {
   const id = idDaUrl(req);
   const corpo = await corpoJson<CorpoReacao>(req).catch(() => ({}) as CorpoReacao);
   if (!corpo.chat || !slugValido(corpo.chat)) {
-    throw new ErroApi("invalid_request", "chat (slug) é obrigatório");
+    throw new ErroApi("invalid_request", "chat (slug) is required");
   }
   const jid = await jidDoSlug(corpo.chat);
-  if (!jid) throw new ErroApi("not_found", `chat "${corpo.chat}" não encontrado`);
+  if (!jid) throw new ErroApi("not_found", `chat "${corpo.chat}" not found`);
   await dsReact(jid, id, "", corpo.participant, corpo.fromMe);
   return respostaOk({ id, chat: corpo.chat, emoji: "" });
 });

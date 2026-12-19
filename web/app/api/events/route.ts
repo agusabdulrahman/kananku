@@ -31,7 +31,7 @@ export async function GET(req: Request) {
     try {
       safeDataPath(s, 'messages.jsonl');
     } catch {
-      return NextResponse.json({ error: `slug inválido: ${s}` }, { status: 400 });
+      return NextResponse.json({ error: `invalid slug: ${s}` }, { status: 400 });
     }
   }
 
@@ -43,7 +43,7 @@ export async function GET(req: Request) {
           safeDataPath(s, 'messages.jsonl');
           slugs.push(s);
         } catch {
-          return NextResponse.json({ error: `slug inválido: ${s}` }, { status: 400 });
+          return NextResponse.json({ error: `invalid slug: ${s}` }, { status: 400 });
         }
       }
     }
@@ -63,7 +63,7 @@ export async function GET(req: Request) {
   }
 
   if (!slugs.length && !modoAlertar && !modoTodos) {
-    return NextResponse.json({ error: 'slug (ou alertar=1 / todos=1) obrigatório' }, { status: 400 });
+    return NextResponse.json({ error: 'slug (or alertar=1 / todos=1) is required' }, { status: 400 });
   }
 
   const filtro = parseFiltro(url.searchParams);

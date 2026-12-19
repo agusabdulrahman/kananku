@@ -333,7 +333,7 @@ export async function dsEditMessage(jid: string, msgId: string, texto: string): 
     body: JSON.stringify({ jid, msgId, text: texto }),
   });
   const data = (await res.json()) as { ok?: boolean; error?: string };
-  if (!res.ok || !data.ok) throw new Error(data.error ?? 'falha na edição');
+  if (!res.ok || !data.ok) throw new Error(data.error ?? 'edit failed');
 }
 
 /** Reacts (emoji) to a message; an empty emoji removes it. */

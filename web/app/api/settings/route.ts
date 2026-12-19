@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   try {
     body = (await req.json()) as { model?: string; language?: string };
   } catch {
-    return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
   const saved = await writeSettings({ model: body.model, language: body.language });
   return NextResponse.json(saved);

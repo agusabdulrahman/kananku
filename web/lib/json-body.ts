@@ -9,7 +9,7 @@ export async function parseJsonObjectBody(
   try {
     parsed = await req.json();
   } catch {
-    return { ok: false, error: "JSON inválido" };
+    return { ok: false, error: "Invalid JSON" };
   }
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
     return { ok: false, error: "corpo deve ser um objeto" };

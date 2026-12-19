@@ -36,7 +36,7 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const terminal = url.searchParams.get('terminal')?.trim() ?? '';
   if (!terminal || !/^[\w.:-]{1,200}$/.test(terminal)) {
-    return NextResponse.json({ error: 'terminal (handle) obrigatório' }, { status: 400 });
+    return NextResponse.json({ error: 'terminal (handle) is required' }, { status: 400 });
   }
 
   const local = Boolean(getOrcaBin());

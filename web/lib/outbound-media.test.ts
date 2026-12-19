@@ -44,11 +44,11 @@ describe('resolveOutboundMedia — materializa bytes ou reusa path', () => {
     await expect(resolveOutboundMedia({ path: '/etc/hosts' })).rejects.toThrow(/não é mídia/);
   });
 
-  it('lança "arquivo não encontrado" quando o path não existe', async () => {
+  it('lança "file not found" quando o path não existe', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'wac-data-'));
     vi.stubEnv('WAC_DATA_DIR', dataDir);
     const { resolveOutboundMedia } = await import('./outbound-media');
-    await expect(resolveOutboundMedia({ path: 'grupo-a/image/nada.jpg' })).rejects.toThrow(/não encontrado/);
+    await expect(resolveOutboundMedia({ path: 'grupo-a/image/nada.jpg' })).rejects.toThrow(/not found/);
   });
 
   it('lança quando não vem nem path nem dataBase64', async () => {

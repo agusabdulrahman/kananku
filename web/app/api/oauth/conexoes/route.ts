@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 /** Apps connected to the remote MCP (OAuth grants) and the URL to connect a new one. */
 export async function GET(req: Request) {
-  if (!(await ehDono())) return NextResponse.json({ error: "Sem acesso." }, { status: 403 });
+  if (!(await ehDono())) return NextResponse.json({ error: "No access." }, { status: 403 });
   const conexoes = await comEstado(
     (e) =>
       Object.entries(e.concessoes)
@@ -26,10 +26,10 @@ export async function GET(req: Request) {
 
 /** Disconnects an app: the grant and all its tokens stop being valid immediately. */
 export async function DELETE(req: Request) {
-  if (!(await ehDono())) return NextResponse.json({ error: "Sem acesso." }, { status: 403 });
+  if (!(await ehDono())) return NextResponse.json({ error: "No access." }, { status: 403 });
   const id = new URL(req.url).searchParams.get("id") ?? "";
   const ok = await comEstado((e) => revogar(e, id));
   return ok
     ? NextResponse.json({ ok: true })
-    : NextResponse.json({ error: "Conexão não encontrada." }, { status: 404 });
+    : NextResponse.json({ error: "Connection not found." }, { status: 404 });
 }

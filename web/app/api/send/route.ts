@@ -29,7 +29,7 @@ export async function POST(req: Request) {
   try {
     body = (await req.json()) as Body;
   } catch {
-    return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
   const baloes = Array.isArray(body.baloes)
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
     : [];
   const text = body.text?.trim() || baloes.join("\n\n");
   if (!body.jid || !text) {
-    return NextResponse.json({ error: "jid e text (ou baloes) são obrigatórios" }, { status: 400 });
+    return NextResponse.json({ error: "jid and text (or baloes) are required" }, { status: 400 });
   }
 
   // A direct send by the owner through the panel (cookie, no Basic) goes out stamped: the

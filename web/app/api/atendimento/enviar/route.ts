@@ -14,11 +14,11 @@ export async function POST(req: Request) {
     const body = (await req.json().catch(() => ({}))) as { slug?: string; texto?: string };
     const slug = typeof body.slug === "string" ? body.slug : "";
     exigirChat(a, slug);
-    if (typeof body.texto !== "string") return NextResponse.json({ error: "texto inválido" }, { status: 400 });
+    if (typeof body.texto !== "string") return NextResponse.json({ error: "invalid text" }, { status: 400 });
     const texto = body.texto.trim();
     if (!texto) return NextResponse.json({ error: "texto vazio" }, { status: 400 });
     const jid = await destinoDoSlug(slug);
-    if (!jid) return NextResponse.json({ error: "não achei o destino deste chat" }, { status: 409 });
+    if (!jid) return NextResponse.json({ error: "could not find this chat's destination" }, { status: 409 });
     const registros = await registrosDaConversa(await irmaosLiberados(a, slug), readGroupRecords);
     const recusa = motivoDeRecusa(texto, recentesDaConta(registros, Date.now()));
     if (recusa) return NextResponse.json({ error: recusa }, { status: 422 });

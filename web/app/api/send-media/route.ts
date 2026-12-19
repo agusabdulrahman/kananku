@@ -34,10 +34,10 @@ export async function POST(req: Request) {
   const file = form.get("file");
 
   if (typeof jid !== "string" || !jid) {
-    return NextResponse.json({ error: "jid é obrigatório" }, { status: 400 });
+    return NextResponse.json({ error: "jid is required" }, { status: 400 });
   }
   if (typeof kind !== "string" || !KINDS.has(kind)) {
-    return NextResponse.json({ error: "kind inválido" }, { status: 400 });
+    return NextResponse.json({ error: "invalid kind" }, { status: 400 });
   }
   if (!(file instanceof File) || file.size === 0) {
     return NextResponse.json({ error: "arquivo ausente" }, { status: 400 });

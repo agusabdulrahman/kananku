@@ -19,7 +19,7 @@ export async function GET(req: Request) {
   }
   const nome = q.get("nome") ?? undefined;
   if (nome && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(nome)) {
-    return NextResponse.json({ erro: "nome precisa ser kebab-case (letras minúsculas, números e -)" }, { status: 400 });
+    return NextResponse.json({ erro: "name must be kebab-case (lowercase letters, numbers and -)" }, { status: 400 });
   }
   const minimo = Number(q.get("minimo"));
   return NextResponse.json(

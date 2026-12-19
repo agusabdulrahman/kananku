@@ -16,11 +16,11 @@ export async function POST(req: Request) {
   try {
     corpo = (await req.json()) as EntradaFeature;
   } catch {
-    return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
   try {
     return NextResponse.json(await registrarFeature(corpo));
   } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : "entrega inválida" }, { status: 400 });
+    return NextResponse.json({ error: e instanceof Error ? e.message : "invalid delivery" }, { status: 400 });
   }
 }

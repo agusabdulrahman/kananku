@@ -11,7 +11,7 @@ export async function GET() {
   try {
     await atendenteDoPedido();
     const p = await paginaDoAtendente();
-    if (!p) return NextResponse.json({ error: "Autenticação necessária." }, { status: 401 });
+    if (!p) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
     return NextResponse.json(await filaDaEquipe(p.a.chats, p.canonicoDe, (await listaDaPagina()) ?? []));
   } catch (e) {
     return respostaDeErro(e);

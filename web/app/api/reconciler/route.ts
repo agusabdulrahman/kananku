@@ -33,7 +33,7 @@ export async function POST(req: Request) {
   try {
     body = (await req.json()) as typeof body;
   } catch {
-    return NextResponse.json({ error: "corpo inválido" }, { status: 400 });
+    return NextResponse.json({ error: "invalid body" }, { status: 400 });
   }
 
   // "Sync now" — forwards to the collector control server.
@@ -52,5 +52,5 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, intervaloMin: Math.round(body.intervaloMin) });
   }
 
-  return NextResponse.json({ error: "ação inválida" }, { status: 400 });
+  return NextResponse.json({ error: "invalid action" }, { status: 400 });
 }

@@ -13,7 +13,7 @@ const SAFE = /^[A-Za-z0-9._-]+$/;
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const slug = url.searchParams.get("slug") ?? "";
-  if (!SAFE.test(slug)) return NextResponse.json({ error: "slug inválido" }, { status: 400 });
+  if (!SAFE.test(slug)) return NextResponse.json({ error: "invalid slug" }, { status: 400 });
   const desde = url.searchParams.get("desde") ?? "";
   return NextResponse.json({ eventos: await eventosDaConversa(slug, desde) });
 }

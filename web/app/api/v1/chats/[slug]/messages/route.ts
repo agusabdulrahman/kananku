@@ -23,7 +23,7 @@ function slugDaUrl(req: Request): string {
   const partes = new URL(req.url).pathname.split("/").filter(Boolean);
   // .../chats/<slug>/messages
   const slug = decodeURIComponent(partes[partes.length - 2] ?? "");
-  if (!slugValido(slug)) throw new ErroApi("invalid_request", "slug inválido");
+  if (!slugValido(slug)) throw new ErroApi("invalid_request", "invalid slug");
   return slug;
 }
 
@@ -39,7 +39,7 @@ export const GET = rota("read", async ({ req }) => {
   const limit = Number.isFinite(cru) && cru > 0 ? Math.min(cru, LIMITE_MAX) : LIMITE_PADRAO;
   const before = url.searchParams.get("before") ?? undefined;
   if (before && !/^[\w=+/-]{1,128}$/.test(before)) {
-    throw new ErroApi("invalid_request", "before inválido");
+    throw new ErroApi("invalid_request", "invalid before");
   }
 
   const mensagens = await readGroupMessages(slug, { limit, before });
@@ -83,14 +83,14 @@ interface CorpoEnvio {
 export const POST = rota("write", async ({ req }) => {
   const slug = slugDaUrl(req);
   const jid = await jidDoSlug(slug);
-  if (!jid) throw new ErroApi("not_found", `não consegui resolver o destino de "${slug}"`);
+  if (!jid) throw new ErroApi("not_found", `could not resolve the destination of "${slug}"`);
   const corpo = await corpoJson<CorpoEnvio>(req);
   const triagem = await dsTriage();
   const mode = triagem.autonomo?.[slug] === true ? "autonomous" : "confirm";
 
   if (corpo.media) {
     const { url, kind, fileName, caption } = corpo.media;
-    if (!url || !kind) throw new ErroApi("invalid_request", "media.url e media.kind são obrigatórios");
+    if (!url || !kind) throw new ErroApi("invalid_request", "media.url and media.kind are required");
     const res = await fetch(`${CONTROL_URL}/send-media-url`, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -98,7 +98,7 @@ export const POST = rota("write", async ({ req }) => {
     });
     const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
     if (!res.ok || !data.ok) {
-      const message = data.error ?? "falha ao enviar mídia";
+      const message = data.error ?? "failed to send media";
       throw (
         erroAntiFlood(res.status, data, message) ??
         (res.status >= 400 && res.status < 500
@@ -110,7 +110,7 @@ export const POST = rota("write", async ({ req }) => {
   }
 
   const text = corpo.text?.trim();
-  if (!text) throw new ErroApi("invalid_request", "text ou media é obrigatório");
+  if (!text) throw new ErroApi("invalid_request", "text or media is required");
   let envio: Awaited<ReturnType<typeof dsSend>>;
   try {
     envio = await dsSend(jid, text, {

@@ -16,9 +16,9 @@ describe('parseJsonObjectBody', () => {
     expect(resultado).toEqual({ ok: true, body: { name: 'Ana' } });
   });
 
-  it('rejeita JSON inválido', async () => {
+  it('rejeita Invalid JSON', async () => {
     const resultado = await parseJsonObjectBody(corpoJson('{inválido'));
-    expect(resultado).toEqual({ ok: false, error: 'JSON inválido' });
+    expect(resultado).toEqual({ ok: false, error: 'Invalid JSON' });
   });
 
   it('rejeita corpo que não é um objeto', async () => {

@@ -49,7 +49,7 @@ export async function POST(req: Request) {
   try {
     body = (await req.json()) as typeof body;
   } catch {
-    return NextResponse.json({ error: "corpo inválido" }, { status: 400 });
+    return NextResponse.json({ error: "invalid body" }, { status: 400 });
   }
 
   // "Scan now" — forwards to the collector control server.
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
       const res = await fetch(`${CONTROL_URL}/radar`, { method: "POST" });
       return NextResponse.json(await res.json(), { status: res.status });
     } catch {
-      return NextResponse.json({ error: "coletor inacessível" }, { status: 502 });
+      return NextResponse.json({ error: "collector unreachable" }, { status: 502 });
     }
   }
 

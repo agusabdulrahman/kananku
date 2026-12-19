@@ -15,7 +15,7 @@ async function corpoJson(req: Request): Promise<unknown> {
   try {
     return await req.json();
   } catch {
-    throw new ErroAgenda("entrada_invalida", "JSON inválido");
+    throw new ErroAgenda("entrada_invalida", "Invalid JSON");
   }
 }
 
@@ -25,7 +25,7 @@ export async function GET(req: Request) {
     const q = new URL(req.url).searchParams;
     const de = q.get("de");
     const ate = q.get("ate");
-    if (!de || !ate) throw new ErroAgenda("entrada_invalida", "de e ate são obrigatórios");
+    if (!de || !ate) throw new ErroAgenda("entrada_invalida", "de and ate are required");
     const agendas = q
       .get("agendas")
       ?.split(",")
@@ -51,9 +51,9 @@ export async function PATCH(req: Request) {
   try {
     const json = await corpoJson(req);
     const id = (json as { id?: unknown } | null)?.id;
-    if (typeof id !== "string" || !id) throw new ErroAgenda("entrada_invalida", "id obrigatório");
+    if (typeof id !== "string" || !id) throw new ErroAgenda("entrada_invalida", "id is required");
     const { agenda, ...patch } = entradaDeJson(json);
-    if (!agenda) throw new ErroAgenda("entrada_invalida", "agenda obrigatória");
+    if (!agenda) throw new ErroAgenda("entrada_invalida", "agenda is required");
     return NextResponse.json({ evento: await editarEvento(agenda, id, patch) });
   } catch (e) {
     return erro(e);
@@ -65,7 +65,7 @@ export async function DELETE(req: Request) {
     const q = new URL(req.url).searchParams;
     const agenda = q.get("agenda");
     const id = q.get("id");
-    if (!agenda || !id) throw new ErroAgenda("entrada_invalida", "agenda e id são obrigatórios");
+    if (!agenda || !id) throw new ErroAgenda("entrada_invalida", "agenda and id are required");
     await apagarEvento(agenda, id);
     return NextResponse.json({ ok: true });
   } catch (e) {

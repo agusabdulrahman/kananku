@@ -14,12 +14,12 @@ export async function POST(req: Request) {
   try {
     body = (await req.json()) as Body;
   } catch {
-    return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
   const text = body.text?.trim();
   if (!body.jid || !body.msgId || !text) {
-    return NextResponse.json({ error: "jid, msgId e text são obrigatórios" }, { status: 400 });
+    return NextResponse.json({ error: "jid, msgId and text are required" }, { status: 400 });
   }
 
   try {
@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     });
     const data = (await res.json()) as { ok?: boolean; error?: string };
     if (!res.ok || !data.ok) {
-      return NextResponse.json({ error: data.error ?? "falha na edição" }, { status: res.status || 502 });
+      return NextResponse.json({ error: data.error ?? "edit failed" }, { status: res.status || 502 });
     }
     return NextResponse.json({ ok: true });
   } catch {

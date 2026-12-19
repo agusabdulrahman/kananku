@@ -12,13 +12,13 @@ export const runtime = 'nodejs';
 export async function GET(_req: Request, ctx: { params: Promise<{ path: string[] }> }) {
   const { path } = await ctx.params;
   if (!path.length || !path[path.length - 1].endsWith('.jsonl')) {
-    return NextResponse.json({ error: 'só .jsonl' }, { status: 400 });
+    return NextResponse.json({ error: 'only .jsonl' }, { status: 400 });
   }
   let abs: string;
   try {
     abs = safeDataPath(...path);
   } catch {
-    return NextResponse.json({ error: 'path inválido' }, { status: 400 });
+    return NextResponse.json({ error: 'invalid path' }, { status: 400 });
   }
   try {
     const gz = gzipSync(await readFile(abs));
@@ -26,6 +26,6 @@ export async function GET(_req: Request, ctx: { params: Promise<{ path: string[]
       headers: { 'content-type': 'application/octet-stream', 'x-wac-gzip': '1' },
     });
   } catch {
-    return NextResponse.json({ error: 'não encontrado' }, { status: 404 });
+    return NextResponse.json({ error: 'not found' }, { status: 404 });
   }
 }

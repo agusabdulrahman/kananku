@@ -54,7 +54,7 @@ export async function POST(req: Request) {
   try {
     body = (await req.json()) as PostBody;
   } catch {
-    return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
   const slug = body.slug?.trim();
@@ -89,12 +89,12 @@ export async function POST(req: Request) {
     if (body.indexOnly !== true) await writeClientFiles(slug, entry);
     await writeLink(slug, entry);
   } catch (e) {
-    const message = e instanceof Error ? e.message : "falha ao gravar o link";
+    const message = e instanceof Error ? e.message : "failed to save the link";
     // The common case of this failure is the panel being on another machine than the repo.
     // Saying only "does not exist" makes the client conclude the panel is out and
     // give up on the index; the way out is indexOnly, so it goes along with the error.
-    const dica = message.includes("não existe")
-      ? " — se o painel roda em outra máquina, escreva os arquivos do repo do seu lado e repita com \"indexOnly\": true"
+    const dica = message.includes("does not exist")
+      ? " — if the panel runs on another machine, write the repo files on your side and retry with \"indexOnly\": true"
       : "";
     return NextResponse.json({ error: `${message}${dica}` }, { status: 400 });
   }

@@ -14,11 +14,11 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const slug = url.searchParams.get("slug");
   if (!slug || !SAFE.test(slug)) {
-    return NextResponse.json({ error: "slug inválido" }, { status: 400 });
+    return NextResponse.json({ error: "invalid slug" }, { status: 400 });
   }
   const before = url.searchParams.get("before") ?? undefined;
   if (before && !/^[\w=+/-]{1,128}$/.test(before)) {
-    return NextResponse.json({ error: "before inválido" }, { status: 400 });
+    return NextResponse.json({ error: "invalid before" }, { status: 400 });
   }
   // all=1 returns the whole history (consumer: the MCP in remote mode, which
   // needs the same view it would have reading the disk). The panel keeps paginating.

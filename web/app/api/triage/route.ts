@@ -19,12 +19,12 @@ export async function POST(req: Request) {
   try {
     body = (await req.json()) as TriagePost;
   } catch {
-    return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
   const { action, slug, value } = body;
   if (typeof slug !== "string" || !slug) {
-    return NextResponse.json({ error: "slug inválido" }, { status: 400 });
+    return NextResponse.json({ error: "invalid slug" }, { status: 400 });
   }
 
   switch (action) {
@@ -72,7 +72,7 @@ export async function POST(req: Request) {
       break;
     case "latenciaMaxima":
       if (value !== null && (typeof value !== "number" || !(value > 0))) {
-        return NextResponse.json({ error: "value deve ser número > 0 ou null" }, { status: 400 });
+        return NextResponse.json({ error: "value must be a number > 0 or null" }, { status: 400 });
       }
       await setLatenciaMaxima(slug, value);
       break;
@@ -107,7 +107,7 @@ export async function POST(req: Request) {
       await setSinalIgnorado(slug, value);
       break;
     default:
-      return NextResponse.json({ error: "action inválida" }, { status: 400 });
+      return NextResponse.json({ error: "invalid action" }, { status: 400 });
   }
 
   return NextResponse.json({ ok: true });

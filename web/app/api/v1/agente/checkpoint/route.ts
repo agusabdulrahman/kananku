@@ -14,7 +14,7 @@ interface Corpo {
 export const POST = rota("write", async ({ req }) => {
   const corpo = await corpoJson<Corpo>(req);
   const slug = corpo.slug?.trim() ?? "";
-  if (!slugValido(slug)) throw new ErroApi("invalid_request", "slug inválido");
+  if (!slugValido(slug)) throw new ErroApi("invalid_request", "invalid slug");
   if (typeof corpo.ate !== "string" || Number.isNaN(Date.parse(corpo.ate))) {
     throw new ErroApi("invalid_request", "ate deve ser um timestamp ISO");
   }

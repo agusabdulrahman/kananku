@@ -26,7 +26,7 @@ export const POST = rota("write", async ({ req }) => {
   try {
     return respostaOk(await registrarFeature(corpo));
   } catch (e) {
-    throw new ErroApi("invalid_request", e instanceof Error ? e.message : "entrega inválida");
+    throw new ErroApi("invalid_request", e instanceof Error ? e.message : "invalid delivery");
   }
 });
 

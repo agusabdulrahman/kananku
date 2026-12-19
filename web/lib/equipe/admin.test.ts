@@ -97,7 +97,7 @@ describe('executar', () => {
 describe('executar: corpo vindo da rede', () => {
   const recusa = (c: unknown) => expect(admin.executar(c as never, 'operador')).rejects.toThrow('invalid command');
 
-  it('recusa o que não é objeto, ação desconhecida e login que não é texto', async () => {
+  it('recusa o que não é objeto, unknown action e login que não é texto', async () => {
     await recusa(null);
     await recusa('criar');
     await recusa([]);

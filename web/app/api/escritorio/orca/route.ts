@@ -136,7 +136,7 @@ export async function POST(request: Request) {
 
     if (!body.acao || !VALID_ACTIONS.has(body.acao as OrcaPendingCommand['acao'])) {
       return NextResponse.json(
-        { error: 'Ação inválida para Orca Bridge' },
+        { error: 'Invalid action for Orca Bridge' },
         { status: 400 },
       );
     }
@@ -211,7 +211,7 @@ export async function POST(request: Request) {
       queued: true,
       mode: 'remote-queued',
       commandId: cmd.id,
-      message: 'Comando enviado para a fila do Orca Remote (será executado em instantes no seu Mac).',
+      message: 'Command sent to the Orca Remote queue (it will run shortly on your Mac).',
       snapshot,
     });
   } catch (err) {

@@ -13,10 +13,10 @@ export async function POST(req: Request) {
   try {
     body = (await req.json()) as { jid?: string; ticket?: string };
   } catch {
-    return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
   if (!body.jid && !body.ticket) {
-    return NextResponse.json({ error: "jid ou ticket é obrigatório" }, { status: 400 });
+    return NextResponse.json({ error: "jid or ticket is required" }, { status: 400 });
   }
   try {
     const res = await fetch(`${CONTROL_URL}/cancelar-envio`, {

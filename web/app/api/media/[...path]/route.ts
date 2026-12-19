@@ -39,23 +39,23 @@ export async function GET(
 ) {
   const { path } = await ctx.params;
   if (!ehCaminhoDeMidia(path.join('/'))) {
-    return new Response('Não encontrado', { status: 404 });
+    return new Response('Not found', { status: 404 });
   }
 
   let absPath: string;
   try {
     absPath = safeDataPath(...path);
   } catch {
-    return new Response('Caminho inválido', { status: 400 });
+    return new Response('Invalid path', { status: 400 });
   }
 
   let size: number;
   try {
     const info = await stat(absPath);
-    if (!info.isFile()) return new Response('Não encontrado', { status: 404 });
+    if (!info.isFile()) return new Response('Not found', { status: 404 });
     size = info.size;
   } catch {
-    return new Response('Não encontrado', { status: 404 });
+    return new Response('Not found', { status: 404 });
   }
 
   const type = contentType(absPath);
@@ -65,7 +65,7 @@ export async function GET(
   if (range) {
     const parsed = parseRange(range, size);
     if (parsed === 'unsatisfiable') {
-      return new Response('Range inválido', {
+      return new Response('Invalid range', {
         status: 416,
         headers: { 'Content-Range': `bytes */${size}` },
       });

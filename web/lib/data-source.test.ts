@@ -440,7 +440,7 @@ describe('ticket de entrega', () => {
       .mockResolvedValueOnce(
         new Response(JSON.stringify({ ok: true, entrega: { ticket: 'abc', estado: 'entregue' } }), { status: 200 }),
       )
-      .mockResolvedValueOnce(new Response(JSON.stringify({ error: 'ticket não encontrado' }), { status: 404 }));
+      .mockResolvedValueOnce(new Response(JSON.stringify({ error: 'ticket not found' }), { status: 404 }));
     const { dsStatusEntrega } = await import('./data-source');
     expect(await dsStatusEntrega({ ticket: 'abc' })).toMatchObject({ ticket: 'abc', estado: 'entregue' });
     expect(String(fetchSpy.mock.calls[0]?.[0])).toBe('https://nuvem.exemplo/api/entregas?ticket=abc');

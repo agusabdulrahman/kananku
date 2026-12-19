@@ -14,10 +14,10 @@ export async function POST(req: Request) {
   try {
     body = (await req.json()) as { id?: string; team?: boolean };
   } catch {
-    return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
   if (typeof body.id !== "string" || typeof body.team !== "boolean") {
-    return NextResponse.json({ error: "id/team inválido" }, { status: 400 });
+    return NextResponse.json({ error: "invalid id/team" }, { status: 400 });
   }
 
   // Marks or unmarks the whole person: their LID and phone.

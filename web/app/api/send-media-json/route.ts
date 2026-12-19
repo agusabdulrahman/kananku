@@ -47,7 +47,7 @@ export async function POST(req: Request) {
   }
 
   if (!jid || !kind) {
-    return NextResponse.json({ error: "jid e kind são obrigatórios" }, { status: 400 });
+    return NextResponse.json({ error: "jid and kind are required" }, { status: 400 });
   }
 
   let abs: string;
@@ -55,7 +55,7 @@ export async function POST(req: Request) {
   try {
     ({ abs, tmp } = await resolveOutboundMedia(input));
   } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : "mídia inválida" }, { status: 400 });
+    return NextResponse.json({ error: e instanceof Error ? e.message : "invalid media" }, { status: 400 });
   }
 
   try {

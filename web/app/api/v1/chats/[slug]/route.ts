@@ -27,7 +27,7 @@ export const dynamic = "force-dynamic";
 function slugDaUrl(req: Request): string {
   const partes = new URL(req.url).pathname.split("/").filter(Boolean);
   const slug = decodeURIComponent(partes[partes.length - 1] ?? "");
-  if (!slugValido(slug)) throw new ErroApi("invalid_request", "slug inválido");
+  if (!slugValido(slug)) throw new ErroApi("invalid_request", "invalid slug");
   return slug;
 }
 
@@ -54,7 +54,7 @@ async function triagemDoChat(slug: string) {
 export const GET = rota("read", async ({ req }) => {
   const slug = slugDaUrl(req);
   const grupo = (await listGroups()).find((g) => g.slug === slug);
-  if (!grupo) throw new ErroApi("not_found", `chat "${slug}" não encontrado`);
+  if (!grupo) throw new ErroApi("not_found", `chat "${slug}" not found`);
   return respostaOk({
     slug: grupo.slug,
     name: grupo.name,

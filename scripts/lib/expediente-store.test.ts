@@ -39,7 +39,7 @@ describe('lerExpediente', () => {
     expect(cfg.recado_dentro).toBe(EXPEDIENTE_DEFAULT.recado_dentro);
   });
 
-  it('JSON inválido → default (não quebra)', async () => {
+  it('Invalid JSON → default (não quebra)', async () => {
     await writeFile(join(dir, 'expediente.json'), '{ não é json', 'utf8');
     const cfg = await lerExpediente(dir);
     expect(cfg.ativo).toBe(false);

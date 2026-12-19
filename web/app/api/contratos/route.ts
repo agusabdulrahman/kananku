@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   try {
     corpo = (await req.json()) as Corpo;
   } catch {
-    return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
   if (typeof corpo.slug !== "string" || !corpo.slug) {
     return NextResponse.json({ error: "slug ausente" }, { status: 400 });
@@ -28,6 +28,6 @@ export async function POST(req: Request) {
     const contrato = await setContrato(corpo.slug, corpo.patch ?? {});
     return NextResponse.json({ ok: true, slug: corpo.slug, contrato });
   } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : "contrato inválido" }, { status: 400 });
+    return NextResponse.json({ error: e instanceof Error ? e.message : "invalid contract" }, { status: 400 });
   }
 }

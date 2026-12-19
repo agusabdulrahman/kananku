@@ -30,13 +30,13 @@ export const POST = rota("write", async ({ req }) => {
   }
   if (!Array.isArray(corpo.itens)) throw new ErroApi("invalid_request", "itens deve ser lista");
   if (corpo.itens.length > MAX_ITENS) {
-    throw new ErroApi("invalid_request", `no máximo ${MAX_ITENS} itens por passada`);
+    throw new ErroApi("invalid_request", `at most ${MAX_ITENS} items per pass`);
   }
   let itens: ReturnType<typeof validarItem>[];
   try {
     itens = corpo.itens.map(validarItem);
   } catch (e) {
-    throw new ErroApi("invalid_request", e instanceof Error ? e.message : "item inválido");
+    throw new ErroApi("invalid_request", e instanceof Error ? e.message : "invalid item");
   }
   const arquivo = await gravarDespacho(passada, itens);
   return respostaOk({

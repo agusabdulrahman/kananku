@@ -37,7 +37,7 @@ export async function proxy(req: NextRequest) {
   if (d.tipo === "redirecionar") return NextResponse.redirect(new URL(d.para, req.url));
   if (d.tipo === "negar") {
     // Sem WWW-Authenticate: é ele que dispara o popup nativo do navegador.
-    return new NextResponse(d.status === 401 ? "Autenticação necessária." : "Sem acesso.", {
+    return new NextResponse(d.status === 401 ? "Authentication required." : "No access.", {
       status: d.status,
     });
   }

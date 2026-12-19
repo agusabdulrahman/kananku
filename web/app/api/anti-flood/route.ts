@@ -23,10 +23,10 @@ export async function POST(req: Request) {
   try {
     body = (await req.json()) as { alvo?: string };
   } catch {
-    return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
   if (!body.alvo?.trim()) {
-    return NextResponse.json({ error: "alvo é obrigatório" }, { status: 400 });
+    return NextResponse.json({ error: "target is required" }, { status: 400 });
   }
   try {
     const res = await fetch(`${CONTROL_URL}/anti-flood/liberar`, {

@@ -13,14 +13,14 @@ export async function POST(req: Request) {
   try {
     body = (await req.json()) as Body;
   } catch {
-    return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
   if (!body.mediaPath) {
-    return NextResponse.json({ error: "mediaPath é obrigatório" }, { status: 400 });
+    return NextResponse.json({ error: "mediaPath is required" }, { status: 400 });
   }
   if (!ehCaminhoDeMidia(body.mediaPath)) {
-    return NextResponse.json({ error: "não encontrado" }, { status: 404 });
+    return NextResponse.json({ error: "not found" }, { status: 404 });
   }
 
   try {

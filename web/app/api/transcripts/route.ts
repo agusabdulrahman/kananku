@@ -19,11 +19,11 @@ export async function POST(req: Request) {
   try {
     body = (await req.json()) as typeof body;
   } catch {
-    return NextResponse.json({ error: 'JSON inválido' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
   }
   const { slug, mediaPath, text } = body;
   if (!slug || !mediaPath || !SAFE.test(slug) || !SAFE.test(mediaPath)) {
-    return NextResponse.json({ error: 'slug/mediaPath ausente ou inválido' }, { status: 400 });
+    return NextResponse.json({ error: 'slug/mediaPath missing or invalid' }, { status: 400 });
   }
   if (typeof text !== 'string' || !text.trim() || text.length > MAX_TEXT) {
     return NextResponse.json({ error: 'text ausente, vazio ou grande demais' }, { status: 400 });

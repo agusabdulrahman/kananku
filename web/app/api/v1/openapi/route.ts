@@ -54,7 +54,7 @@ export const GET = rota("read", async ({ req }) => {
       title: "WhatsApp Collector API",
       version: "1.0.0",
       description:
-        "Leitura e escrita nas conversas coletadas. Autenticação Bearer com escopo " +
+        "Read and write access to the collected conversations. Bearer authentication with scope " +
         "(read/write). Envio aceita Idempotency-Key para evitar duplicata em retry.",
     },
     servers: [{ url: `${base}/api/v1` }],
@@ -64,7 +64,7 @@ export const GET = rota("read", async ({ req }) => {
     },
     security: [{ bearer: [] }],
     paths: {
-      "/health": { get: { summary: "Estado da conexão", responses: { 200: { description: "ok" } } } },
+      "/health": { get: { summary: "Connection status", responses: { 200: { description: "ok" } } } },
       "/chats": {
         get: {
           summary: "Lista os chats",
@@ -85,7 +85,7 @@ export const GET = rota("read", async ({ req }) => {
       },
       "/chats/{slug}/messages": {
         get: {
-          summary: "Histórico, paginado para trás",
+          summary: "History, paginated backwards",
           parameters: [
             { name: "limit", in: "query", schema: { type: "integer", default: 100, maximum: 500 } },
             { name: "before", in: "query", schema: { type: "string" }, description: "id vindo de page.next" },
@@ -93,12 +93,12 @@ export const GET = rota("read", async ({ req }) => {
           responses: { 200: { description: "mensagens", content: { "application/json": { schema: { type: "object", properties: { data: { type: "array", items: MENSAGEM } } } } } } },
         },
         post: {
-          summary: "Envia texto ou mídia por URL",
+          summary: "Sends text or media by URL",
           parameters: [{ name: "Idempotency-Key", in: "header", schema: { type: "string" } }],
           responses: {
             200: {
               description:
-                "enviado. Envio humanizado (padrão) traz ticket, startsInSeconds e typingSeconds; sem ticket quando o envio é imediato",
+                "sent. Humanized sending (default) returns ticket, startsInSeconds and typingSeconds; no ticket when the send is immediate",
               content: {
                 "application/json": {
                   schema: {
@@ -112,8 +112,8 @@ export const GET = rota("read", async ({ req }) => {
                           mode: { type: "string", enum: ["confirm", "autonomous"] },
                           sent: { type: "string", enum: ["text", "media"] },
                           ticket: { type: "string", description: "id da entrega agendada (status_envio / cancelar_envio)" },
-                          startsInSeconds: { type: "number", description: "segundos até começar a digitar" },
-                          typingSeconds: { type: "number", description: "duração estimada da digitação, depois de começar" },
+                          startsInSeconds: { type: "number", description: "seconds until typing starts" },
+                          typingSeconds: { type: "number", description: "estimated typing duration, once it starts" },
                         },
                       },
                     },
@@ -126,17 +126,17 @@ export const GET = rota("read", async ({ req }) => {
         },
       },
       "/chats/{slug}/events": { get: { summary: "SSE das mensagens novas", responses: { 200: { description: "text/event-stream" } } } },
-      "/messages/{id}": { patch: { summary: "Edita mensagem própria", responses: { 200: { description: "ok" } } } },
+      "/messages/{id}": { patch: { summary: "Edits own message", responses: { 200: { description: "ok" } } } },
       "/messages/{id}/reaction": {
-        put: { summary: "Define reação", responses: { 200: { description: "ok" } } },
-        delete: { summary: "Remove reação", responses: { 200: { description: "ok" } } },
+        put: { summary: "Sets reaction", responses: { 200: { description: "ok" } } },
+        delete: { summary: "Removes reaction", responses: { 200: { description: "ok" } } },
       },
       "/contacts": { get: { summary: "Contatos conhecidos", responses: { 200: { description: "ok" } } } },
-      "/media/{path}": { get: { summary: "Arquivo de mídia", responses: { 200: { description: "binário" } } } },
-      "/radar": { get: { summary: "Quem está sem resposta", responses: { 200: { description: "ok" } } } },
+      "/media/{path}": { get: { summary: "Media file", responses: { 200: { description: "binary" } } } },
+      "/radar": { get: { summary: "Who is waiting for a reply", responses: { 200: { description: "ok" } } } },
       "/agente/fila": { get: { summary: "Chats com mensagem nova pra triagem (passo zero do workflow)", parameters: [{ name: "slug", in: "query", required: false, schema: { type: "string" } }], responses: { 200: { description: "lista de {slug, cliente, github, brainDir, agente, executor, novas, desde, ate}" } } } },
-      "/agente/checkpoint": { post: { summary: "Avança o checkpoint da triagem de um chat", requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["slug", "ate"], properties: { slug: { type: "string" }, ate: { type: "string", format: "date-time" } } } } } }, responses: { 200: { description: "{slug, ate, avancou}" } } } },
-      "/agente/despacho": { post: { summary: "Grava a fila de decisões de uma passada", requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["passada", "itens"], properties: { passada: { type: "string", example: "2026-09-04T0610" }, itens: { type: "array" } } } } } }, responses: { 200: { description: "{passada, arquivo, itens}" } } } },
+      "/agente/checkpoint": { post: { summary: "Advances a chat's triage checkpoint", requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["slug", "ate"], properties: { slug: { type: "string" }, ate: { type: "string", format: "date-time" } } } } } }, responses: { 200: { description: "{slug, ate, avancou}" } } } },
+      "/agente/despacho": { post: { summary: "Stores the decision queue of a pass", requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["passada", "itens"], properties: { passada: { type: "string", example: "2026-09-04T0610" }, itens: { type: "array" } } } } } }, responses: { 200: { description: "{passada, arquivo, itens}" } } } },
       "/features": { get: { summary: "Entregas registradas (filtros slug, desde)", responses: { 200: { description: "lista de {id, slug, nome, ref, origem, em, por}" } } }, post: { summary: "Registra uma entrega (idempotente por ref dentro do mesmo chat)", requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["slug", "nome"], properties: { slug: { type: "string" }, nome: { type: "string" }, ref: { type: "string" }, origem: { type: "string", enum: ["mcp", "pr"] }, por: { type: "string" }, em: { type: "string", format: "date-time", description: "instante ISO da entrega; padrão agora (o workflow manda o merged_at do PR)" } } } } } }, responses: { 200: { description: "{feature, duplicada}" } } } },
     },
   });

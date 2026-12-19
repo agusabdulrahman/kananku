@@ -25,7 +25,7 @@ describe('interpretarEventoMensagem', () => {
     ).toBeNull();
   });
 
-  it('ignora payload inválido ou sem slug', () => {
+  it('ignora invalid payload ou sem slug', () => {
     expect(interpretarEventoMensagem(null, clientes)).toBeNull();
     expect(interpretarEventoMensagem('x', clientes)).toBeNull();
     expect(interpretarEventoMensagem({ fromMe: false, text: 'oi' }, clientes)).toBeNull();

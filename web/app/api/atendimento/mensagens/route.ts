@@ -16,7 +16,7 @@ export async function GET(req: Request) {
     exigirChat(a, slug);
     const before = url.searchParams.get("before") ?? undefined;
     if (before && !/^[\w=+/-]{1,128}$/.test(before)) {
-      return NextResponse.json({ error: "before inválido" }, { status: 400 });
+      return NextResponse.json({ error: "invalid before" }, { status: 400 });
     }
     const pedido = Number(url.searchParams.get("limit"));
     const limit = Number.isFinite(pedido) && pedido > 0 ? Math.min(pedido, LIMITE_MAX) : LIMITE_PADRAO;

@@ -18,12 +18,12 @@ export async function POST(req: Request) {
   try {
     body = (await req.json()) as Body;
   } catch {
-    return NextResponse.json({ error: 'JSON inválido' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
   }
 
   const { slug, mediaPath } = body;
   if (!slug || !mediaPath || !SAFE.test(slug) || !SAFE.test(mediaPath)) {
-    return NextResponse.json({ error: 'slug/mediaPath ausente ou inválido' }, { status: 400 });
+    return NextResponse.json({ error: 'slug/mediaPath missing or invalid' }, { status: 400 });
   }
 
   // Dedup: if already transcribed, returns without spending processing.
@@ -41,6 +41,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ text, cached: false });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'erro desconhecido';
-    return NextResponse.json({ error: `Falha na transcrição: ${message}` }, { status: 500 });
+    return NextResponse.json({ error: `Transcription failed: ${message}` }, { status: 500 });
   }
 }

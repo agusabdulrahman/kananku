@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const slug = new URL(req.url).searchParams.get("slug");
   if (!slug) {
-    return NextResponse.json({ error: "slug inválido" }, { status: 400 });
+    return NextResponse.json({ error: "invalid slug" }, { status: 400 });
   }
   return NextResponse.json({ content: await readMemory(slug) });
 }
@@ -22,12 +22,12 @@ export async function POST(req: Request) {
   try {
     body = (await req.json()) as MemoryPost;
   } catch {
-    return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
   const { slug, content } = body;
   if (typeof slug !== "string" || !slug) {
-    return NextResponse.json({ error: "slug inválido" }, { status: 400 });
+    return NextResponse.json({ error: "invalid slug" }, { status: 400 });
   }
   if (typeof content !== "string") {
     return NextResponse.json({ error: "content deve ser string" }, { status: 400 });

@@ -42,8 +42,8 @@ export async function POST(req: Request) {
   if (!registrado.ok) {
     const error =
       registrado.motivo === "bloqueado"
-        ? "muitas tentativas erradas com esse e-mail; entre com o Google ou com a senha, ou tente de novo amanhã"
-        : "muitos códigos pedidos; espere alguns minutos e tente de novo";
+        ? "too many wrong attempts with this email; sign in with Google or with the password, or try again tomorrow"
+        : "too many codes requested; wait a few minutes and try again";
     return NextResponse.json({ ok: false, error }, { status: 429 });
   }
   if (!(await enviarPeloResend(emailDoCodigo(codigo, envio.remetente, email), envio.apiKey))) {

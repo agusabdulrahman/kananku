@@ -144,7 +144,7 @@ export function comConta<T>(nome: string | undefined, fn: () => T): T {
   const conta = nome ? lista.find((c) => c.nome === nome.trim().toLowerCase()) : lista[0];
   if (!conta) {
     const nomes = lista.map((c) => c.nome).join(', ') || 'nenhuma';
-    throw new Error(`conta "${nome}" não existe (configuradas: ${nomes})`);
+    throw new Error(`account "${nome}" does not exist (configured: ${nomes})`);
   }
   return ativa.run(conta, fn);
 }

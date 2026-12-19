@@ -44,7 +44,7 @@ export async function resolveOutboundMedia(input: OutboundMediaInput): Promise<R
   }
   const abs = safeDataPath(rel);
   if (!existsSync(abs)) {
-    throw new Error(`arquivo não encontrado: ${input.path}`);
+    throw new Error(`file not found: ${input.path}`);
   }
   return { abs, tmp: null };
 }

@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   try {
     c = (await req.json()) as Comando;
   } catch {
-    return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
   try {
     const r = await executar(c, process.env.PANEL_USER ?? "");

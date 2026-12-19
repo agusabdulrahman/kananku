@@ -64,7 +64,7 @@ export async function listarFeatures(filtro: { slug?: string; desde?: string } =
 export async function registrarFeature(entrada: EntradaFeature): Promise<{ feature: Feature; duplicada: boolean }> {
   // slugify has a fallback to "sem-nome" (useful for a missing group name), so
   // the empty check must come BEFORE it — otherwise slug="" is never rejected.
-  if (!(entrada.slug ?? '').trim()) throw new Error('slug obrigatório');
+  if (!(entrada.slug ?? '').trim()) throw new Error('slug is required');
   const slug = slugify(entrada.slug);
   const nome = (entrada.nome ?? '').trim();
   if (!nome) throw new Error('nome obrigatório');

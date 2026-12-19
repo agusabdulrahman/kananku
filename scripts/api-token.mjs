@@ -72,7 +72,7 @@ if (comando === 'criar') {
   const dados = await ler();
   const alvo = dados.tokens.find((t) => t.id === arg);
   if (!alvo) {
-    console.error(`token ${arg} não encontrado`);
+    console.error(`token ${arg} not found`);
     process.exit(1);
   }
   alvo.revogadoEm = new Date().toISOString();

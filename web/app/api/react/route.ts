@@ -16,11 +16,11 @@ export async function POST(req: Request) {
   try {
     body = (await req.json()) as Body;
   } catch {
-    return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
   if (!body.jid || !body.msgId || typeof body.emoji !== "string") {
-    return NextResponse.json({ error: "jid, msgId e emoji são obrigatórios" }, { status: 400 });
+    return NextResponse.json({ error: "jid, msgId and emoji are required" }, { status: 400 });
   }
 
   try {

@@ -9,7 +9,7 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const slug = searchParams.get("slug");
   if (!slug) {
-    return NextResponse.json({ error: "slug obrigatório" }, { status: 400 });
+    return NextResponse.json({ error: "slug is required" }, { status: 400 });
   }
 
   const [available, triage] = await Promise.all([listClaudeProjects(), readTriage()]);
@@ -28,12 +28,12 @@ export async function POST(req: Request) {
   try {
     body = (await req.json()) as MemorySourcesPost;
   } catch {
-    return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
   const { slug, dirs } = body;
   if (typeof slug !== "string" || !slug) {
-    return NextResponse.json({ error: "slug inválido" }, { status: 400 });
+    return NextResponse.json({ error: "invalid slug" }, { status: 400 });
   }
   if (!Array.isArray(dirs) || !dirs.every((d) => typeof d === "string")) {
     return NextResponse.json({ error: "dirs deve ser array de strings" }, { status: 400 });
