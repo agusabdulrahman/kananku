@@ -38,7 +38,7 @@ describe('modeloDoVideo', () => {
 describe('montarPrompt e montarPedido', () => {
   it('sem pergunta, pede um resumo completo; sempre pede tempos e separação visto/ouvido', () => {
     const p = montarPrompt();
-    expect(p).toMatch(/português/i);
+    expect(p).toMatch(/english/i);
     expect(p).toMatch(/MM:SS/);
     expect(montarPrompt('o cliente mostrou qual erro?')).toMatch(/^o cliente mostrou qual erro\?/);
   });
@@ -64,10 +64,10 @@ describe('lerResposta', () => {
 
 describe('erroOpenRouter', () => {
   it('traduz falta de saldo, chave inválida, limite e falha do serviço', () => {
-    expect(erroOpenRouter(402, 'Insufficient credits')).toMatch(/saldo/i);
+    expect(erroOpenRouter(402, 'Insufficient credits')).toMatch(/no OpenRouter balance/i);
     expect(erroOpenRouter(401, 'No auth')).toMatch(/OPENROUTER_API_KEY/);
     expect(erroOpenRouter(429, 'rate')).toMatch(/limite/i);
-    expect(erroOpenRouter(503, 'overloaded')).toMatch(/tente de novo/i);
+    expect(erroOpenRouter(503, 'overloaded')).toMatch(/try again/i);
     expect(erroOpenRouter(400, 'video too long')).toMatch(/video too long/);
   });
 });
@@ -139,10 +139,10 @@ describe('assistirVideo', () => {
 
   it('erro HTTP vira mensagem traduzida', async () => {
     const fetchFn = vi.fn().mockResolvedValue(new Response('{"error":{"message":"Insufficient credits"}}', { status: 402 }));
-    await expect(assistirVideo({ url: 'https://youtu.be/x', chave: 'k', fetchFn })).rejects.toThrow(/saldo/i);
+    await expect(assistirVideo({ url: 'https://youtu.be/x', chave: 'k', fetchFn })).rejects.toThrow(/no OpenRouter balance/i);
   });
 
   it('exige url ou arquivo', async () => {
-    await expect(assistirVideo({ chave: 'k' })).rejects.toThrow(/url ou arquivo/);
+    await expect(assistirVideo({ chave: 'k' })).rejects.toThrow(/video url or file/);
   });
 });

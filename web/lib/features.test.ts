@@ -50,6 +50,6 @@ describe('registrarFeature / listarFeatures', () => {
   });
   it('recusa nome vazio ou slug vazio', async () => {
     await expect(mod.registrarFeature({ slug: '', nome: 'x' })).rejects.toThrow(/slug/);
-    await expect(mod.registrarFeature({ slug: 'c', nome: '  ' })).rejects.toThrow(/nome/);
+    await expect(mod.registrarFeature({ slug: 'c', nome: '  ' })).rejects.toThrow(/name is required/);
   });
 });

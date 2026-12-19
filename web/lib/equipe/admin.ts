@@ -115,7 +115,7 @@ export async function executar(
       await apagarVisto(login);
     } catch (e) {
       // The account is already gone; the orphan "seen" must not turn into an error of a removal already done.
-      console.error('apagar conta: visto não removido', e);
+      console.error('delete account: seen marker not removed', e);
     }
     return {};
   }

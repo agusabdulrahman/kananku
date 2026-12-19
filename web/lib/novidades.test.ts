@@ -70,7 +70,7 @@ describe('selectNew', () => {
 
   it('rotula mídia sem texto', () => {
     const msgs = [msg({ timestamp: '2026-06-24T12:00:00.000Z', sender: CLIENT, type: 'audio', text: '' })];
-    expect(selectNew(msgs, undefined, contacts).mensagens[0].texto).toBe('[áudio]');
+    expect(selectNew(msgs, undefined, contacts).mensagens[0].texto).toBe('[audio]');
   });
 
   it('nada novo → vazio e latest null', () => {

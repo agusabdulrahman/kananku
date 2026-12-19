@@ -245,7 +245,7 @@ export function formatClaudeMemory(mem: ClaudeMemory, budget = SHARED_MEMORY_BUD
     used += block.length;
   }
   if (truncated > 0) {
-    parts.push(`(+${truncated} memória(s) omitida(s) por limite de contexto — veja o índice acima.)`);
+    parts.push(`(+${truncated} memory item(s) omitted due to context limit — see the index above.)`);
   }
   return parts.join("\n\n");
 }

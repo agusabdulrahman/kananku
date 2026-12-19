@@ -114,7 +114,7 @@ describe('cloudJson', () => {
     );
     const { cloudJson } = await import('./cloud');
     await expect(cloudJson('/api/x')).rejects.toThrow(
-      /WAC_CLOUD_URL não parece um painel kananku \(veio text\/html\)/,
+      /WAC_CLOUD_URL does not look like a kananku panel \(got text\/html\)/,
     );
   });
   it('faz GET e parseia JSON', async () => {
@@ -153,7 +153,7 @@ describe('cloudFetch — mensagens amigáveis por status', () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('nope', { status: 404 }));
     const { cloudFetch } = await import('./cloud');
     await expect(cloudFetch('/api/groups/summary')).rejects.toThrow(
-      /HTTP 404: rota não encontrada, confira WAC_CLOUD_URL e a versão do painel/,
+      /HTTP 404: route not found, check WAC_CLOUD_URL and the panel version/,
     );
   });
   it('404 fora de /api/ mantém a mensagem crua, sem a dica', async () => {
@@ -161,14 +161,14 @@ describe('cloudFetch — mensagens amigáveis por status', () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('nope', { status: 404 }));
     const { cloudFetch } = await import('./cloud');
     const erro = (await cloudFetch('/midia/x.jpg').catch((e: Error) => e)) as Error;
-    expect(erro.message).toBe('nuvem /midia/x.jpg -> HTTP 404');
+    expect(erro.message).toBe('cloud /midia/x.jpg -> HTTP 404');
   });
   it('500 mantém a mensagem crua (sem dica de login nem de rota)', async () => {
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('boom', { status: 500 }));
     const { cloudFetch } = await import('./cloud');
     const erro = (await cloudFetch('/api/x').catch((e: Error) => e)) as Error;
-    expect(erro.message).toBe('nuvem /api/x -> HTTP 500');
+    expect(erro.message).toBe('cloud /api/x -> HTTP 500');
   });
 });
 

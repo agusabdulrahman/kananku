@@ -58,12 +58,12 @@ export async function lerUsuarios(): Promise<Usuario[]> {
 async function lerUsuariosStrict(): Promise<Usuario[]> {
   try {
     const parsed = JSON.parse(await readFile(usuariosFile(), 'utf8')) as unknown;
-    if (!Array.isArray(parsed)) throw new Error('não é array');
-    if (!parsed.every(valido)) throw new Error('entrada inválida');
+    if (!Array.isArray(parsed)) throw new Error('not an array');
+    if (!parsed.every(valido)) throw new Error('invalid entry');
     return parsed;
   } catch (e) {
     if (e instanceof Error && 'code' in e && e.code === 'ENOENT') return [];
-    throw new Error('arquivo de contas ilegível — corrija antes de alterar');
+    throw new Error('accounts file unreadable — fix it before changing');
   }
 }
 

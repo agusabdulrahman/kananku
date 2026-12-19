@@ -79,7 +79,7 @@ export async function criarSessaoCheckoutDodo(
       : lerEnvFallback("DODO_PAYMENTS_API_KEY_LIVE") || lerEnvFallback("DODO_PAYMENTS_API_KEY");
 
   if (!apiKey) {
-    throw new Error("DODO_PAYMENTS_API_KEY não configurada");
+    throw new Error("DODO_PAYMENTS_API_KEY not configured");
   }
 
   const baseUrl = ambiente === "test_mode" ? "https://test.dodopayments.com" : "https://live.dodopayments.com";
@@ -104,12 +104,12 @@ export async function criarSessaoCheckoutDodo(
 
   if (!resp.ok) {
     const detalhe = await resp.text().catch(() => "");
-    throw new Error(`Falha ao criar sessão no Dodo Payments (${resp.status}): ${detalhe}`);
+    throw new Error(`Failed to create a Dodo Payments session (${resp.status}): ${detalhe}`);
   }
 
   const dados = (await resp.json()) as { checkout_url?: string; session_id?: string };
   if (!dados.checkout_url) {
-    throw new Error("Dodo Payments não retornou checkout_url");
+    throw new Error("Dodo Payments did not return checkout_url");
   }
 
   return {

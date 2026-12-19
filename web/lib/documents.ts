@@ -50,7 +50,7 @@ async function extractPdf(absPath: string): Promise<DocumentText> {
       text: '',
       pages: totalPages,
       truncated: false,
-      note: 'PDF sem texto extraível (provável digitalização) — use ver_imagem se for o caso',
+      note: 'PDF with no extractable text (probably scanned) — use ver_imagem if applicable',
     };
   }
 
@@ -67,7 +67,7 @@ async function extractDocx(absPath: string): Promise<DocumentText> {
     return {
       text: '',
       truncated: false,
-      note: '.docx não suportado neste ambiente (mammoth não instalado)',
+      note: '.docx not supported in this environment (mammoth not installed)',
     };
   }
   const { value } = await mammoth.extractRawText({ path: absPath });
@@ -104,7 +104,7 @@ export async function extractDocumentText(relPath: string): Promise<DocumentText
     const { text, truncated } = clamp(raw);
     result = { text, truncated };
   } else {
-    throw new Error(`tipo não suportado: ${ext || '(sem extensão)'}`);
+    throw new Error(`unsupported type: ${ext || '(no extension)'}`);
   }
 
   // Caches even empty text: avoids reprocessing a scanned PDF on every call.

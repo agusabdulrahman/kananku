@@ -100,7 +100,7 @@ function lerTeto(raw: string | undefined): number {
   // Runs on module load, so the warning comes out only once.
   if (raw !== undefined && inteiroPositivo(raw) === null) {
     console.warn(
-      `[api-v1] WAC_API_RATE_LIMIT=${JSON.stringify(raw)} inválido, usando ${teto} requisições/min`,
+      `[api-v1] WAC_API_RATE_LIMIT=${JSON.stringify(raw)} invalid, using ${teto} requests/min`,
     );
   }
   return teto;
@@ -233,17 +233,17 @@ export function rota(
     try {
       const token = await autenticar(req);
       if (!token) {
-        return aplicarCors(req, respostaErro("unauthorized", "token ausente ou inválido"));
+        return aplicarCors(req, respostaErro("unauthorized", "missing or invalid token"));
       }
       if (!token.escopos.includes(escopoExigido)) {
         return aplicarCors(
           req,
-          respostaErro("forbidden", `este token não tem escopo "${escopoExigido}"`),
+          respostaErro("forbidden", `this token does not have scope "${escopoExigido}"`),
         );
       }
       const limite = dentroDoLimite(token.id);
       if (!limite.ok) {
-        const res = respostaErro("rate_limited", "limite de requisições excedido");
+        const res = respostaErro("rate_limited", "request limit exceeded");
         res.headers.set("retry-after", String(Math.ceil((limite.resetEm - Date.now()) / 1000)));
         return aplicarCors(req, res);
       }
@@ -349,6 +349,6 @@ export async function corpoJson<T>(req: Request): Promise<T> {
   try {
     return (await req.json()) as T;
   } catch {
-    throw new ErroApi("invalid_request", "corpo não é JSON válido");
+    throw new ErroApi("invalid_request", "body is not valid JSON");
   }
 }

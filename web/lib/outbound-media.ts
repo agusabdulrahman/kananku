@@ -35,12 +35,12 @@ export async function resolveOutboundMedia(input: OutboundMediaInput): Promise<R
     return { abs, tmp: abs };
   }
   if (!input.path) {
-    throw new Error("path ou bytes é obrigatório");
+    throw new Error("path or bytes is required");
   }
   // Only chat media already resident in DATA_DIR can be resent by path.
   const rel = isAbsolute(input.path) ? relative(DATA_DIR, input.path).split(sep).join("/") : input.path;
   if (rel.startsWith("..") || !ehCaminhoDeMidia(rel)) {
-    throw new Error(`caminho não é mídia de um chat: ${input.path}`);
+    throw new Error(`path is not a chat media: ${input.path}`);
   }
   const abs = safeDataPath(rel);
   if (!existsSync(abs)) {

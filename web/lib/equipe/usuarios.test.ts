@@ -41,7 +41,7 @@ describe('store de contas', () => {
     await writeFile(mod.usuariosFile(), '{não é json');
     expect(await mod.lerUsuarios()).toEqual([]);
     const conteudoOriginal = await readFile(mod.usuariosFile(), 'utf8');
-    await expect(mod.alterarUsuarios((l) => { l.push({...ana, login: 'eva'}); })).rejects.toThrow(/ilegível/);
+    await expect(mod.alterarUsuarios((l) => { l.push({...ana, login: 'eva'}); })).rejects.toThrow(/unreadable/);
     expect(await readFile(mod.usuariosFile(), 'utf8')).toBe(conteudoOriginal);
   });
   it('publico() tira a senha', () => {
@@ -70,7 +70,7 @@ describe('store de contas', () => {
     for (const ruim of casos) {
       const conteudo = JSON.stringify([{ ...ana }, ruim]);
       await writeFile(f, conteudo);
-      await expect(mod.alterarUsuarios((l) => { l.push({ ...ana, login: 'fabi' }); })).rejects.toThrow(/ilegível/);
+      await expect(mod.alterarUsuarios((l) => { l.push({ ...ana, login: 'fabi' }); })).rejects.toThrow(/unreadable/);
       expect(await readFile(f, 'utf8')).toBe(conteudo);
       // O login segue enxergando só as entradas válidas.
       expect((await mod.lerUsuarios()).map((u) => u.login)).toEqual(['ana']);

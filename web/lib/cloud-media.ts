@@ -31,7 +31,7 @@ export async function ensureLocalMedia(relPath: string): Promise<string> {
   const abs = safeDataPath(relPath);
   if (await exists(abs)) return abs;
   if (!cloudEnabled()) {
-    throw new Error(`Mídia não está no Mac e WAC_CLOUD_URL not configured: ${relPath}`);
+    throw new Error(`Media is not on the Mac and WAC_CLOUD_URL is not configured: ${relPath}`);
   }
   const url = `/api/media/${relPath.split('/').map(encodeURIComponent).join('/')}`;
   const res = await cloudFetch(url);

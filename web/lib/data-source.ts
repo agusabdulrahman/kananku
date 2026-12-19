@@ -352,7 +352,7 @@ export async function dsReact(
     body: JSON.stringify(body),
   });
   const data = (await res.json()) as { ok?: boolean; error?: string };
-  if (!res.ok || !data.ok) throw new Error(data.error ?? 'falha na reação');
+  if (!res.ok || !data.ok) throw new Error(data.error ?? 'reaction failed');
 }
 
 interface SendMediaArgs {

@@ -40,8 +40,8 @@ describe('resolveOutboundMedia — materializa bytes ou reusa path', () => {
     vi.stubEnv('WAC_DATA_DIR', dataDir);
     await writeFile(join(dataDir, 'api-tokens.json'), '[]');
     const { resolveOutboundMedia } = await import('./outbound-media');
-    await expect(resolveOutboundMedia({ path: join(dataDir, 'api-tokens.json') })).rejects.toThrow(/não é mídia/);
-    await expect(resolveOutboundMedia({ path: '/etc/hosts' })).rejects.toThrow(/não é mídia/);
+    await expect(resolveOutboundMedia({ path: join(dataDir, 'api-tokens.json') })).rejects.toThrow(/not a chat media/);
+    await expect(resolveOutboundMedia({ path: '/etc/hosts' })).rejects.toThrow(/not a chat media/);
   });
 
   it('lança "file not found" quando o path não existe', async () => {

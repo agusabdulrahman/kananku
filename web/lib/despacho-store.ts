@@ -73,9 +73,9 @@ export function validarItem(raw: unknown): Required<ItemDespachoEntrada> {
     return v.trim();
   };
   const tipo = str('tipo') as TipoItem;
-  if (!TIPOS.includes(tipo)) throw new Error(`tipo inválido: ${tipo}`);
+  if (!TIPOS.includes(tipo)) throw new Error(`invalid type: ${tipo}`);
   const acao = (r.acao ?? acaoPadrao(tipo)) as AcaoItem;
-  if (!ACOES.includes(acao)) throw new Error(`acao inválida: ${String(r.acao)}`);
+  if (!ACOES.includes(acao)) throw new Error(`invalid action: ${String(r.acao)}`);
   let issue: { repo: string; numero: number } | null = null;
   if (r.issue && typeof r.issue === 'object') {
     const i = r.issue as Record<string, unknown>;

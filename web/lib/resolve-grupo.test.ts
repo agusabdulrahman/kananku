@@ -49,7 +49,7 @@ describe('slugDoChat', () => {
   it('traduz o nome novo de um grupo renomeado pro slug estável e avisa', () => {
     expect(slugDoChat('Acme Corp ATÉ 16/08', renamed)).toEqual({
       slug: 'acme-corp',
-      nota_slug: 'lendo "acme-corp" (slug estável de "Acme Corp ATÉ 16/08")',
+      nota_slug: 'reading "acme-corp" (stable slug of "Acme Corp ATÉ 16/08")',
     });
   });
 

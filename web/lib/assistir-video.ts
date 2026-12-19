@@ -31,11 +31,11 @@ export function modeloDoVideo(modelo?: string): string {
 }
 
 const PERGUNTA_PADRAO =
-  'Descreva este vídeo em português: o que aparece (telas, textos, cliques, erros) e o que é falado, em ordem.';
+  'Describe this video in English: what appears (screens, texts, clicks, errors) and what is said, in order.';
 const SUFIXO =
-  '\n\nResponda em português. Cite um tempo MM:SS em cada afirmação sobre um momento específico. ' +
-  'Separe o que é visto do que é ouvido quando fizer diferença. Se o vídeo não mostrar ou não disser ' +
-  'algo necessário pra responder, diga isso em vez de supor.';
+  '\n\nAnswer in English. Cite an MM:SS time in each statement about a specific moment. ' +
+  'Separate what is seen from what is heard when it makes a difference. If the video does not show or say ' +
+  'something needed to answer, say so instead of guessing.';
 
 export function montarPrompt(pergunta?: string): string {
   return (pergunta?.trim() || PERGUNTA_PADRAO) + SUFIXO;
@@ -78,11 +78,11 @@ export function erroOpenRouter(status: number, corpo: string): string {
     // body is not JSON: use it as it came
   }
   detalhe = detalhe.slice(0, 300);
-  if (status === 402) return `sem saldo na OpenRouter (HTTP 402): coloque crédito em openrouter.ai/settings/credits. ${detalhe}`;
+  if (status === 402) return `no OpenRouter balance (HTTP 402): add credit at openrouter.ai/settings/credits. ${detalhe}`;
   if (status === 401 || status === 403) return `OPENROUTER_API_KEY recusada (HTTP ${status}): confira a chave. ${detalhe}`;
   if (status === 429) return `limite de uso da OpenRouter (HTTP 429): espere um pouco. ${detalhe}`;
-  if (status >= 500) return `OpenRouter ou Gemini instável (HTTP ${status}): tente de novo em instantes. ${detalhe}`;
-  return `OpenRouter recusou o vídeo (HTTP ${status}): ${detalhe}`;
+  if (status >= 500) return `OpenRouter or Gemini unstable (HTTP ${status}): try again shortly. ${detalhe}`;
+  return `OpenRouter refused the video (HTTP ${status}): ${detalhe}`;
 }
 
 async function duracaoPorFfprobe(arquivo: string): Promise<number | null> {
@@ -104,11 +104,11 @@ async function baixarComYtDlp(url: string, dir: string): Promise<string> {
     });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    if (/ENOENT/.test(msg)) throw new Error('yt-dlp não está instalado nesta máquina (brew install yt-dlp)');
-    throw new Error(`não consegui baixar o vídeo do link (pode exigir login, como no Instagram): ${msg.slice(0, 300)}`);
+    if (/ENOENT/.test(msg)) throw new Error('yt-dlp is not installed on this machine (brew install yt-dlp)');
+    throw new Error(`could not download the video from the link (it may require login, as on Instagram): ${msg.slice(0, 300)}`);
   }
   const arq = (await readdir(dir)).find((f) => f.startsWith('video.'));
-  if (!arq) throw new Error('o download do link não gerou arquivo');
+  if (!arq) throw new Error('the link download produced no file');
   return join(dir, arq);
 }
 
@@ -123,7 +123,7 @@ async function comprimirSePreciso(arquivo: string, dir: string, limite: number):
     ]);
     if ((await stat(saida)).size <= limite) return saida;
   }
-  throw new Error(`o vídeo continua acima de ${Math.round(limite / 1e6)} MB mesmo comprimido`);
+  throw new Error(`the video is still above ${Math.round(limite / 1e6)} MB even compressed`);
 }
 
 const MIME: Record<string, string> = {
@@ -154,8 +154,8 @@ export interface AssistirResultado {
 
 export async function assistirVideo(o: AssistirOpcoes): Promise<AssistirResultado> {
   const chave = (o.chave ?? process.env.OPENROUTER_API_KEY ?? '').trim();
-  if (!chave) throw new Error('OPENROUTER_API_KEY ausente: adicione no arquivo de variáveis da raiz do repositório');
-  if (!o.url && !o.arquivo) throw new Error('informe url ou arquivo do vídeo');
+  if (!chave) throw new Error('OPENROUTER_API_KEY missing: add it to the variables file at the repository root');
+  if (!o.url && !o.arquivo) throw new Error('provide the video url or file');
   const modelo = modeloDoVideo(o.modelo);
   const fetchFn = o.fetchFn ?? fetch;
   const medir = o.medirDuracao ?? duracaoPorFfprobe;
@@ -180,7 +180,7 @@ export async function assistirVideo(o: AssistirOpcoes): Promise<AssistirResultad
       const dur = await medir(caminho);
       if (dur != null && dur > maxS) {
         throw new Error(
-          `vídeo de ${Math.round(dur / 60)} min passa do teto de ${Math.round(maxS / 60)} min; peça um trecho ou use ver_video/transcrever`,
+          `a ${Math.round(dur / 60)} min video exceeds the ${Math.round(maxS / 60)} min cap; ask for a segment or use ver_video/transcrever`,
         );
       }
       const pronto = await comprimirSePreciso(caminho, dir, o.limiteBytes ?? LIMITE_BYTES);

@@ -45,5 +45,5 @@ export function slugDoChat(grupo: string, groups: GroupRef[]): { slug: string; n
   const match = matchGrupo(grupo, groups);
   if (!match) return { slug: grupo };
   const slug = canonicalSlug(match);
-  return slug !== grupo ? { slug, nota_slug: `lendo "${slug}" (slug estável de "${grupo}")` } : { slug };
+  return slug !== grupo ? { slug, nota_slug: `reading "${slug}" (stable slug of "${grupo}")` } : { slug };
 }

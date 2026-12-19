@@ -25,7 +25,7 @@ describe('resumo_do_dia: validação de data', () => {
   });
 
   it('rejeita texto livre com mensagem clara', () => {
-    expect(() => validarDataDia('ontem')).toThrow('data inválida "ontem": use YYYY-MM-DD');
+    expect(() => validarDataDia('ontem')).toThrow('invalid date "ontem": use YYYY-MM-DD');
   });
 
   it('rejeita formato errado e data inexistente', () => {

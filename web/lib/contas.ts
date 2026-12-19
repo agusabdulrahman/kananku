@@ -36,7 +36,7 @@ function semBarraFinal(url: string): string {
 function nomeValido(nome: string): string {
   const n = nome.trim().toLowerCase();
   if (!/^[a-z0-9][a-z0-9_-]{0,39}$/.test(n)) {
-    throw new Error(`nome de conta inválido: "${nome}" (use letras, números, - ou _)`);
+    throw new Error(`invalid account name: "${nome}" (use letters, numbers, - or _)`);
   }
   return n;
 }
@@ -46,12 +46,12 @@ function contaDoToken(token: string, nomeSeFaltar?: string): Conta {
   const m = /^([^=\s]+)=(.+)$/.exec(token);
   const nome = m ? m[1] : nomeSeFaltar;
   const bruto = m ? m[2] : token;
-  if (!nome) throw new Error(`conta sem nome: "${token}" (use nome=https://login:senha@endereço)`);
+  if (!nome) throw new Error(`account without a name: "${token}" (use name=https://login:password@address)`);
   let u: URL;
   try {
     u = new URL(bruto);
   } catch {
-    throw new Error(`endereço inválido na conta "${nome}"`);
+    throw new Error(`invalid address in account "${nome}"`);
   }
   const user = u.username ? decodeURIComponent(u.username) : undefined;
   const pass = u.password ? decodeURIComponent(u.password) : undefined;

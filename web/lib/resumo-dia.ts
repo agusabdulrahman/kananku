@@ -10,7 +10,7 @@ export function validarDataDia(data: string): string {
     const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
     return d.getUTCFullYear() === Number(m[1]) && d.getUTCMonth() === Number(m[2]) - 1 && d.getUTCDate() === Number(m[3]);
   })();
-  if (!valida) throw new Error(`data inválida "${data}": use YYYY-MM-DD (ex: 2026-12-07)`);
+  if (!valida) throw new Error(`invalid date "${data}": use YYYY-MM-DD (e.g. 2026-12-07)`);
   return data;
 }
 

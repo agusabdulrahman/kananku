@@ -34,7 +34,7 @@ function pickBackend(): Backend {
  */
 async function viaOpenRouter(absPath: string, language: string): Promise<string> {
   const key = process.env.OPENROUTER_API_KEY;
-  if (!key) throw new Error("OPENROUTER_API_KEY ausente — necessária p/ transcrição na nuvem.");
+  if (!key) throw new Error("OPENROUTER_API_KEY missing — required for cloud transcription.");
   const buf = await readFile(absPath);
   const format = (extname(absPath).slice(1) || "ogg").toLowerCase();
   const res = await fetch(OPENROUTER_STT_URL, {
@@ -73,7 +73,7 @@ async function viaService(absPath: string, model: string, language: string): Pro
   });
   const data = (await res.json()) as { text?: string; error?: string };
   if (!res.ok || typeof data.text !== "string") {
-    throw new Error(data.error ?? "serviço de transcrição falhou");
+    throw new Error(data.error ?? "transcription service failed");
   }
   return data.text;
 }
@@ -105,7 +105,7 @@ function viaCli(mediaAbsPath: string, model: string, language: string): Promise<
         child.on("close", (code) =>
           code === 0
             ? resolve()
-            : reject(new Error(`mlx_whisper saiu com código ${code}: ${stderr.slice(-300)}`)),
+            : reject(new Error(`mlx_whisper exited with code ${code}: ${stderr.slice(-300)}`)),
         );
       });
       return (await readFile(join(tmp, "out.txt"), "utf8")).trim();
@@ -128,7 +128,7 @@ function rodar(cmd: string, args: string[]): Promise<void> {
     });
     child.on("error", reject);
     child.on("close", (code) =>
-      code === 0 ? resolve() : reject(new Error(`${cmd} saiu com código ${code}: ${stderr.slice(-300)}`)),
+      code === 0 ? resolve() : reject(new Error(`${cmd} exited with code ${code}: ${stderr.slice(-300)}`)),
     );
   });
 }
@@ -219,9 +219,9 @@ export function mediaPathPorId(
   id: string,
 ): { ok: true; mediaPath: string } | { ok: false; motivo: string } {
   const m = msgs.find((x) => x.id === id);
-  if (!m) return { ok: false, motivo: `mensagem ${id} não encontrada neste chat` };
+  if (!m) return { ok: false, motivo: `message ${id} not found in this chat` };
   if (!m.mediaPath || !["audio", "video", "gif"].includes(m.type)) {
-    return { ok: false, motivo: `mensagem ${id} é do tipo ${m.type}, sem áudio/vídeo pra transcrever` };
+    return { ok: false, motivo: `message ${id} is of type ${m.type}, with no audio/video to transcribe` };
   }
   return { ok: true, mediaPath: m.mediaPath };
 }

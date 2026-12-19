@@ -25,7 +25,7 @@ describe('passadaValida / validarItem', () => {
   it('exige slug, cliente, tipo e titulo; normaliza opcionais', () => {
     const item = mod.validarItem({ slug: 'g', cliente: 'G', tipo: 'pergunta', titulo: 'T', texto: 'oi' });
     expect(item).toEqual({ slug: 'g', cliente: 'G', tipo: 'pergunta', titulo: 'T', url: null, texto: 'oi', issue: null, acao: 'enviar', label: null });
-    expect(() => mod.validarItem({ slug: 'g', cliente: 'G', tipo: 'x', titulo: 'T' })).toThrow(/tipo/);
+    expect(() => mod.validarItem({ slug: 'g', cliente: 'G', tipo: 'x', titulo: 'T' })).toThrow(/invalid type/);
     expect(() => mod.validarItem({ slug: 'g', cliente: 'G', tipo: 'issue' })).toThrow(/titulo/);
   });
   it('acao default: pergunta → enviar, issue/bug → label, info → nenhuma', () => {

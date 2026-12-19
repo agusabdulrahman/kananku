@@ -176,7 +176,7 @@ export async function setLastSeen(slug: string, isoTimestamp: string): Promise<v
 
 /** Sets the memory sources linked to the group (list of absolute dirs). An empty list removes it. */
 export async function setMemorySources(slug: string, dirs: string[]): Promise<void> {
-  if (!dirs.every((d) => typeof d === 'string')) throw new Error('dirs inválidos');
+  if (!dirs.every((d) => typeof d === 'string')) throw new Error('invalid dirs');
   const state = await readTriage();
   const clean = dirs.filter(Boolean);
   if (clean.length > 0) state.memorySources[slug] = clean;

@@ -117,10 +117,10 @@ function claudeMdBlock(slug: string, entry: LinkEntry): string {
   const quem = entry.cliente ? ` (${entry.cliente})` : '';
   return [
     MARK_START,
-    `WhatsApp deste projeto: \`${slug}\`${quem}. Consulte o histórico via MCP \`whatsapp-collector\``,
-    `usando esse slug (ex: resumo_do_dia, ler_mensagens, buscar). "Teve mensagem nova?": \`caixa_de_entrada\``,
-    `com \`grupos: ["${slug}"]\` (barato; \`ler_mensagens\` só pra ler a conversa). Pra acompanhar ativamente (ser`,
-    `acordado quando chega msg), arme um Monitor no \`data/${slug}/messages.jsonl\`. Detalhes em \`.claude/whatsapp.json\`.`,
+    `This project's WhatsApp: \`${slug}\`${quem}. Query the history through the MCP \`whatsapp-collector\``,
+    `using that slug (e.g. resumo_do_dia, ler_mensagens, buscar). "Any new message?": \`caixa_de_entrada\``,
+    `with \`grupos: ["${slug}"]\` (cheap; \`ler_mensagens\` only to read the conversation). To follow it actively (get`,
+    `woken up when a msg arrives), arm a Monitor on \`data/${slug}/messages.jsonl\`. Details in \`.claude/whatsapp.json\`.`,
     MARK_END,
   ].join('\n');
 }

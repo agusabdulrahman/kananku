@@ -38,12 +38,12 @@ export async function cloudFetch(path: string): Promise<Response> {
 
 /** Friendly message for a cloud HTTP status. Never includes credentials. */
 function mensagemHttp(path: string, status: number): string {
-  const base = `nuvem ${path} -> HTTP ${status}`;
+  const base = `cloud ${path} -> HTTP ${status}`;
   if (status === 401 || status === 403) {
     return `${base}: login recusado pelo painel, confira WAC_CLOUD_USER e WAC_CLOUD_PASS`;
   }
   if (status === 404 && path.startsWith('/api/')) {
-    return `${base}: rota não encontrada, confira WAC_CLOUD_URL e a versão do painel`;
+    return `${base}: route not found, check WAC_CLOUD_URL and the panel version`;
   }
   return base;
 }
@@ -63,7 +63,7 @@ export async function cloudJson<T>(path: string): Promise<T> {
   } catch {
     const tipo = res.headers.get('content-type')?.split(';')[0]?.trim() || 'sem content-type';
     throw new Error(
-      `nuvem ${path}: WAC_CLOUD_URL não parece um painel kananku (veio ${tipo})`,
+      `cloud ${path}: WAC_CLOUD_URL does not look like a kananku panel (got ${tipo})`,
     );
   }
 }
@@ -74,7 +74,7 @@ export async function cloudJson<T>(path: string): Promise<T> {
 async function cloudHttpError(path: string, res: Response): Promise<Error> {
   const body = (await res.json().catch(() => null)) as { error?: unknown } | null;
   const detail = typeof body?.error === 'string' && body.error ? `: ${body.error}` : '';
-  const message = `nuvem ${path} -> HTTP ${res.status}${detail}`;
+  const message = `cloud ${path} -> HTTP ${res.status}${detail}`;
   return erroAntiFlood(res.status, body, message) ?? new Error(message);
 }
 
@@ -129,7 +129,7 @@ export async function cloudPostTo(
   opts: CloudReqOpts = {},
 ): Promise<Response> {
   const base = destino.url.replace(/\/+$/, '');
-  if (!base) throw new Error('destino da nuvem sem URL');
+  if (!base) throw new Error('cloud target has no URL');
   const res = await fetch(`${base}${path}`, {
     method: 'POST',
     headers: { ...authHeadersDe(destino), 'Content-Type': 'application/json' },

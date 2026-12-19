@@ -6,7 +6,7 @@ import { LOGIN_RE } from './usuarios';
 
 /** Support agent unread: separate from the owner lastSeen (.triage.json). */
 function arquivo(login: string): string {
-  if (!LOGIN_RE.test(login)) throw new Error('login inválido');
+  if (!LOGIN_RE.test(login)) throw new Error('invalid login');
   return join(DATA_DIR, '.equipe', `visto-${login}.json`);
 }
 

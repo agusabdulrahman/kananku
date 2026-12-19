@@ -43,7 +43,7 @@ describe('lerContas', () => {
 
   it('recusa nome repetido e conta sem nome', () => {
     expect(() => lerContas({ WAC_CLOUD_URL: 'https://a.exemplo.com', WAC_CONTAS: 'principal=https://b.exemplo.com' })).toThrow(/repetida/);
-    expect(() => lerContas({ WAC_CLOUD_URL: 'https://a.exemplo.com https://b.exemplo.com' })).toThrow(/sem nome/);
+    expect(() => lerContas({ WAC_CLOUD_URL: 'https://a.exemplo.com https://b.exemplo.com' })).toThrow(/without a name/);
   });
 });
 
@@ -62,6 +62,6 @@ describe('comConta', () => {
 
   it('conta desconhecida lança com a lista', () => {
     process.env.WAC_CLOUD_URL = 'https://a.exemplo.com';
-    expect(() => comConta('outra', () => 1)).toThrow(/configuradas: principal/);
+    expect(() => comConta('outra', () => 1)).toThrow(/configured: principal/);
   });
 });

@@ -67,7 +67,7 @@ export async function registrarFeature(entrada: EntradaFeature): Promise<{ featu
   if (!(entrada.slug ?? '').trim()) throw new Error('slug is required');
   const slug = slugify(entrada.slug);
   const nome = (entrada.nome ?? '').trim();
-  if (!nome) throw new Error('nome obrigatório');
+  if (!nome) throw new Error('name is required');
   const ref = entrada.ref ? String(entrada.ref).trim() || null : null;
   const todas = await lerTodas();
   if (ref) {
