@@ -2,15 +2,15 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-// Não há ambiente de DOM no vitest deste repo (node, sem jsdom/Playwright), então o
-// contrato de acessibilidade da paleta é checado no código-fonte do componente.
+// There is no DOM environment in this repo's vitest (node, no jsdom/Playwright), so the
+// palette's accessibility contract is checked in the component's source code.
 const src = readFileSync(
   fileURLToPath(new URL("../app/components/CommandPalette.tsx", import.meta.url)),
   "utf8",
 );
 
-describe("CommandPalette: semântica de combobox/listbox (#68)", () => {
-  it("input é combobox ligado à lista e à opção ativa", () => {
+describe("CommandPalette: combobox/listbox semantics (#68)", () => {
+  it("input is a combobox tied to the list and the active option", () => {
     expect(src).toContain('role="combobox"');
     expect(src).toContain('aria-label="Search group or action"');
     expect(src).toContain("aria-expanded={true}");
@@ -18,14 +18,14 @@ describe("CommandPalette: semântica de combobox/listbox (#68)", () => {
     expect(src).toContain("aria-activedescendant=");
   });
 
-  it("lista é listbox e cada item é option com aria-selected e id estável", () => {
+  it("list is a listbox and each item is an option with aria-selected and a stable id", () => {
     expect(src).toContain('role="listbox"');
     expect(src).toContain('role="option"');
     expect(src).toContain("aria-selected={isActive}");
     expect(src).toContain("id={optionId(c.id)}");
   });
 
-  it("devolve o foco ao disparador ao fechar, exceto quando um comando navega", () => {
+  it("returns focus to the trigger on close, except when a command navigates", () => {
     expect(src).toContain("devolverFoco.current = false");
     expect(src).toContain("if (devolverFoco.current && opener?.isConnected) opener.focus();");
   });

@@ -14,7 +14,7 @@ function contacts(p: Partial<Contacts> = {}): Contacts {
 }
 
 describe('sendableDmJid', () => {
-  it('LID com telefone no sidecar → telefone real (o bug do LID-sem-telefone)', () => {
+  it('LID with a phone in the sidecar → real phone (the LID-without-phone bug)', () => {
     // Sidecar (exemplo): 100000000000001 (LID) → 551199999999 (telefone).
     const c = contacts({
       phones: new Map([['100000000000001', '551199999999']]),
@@ -24,16 +24,16 @@ describe('sendableDmJid', () => {
     expect(sendableDmJid(c, '100000000000001')).toBe('551199999999@s.whatsapp.net');
   });
 
-  it('telefone puro (sem mapa) → @s.whatsapp.net', () => {
+  it('plain phone (no map) → @s.whatsapp.net', () => {
     expect(sendableDmJid(contacts(), '551199999999')).toBe('551199999999@s.whatsapp.net');
   });
 
-  it('LID conhecido SEM telefone → @lid (destino válido, não @s.whatsapp.net)', () => {
+  it('known LID WITHOUT a phone → @lid (valid destination, not @s.whatsapp.net)', () => {
     const c = contacts({ lids: new Set(['999888777666555']) });
     expect(sendableDmJid(c, '999888777666555')).toBe('999888777666555@lid');
   });
 
-  it('user-part curto/inválido → null (não envia às cegas)', () => {
+  it('short/invalid user-part → null (does not send blindly)', () => {
     expect(sendableDmJid(contacts(), '123')).toBeNull();
     expect(sendableDmJid(contacts(), '')).toBeNull();
   });
@@ -55,11 +55,11 @@ describe('displayNameOf', () => {
     hasSidecar: true,
   } as never;
 
-  it('nome legível existente passa direto', () => {
+  it('an existing readable name passes straight through', () => {
     expect(displayNameOf(c, 'Pedro Lima', 'qualquer')).toBe('Pedro Lima');
   });
 
-  it('índice contaminado com "desconhecido" não vaza pra UI', () => {
+  it('an index contaminated with "desconhecido" does not leak to the UI', () => {
     const sujo = {
       ...(c as object),
       names: new Map([['554590000002', 'desconhecido']]),
@@ -67,38 +67,38 @@ describe('displayNameOf', () => {
     expect(displayNameOf(sujo, 'desconhecido', '554590000002')).toBe('+55 45 9000-0002');
   });
 
-  it('senderName numérico resolve pelo índice de contatos', () => {
+  it('a numeric senderName resolves through the contacts index', () => {
     expect(displayNameOf(c, '100000000000777', '100000000000777')).toBe('Daniel Souza');
   });
 
-  it('"desconhecido" com id conhecido resolve pelo índice', () => {
+  it('"desconhecido" with a known id resolves through the index', () => {
     expect(displayNameOf(c, 'desconhecido', '5544900000001')).toBe('Fulano 44');
   });
 
-  it('sem nome mas com telefone no sidecar → telefone formatado', () => {
+  it('no name but with a phone in the sidecar → formatted phone', () => {
     expect(displayNameOf(c, 'desconhecido', '10000000000088')).toBe('+55 11 98765-4321');
   });
 
-  it('sem nada conhecido → número formatado se parecer telefone, senão "Contato"', () => {
+  it('nothing known → formatted number if it looks like a phone, otherwise "Contato"', () => {
     expect(displayNameOf(c, '5531999887766', '5531999887766')).toBe('+55 31 99988-7766');
     expect(displayNameOf(c, 'desconhecido', '999')).toBe('Contato');
   });
 });
 
 describe('formatPhoneBR', () => {
-  it('formata número BR de 13 dígitos', () => {
+  it('formats a 13-digit BR number', () => {
     expect(formatPhoneBR('5544900000001')).toBe('+55 44 90000-0001');
   });
-  it('número não-BR ou curto sai com + na frente', () => {
+  it('a non-BR or short number comes out with + in front', () => {
     expect(formatPhoneBR('14155552671')).toBe('+14155552671');
   });
 });
 
-// ── Meu time: LID e telefone da mesma pessoa são uma pessoa só ───────────────
+// ── My team: LID and phone of the same person are one person ───────────────
 import { pessoaDe, pessoasDoTime, timeAlternado } from './contacts';
 
 describe('pessoas do time', () => {
-  // Ana fala pelos dois ids (LID e telefone); Bia só pelo telefone; o sidecar liga o LID da Ana ao telefone dela.
+  // Ana speaks through both ids (LID and phone); Bia only by phone; the sidecar links Ana's LID to her phone.
   const base = () =>
     contacts({
       names: new Map([
@@ -116,14 +116,14 @@ describe('pessoas do time', () => {
       lids: new Set(['100000000000001']),
     });
 
-  it('LID ligado a um telefone e o próprio telefone dão a mesma pessoa', () => {
+  it('a LID linked to a phone and the phone itself give the same person', () => {
     const c = base();
     expect(pessoaDe(c, '100000000000001')).toBe('5511900000001');
     expect(pessoaDe(c, '5511900000001')).toBe('5511900000001');
     expect(pessoaDe(c, '5511900000002')).toBe('5511900000002');
   });
 
-  it('lista uma linha por pessoa, sem você, e homônimos com telefones diferentes seguem separados', () => {
+  it('lists one row per person, without you, and namesakes with different phones stay separate', () => {
     const linhas = pessoasDoTime(base());
     expect(linhas.map((l) => [l.id, l.name])).toEqual([
       ['5511900000001', 'Ana Time'],
@@ -132,8 +132,8 @@ describe('pessoas do time', () => {
     ]);
   });
 
-  it('id que conta como você sai da linha, e a pessoa segue listada pelos outros ids', () => {
-    // Outra conta do operador: o telefone mandou mensagens como você, o LID escreve como participante.
+  it('an id that counts as you leaves the row, and the person stays listed through the other ids', () => {
+    // Another account of the operator: the phone sent messages as you, the LID writes as a participant.
     const c = contacts({
       names: new Map([
         ['200000000000002', 'Outra conta'],
@@ -149,25 +149,25 @@ describe('pessoas do time', () => {
     expect(pessoasDoTime(c)).toEqual([{ id: '5511900000007', ids: ['200000000000002'], name: 'Outra conta', role: 'team' }]);
   });
 
-  it('a linha leva todos os ids da pessoa, para a conversa reconhecer o time por qualquer um', () => {
+  it('the row carries all the person\'s ids, so the conversation recognizes the team through any of them', () => {
     const ana = pessoasDoTime(base()).find((l) => l.id === '5511900000001');
     expect(ana?.ids.sort()).toEqual(['100000000000001', '5511900000001']);
   });
 
-  it('a pessoa aparece no time quando qualquer um dos ids dela está marcado', () => {
+  it('the person appears on the team when any of their ids is marked', () => {
     const c = { ...base(), teamIds: new Set(['100000000000001']) };
     expect(pessoasDoTime(c).find((l) => l.id === '5511900000001')?.role).toBe('team');
   });
 
-  it('marcar pela linha grava o LID e o telefone', () => {
+  it('marking through the row saves the LID and the phone', () => {
     expect(timeAlternado(base(), [], '5511900000001', true).sort()).toEqual(['100000000000001', '5511900000001']);
   });
 
-  it('desmarcar tira os dois ids, mesmo quando só um estava gravado', () => {
+  it('unmarking removes both ids, even when only one was saved', () => {
     expect(timeAlternado(base(), ['100000000000001', '5511900000002'], '5511900000001', false)).toEqual(['5511900000002']);
   });
 
-  it('marcar outra pessoa completa quem já estava marcado só por um id', () => {
+  it('marking another person completes whoever was marked by only one id', () => {
     expect(timeAlternado(base(), ['100000000000001'], '5511900000002', true).sort()).toEqual([
       '100000000000001',
       '5511900000001',

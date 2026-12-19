@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { pedirDesconexao } from "./desconexao";
 
 describe("pedirDesconexao", () => {
-  it("só confirma a desconexão quando o servidor responde ok", async () => {
+  it("only confirms the disconnection when the server answers ok", async () => {
     const ok = await pedirDesconexao(async () => new Response("{}", { status: 200 }));
     const falhou = await pedirDesconexao(async () => new Response("{}", { status: 500 }));
     const semRede = await pedirDesconexao(async () => {

@@ -7,7 +7,7 @@ const c: Contacts = {
   names: new Map(),
   ownIds: new Set(),
   teamIds: new Set(),
-  // o LID 400000… é o mesmo contato do telefone 5511987650001
+  // LID 400000… is the same contact as phone 5511987650001
   phones: new Map([
     ['40000000000001', '5511987650001'],
     ['5511987650001', '5511987650001'],
@@ -32,16 +32,16 @@ describe('slugsIrmaosDeDm', () => {
     ]);
   });
 
-  it('irmão que não existe no coletor não entra', () => {
+  it('a sibling that does not exist in the collector does not enter', () => {
     const so = new Set(['dm-40000000000001']);
     expect(slugsIrmaosDeDm('dm-40000000000001', c, so)).toEqual(['dm-40000000000001']);
   });
 
-  it('LID sem telefone conhecido fica sozinho', () => {
+  it('LID with no known phone stays alone', () => {
     expect(slugsIrmaosDeDm('dm-99999999999999', c, existentes)).toEqual(['dm-99999999999999']);
   });
 
-  it('grupo não é DM: devolve o próprio slug', () => {
+  it('a group is not a DM: returns its own slug', () => {
     expect(slugsIrmaosDeDm('grupo-x', c, existentes)).toEqual(['grupo-x']);
   });
 });
@@ -49,7 +49,7 @@ describe('slugsIrmaosDeDm', () => {
 describe('fundirMensagens', () => {
   const m = (id: string, ts: string) => ({ id, timestamp: ts }) as MessageView;
 
-  it('junta as listas por id (sem duplicar) e ordena por tempo', () => {
+  it('merges the lists by id (without duplicating) and sorts by time', () => {
     const out = fundirMensagens([
       [m('b', '2026-09-09T10:00:00Z'), m('c', '2026-09-10T10:00:00Z')],
       [m('a', '2026-09-08T10:00:00Z'), m('b', '2026-09-09T10:00:00Z')],

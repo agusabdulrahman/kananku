@@ -91,7 +91,7 @@ describe('versaoBaileysInstalada', () => {
   });
 });
 
-describe('buscarUpstream — autenticação no GitHub', () => {
+describe('fetchUpstream — GitHub authentication', () => {
   function fetchCapturando(
     headersVistos: Record<string, string | undefined>[],
   ): typeof globalThis.fetch {

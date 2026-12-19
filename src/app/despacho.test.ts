@@ -157,7 +157,7 @@ describe('Despacho.onMensagem', () => {
     ]);
   });
 
-  it('edita N: texto swaps the text and sends; refuses wrong form of address', async () => {
+  it('edit N: text swaps the text and sends; refuses wrong form of address', async () => {
     const d = new Despacho(deps);
     const ruim = await d.onMensagem(msg('edita 2: tu prefere por data?'));
     expect(ruim).toMatch(/tu/);
@@ -186,7 +186,7 @@ describe('Despacho.onMensagem', () => {
     expect(lido.itens[1]?.executadoEm).not.toBeNull();
   });
 
-  it('não N discards a question and closes the issue; ok todos executes what remains', async () => {
+  it('no N discards a question and closes the issue; ok all executes what remains', async () => {
     const d = new Despacho(deps);
     expect(await d.onMensagem(msg('não 1'))).toContain('descartad');
     expect(fechadas).toEqual([42]);

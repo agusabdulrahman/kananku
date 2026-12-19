@@ -12,8 +12,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('resolveOutboundMedia — materializa bytes ou reusa path', () => {
-  it('grava os bytes num temp dentro do DATA_DIR e devolve o path', async () => {
+describe('resolveOutboundMedia — materializes bytes or reuses path', () => {
+  it('writes the bytes to a temp inside DATA_DIR and returns the path', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'wac-data-'));
     vi.stubEnv('WAC_DATA_DIR', dataDir);
     const bytes = Buffer.from('imagem-fake-do-operador');
@@ -24,7 +24,7 @@ describe('resolveOutboundMedia — materializa bytes ou reusa path', () => {
     expect((await readFile(abs))).toEqual(bytes);
   });
 
-  it('reusa mídia residente (absoluta ou relativa ao DATA_DIR) sem criar temp', async () => {
+  it('reuses resident media (absolute or relative to DATA_DIR) without creating a temp', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'wac-data-'));
     vi.stubEnv('WAC_DATA_DIR', dataDir);
     await mkdir(join(dataDir, 'grupo-a', 'image'), { recursive: true });
@@ -35,7 +35,7 @@ describe('resolveOutboundMedia — materializa bytes ou reusa path', () => {
     expect(await resolveOutboundMedia({ path: 'grupo-a/image/ja-existe.jpg' })).toEqual({ abs: file, tmp: null });
   });
 
-  it('recusa caminho que não é mídia de chat, mesmo existindo', async () => {
+  it('refuses a path that is not chat media, even if it exists', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'wac-data-'));
     vi.stubEnv('WAC_DATA_DIR', dataDir);
     await writeFile(join(dataDir, 'api-tokens.json'), '[]');
@@ -44,21 +44,21 @@ describe('resolveOutboundMedia — materializa bytes ou reusa path', () => {
     await expect(resolveOutboundMedia({ path: '/etc/hosts' })).rejects.toThrow(/not a chat media/);
   });
 
-  it('lança "file not found" quando o path não existe', async () => {
+  it('throws "file not found" when the path does not exist', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'wac-data-'));
     vi.stubEnv('WAC_DATA_DIR', dataDir);
     const { resolveOutboundMedia } = await import('./outbound-media');
     await expect(resolveOutboundMedia({ path: 'grupo-a/image/nada.jpg' })).rejects.toThrow(/not found/);
   });
 
-  it('lança quando não vem nem path nem dataBase64', async () => {
+  it('throws when neither path nor dataBase64 comes', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'wac-data-'));
     vi.stubEnv('WAC_DATA_DIR', dataDir);
     const { resolveOutboundMedia } = await import('./outbound-media');
     await expect(resolveOutboundMedia({})).rejects.toThrow();
   });
 
-  it('não deixa o temp escapar do DATA_DIR (fica sob .tmp-outbound)', async () => {
+  it('does not let the temp escape DATA_DIR (stays under .tmp-outbound)', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'wac-data-'));
     vi.stubEnv('WAC_DATA_DIR', dataDir);
     const { resolveOutboundMedia } = await import('./outbound-media');

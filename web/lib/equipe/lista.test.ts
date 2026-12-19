@@ -21,7 +21,7 @@ describe('listaDoAtendente', () => {
     g('fora', '2026-10-01T18:00:00.000Z'),
   ];
 
-  it('só os chats liberados, sem etiqueta/silêncio/fixado/arquivado do dono', () => {
+  it('only the released chats, without the owner\'s label/mute/pinned/archived', () => {
     const lista = listaDoAtendente(grupos, new Set(['fixado', 'recente', 'arquivado']));
     expect(lista.map((x) => x.slug)).toEqual(['arquivado', 'recente', 'fixado']);
     for (const x of lista) {
@@ -30,12 +30,12 @@ describe('listaDoAtendente', () => {
     expect(lista[1]).toMatchObject({ slug: 'recente', lastActivity: 5, unread: 0 });
   });
 
-  it('não altera os objetos de origem', () => {
+  it('does not alter the source objects', () => {
     listaDoAtendente(grupos, new Set(['fixado']));
     expect(grupos[0]?.pinned).toBe(true);
   });
 
-  it('DM partida em telefone × LID vira um item só, no slug do telefone', () => {
+  it('a DM split into phone × LID becomes a single item, on the phone\'s slug', () => {
     const tel = 'dm-5511999999999';
     const lid = 'dm-98200000000001';
     const canonicoDe = (slug: string) => (slug === lid ? tel : slug);
@@ -59,7 +59,7 @@ describe('listaDoAtendente', () => {
       messageCount: 7,
     });
   });
-  it('irmão sem o do telefone na lista: o item leva o slug canônico mesmo assim', () => {
+  it('a sibling without the phone\'s in the list: the item carries the canonical slug anyway', () => {
     const lista = listaDoAtendente(
       [g('dm-98200000000001', '2026-10-01T14:00:00.000Z', { unread: 1 })],
       new Set(['dm-98200000000001']),

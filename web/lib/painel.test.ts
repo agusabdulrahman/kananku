@@ -22,7 +22,7 @@ import {
 const MIN = 60_000;
 const H = 60 * MIN;
 const ms = (iso: string) => Date.parse(iso);
-/** 2026-10-12 é segunda; 18:00 UTC = 15:00 em Brasília. */
+/** 2026-10-12 is a Monday; 18:00 UTC = 15:00 in Brasília. */
 const AGORA = ms('2026-10-12T18:00:00Z');
 
 function conversa(slug: string, msgs: Array<[string, MsgAtendimento['autor']]>, nome = slug): ConversaPainel {
@@ -30,11 +30,11 @@ function conversa(slug: string, msgs: Array<[string, MsgAtendimento['autor']]>, 
 }
 
 describe('autorDaMensagem', () => {
-  it('recebida de cliente é do cliente; de alguém do time é da equipe', () => {
+  it('received from a client is the client\'s; from someone on the team is the team\'s', () => {
     expect(autorDaMensagem({ papel: 'client' }, 'dono')).toBe('cliente');
     expect(autorDaMensagem({ papel: 'team' }, 'dono')).toBe('equipe');
   });
-  it('a própria conta se divide pela origem e pelo carimbo do painel', () => {
+  it('the account itself splits by origin and by the panel stamp', () => {
     const minha = { fromMe: true, papel: 'me' as const };
     expect(autorDaMensagem({ ...minha, origem: 'celular' }, 'dono')).toBe('celular');
     expect(autorDaMensagem({ ...minha, origem: 'web' }, 'dono')).toBe('celular');
@@ -44,15 +44,15 @@ describe('autorDaMensagem', () => {
     expect(autorDaMensagem({ ...minha, origem: 'coletor', ator: 'painel', usuario: 'ana' }, 'dono')).toBe('equipe');
     expect(autorDaMensagem(minha, 'dono')).toBe('sem-registro');
   });
-  it('saída do coletor sem carimbo só é da IA se veio de uma entrega da fila', () => {
-    // Antes do carimbo do painel, a resposta do operador pelo painel também saía assim.
+  it('collector output without a stamp is only AI if it came from a queue delivery', () => {
+    // Before the panel stamp, the operator's reply through the panel also came out like this.
     expect(autorDaMensagem({ fromMe: true, papel: 'me', origem: 'coletor' }, 'dono')).toBe('sem-registro');
     expect(autorDaMensagem({ fromMe: true, papel: 'me', origem: 'coletor', daFila: false }, 'dono')).toBe('sem-registro');
   });
-  it('mensagem da própria conta sem fromMe (outro aparelho antigo) fica sem registro', () => {
+  it('a message from the account itself without fromMe (another old device) stays unrecorded', () => {
     expect(autorDaMensagem({ papel: 'me' }, 'dono')).toBe('sem-registro');
   });
-  it('sem dono configurado, carimbo do painel sem usuário conta como o próprio operador', () => {
+  it('with no owner configured, a panel stamp without a user counts as the operator themself', () => {
     expect(autorDaMensagem({ fromMe: true, papel: 'me', ator: 'painel' }, null)).toBe('painel');
     expect(autorDaMensagem({ fromMe: true, papel: 'me', origem: 'coletor', ator: 'ia', usuario: 'ai' }, 'dono')).toBe('ia');
   });
@@ -78,30 +78,30 @@ describe('janelasDaFila', () => {
     t('aberto', '2026-10-12T13:00:00.000Z', 'entregando', { iniciadoEm: '2026-10-12T12:59:50.000Z' }),
     t('outro', '2026-10-12T15:00:10.000Z', 'entregue', { slug: 'ebano', jid: 'v@g.us', iniciadoEm: '2026-10-12T15:00:00.000Z' }),
   ]);
-  it('da digitação ao fim da entrega, com folga de segundos pelo arredondamento do WhatsApp', () => {
+  it('from typing to the end of the delivery, with seconds of slack for WhatsApp\'s rounding', () => {
     expect(daFila('norte', 'norte@g.us', ms('2026-10-12T12:00:45Z'))).toBe(true);
     expect(daFila('norte', 'norte@g.us', ms('2026-10-12T12:00:54Z'))).toBe(true);
     expect(daFila('norte', 'norte@g.us', ms('2026-10-12T12:00:20Z'))).toBe(false);
     expect(daFila('norte', 'norte@g.us', ms('2026-10-12T12:01:30Z'))).toBe(false);
   });
-  it('acha a conversa pelo slug ou pelo jid, e só a dela', () => {
+  it('finds the conversation by slug or jid, and only theirs', () => {
     expect(daFila('norte-renomeado', 'norte@g.us', ms('2026-10-12T12:00:45Z'))).toBe(true);
     expect(daFila('norte', undefined, ms('2026-10-12T12:00:45Z'))).toBe(true);
     expect(daFila('ebano', 'v@g.us', ms('2026-10-12T12:00:45Z'))).toBe(false);
     expect(daFila('ebano', 'v@g.us', ms('2026-10-12T15:00:05Z'))).toBe(true);
   });
-  it('agendado que não começou não conta; entrega sem fim registrado vale pela duração prevista', () => {
+  it('a scheduled one that has not started does not count; a delivery with no recorded end counts by the expected duration', () => {
     expect(daFila('norte', 'norte@g.us', ms('2026-10-12T14:00:30Z'))).toBe(false);
     expect(daFila('norte', 'norte@g.us', ms('2026-10-12T13:01:00Z'))).toBe(true);
     expect(daFila('norte', 'norte@g.us', ms('2026-10-12T13:05:00Z'))).toBe(false);
   });
-  it('sem registro de entregas, nada é da fila', () => {
+  it('without a delivery record, nothing is from the queue', () => {
     expect(janelasDaFila([])('norte', 'norte@g.us', ms('2026-10-12T12:00:45Z'))).toBe(false);
   });
 });
 
 describe('respostasDaConversa', () => {
-  it('mede da primeira mensagem do cliente sem resposta até a primeira resposta', () => {
+  it('measures from the client\'s first unanswered message to the first reply', () => {
     const c = conversa('a', [
       ['2026-10-12T10:00:00Z', 'cliente'],
       ['2026-10-12T10:05:00Z', 'cliente'],
@@ -115,7 +115,7 @@ describe('respostasDaConversa', () => {
       { ms: ms('2026-10-12T11:02:00Z'), esperaMs: 2 * MIN, quem: 'equipe' },
     ]);
   });
-  it('mensagem nossa sem cliente esperando não é resposta, e espera em aberto não entra', () => {
+  it('our message with no client waiting is not a reply, and an open wait does not enter', () => {
     const c = conversa('a', [
       ['2026-10-12T09:00:00Z', 'ia'],
       ['2026-10-12T10:00:00Z', 'cliente'],
@@ -125,7 +125,7 @@ describe('respostasDaConversa', () => {
 });
 
 describe('mediana', () => {
-  it('vazio é null; ímpar pega o meio; par faz a média dos dois do meio', () => {
+  it('empty is null; odd takes the middle; even averages the two middle ones', () => {
     expect(mediana([])).toBeNull();
     expect(mediana([5, 1, 3])).toBe(3);
     expect(mediana([4, 1, 3, 2])).toBe(2.5);
@@ -133,7 +133,7 @@ describe('mediana', () => {
 });
 
 describe('partesDoTempo', () => {
-  it('menos de um minuto não vira zero; o resto segue a régua da espera', () => {
+  it('less than a minute does not become zero; the rest follows the wait ruler', () => {
     expect(partesDoTempo(20_000)).toEqual([{ valor: '<1', unidade: 'min' }]);
     expect(partesDoTempo(18 * MIN)).toEqual([{ valor: '18', unidade: 'min' }]);
     expect(partesDoTempo(65 * MIN)).toEqual([
@@ -144,7 +144,7 @@ describe('partesDoTempo', () => {
 });
 
 describe('variacao', () => {
-  it('fração em relação ao anterior; sem base não há variação', () => {
+  it('fraction relative to the previous one; with no base there is no variation', () => {
     expect(variacao(120, 100)).toBeCloseTo(0.2);
     expect(variacao(90, 100)).toBeCloseTo(-0.1);
     expect(variacao(5, 0)).toBeNull();
@@ -153,7 +153,7 @@ describe('variacao', () => {
 });
 
 describe('periodoDe', () => {
-  it('aceita 7, 30 e 90; o resto vira 30', () => {
+  it('accepts 7, 30 and 90; the rest becomes 30', () => {
     expect(periodoDe('7')).toBe(7);
     expect(periodoDe('90')).toBe(90);
     expect(periodoDe('15')).toBe(30);
@@ -163,27 +163,27 @@ describe('periodoDe', () => {
 });
 
 describe('faixasDeResposta', () => {
-  it('fronteiras: "até" inclui o limite', () => {
+  it('boundaries: "up to" includes the limit', () => {
     const f = faixasDeResposta([5 * MIN, 5 * MIN + 1, 30 * MIN, 2 * H, 4 * H, 4 * H + 1]);
     expect(f.map((x) => x.n)).toEqual([1, 2, 1, 1, 1]);
     expect(f.map((x) => x.rotulo)).toEqual(['up to 5 min', '5 to 30 min', '30 min to 2 h', '2 to 4 h', 'over 4 h']);
   });
-  it('percentuais fecham 100 pelo maior resto', () => {
+  it('percentages close to 100 by the largest remainder', () => {
     const f = faixasDeResposta([1, 1, 1, 10 * MIN, 10 * MIN, 10 * MIN, H]);
     expect(f.reduce((s, x) => s + x.pct, 0)).toBe(100);
     expect(f.map((x) => x.pct)).toEqual([43, 43, 14, 0, 0]);
   });
-  it('sem respostas, tudo zero', () => {
+  it('no replies, everything zero', () => {
     expect(faixasDeResposta([]).map((x) => x.pct)).toEqual([0, 0, 0, 0, 0]);
   });
 });
 
-describe('dias em Brasília', () => {
-  it('o período termina hoje (fuso de Brasília) e vem do mais antigo ao mais novo', () => {
-    // 02:00 UTC do dia 12 ainda é dia 11 em Brasília.
+describe('days in Brasília', () => {
+  it('the period ends today (Brasília timezone) and runs from oldest to newest', () => {
+    // 02:00 UTC on the 12th is still the 11th in Brasília.
     expect(diasDoPeriodo(ms('2026-10-12T02:00:00Z'), 3)).toEqual(['2026-10-09', '2026-10-10', '2026-10-11']);
   });
-  it('série diária conta por dia de Brasília e ignora o que cai fora', () => {
+  it('daily series counts by Brasília day and ignores what falls outside', () => {
     const dias = ['2026-10-10', '2026-10-11'];
     const s = serieDiaria([ms('2026-10-11T02:59:00Z'), ms('2026-10-11T03:00:00Z'), ms('2026-10-09T12:00:00Z')], dias);
     expect(s).toEqual([1, 1]);
@@ -192,14 +192,14 @@ describe('dias em Brasília', () => {
 
 describe('entregasPorMes', () => {
   const f = (em: string) => ({ em });
-  it('12 meses até o atual, com rótulo curto, e a média dos meses anteriores desde a primeira entrega', () => {
+  it('12 months up to the current one, with a short label, and the average of the previous months since the first delivery', () => {
     const r = entregasPorMes(
       [f('2026-08-10T12:00:00Z'), f('2026-09-01T02:00:00Z'), f('2026-09-15T12:00:00Z'), f('2026-10-02T12:00:00Z')],
       AGORA,
     );
     expect(r.meses).toHaveLength(12);
     expect(r.meses[0]).toEqual({ mes: '2025-11', rotulo: 'Nov', n: 0 });
-    // 2026-09-01T02:00Z ainda é 31 de agosto em Brasília.
+    // 2026-09-01T02:00Z is still August 31 in Brasília.
     expect(r.meses.slice(-3)).toEqual([
       { mes: '2026-08', rotulo: 'Aug', n: 2 },
       { mes: '2026-09', rotulo: 'Sep', n: 1 },
@@ -208,7 +208,7 @@ describe('entregasPorMes', () => {
     expect(r.media).toBeCloseTo(1.5);
     expect([r.atual, r.anterior, r.nomeMes, r.nomeMesAnterior]).toEqual([1, 1, 'October', 'September']);
   });
-  it('sem entrega antes do mês atual não há média', () => {
+  it('with no delivery before the current month there is no average', () => {
     expect(entregasPorMes([f('2026-10-02T12:00:00Z')], AGORA).media).toBeNull();
     expect(entregasPorMes([], AGORA).media).toBeNull();
   });
@@ -219,10 +219,10 @@ describe('montarPainel', () => {
     conversa(
       'norte',
       [
-        // período anterior (7 dias antes): 1 recebida, respondida em 40 min
+        // previous period (7 days earlier): 1 received, answered in 40 min
         ['2026-10-01T12:00:00Z', 'cliente'],
         ['2026-10-01T12:40:00Z', 'celular'],
-        // período atual: 3 recebidas
+        // current period: 3 received
         ['2026-10-12T12:00:00Z', 'cliente'],
         ['2026-10-12T12:03:00Z', 'cliente'],
         ['2026-10-12T12:10:00Z', 'ia'],
@@ -235,14 +235,14 @@ describe('montarPainel', () => {
   ];
   const p = montarPainel(conversas, [], AGORA, 7);
 
-  it('recebidas no período, no anterior e a variação', () => {
+  it('received in the period, in the previous one and the variation', () => {
     expect(p.dias).toEqual(['2026-10-06', '2026-10-07', '2026-10-08', '2026-10-09', '2026-10-10', '2026-10-11', '2026-10-12']);
     expect([p.recebidas.total, p.recebidas.anterior]).toEqual([4, 1]);
     expect(p.recebidas.variacao).toBeCloseTo(3);
     expect(p.recebidas.serie).toEqual([0, 0, 1, 0, 0, 0, 3]);
     expect(p.recebidas.serieAnterior).toEqual([0, 0, 1, 0, 0, 0, 0]);
   });
-  it('primeira resposta: mediana do período e do anterior, por dia e quem respondeu', () => {
+  it('first reply: median of the period and of the previous one, per day and who replied', () => {
     expect(p.primeiraResposta.total).toBe(2);
     expect(p.primeiraResposta.medianaMs).toBe(6 * MIN); // 10 min e 2 min
     expect(p.primeiraResposta.anteriorMs).toBe(40 * MIN);
@@ -254,23 +254,23 @@ describe('montarPainel', () => {
       ['ia', 1, 50],
     ]);
   });
-  it('mais ativos por mensagens de cliente no período', () => {
+  it('most active by client messages in the period', () => {
     expect(p.maisAtivos.map((c) => [c.slug, c.n])).toEqual([
       ['norte', 3],
       ['ebano', 1],
     ]);
   });
-  it('mapa de calor por dia da semana (segunda primeiro) e hora de Brasília', () => {
+  it('heat map by weekday (Monday first) and Brasília hour', () => {
     expect(p.calor).toHaveLength(7);
     expect(p.calor[0]).toHaveLength(24);
-    // segunda 12/10, 09:00 e 10:00 em Brasília
+    // Monday 10/12, 09:00 and 10:00 in Brasília
     expect(p.calor[0]?.[9]).toBe(2);
     expect(p.calor[0]?.[10]).toBe(1);
-    // quinta 08/10, 11:00 em Brasília
+    // Thursday 10/08, 11:00 in Brasília
     expect(p.calor[3]?.[11]).toBe(1);
     expect(p.calor.flat().reduce((s, n) => s + n, 0)).toBe(4);
   });
-  it('resposta sem registro de origem só aparece quando existe', () => {
+  it('a reply with no origin record only appears when it exists', () => {
     const q = montarPainel([conversa('x', [['2026-10-12T10:00:00Z', 'cliente'], ['2026-10-12T10:01:00Z', 'sem-registro']])], [], AGORA, 7).quem;
     expect(q.map((x) => x.id)).toEqual(['celular', 'painel', 'equipe', 'ia', 'sem-registro']);
     expect(q.at(-1)?.rotulo).toBe('Unrecorded');
@@ -280,7 +280,7 @@ describe('montarPainel', () => {
 
 describe('conversaDeTrabalho', () => {
   const dono = new Set(['5511999990000']);
-  it('fica de fora o que o painel silenciou, o que é só pessoal e a conversa consigo mesmo', () => {
+  it('leaves out what the panel muted, what is personal only and the conversation with oneself', () => {
     expect(conversaDeTrabalho({ slug: 'norte', etiquetas: ['Contrato'] }, false, dono)).toBe(true);
     expect(conversaDeTrabalho({ slug: 'dm-551188887777' }, false, dono)).toBe(true);
     expect(conversaDeTrabalho({ slug: 'norte' }, true, dono)).toBe(false);
@@ -292,14 +292,14 @@ describe('conversaDeTrabalho', () => {
 
 describe('rodapesDosIndicadores', () => {
   const base = montarPainel([], [], AGORA, 30);
-  it('mais mensagens ganha o chip verde; menos fica neutro; sem base não há chip', () => {
+  it('more messages gets the green chip; fewer stays neutral; with no base there is no chip', () => {
     const p = { ...base, recebidas: { ...base.recebidas, total: 112, anterior: 100, variacao: 0.12 } };
     expect(rodapesDosIndicadores(p).recebidas).toEqual({ chip: { texto: '+12%', tom: 'ok' }, texto: 'vs. previous 30 days' });
     const menos = { ...base, recebidas: { ...base.recebidas, total: 90, anterior: 100, variacao: -0.1 } };
     expect(rodapesDosIndicadores(menos).recebidas.chip).toEqual({ texto: '−10%', tom: 'neutro' });
     expect(rodapesDosIndicadores(base).recebidas).toEqual({ chip: null, texto: 'none in the previous 30 days' });
   });
-  it('primeira resposta: cair é bom (verde), subir pede atenção', () => {
+  it('first reply: dropping is good (green), rising calls for attention', () => {
     const r = (variacao: number | null, medianaMs: number | null) =>
       rodapesDosIndicadores({ ...base, primeiraResposta: { ...base.primeiraResposta, variacao, medianaMs } }).resposta;
     expect(r(-0.09, 18 * MIN)).toEqual({ chip: { texto: '−9%', tom: 'ok' }, texto: 'faster than before' });
@@ -308,7 +308,7 @@ describe('rodapesDosIndicadores', () => {
     expect(r(null, 18 * MIN)).toEqual({ chip: null, texto: 'no replies in the previous 30 days' });
     expect(r(null, null)).toEqual({ chip: null, texto: 'no replies in the period' });
   });
-  it('entregas: diferença para o mês anterior', () => {
+  it('deliveries: difference from the previous month', () => {
     const e = (atual: number, anterior: number) =>
       rodapesDosIndicadores({ ...base, entregas: { ...base.entregas, atual, anterior, nomeMesAnterior: 'September' } }).entregas;
     expect(e(11, 9)).toEqual({ chip: { texto: '+2', tom: 'ok' }, texto: '9 in September' });
@@ -318,9 +318,9 @@ describe('rodapesDosIndicadores', () => {
 });
 
 describe('resumoDeHoje', () => {
-  it('mediana das respostas de hoje e o que a IA enviou hoje (Brasília)', () => {
+  it('median of today\'s replies and what the AI sent today (Brasília)', () => {
     const c = conversa('a', [
-      ['2026-10-12T02:00:00Z', 'cliente'], // dia 11 em Brasília
+      ['2026-10-12T02:00:00Z', 'cliente'], // day 11 in Brasília
       ['2026-10-12T02:30:00Z', 'ia'], // resposta ainda do dia 11
       ['2026-10-12T12:00:00Z', 'cliente'],
       ['2026-10-12T12:20:00Z', 'ia'],

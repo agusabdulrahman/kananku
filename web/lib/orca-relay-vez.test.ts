@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { OrcaSnapshot } from './orca-bridge';
 
-// Cada chamada da CLI do Orca sobe o Electron inteiro. Quem não tem a vez (lock de outro
-// processo ainda fresco) e quem está com o app do Orca fechado não podem chamar a CLI.
+// Each Orca CLI call boots the whole Electron. Whoever does not have the turn (another
+// process's lock still fresh) and whoever has the Orca app closed must not call the CLI.
 let leiturasDaCli = 0;
 let appAberto = false;
 
@@ -40,12 +40,12 @@ afterAll(async () => {
 
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-describe('vez do relay antes da CLI do Orca', () => {
-  it('sem a vez ou com o app fechado não lê a CLI; com as duas, lê', async () => {
+describe('relay\'s turn before the Orca CLI', () => {
+  it('without the turn or with the app closed does not read the CLI; with both, it reads', async () => {
     const relay = await import('./orca-relay');
     const destino = { url: 'https://vez.example' };
     const lockFile = relay.orcaRelayLockFile(destino);
-    // Outro processo (pid que não é o nosso) acabou de pegar a vez.
+    // Another process (a pid that is not ours) just took the turn.
     await writeFile(lockFile, JSON.stringify({ pid: 999_999, ts: Date.now() }), 'utf8');
 
     const ciclos: Array<{ lock: boolean }> = [];
@@ -60,19 +60,19 @@ describe('vez do relay antes da CLI do Orca', () => {
     expect(ciclos.some((c) => !c.lock)).toBe(true);
     expect(leiturasDaCli).toBe(0);
 
-    // O outro processo some: a vez passa a ser nossa, mas o app do Orca está fechado.
+    // The other process vanishes: the turn becomes ours, but the Orca app is closed.
     await rm(lockFile, { force: true });
     await esperar(300);
     expect(leiturasDaCli).toBe(0);
 
-    // O app abre: agora o ciclo lê a CLI e sincroniza.
+    // The app opens: now the cycle reads the CLI and syncs.
     appAberto = true;
     await esperar(300);
     expect(leiturasDaCli).toBeGreaterThan(0);
     expect(ciclos.some((c) => c.lock)).toBe(true);
   });
 
-  it('WAC_ORCA_RELAY=0 não liga a ponte', async () => {
+  it('WAC_ORCA_RELAY=0 does not turn the bridge on', async () => {
     vi.resetModules();
     process.env.WAC_ORCA_RELAY = '0';
     const fresco = await import('./orca-relay');

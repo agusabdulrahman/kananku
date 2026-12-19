@@ -20,26 +20,26 @@ function montar(chaves: Array<string | null>) {
 }
 
 describe('cacheComChave', () => {
-  it('mesma chave dentro do TTL: uma leitura só', async () => {
+  it('same key within the TTL: a single read', async () => {
     const m = montar(['1:10']);
     expect(await m.get()).toBe(1);
     m.r.andar(14_000);
     expect(await m.get()).toBe(1);
     expect(m.leituras()).toBe(1);
   });
-  it('chave mudou (mtime/tamanho): relê na hora', async () => {
+  it('key changed (mtime/size): re-reads immediately', async () => {
     const m = montar(['1:10']);
     await m.get();
     m.trocar('2:10');
     expect(await m.get()).toBe(2);
   });
-  it('TTL é teto: mesma chave relê depois de 15 s', async () => {
+  it('TTL is a ceiling: the same key re-reads after 15 s', async () => {
     const m = montar(['1:10']);
     await m.get();
     m.r.andar(15_000);
     expect(await m.get()).toBe(2);
   });
-  it('arquivo ausente também é chave (não relê a cada chamada)', async () => {
+  it('a missing file is also a key (does not re-read on every call)', async () => {
     const m = montar([null]);
     await m.get();
     await m.get();
@@ -47,12 +47,12 @@ describe('cacheComChave', () => {
     m.trocar('1:10');
     expect(await m.get()).toBe(2);
   });
-  it('chamadas simultâneas dividem a mesma leitura', async () => {
+  it('simultaneous calls share the same read', async () => {
     const m = montar(['1:10']);
     expect(await Promise.all([m.get(), m.get(), m.get()])).toEqual([1, 1, 1]);
     expect(m.leituras()).toBe(1);
   });
-  it('duas chamadas simultâneas com cache frio fazem uma leitura só', async () => {
+  it('two simultaneous calls with a cold cache do a single read', async () => {
     let leituras = 0;
     let chaves = 0;
     const get = cacheComChave({
@@ -71,7 +71,7 @@ describe('cacheComChave', () => {
     const [a, b] = await Promise.all([get(), get()]);
     expect([a, b, leituras, chaves]).toEqual([1, 1, 1, 1]);
   });
-  it('leitura que falhou não fica no cache', async () => {
+  it('a read that failed does not stay in the cache', async () => {
     let n = 0;
     const get = cacheComChave({
       chave: async () => 'k',

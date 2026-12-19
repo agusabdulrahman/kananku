@@ -20,12 +20,12 @@ import {
 const MIN = 60_000;
 const H = 60 * MIN;
 const ms = (iso: string) => Date.parse(iso);
-/** Segunda, 12 de outubro de 2026, 15:00 em Brasília. */
+/** Monday, October 12, 2026, 15:00 in Brasília. */
 const AGORA = ms('2026-10-12T18:00:00Z');
 
 describe('dataPorExtenso', () => {
-  it('dia da semana, dia e mês em Brasília', () => {
-    // 23:00 de quarta em Brasília, já quinta em UTC
+  it('weekday, day and month in Brasília', () => {
+    // 23:00 on Wednesday in Brasília, already Thursday in UTC
     expect(dataPorExtenso(ms('2026-10-08T02:00:00Z'))).toBe('Wednesday, October 7');
     expect(dataPorExtenso(ms('2026-10-11T15:00:00Z'))).toBe('Sunday, October 11');
     expect(dataPorExtenso(ms('2026-03-01T12:00:00Z'))).toBe('Sunday, March 1');
@@ -33,7 +33,7 @@ describe('dataPorExtenso', () => {
 });
 
 describe('fraseDoDia', () => {
-  it('junta as três partes com vírgula e "e", no plural ou no singular', () => {
+  it('joins the three parts with a comma and "and", in plural or singular', () => {
     expect(fraseDoDia({ esperando: 7, comIa: 2, compromissos: 2 })).toBe(
       '7 clients waiting for a reply, the AI handling 2 conversations and 2 events for the rest of the day.',
     );
@@ -41,12 +41,12 @@ describe('fraseDoDia', () => {
       '1 client waiting for a reply, the AI handling 1 conversation and 1 event for the rest of the day.',
     );
   });
-  it('zero vira frase de dia calmo', () => {
+  it('zero becomes a calm-day sentence', () => {
     expect(fraseDoDia({ esperando: 0, comIa: 0, compromissos: 0 })).toBe(
       'Nobody waiting for a reply, nothing in the AI send queue and no events for the rest of the day.',
     );
   });
-  it('o que ainda não se sabe (agenda ou fila fora do ar) fica de fora', () => {
+  it('what is not known yet (calendar or queue down) is left out', () => {
     expect(fraseDoDia({ esperando: 3, comIa: null, compromissos: null })).toBe('3 clients waiting for a reply.');
     expect(fraseDoDia({ esperando: 3, comIa: 2, compromissos: null })).toBe(
       '3 clients waiting for a reply and the AI handling 2 conversations.',
@@ -58,14 +58,14 @@ describe('fraseDoDia', () => {
 });
 
 describe('resumoEsperando', () => {
-  it('conta o total e quem passou de 4 h (a mesma régua do anel)', () => {
+  it('counts the total and who went past 4 h (the same ruler as the ring)', () => {
     expect(resumoEsperando([{ waitingMs: 4 * H }, { waitingMs: 4 * H + 1 }, { waitingMs: 10 * MIN }])).toEqual({
       total: 3,
       acimaDe4h: 1,
       paradas: 0,
     });
   });
-  it('espera de mais de 7 dias fica de fora do total e conta à parte, como na Caixa', () => {
+  it('a wait of more than 7 days stays out of the total and is counted separately, as in the Inbox', () => {
     expect(resumoEsperando([{ waitingMs: 2 * H }, { waitingMs: 7 * 24 * H + 1 }, { waitingMs: 30 * 24 * H }])).toEqual({
       total: 1,
       acimaDe4h: 0,
@@ -75,7 +75,7 @@ describe('resumoEsperando', () => {
 });
 
 describe('estadoDoColetor', () => {
-  it('aberto, pareando (QR ou conectando) ou desconectado', () => {
+  it('open, pairing (QR or connecting) or disconnected', () => {
     expect(estadoDoColetor({ connection: 'open' })).toBe('conectado');
     expect(estadoDoColetor({ connection: 'close', qr: 'abc' })).toBe('pareando');
     expect(estadoDoColetor({ connection: 'connecting' })).toBe('pareando');
@@ -86,7 +86,7 @@ describe('estadoDoColetor', () => {
 });
 
 describe('textoEntregasAnteriores', () => {
-  it('compara com o mês anterior em texto curto', () => {
+  it('compares with the previous month in short text', () => {
     expect(textoEntregasAnteriores(9, 'September')).toBe('9 in September');
     expect(textoEntregasAnteriores(1, 'September')).toBe('1 in September');
     expect(textoEntregasAnteriores(0, 'September')).toBe('none in September');
@@ -120,7 +120,7 @@ describe('sinaisDoDia', () => {
   ];
   const s = sinaisDoDia(linhas, esperando, AGORA);
 
-  it('texto curto por sinal, com a contagem de dias até a renovação', () => {
+  it('short text per signal, with the day count until renewal', () => {
     expect(s.map((x) => [x.slug, x.texto, x.tom])).toEqual([
       ['norte', 'no reply for 26 h', 'perigo'],
       ['bonito', 'no reply for 3 days', 'perigo'],
@@ -134,10 +134,10 @@ describe('sinaisDoDia', () => {
       ['amanha', 'renews tomorrow', 'neutro'],
     ]);
   });
-  it('cada item tem chave única', () => {
+  it('each item has a unique key', () => {
     expect(new Set(s.map((x) => x.chave)).size).toBe(s.length);
   });
-  it('cada item explica o que fazer, como a lista do painel', () => {
+  it('each item explains what to do, like the panel\'s list', () => {
     expect(s.find((x) => x.slug === 'norte')?.explicacao).toBe(
       'client waiting for a reply for over 24 h: reply or mark as resolved in the inbox',
     );
@@ -145,7 +145,7 @@ describe('sinaisDoDia', () => {
       'active, paying client with no delivery recorded in 30 days',
     );
   });
-  it('inclui remetente e prévia da mensagem no sinal de espera quando disponível', () => {
+  it('includes the sender and message preview in the waiting signal when available', () => {
     const comPrevia = sinaisDoDia(
       [],
       [
@@ -168,7 +168,7 @@ describe('sinaisDoDia', () => {
     );
     expect(res.map((x) => x.slug)).toEqual(['no-limite']);
   });
-  it('filtra sinais ignorados e conversas silenciadas (muted)', () => {
+  it('filters ignored signals and muted conversations (muted)', () => {
     const filtrados = sinaisDoDia(linhas, esperando, AGORA, {
       sinaisIgnorados: {
         'norte|espera': '2026-10-12T10:00:00Z',
@@ -195,7 +195,7 @@ describe('contratosNoLimite', () => {
     msgsCliente30d,
     contrato: { estado: 'ativo' as const, inicio: null, fim: null, valorMensal: null, limiteMensagens: null, nota: '', ...c },
   });
-  it('só contrato ativo com limite, do mais acima do limite para o mais folgado', () => {
+  it('only an active contract with a limit, from the most over the limit to the most relaxed', () => {
     const r = contratosNoLimite(
       [
         linha('folgado', 40, { limiteMensagens: 200 }),
@@ -213,7 +213,7 @@ describe('contratosNoLimite', () => {
       { slug: 'folgado', nome: 'FOLGADO', valor: 40, limite: 200 },
     ]);
   });
-  it('empate no uso vai para quem mandou mais', () => {
+  it('a tie in usage goes to whoever sent more', () => {
     const r = contratosNoLimite([linha('a', 50, { limiteMensagens: 100 }), linha('b', 100, { limiteMensagens: 200 })], AGORA);
     expect(r.map((x) => x.slug)).toEqual(['b', 'a']);
   });
@@ -235,13 +235,13 @@ describe('fila da IA', () => {
     t('c', 'agendado', '2026-10-12T18:20:00Z'),
     t('fim', 'entregue', '2026-10-12T17:00:00Z'),
   ];
-  it('conta só o que está vivo e acha a próxima entrega', () => {
+  it('counts only what is alive and finds the next delivery', () => {
     expect(resumoDaFila(tickets)).toEqual({ total: 3, entregando: 1, agendados: 2, proximaMs: ms('2026-10-12T18:20:00Z') });
   });
-  it('entregando primeiro, depois agendado pelo horário', () => {
+  it('going out first, then scheduled by time', () => {
     expect(ordenarTickets(tickets).map((x) => x.ticket)).toEqual(['a', 'c', 'b']);
   });
-  it('texto da célula "Com a IA"', () => {
+  it('"With the AI" cell text', () => {
     expect(textoDaFila(resumoDaFila(tickets))).toBe('1 delivering now');
     expect(textoDaFila(resumoDaFila([tickets[0] as (typeof tickets)[number]]))).toBe('next at 15:40');
     expect(textoDaFila(resumoDaFila([]))).toBe('queue is empty');
@@ -250,13 +250,13 @@ describe('fila da IA', () => {
 });
 
 describe('interrompidasHoje', () => {
-  it('tickets distintos interrompidos hoje (Brasília) no registro de entregas', () => {
+  it('distinct tickets interrupted today (Brasília) in the delivery log', () => {
     const linhas = [
       { ts: '2026-10-12T12:00:00Z', ticket: 'a', estado: 'agendado' },
       { ts: '2026-10-12T12:01:00Z', ticket: 'a', estado: 'interrompido' },
       { ts: '2026-10-12T12:01:00Z', ticket: 'a', estado: 'interrompido' },
       { ts: '2026-10-12T14:00:00Z', ticket: 'b', estado: 'interrompido' },
-      { ts: '2026-10-12T02:00:00Z', ticket: 'c', estado: 'interrompido' }, // dia 11 em Brasília
+      { ts: '2026-10-12T02:00:00Z', ticket: 'c', estado: 'interrompido' }, // day 11 in Brasília
       { ts: '2026-10-12T15:00:00Z', ticket: 'd', estado: 'entregue' },
     ];
     expect(interrompidasHoje(linhas, AGORA)).toBe(2);
@@ -287,7 +287,7 @@ describe('agenda do dia', () => {
     ev('ontem', '2026-10-11T09:00:00-03:00', '2026-10-11T10:00:00-03:00'),
   ];
 
-  it('faixa das 8 às 20 h com os blocos do dia e a linha do agora', () => {
+  it('8 am to 8 pm strip with the day\'s blocks and the now line', () => {
     const a = agendaDoDia(eventos, AGORA, 10);
     expect([a.inicioH, a.fimH, a.marcas]).toEqual([8, 20, [8, 11, 14, 17, 20]]);
     expect(a.agora).toBeCloseTo((7 / 12) * 100);
@@ -297,7 +297,7 @@ describe('agenda do dia', () => {
     expect(radar?.passado).toBe(true);
     expect(a.blocos.some((b) => b.chave.endsWith('ontem') || b.chave.endsWith('prazo'))).toBe(false);
   });
-  it('lista: dia todo primeiro, depois por horário, com estado e detalhe', () => {
+  it('list: all-day first, then by time, with state and detail', () => {
     const a = agendaDoDia(eventos, AGORA, 10);
     expect(a.itens.map((i) => [i.titulo, i.quando, i.estado, i.detalhe])).toEqual([
       ['prazo', 'all day', 'normal', 'just you'],
@@ -309,16 +309,16 @@ describe('agenda do dia', () => {
     ]);
     expect(a.restantes).toBe(0);
   });
-  it('sem espaço, os já passados saem primeiro', () => {
+  it('with no room, the ones already past leave first', () => {
     const a = agendaDoDia(eventos, AGORA, 4);
     expect(a.itens.map((i) => i.titulo)).toEqual(['prazo', 'agora', 'entrega', 'revisar']);
     expect(a.restantes).toBe(2);
   });
-  it('evento curto ganha largura mínima na faixa', () => {
+  it('a short event gets a minimum width on the strip', () => {
     const a = agendaDoDia([ev('rapido', '2026-10-12T10:00:00-03:00', '2026-10-12T10:05:00-03:00')], AGORA);
     expect(a.blocos[0]?.largura).toBeCloseTo(1.6);
   });
-  it('evento cedo ou tarde estica a faixa, que fecha em múltiplo de 4 h para as marcas caírem em horas cheias', () => {
+  it('an early or late event stretches the strip, which closes on a multiple of 4 h so the marks land on whole hours', () => {
     const tarde = agendaDoDia([ev('tarde', '2026-10-12T21:00:00-03:00', '2026-10-12T22:10:00-03:00')], AGORA);
     expect([tarde.inicioH, tarde.fimH, tarde.marcas]).toEqual([8, 24, [8, 12, 16, 20, 24]]);
     const ambos = agendaDoDia(
@@ -327,11 +327,11 @@ describe('agenda do dia', () => {
     );
     expect([ambos.inicioH, ambos.fimH, ambos.marcas]).toEqual([4, 24, [4, 9, 14, 19, 24]]);
   });
-  it('próximo distante mostra horas e minutos', () => {
+  it('a distant next one shows hours and minutes', () => {
     const a = agendaDoDia([ev('longe', '2026-10-12T17:20:00-03:00', '2026-10-12T18:00:00-03:00')], AGORA);
     expect(a.itens[0]?.detalhe).toBe('in 2 h 20 min');
   });
-  it('compromissos até o fim do dia: com horário e ainda não terminados', () => {
+  it('appointments until the end of the day: with a time and not yet finished', () => {
     expect(compromissosRestantes(eventos, AGORA)).toBe(3);
   });
 });

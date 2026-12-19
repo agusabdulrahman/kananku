@@ -14,7 +14,7 @@ beforeAll(async () => {
   tmp = await mkdtemp(join(tmpdir(), 'wa-caixa-'));
   await mkdir(join(tmp, 'data', 'despacho'), { recursive: true });
   process.env.WAC_DATA_DIR = join(tmp, 'data');
-  // Porta sem ninguém: a fila de envio "fora do ar" não pode quebrar a Caixa.
+  // Port with nobody on it: the "down" send queue must not break the Inbox.
   process.env.WAC_CONTROL_PORT = '9';
   mod = await import('./caixa-dados');
 });
@@ -24,11 +24,11 @@ afterAll(async () => {
 });
 
 describe('eventosDaConversa', () => {
-  it('sem registro, nada', async () => {
+  it('without a record, nothing', async () => {
     expect(await mod.eventosDaConversa('g')).toEqual([]);
   });
 
-  it('só os eventos da conversa, a partir do instante pedido, e acompanha o registro crescer', async () => {
+  it('only the conversation\'s events, from the requested instant, and follows the record growing', async () => {
     const arq = join(tmp, 'data', '.entregas.jsonl');
     await writeFile(arq, evento('g', '2026-10-07T10:00:00Z') + evento('outra', '2026-10-07T10:01:00Z') + '{linha cortada');
     expect((await mod.eventosDaConversa('g')).map((e) => e.ts)).toEqual(['2026-10-07T10:00:00Z']);
@@ -50,8 +50,8 @@ describe('eventosDaConversa', () => {
 });
 
 describe('iaDaCaixa', () => {
-  it('coletor fora do ar dá fila vazia; pergunta da triagem sem decisão espera o OK', async () => {
-    // A fila só lê os despachos recentes: a passada é de hoje, e uma de meses atrás nem é aberta.
+  it('collector down gives an empty queue; a triage question with no decision waits for the OK', async () => {
+    // The queue only reads recent dispatches: today's pass, and one from months ago is not even opened.
     const agora = new Date();
     const passada = `${agora.toISOString().slice(0, 10)}T0610`;
     const criadoEm = agora.toISOString();

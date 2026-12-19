@@ -13,7 +13,7 @@ function entrada(over: Partial<FilaEntrada>): FilaEntrada {
 }
 
 describe('selecionarFila', () => {
-  it('ignora agente off e link sem github', () => {
+  it('ignores an agent that is off and a link without github', () => {
     const e = [
       entrada({ slug: 'a', agente: 'off', mensagens: [{ timestamp: iso(H), fromMe: false }] }),
       entrada({ slug: 'b', github: undefined, mensagens: [{ timestamp: iso(H), fromMe: false }] }),
@@ -21,7 +21,7 @@ describe('selecionarFila', () => {
     expect(selecionarFila(e, agora)).toEqual([]);
   });
 
-  it('conta só mensagens de terceiros depois do checkpoint e devolve desde/ate', () => {
+  it('counts only third-party messages after the checkpoint and returns desde/ate', () => {
     const seen = iso(5 * H);
     const e = [entrada({
       seen,
@@ -36,7 +36,7 @@ describe('selecionarFila', () => {
     expect(item).toMatchObject({ slug: 'g', novas: 2, desde: seen, ate: iso(1 * H), github: 'o/r', brainDir: '-x' });
   });
 
-  it('sem checkpoint usa a janela inicial de 24h', () => {
+  it('without a checkpoint uses the initial 24h window', () => {
     const e = [entrada({ mensagens: [
       { timestamp: iso(30 * H), fromMe: false },
       { timestamp: iso(2 * H), fromMe: false },
@@ -46,7 +46,7 @@ describe('selecionarFila', () => {
     expect(item?.desde).toBe(new Date(agora - JANELA_INICIAL_MS).toISOString());
   });
 
-  it('sem novidade não entra; ordena por novas desc e respeita o teto', () => {
+  it('with nothing new it does not enter; sorts by new desc and respects the cap', () => {
     const e = [
       entrada({ slug: 'zero', seen: iso(H), mensagens: [{ timestamp: iso(2 * H), fromMe: false }] }),
       entrada({ slug: 'um', mensagens: [{ timestamp: iso(H), fromMe: false }] }),
@@ -56,7 +56,7 @@ describe('selecionarFila', () => {
     expect(selecionarFila(e, agora, 1).map((i) => i.slug)).toEqual(['dois']);
   });
 
-  it('brainDir ausente vira string vazia (o workflow trata como sem memória)', () => {
+  it('missing brainDir becomes an empty string (the workflow treats it as no memory)', () => {
     const [item] = selecionarFila([entrada({ brainDir: undefined, mensagens: [{ timestamp: iso(H), fromMe: false }] })], agora);
     expect(item?.brainDir).toBe('');
   });

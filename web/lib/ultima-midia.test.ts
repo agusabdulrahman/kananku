@@ -23,24 +23,24 @@ const MSGS = [
 ];
 
 describe('ultimaMidiaPath', () => {
-  it('pega a ÚLTIMA imagem (foto2, não foto1)', () => {
+  it('takes the LAST image (foto2, not foto1)', () => {
     expect(ultimaMidiaPath(MSGS, ['image', 'sticker'])).toBe('G/image/foto2.jpg');
   });
 
-  it('pega a última de outro tipo (áudio)', () => {
+  it('takes the last of another type (audio)', () => {
     expect(ultimaMidiaPath(MSGS, ['audio', 'video'])).toBe('G/audio/a1.ogg');
   });
 
-  it('null quando não há mídia do tipo', () => {
+  it('null when there is no media of the type', () => {
     expect(ultimaMidiaPath(MSGS, ['document'])).toBeNull();
   });
 
-  it('ignora mensagem do tipo certo mas sem mediaPath', () => {
+  it('ignores a message of the right type but without mediaPath', () => {
     const msgs = [m({ type: 'image', mediaPath: null, ts: '1' })];
     expect(ultimaMidiaPath(msgs, ['image'])).toBeNull();
   });
 
-  it('lista vazia → null', () => {
+  it('empty list → null', () => {
     expect(ultimaMidiaPath([], ['image'])).toBeNull();
   });
 });

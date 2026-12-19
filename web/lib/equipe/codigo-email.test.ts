@@ -17,7 +17,7 @@ const T0 = 1_800_000_000_000;
 const MIN = 60_000;
 
 describe('registrarCodigo', () => {
-  it('guarda só o hash do código, com validade', () => {
+  it('keeps only the code\'s hash, with an expiry', () => {
     const r = registrarCodigo({}, 'dono@x.com', '123456', T0, CHAVE);
     expect(r.ok).toBe(true);
     const e = r.estado['dono@x.com']!;
@@ -25,7 +25,7 @@ describe('registrarCodigo', () => {
     expect(e.expira).toBe(T0 + VALIDADE_MS);
     expect(e.tentativas).toBe(0);
   });
-  it(`limita a ${MAX_ENVIOS} envios a cada 10 minutos por e-mail`, () => {
+  it(`limits to ${MAX_ENVIOS} sends every 10 minutes per email`, () => {
     let estado: EstadoCodigos = {};
     for (let i = 0; i < MAX_ENVIOS; i++) {
       const r = registrarCodigo(estado, 'dono@x.com', '11111' + i, T0 + i * MIN, CHAVE);
@@ -36,12 +36,12 @@ describe('registrarCodigo', () => {
     // Passados os 10 minutos do primeiro envio, libera de novo.
     expect(registrarCodigo(estado, 'dono@x.com', '999999', T0 + 10 * MIN + 1, CHAVE).ok).toBe(true);
   });
-  it('código novo substitui o anterior', () => {
+  it('a new code replaces the previous one', () => {
     const a = registrarCodigo({}, 'dono@x.com', '111111', T0, CHAVE).estado;
     const b = registrarCodigo(a, 'dono@x.com', '222222', T0 + MIN, CHAVE).estado;
     expect(conferirCodigo(b, 'dono@x.com', '111111', T0 + MIN, CHAVE).ok).toBe(false);
   });
-  it('limpa entradas velhas de outros e-mails', () => {
+  it('cleans old entries of other emails', () => {
     const velho = registrarCodigo({}, 'velho@x.com', '111111', T0, CHAVE).estado;
     const r = registrarCodigo(velho, 'dono@x.com', '222222', T0 + 25 * 60 * MIN, CHAVE);
     expect(Object.keys(r.estado)).toEqual(['dono@x.com']);
@@ -50,19 +50,19 @@ describe('registrarCodigo', () => {
 
 describe('conferirCodigo', () => {
   const base = registrarCodigo({}, 'dono@x.com', '123456', T0, CHAVE).estado;
-  it('código certo entra uma vez só', () => {
+  it('the right code works only once', () => {
     const r = conferirCodigo(base, 'dono@x.com', '123456', T0 + MIN, CHAVE);
     expect(r.ok).toBe(true);
     expect(conferirCodigo(r.estado, 'dono@x.com', '123456', T0 + MIN, CHAVE).ok).toBe(false);
   });
-  it('aceita o código com espaços em volta', () => {
+  it('accepts the code with surrounding spaces', () => {
     expect(conferirCodigo(base, 'dono@x.com', ' 123 456 ', T0 + MIN, CHAVE).ok).toBe(true);
   });
-  it('código vencido não entra', () => {
+  it('an expired code does not work', () => {
     const r = conferirCodigo(base, 'dono@x.com', '123456', T0 + VALIDADE_MS + 1, CHAVE);
     expect(r).toMatchObject({ ok: false, motivo: 'vencido' });
   });
-  it(`depois de ${MAX_TENTATIVAS} erros o código morre, até o certo`, () => {
+  it(`after ${MAX_TENTATIVAS} errors the code dies, even the right one`, () => {
     let estado = base;
     for (let i = 0; i < MAX_TENTATIVAS; i++) {
       const r = conferirCodigo(estado, 'dono@x.com', '000000', T0 + MIN, CHAVE);
@@ -71,13 +71,13 @@ describe('conferirCodigo', () => {
     }
     expect(conferirCodigo(estado, 'dono@x.com', '123456', T0 + MIN, CHAVE)).toMatchObject({ ok: false, motivo: 'tentativas' });
   });
-  it('e-mail sem código pedido não entra', () => {
+  it('an email with no requested code does not get in', () => {
     expect(conferirCodigo({}, 'dono@x.com', '123456', T0, CHAVE)).toMatchObject({ ok: false, motivo: 'sem_codigo' });
   });
 });
 
 describe('emailDoCodigo', () => {
-  it('assunto com o código e corpo que diz a validade e o que fazer se não pediu', () => {
+  it('subject with the code and a body that says the validity and what to do if you did not ask', () => {
     const e = emailDoCodigo('482913', 'Balcão <acesso@exemplo.com>', 'dono@x.com');
     expect(e.from).toBe('Balcão <acesso@exemplo.com>');
     expect(e.to).toEqual(['dono@x.com']);
@@ -89,9 +89,9 @@ describe('emailDoCodigo', () => {
   });
 });
 
-describe('ataques ao código', () => {
+describe('attacks on the code', () => {
   const H = 60 * MIN;
-  it('nome de propriedade do Object não vira entrada nem quebra o estado', () => {
+  it('an Object property name does not become an entry nor break the state', () => {
     for (const nome of ['constructor', '__proto__', 'toString', 'hasOwnProperty']) {
       const r = conferirCodigo({}, nome, '123456', T0, CHAVE);
       expect(r).toMatchObject({ ok: false, motivo: 'sem_codigo' });
@@ -99,7 +99,7 @@ describe('ataques ao código', () => {
       expect(registrarCodigo(r.estado, 'dono@x.com', '111111', T0, CHAVE).ok).toBe(true);
     }
   });
-  it(`erros somam por 24 h mesmo com código novo: no ${MAX_FALHAS_DIA}º trava`, () => {
+  it(`errors add up for 24 h even with a new code: on the ${MAX_FALHAS_DIA}th it locks`, () => {
     let estado: EstadoCodigos = {};
     let erros = 0;
     for (let rodada = 0; erros < MAX_FALHAS_DIA; rodada++) {
@@ -109,13 +109,13 @@ describe('ataques ao código', () => {
       }
     }
     const depois = T0 + 3 * H;
-    // Travado: nem código novo sai, nem o certo entra.
+    // Locked: no new code goes out, and the right one does not get in.
     expect(registrarCodigo(estado, 'dono@x.com', '654321', depois, CHAVE)).toMatchObject({ ok: false, motivo: 'bloqueado' });
     expect(conferirCodigo(estado, 'dono@x.com', '123456', depois, CHAVE)).toMatchObject({ ok: false, motivo: 'bloqueado' });
     // 24 h depois do primeiro erro, a janela solta.
     expect(registrarCodigo(estado, 'dono@x.com', '654321', T0 + 25 * H, CHAVE).ok).toBe(true);
   });
-  it(`no máximo ${MAX_ENVIOS_DIA} códigos por e-mail em 24 h`, () => {
+  it(`at most ${MAX_ENVIOS_DIA} codes per email in 24 h`, () => {
     let estado: EstadoCodigos = {};
     for (let i = 0; i < MAX_ENVIOS_DIA; i++) {
       const r = registrarCodigo(estado, 'dono@x.com', '111111', T0 + i * 11 * MIN, CHAVE);
@@ -127,7 +127,7 @@ describe('ataques ao código', () => {
       motivo: 'muitos_envios',
     });
   });
-  it('arquivo adulterado: entradas inválidas e chaves do protótipo são descartadas', () => {
+  it('tampered file: invalid entries and prototype keys are discarded', () => {
     const lido = estadoDoArquivo(
       JSON.parse('{"constructor":{"tentativas":null},"__proto__":{"x":1},"lixo":"x","dono@x.com":{"hash":"h","expira":1,"tentativas":0,"envios":[1],"falhas":[]}}'),
     );

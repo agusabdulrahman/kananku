@@ -71,7 +71,7 @@ afterEach(async () => {
 });
 
 describe('abrirStreamEventos', () => {
-  it('sem cursor começa do fim: só o que chega depois, com slug injetado e id = cursor', async () => {
+  it('without a cursor starts from the end: only what arrives afterwards, with slug injected and id = cursor', async () => {
     const { frames, h } = abrir();
     await h.drainAll();
     await appendFile(join(dir, 'a', 'messages.jsonl'), linha(evento({ id: 'nova' })));
@@ -82,7 +82,7 @@ describe('abrirStreamEventos', () => {
     expect(e?.id).toMatch(/^a=\d+$/);
   });
 
-  it('com cursor retoma do buraco (replay só do que faltou)', async () => {
+  it('with a cursor resumes from the gap (replay only of what was missing)', async () => {
     const primeira = Buffer.byteLength(linha(evento({ id: 'antiga' })));
     await appendFile(join(dir, 'a', 'messages.jsonl'), linha(evento({ id: 'perdida' })));
     const { frames, h } = abrir({ cursor: new Map([['a', primeira]]) });
@@ -90,13 +90,13 @@ describe('abrirStreamEventos', () => {
     expect(dados(frames).map((e) => e.data.id)).toEqual(['perdida']);
   });
 
-  it('cursor além do arquivo (rewrite) começa do fim sem replay', async () => {
+  it('cursor beyond the file (rewrite) starts from the end without replay', async () => {
     const { frames, h } = abrir({ cursor: new Map([['a', 999_999]]) });
     await h.drainAll();
     expect(dados(frames)).toEqual([]);
   });
 
-  it('replay limitado às últimas N linhas avisa quantas ignorou', async () => {
+  it('replay limited to the last N lines warns how many it skipped', async () => {
     for (let i = 0; i < 5; i++) {
       await appendFile(join(dir, 'a', 'messages.jsonl'), linha(evento({ id: `m${i}` })));
     }
@@ -106,7 +106,7 @@ describe('abrirStreamEventos', () => {
     expect(frames.some((f) => f.startsWith(': replay truncado slug=a ignoradas=4'))).toBe(true);
   });
 
-  it('várias conversas numa conexão; o id carrega o offset de cada uma', async () => {
+  it('several conversations on one connection; the id carries each one\'s offset', async () => {
     const { frames, h } = abrir({ slugs: ['a', 'b'] });
     await h.drainAll();
     await appendFile(join(dir, 'b', 'messages.jsonl'), linha(evento({ id: 'de-b' })));
@@ -115,7 +115,7 @@ describe('abrirStreamEventos', () => {
     expect(dados(frames)[0]?.id).toMatch(/^a=\d+;b=\d+$/);
   });
 
-  it('filtro ocultar=coletor segura o eco do próprio envio e deixa a resposta manual', async () => {
+  it('ocultar=coletor filter holds back the echo of the own send and lets the manual reply through', async () => {
     const { frames, h } = abrir({ filtro: parseFiltro(new URLSearchParams('ocultar=coletor')) });
     await h.drainAll();
     await appendFile(
@@ -127,7 +127,7 @@ describe('abrirStreamEventos', () => {
     expect(dados(frames)[0]?.data.id).toBe('manual');
   });
 
-  it('linha que não é JSON é descartada sem derrubar o stream', async () => {
+  it('a line that is not JSON is discarded without bringing down the stream', async () => {
     const { frames, h } = abrir();
     await h.drainAll();
     await appendFile(join(dir, 'a', 'messages.jsonl'), `lixo\n${linha(evento({ id: 'ok' }))}`);
@@ -135,14 +135,14 @@ describe('abrirStreamEventos', () => {
     expect(dados(frames)[0]?.data.id).toBe('ok');
   });
 
-  it('avisa a conexão e manda ping no heartbeat', async () => {
+  it('announces the connection and sends a ping on the heartbeat', async () => {
     const { frames, h } = abrir({ heartbeatMs: 20 });
     await h.drainAll();
     expect(frames[0]).toBe(': conectado slugs=a\n\n');
     await espera(() => frames.includes(': ping\n\n'));
   });
 
-  it('entregas: emite event: entrega (sem id) só para linhas do .entregas.jsonl com slug do stream', async () => {
+  it('deliveries: emits event: entrega (no id) only for .entregas.jsonl lines with the stream\'s slug', async () => {
     const { frames, h } = abrir({ slugs: ['chat-a'], entregas: true });
     await h.drainAll();
     await appendFile(

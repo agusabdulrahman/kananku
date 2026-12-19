@@ -27,7 +27,7 @@ afterAll(async () => {
 });
 
 describe('fila remota da ponte Orca', () => {
-  it('enfileira e consome na ordem; a fila fica vazia e os resultados gravados', async () => {
+  it('enqueues and consumes in order; the queue is left empty and the results saved', async () => {
     await mod.enqueueRemoteOrcaCommand(cmd('a'));
     await mod.enqueueRemoteOrcaCommand(cmd('b'));
     const entregues = await mod.consumePendingAndSaveResults([
@@ -39,7 +39,7 @@ describe('fila remota da ponte Orca', () => {
     expect(fila.results.antigo?.ok).toBe(true);
   });
 
-  it('comando com mais de 3 min na fila não é entregue: vira resultado "expirado"', async () => {
+  it('a command more than 3 min in the queue is not delivered: becomes an "expirado" result', async () => {
     const velho = cmd('velho', { createdAt: new Date(Date.now() - 4 * 60_000).toISOString() });
     await mod.enqueueRemoteOrcaCommand(velho);
     await mod.enqueueRemoteOrcaCommand(cmd('novo'));
@@ -54,7 +54,7 @@ describe('fila remota da ponte Orca', () => {
     expect(mod.comandoExpirado(cmd('x', { createdAt: 'lixo' }))).toBe(true);
   });
 
-  it('ações secretas (pairing code, teclas) ficam fora do arquivo da fila', async () => {
+  it('secret actions (pairing code, keys) stay out of the queue file', async () => {
     expect(mod.isSecretOrcaAction('parear_ambiente')).toBe(true);
     expect(mod.isSecretOrcaAction('enviar_teclas')).toBe(true);
     expect(mod.isSecretOrcaAction('enviar_prompt')).toBe(false);
@@ -66,8 +66,8 @@ describe('fila remota da ponte Orca', () => {
     expect(entregues.map((c) => c.id)).toEqual(['t1']);
   });
 
-  it('corrida: enfileirar durante o consume não perde comando', async () => {
-    // Dispara 25 enqueues e 5 consumes intercalados, sem esperar um pelo outro.
+  it('race: enqueueing during consume does not lose a command', async () => {
+    // Fires 25 enqueues and 5 consumes interleaved, without waiting for each other.
     const ids = Array.from({ length: 25 }, (_, i) => `r${i}`);
     const operacoes: Promise<unknown>[] = [];
     const entregues: string[] = [];

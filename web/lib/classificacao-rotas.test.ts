@@ -20,13 +20,13 @@ function url(arquivo: string): string {
   return `/${partes.join('/')}`;
 }
 
-describe('toda rota e página tem dono declarado', () => {
+describe('every route and page has a declared owner', () => {
   const todos = arquivos(APP);
-  it('nenhum arquivo sem classificação, nenhuma classificação órfã', () => {
+  it('no file without a classification, no orphan classification', () => {
     expect(todos.filter((f) => !(f in CLASSIFICACAO))).toEqual([]);
     expect(Object.keys(CLASSIFICACAO).filter((k) => !todos.includes(k))).toEqual([]);
   });
-  it('"atendimento" bate com o que o proxy deixa o atendente alcançar', () => {
+  it('"atendimento" matches what the proxy lets the attendant reach', () => {
     for (const f of todos) {
       const alcanca = areaDoAtendente(url(f));
       expect([f, alcanca]).toEqual([f, CLASSIFICACAO[f] === 'atendimento']);

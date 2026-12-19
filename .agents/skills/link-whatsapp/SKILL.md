@@ -1,19 +1,19 @@
 ---
 name: link-whatsapp
-description: Liga o repositório atual a um grupo ou DM de WhatsApp (cria .claude/whatsapp.json + linha no CLAUDE.md/AGENTS.md + indexa no painel). Use quando o operador pedir pra "linkar", "vincular" ou "conectar" um repo/projeto a uma conversa de WhatsApp.
+description: Links the current repository to a WhatsApp group or DM (creates .claude/whatsapp.json + a line in CLAUDE.md/AGENTS.md + indexes it in the panel). Use when the operator asks to "linkar", "vincular" or "conectar" a repo/project to a WhatsApp conversation.
 ---
 
-# Link projeto ↔ WhatsApp
+# Link project ↔ WhatsApp
 
-Siga **exatamente** o passo a passo canônico em `.claude/commands/link-whatsapp.md` na raiz
-deste repositório (`wacrew`) — ele é a fonte única do fluxo: descobrir o painel
-(local → Railway), listar os chats, confirmar os campos com o operador e gravar o link.
+Follow **exactly** the canonical step-by-step in `.claude/commands/link-whatsapp.md` at the root
+of this repository (`wacrew`) — it is the single source of the flow: discover the panel
+(local → Railway), list the chats, confirm the fields with the operator and write the link.
 
-Duas adaptações quando rodando fora do Claude Code (ex.: Codex):
+Two adaptations when running outside Claude Code (e.g. Codex):
 
-1. Onde o fluxo manda escrever a linha marcada no `CLAUDE.md` do repo de destino, faça o
-   MESMO upsert também no `AGENTS.md` (crie se não existir) — mesmo bloco, mesmos marcadores
-   `<!-- wa-link:start -->` / `<!-- wa-link:end -->` — pra qualquer agente enxergar o vínculo.
-2. Ignore instruções específicas do harness do Claude (ex.: armar a tool Monitor); o vínculo
-   em si (`.claude/whatsapp.json` + linha no arquivo de instruções + índice do painel) é
-   agnóstico de agente.
+1. Where the flow says to write the marked line into the destination repo's `CLAUDE.md`, do the
+   SAME upsert in `AGENTS.md` too (create it if it does not exist) — same block, same markers
+   `<!-- wa-link:start -->` / `<!-- wa-link:end -->` — so any agent sees the link.
+2. Ignore Claude-harness-specific instructions (e.g. arming the Monitor tool); the link
+   itself (`.claude/whatsapp.json` + a line in the instructions file + the panel index) is
+   agent-agnostic.

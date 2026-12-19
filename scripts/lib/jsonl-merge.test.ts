@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { mergeDedupLines, mergeMessagesById } from './jsonl-merge';
 
 describe('mergeMessagesById', () => {
-  it('une por id, ordena por timestamp, sem duplicar', () => {
+  it('merges by id, sorts by timestamp, without duplicating', () => {
     const local = JSON.stringify({ id: 'A', timestamp: '2026-06-23T10:00:00.000Z', text: 'oi' }) + '\n';
     const remote =
       JSON.stringify({ id: 'A', timestamp: '2026-06-23T10:00:00.000Z', text: 'oi' }) + '\n' +
       JSON.stringify({ id: 'B', timestamp: '2026-06-23T09:00:00.000Z', text: 'antes' }) + '\n';
     const out = mergeMessagesById(local, remote).trim().split('\n');
-    expect(out).toHaveLength(2); // A não duplica
+    expect(out).toHaveLength(2); // A does not duplicate
     expect(out[0]).toContain('"id":"B"'); // 09h vem antes
     expect(out[1]).toContain('"id":"A"');
   });
@@ -19,7 +19,7 @@ describe('mergeMessagesById', () => {
     expect(mergeMessagesById(once, '')).toBe(once);
   });
 
-  it('ignora linha sem id ou inválida', () => {
+  it('ignores a line without an id or an invalid one', () => {
     expect(mergeMessagesById('{"timestamp":"t"}\nnão-json\n', '').trim()).toBe('');
   });
 });

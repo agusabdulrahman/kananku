@@ -17,12 +17,12 @@ afterAll(async () => rm(tmp, { recursive: true, force: true }));
 const agora = new Date('2026-09-04T09:10:12.000Z');
 
 describe('passadaValida / validarItem', () => {
-  it('aceita YYYY-MM-DDTHHmm e recusa o resto', () => {
+  it('accepts YYYY-MM-DDTHHmm and refuses the rest', () => {
     expect(mod.passadaValida('2026-09-04T0610')).toBe(true);
     expect(mod.passadaValida('2026-09-04T06:10')).toBe(false);
     expect(mod.passadaValida('../x')).toBe(false);
   });
-  it('exige slug, cliente, tipo e titulo; normaliza opcionais', () => {
+  it('requires slug, cliente, tipo and titulo; normalizes optionals', () => {
     const item = mod.validarItem({ slug: 'g', cliente: 'G', tipo: 'pergunta', titulo: 'T', texto: 'oi' });
     expect(item).toEqual({ slug: 'g', cliente: 'G', tipo: 'pergunta', titulo: 'T', url: null, texto: 'oi', issue: null, acao: 'enviar', label: null });
     expect(() => mod.validarItem({ slug: 'g', cliente: 'G', tipo: 'x', titulo: 'T' })).toThrow(/invalid type/);
@@ -36,7 +36,7 @@ describe('passadaValida / validarItem', () => {
 });
 
 describe('gravarDespacho / listarDespachos', () => {
-  it('grava com numeração global crescente e ids por passada', async () => {
+  it('writes with increasing global numbering and ids per pass', async () => {
     const a = await mod.gravarDespacho('2026-09-04T0610', [
       { slug: 'g', cliente: 'G', tipo: 'issue', titulo: 'A', url: 'https://github.com/o/r/issues/1', issue: { repo: 'o/r', numero: 1 } },
       { slug: 'g', cliente: 'G', tipo: 'pergunta', titulo: 'B', texto: 'vc quer X?' },
@@ -56,18 +56,18 @@ describe('gravarDespacho / listarDespachos', () => {
     const emDisco = JSON.parse(await readFile(join(tmp, 'data', 'despacho', '2026-09-04T0610.json'), 'utf8'));
     expect(emDisco.itens[0].executadoEm).toBeNull();
   });
-  it('recusa passada inválida', async () => {
+  it('refuses an invalid pass', async () => {
     await expect(mod.gravarDespacho('x', [], agora)).rejects.toThrow(/passada/);
   });
 });
 
-// ── idempotência: re-POST da mesma passada não pode resetar progresso ──────
+// ── idempotency: re-POSTing the same pass must not reset progress ──────
 // O workflow do GitHub pode re-rodar (retry, painel reiniciado no meio) e
 // mandar a mesma passada de novo. Sobrescrever o arquivo resetaria enviadoEm
-// e todo executadoEm já marcado — reabrindo pro operador itens que ele já
-// decidiu, e podendo reenviar uma pergunta pro cliente pela segunda vez.
-describe('gravarDespacho é idempotente por passada', () => {
-  it('segunda gravação com itens diferentes não sobrescreve o arquivo existente', async () => {
+// and every executadoEm already marked, reopening for the operator items they had already
+// decided, and possibly resending a question to the client a second time.
+describe('gravarDespacho is idempotent per pass', () => {
+  it('a second write with different items does not overwrite the existing file', async () => {
     const passada = '2026-09-04T0700';
     const arquivo = join(tmp, 'data', 'despacho', `${passada}.json`);
 
@@ -77,7 +77,7 @@ describe('gravarDespacho é idempotente por passada', () => {
     expect(primeira.jaExistia).toBeFalsy();
     const nOriginal = primeira.itens[0]?.n;
 
-    // Simula progresso do operador: marca o item como executado e o envio como feito.
+    // Simulates operator progress: marks the item as executed and the send as done.
     const emDisco = JSON.parse(await readFile(arquivo, 'utf8'));
     emDisco.enviadoEm = '2026-09-04T09:15:00.000Z';
     emDisco.itens[0].executadoEm = '2026-09-04T09:20:00.000Z';
@@ -99,8 +99,8 @@ describe('gravarDespacho é idempotente por passada', () => {
   });
 });
 
-describe('listarDespachos a partir de uma passada', () => {
-  it('lê só os arquivos com nome a partir da passada pedida (o nome é a data)', async () => {
+describe('listarDespachos from a pass', () => {
+  it('reads only the files named from the requested pass (the name is the date)', async () => {
     await mod.gravarDespacho('2026-08-01T0610', [{ slug: 'velho', cliente: 'V', tipo: 'pergunta', titulo: 'T', texto: 'x' }], agora);
     await mod.gravarDespacho('2026-09-10T0610', [{ slug: 'novo', cliente: 'N', tipo: 'pergunta', titulo: 'T', texto: 'y' }], agora);
     const recentes = await mod.listarDespachos({ desde: '2026-09-05T0000' });

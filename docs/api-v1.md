@@ -1,24 +1,24 @@
 # API v1
 
-Superfície estável para consumir o coletor de fora — listar conversas, ler
-histórico, receber mensagem nova em tempo real, enviar, editar, reagir e mexer na
-triagem.
+A stable surface for consuming the collector from outside: list chats, read
+history, receive new messages in real time, send, edit, react and manage triage.
 
-As rotas antigas (`/api/messages`, `/api/send`, `/api/triage`…) continuam existindo
-e servindo o painel. Elas autenticam por Basic/cookie e mudam de formato conforme
-a tela precisa — **não use como integração**. A v1 é a que tem contrato.
+The old routes (`/api/messages`, `/api/send`, `/api/triage`…) still exist and
+serve the panel. They authenticate with Basic/cookie and change shape whenever
+the screen needs it, so **do not use them as an integration**. v1 is the one
+with a contract.
 
 Base: `https://<host>/api/v1`
 
-## Autenticação
+## Authentication
 
-Bearer token com escopo. `read` lê; `write` lê e escreve.
+Bearer token with a scope. `read` reads; `write` reads and writes.
 
 ```bash
 curl -H "authorization: Bearer $TOKEN" https://<host>/api/v1/health
 ```
 
-Gere e administre os tokens no servidor:
+Create and manage tokens on the server:
 
 ```bash
 node scripts/api-token.mjs criar meu-projeto --escopos read,write
@@ -26,94 +26,95 @@ node scripts/api-token.mjs listar
 node scripts/api-token.mjs revogar tk_abc123
 ```
 
-O token cru aparece **uma vez**, na criação. O arquivo (`<data>/api-tokens.json`)
-guarda só o sha256, então cópia do volume não entrega credencial usável. Revogação
-vale em até 10 segundos — é o TTL do cache que evita reler o arquivo a cada
-requisição.
+The raw token is shown **once**, at creation. The file (`<data>/api-tokens.json`)
+stores only the sha256, so a copy of the volume does not yield a usable
+credential. Revocation takes effect within 10 seconds, which is the cache TTL
+that avoids re-reading the file on every request.
 
-## Formato
+## Format
 
-Sucesso vem em envelope:
+Success comes in an envelope:
 
 ```json
 { "data": [ … ], "page": { "next": "<cursor>", "hasMore": true } }
 ```
 
-Erro é sempre a mesma forma, com código estável para o cliente ramificar:
+An error always has the same shape, with a stable code the client can branch on:
 
 ```json
-{ "error": { "code": "not_found", "message": "chat \"x\" não encontrado" } }
+{ "error": { "code": "not_found", "message": "chat \"x\" not found" } }
 ```
 
-Códigos: `unauthorized` (401), `forbidden` (403), `invalid_request` (400),
+Codes: `unauthorized` (401), `forbidden` (403), `invalid_request` (400),
 `not_found` (404), `conflict` (409), `rate_limited` (429), `internal` (500).
 
 ## Endpoints
 
-| método | rota | escopo | o que faz |
+| method | route | scope | what it does |
 |---|---|---|---|
-| GET | `/health` | read | conexão do WhatsApp; serve de teste de credencial |
-| GET | `/chats` | read | lista os chats (`?q`, `?limit`, `?offset`) |
-| GET | `/chats/{slug}` | read | detalhe do chat e estado de triagem |
+| GET | `/health` | read | WhatsApp connection; doubles as a credential test |
+| GET | `/chats` | read | lists chats (`?q`, `?limit`, `?offset`) |
+| GET | `/chats/{slug}` | read | chat detail and triage state |
 | PATCH | `/chats/{slug}` | write | `mode`, `muted`, `note`, `tags`, `resolvedAt` |
-| GET | `/chats/{slug}/messages` | read | histórico (`?limit`, `?before`) |
-| POST | `/chats/{slug}/messages` | write | envia texto ou mídia por URL |
-| GET | `/chats/{slug}/events` | read | SSE das mensagens novas |
-| PATCH | `/messages/{id}` | write | edita mensagem própria (`chat` no corpo) |
-| PUT/DELETE | `/messages/{id}/reaction` | write | define/remove reação |
-| GET | `/contacts` | read | contatos conhecidos, com jid de DM |
-| GET | `/media/{path}` | read | arquivo referenciado em `mediaPath` |
-| GET | `/radar` | read | quem está sem resposta |
-| GET | `/openapi` | read | especificação, para gerar cliente |
+| GET | `/chats/{slug}/messages` | read | history (`?limit`, `?before`) |
+| POST | `/chats/{slug}/messages` | write | sends text or media by URL |
+| GET | `/chats/{slug}/events` | read | SSE of new messages |
+| PATCH | `/messages/{id}` | write | edits your own message (`chat` in the body) |
+| PUT/DELETE | `/messages/{id}/reaction` | write | sets/removes a reaction |
+| GET | `/contacts` | read | known contacts, with the DM jid |
+| GET | `/media/{path}` | read | file referenced in `mediaPath` |
+| GET | `/radar` | read | who is waiting for a reply |
+| GET | `/openapi` | read | specification, for generating a client |
 
-## Paginação do histórico
+## History pagination
 
-Mensagens voltam em ordem cronológica dentro da janela, e a paginação anda **para
-trás**: pegue `page.next` e mande em `before` para carregar o bloco anterior.
+Messages come back in chronological order within the window, and pagination
+moves **backwards**: take `page.next` and send it as `before` to load the
+previous block.
 
 ```js
-const primeira = await busca(`/chats/${slug}/messages?limit=100`);
-const anterior = await busca(`/chats/${slug}/messages?limit=100&before=${primeira.page.next}`);
+const first = await fetchJson(`/chats/${slug}/messages?limit=100`);
+const previous = await fetchJson(`/chats/${slug}/messages?limit=100&before=${first.page.next}`);
 ```
 
-## Envio sem duplicar
+## Sending without duplicates
 
-Mande `Idempotency-Key` em toda escrita. Se o cliente repetir a chamada — timeout,
-retry automático, usuário clicando duas vezes — a segunda devolve a resposta da
-primeira, com `idempotent-replay: true`, em vez de mandar a mensagem de novo.
+Send `Idempotency-Key` on every write. If the client repeats the call (timeout,
+automatic retry, user double-clicking), the second one returns the first one's
+response, with `idempotent-replay: true`, instead of sending the message again.
 
 ```bash
-curl -X POST https://<host>/api/v1/chats/meu-chat/messages \
+curl -X POST https://<host>/api/v1/chats/my-chat/messages \
   -H "authorization: Bearer $TOKEN" \
   -H "idempotency-key: $(uuidgen)" \
   -H "content-type: application/json" \
-  -d '{"text":"oi"}'
+  -d '{"text":"hi"}'
 ```
 
-Sem a chave, cada chamada envia: uma repetição depois de um timeout vira mensagem
-duplicada no chat.
+Without the key, every call sends: a retry after a timeout becomes a duplicate
+message in the chat.
 
-A resposta traz o `mode` do chat: `confirm` significa que a convenção interna pede
-aprovação humana antes de mandar. A API **não bloqueia** — quem decide é o
-integrador, mas o dado está lá.
+The response carries the chat's `mode`: `confirm` means the internal convention
+asks for human approval before sending. The API **does not block**: the
+integrator decides, but the data is there.
 
-Por padrão o envio é humanizado (visto, digitando, pausas) e entra como entrega
-agendada. Nesse caso a resposta também traz:
+By default sending is humanized (seen, typing, pauses) and goes in as a
+scheduled delivery. In that case the response also carries:
 
-- `ticket`: id da entrega. Use com `status_envio` ou `cancelar_envio` (MCP) para
-  acompanhar ou cancelar.
-- `startsInSeconds`: segundos até a digitação começar (vem de `previsao_s`).
-- `typingSeconds`: duração estimada da digitação depois que começa (vem de `duracao_s`).
+- `ticket`: delivery id. Use it with `status_envio` or `cancelar_envio` (MCP) to
+  follow or cancel it.
+- `startsInSeconds`: seconds until typing starts (comes from `previsao_s`).
+- `typingSeconds`: estimated typing duration once it starts (comes from `duracao_s`).
 
-Os três campos só aparecem quando o coletor os devolve, por exemplo não aparecem
-com `"human": false`.
+The three fields only appear when the collector returns them; for example they
+do not appear with `"human": false`.
 
-## Tempo real
+## Real time
 
-O `EventSource` nativo dos navegadores não permite enviar o cabeçalho
-`Authorization`, e a rota `/api/v1/chats/{slug}/events` exige autenticação por
-Bearer token. Consuma o stream no seu próprio backend (por exemplo, em Node 20+
-com `fetch` e leitura em stream):
+The browsers' native `EventSource` cannot send the `Authorization` header, and
+the `/api/v1/chats/{slug}/events` route requires Bearer token authentication.
+Consume the stream in your own backend (for example, Node 20+ with `fetch` and
+stream reading):
 
 ```js
 const res = await fetch(`${base}/chats/${slug}/events`, {
@@ -130,55 +131,58 @@ while (true) {
   if (done) break;
   buffer += decoder.decode(value, { stream: true });
 
-  const blocos = buffer.split("\n\n");
-  buffer = blocos.pop() ?? "";
-  for (const bloco of blocos) {
-    const linhas = bloco.split("\n");
-    const tipo = linhas.findLast((l) => l.startsWith("event:"))?.slice(6).trim();
-    if (tipo && tipo !== "message") continue;
+  const blocks = buffer.split("\n\n");
+  buffer = blocks.pop() ?? "";
+  for (const block of blocks) {
+    const lines = block.split("\n");
+    const type = lines.findLast((l) => l.startsWith("event:"))?.slice(6).trim();
+    if (type && type !== "message") continue;
 
-    const dados = linhas
+    const payload = lines
       .filter((l) => l.startsWith("data:"))
       .map((l) => l.slice(5).trimStart())
       .join("\n");
-    if (dados) console.log(JSON.parse(dados));
+    if (payload) console.log(JSON.parse(payload));
   }
 }
 ```
 
-O exemplo lê mensagens novas a partir da conexão. O stream também emite eventos
-`entrega` para mudanças no estado de envio, que o exemplo ignora. O servidor envia
-um heartbeat a cada 25 s para manter a conexão aberta através de proxies.
+The example reads new messages from the moment of connection. The stream also
+emits `entrega` events for delivery state changes, which the example ignores.
+The server sends a heartbeat every 25 s to keep the connection open through
+proxies.
 
 ## CORS
 
-Desligado por padrão, e essa é a escolha certa quando o consumidor tem backend
-próprio: o token fica no servidor dele e nunca chega ao navegador.
+Off by default, which is the right choice when the consumer has its own backend:
+the token stays on their server and never reaches the browser.
 
-Se o consumidor for front puro, libere as origens:
+If the consumer is a pure front end, allow the origins:
 
 ```
-WAC_API_CORS_ORIGINS=https://app.exemplo.com,https://outro.exemplo.com
+WAC_API_CORS_ORIGINS=https://app.example.com,https://other.example.com
 ```
 
-Nesse caso use **só token `read`** — token em front é visível para quem abrir o
-DevTools.
+In that case use **only a `read` token**: a token in a front end is visible to
+anyone who opens DevTools.
 
-## Limite de taxa
+## Rate limit
 
-120 requisições por minuto por token, ajustável em `WAC_API_RATE_LIMIT`. A resposta
-traz `x-ratelimit-remaining`; ao estourar, 429 com `retry-after`. Se `WAC_API_RATE_LIMIT`
-não estiver definido, vale 120 sem aviso. Valor vazio, não numérico, não inteiro ou menor
-que 1 é ignorado, com um aviso no log, e vale 120.
+120 requests per minute per token, adjustable with `WAC_API_RATE_LIMIT`. The
+response carries `x-ratelimit-remaining`; when exceeded, 429 with `retry-after`.
+If `WAC_API_RATE_LIMIT` is not set, 120 applies silently. A value that is empty,
+non-numeric, non-integer or less than 1 is ignored, with a log warning, and 120
+applies.
 
-É janela em memória, por instância — contém cliente com laço desgovernado, não
-pretende ser defesa contra abuso distribuído.
+It is an in-memory window, per instance. It contains a client with a runaway
+loop; it is not meant as a defense against distributed abuse.
 
-Além disso, todo envio passa pelo [anti-flood](anti-flood.md) do coletor: ritmo por
-chat e por conta, e bom senso de conversa em grupo. A recusa também é 429, com o
-motivo em `error` e os detalhes em `anti_flood`.
+In addition, every send goes through the collector's [anti-flood](anti-flood.md):
+pacing per chat and per account, plus common sense for group conversations. A
+refusal is also a 429, with the reason in `error` and the details in
+`anti_flood`.
 
-## Exemplo: listar conversas e abrir uma
+## Example: list chats and open one
 
 ```js
 const base = "https://<host>/api/v1";
@@ -191,26 +195,26 @@ const { data: msgs } = await fetch(`${base}/chats/${slug}/messages?limit=100`, {
   .then((r) => r.json());
 
 for (const m of msgs) {
-  console.log(m.fromMe ? "eu" : m.senderName, m.text ?? `[${m.type}]`);
-  if (m.mediaPath) console.log(`  mídia: ${base}/media/${m.mediaPath}`);
+  console.log(m.fromMe ? "me" : m.senderName, m.text ?? `[${m.type}]`);
+  if (m.mediaPath) console.log(`  media: ${base}/media/${m.mediaPath}`);
 }
 ```
 
-## Agente de triagem
+## Triage agent
 
-Rotas usadas pelo workflow de triagem.
+Routes used by the triage workflow.
 
-| Rota | Escopo | Uso |
+| Route | Scope | Use |
 |---|---|---|
-| `GET /api/v1/agente/fila?slug=` | read | chats com agente ligado, repositório vinculado e mensagem nova de terceiro desde o checkpoint. `slug` força um chat. |
-| `POST /api/v1/agente/checkpoint` `{slug, ate}` | write | avança o checkpoint (nunca recua). |
-| `POST /api/v1/agente/despacho` `{passada, itens}` | write | grava a fila de decisões da passada; o coletor envia ao operador e executa `ok N`. **Idempotente por `passada`**: um POST repetido (retry do workflow) não sobrescreve o arquivo já gravado — devolve `duplicado: true` e mantém `enviadoEm`/`executadoEm` que o operador já tiver marcado. |
+| `GET /api/v1/agente/fila?slug=` | read | chats with the agent on, a linked repository and a new third-party message since the checkpoint. `slug` forces one chat. |
+| `POST /api/v1/agente/checkpoint` `{slug, ate}` | write | advances the checkpoint (never moves back). |
+| `POST /api/v1/agente/despacho` `{passada, itens}` | write | writes the pass's decision queue; the collector sends it to the operator and executes `ok N`. **Idempotent per `passada`**: a repeated POST (workflow retry) does not overwrite the file already written; it returns `duplicado: true` and keeps any `enviadoEm`/`executadoEm` the operator already marked. |
 
-Item de despacho: `{ slug, cliente, tipo: issue|pergunta|bug|info, titulo, url?, texto?, issue?: {repo, numero}, acao?: nenhuma|label|enviar, label? }`.
+Dispatch item: `{ slug, cliente, tipo: issue|pergunta|bug|info, titulo, url?, texto?, issue?: {repo, numero}, acao?: nenhuma|label|enviar, label? }`.
 
-## Entregas por cliente
+## Deliveries per client
 
-| Rota | Escopo | Uso |
+| Route | Scope | Use |
 |---|---|---|
-| `GET /api/v1/features?slug=&desde=` | read | entregas registradas (manuais via MCP ou automáticas por PR mergeado). |
-| `POST /api/v1/features` `{slug, nome, ref?, origem?, por?, em?}` | write | registra uma entrega; mesma `ref` já gravada **no mesmo chat** devolve `duplicada: true` sem gravar (a mesma `ref` em outro chat é outra entrega). `em` é o instante ISO da entrega — o padrão é agora, e o workflow manda o `merged_at` do PR. |
+| `GET /api/v1/features?slug=&desde=` | read | recorded deliveries (manual via MCP or automatic from a merged PR). |
+| `POST /api/v1/features` `{slug, nome, ref?, origem?, por?, em?}` | write | records a delivery; a `ref` already recorded **in the same chat** returns `duplicada: true` without writing (the same `ref` in another chat is a different delivery). `em` is the ISO instant of the delivery; the default is now, and the workflow sends the PR's `merged_at`. |

@@ -100,7 +100,7 @@ describe('formatarUpstream', () => {
     expect(txt).toContain('instalada 7.0.0-rc14');
   });
 
-  it('above 10 commits summarizes the rest as "… e mais N"', () => {
+  it('above 10 commits summarizes the rest as "… and N more"', () => {
     const muitos = Array.from({ length: 13 }, (_, i) => c(`sha${i}`, `commit ${i}`));
     const txt = formatarUpstream({ commitsNovos: muitos, versaoNova: null }, '7.0.0-rc14');
     expect(txt).toContain('… e mais 3');

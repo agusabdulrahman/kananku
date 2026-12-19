@@ -90,7 +90,7 @@ describe('formatarDespacho', () => {
     expect(txt).toContain('4. Cliente D — pediu prazo da fase 2');
     expect(txt).toContain('responda: ok N · não N · edita N: texto · ok todos');
   });
-  it('empty sections disappear and the cap cuts with "… e mais N"', () => {
+  it('empty sections disappear and the cap cuts with "… and N more"', () => {
     const muitos = base({
       itens: Array.from({ length: 15 }, (_, i) => ({
         ...base().itens[3]!,
@@ -108,7 +108,7 @@ describe('formatarDespacho', () => {
 });
 
 describe('parseComando', () => {
-  it('ok/não with a number and "todos"; edita with text', () => {
+  it('ok/no with a number and "all"; edit with text', () => {
     expect(parseComando('ok 3')).toEqual({ tipo: 'ok', alvo: 3 });
     expect(parseComando('OK todos')).toEqual({ tipo: 'ok', alvo: 'todos' });
     expect(parseComando('não 2')).toEqual({ tipo: 'nao', alvo: 2 });

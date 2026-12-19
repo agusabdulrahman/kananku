@@ -21,11 +21,11 @@ const CHAVE = 'chave-de-teste';
 const CFG = { clientId: 'cid', clientSecret: 'cs' };
 
 describe('state', () => {
-  it('aceita o próprio state com o cookie igual', () => {
+  it('accepts the own state with the same cookie', () => {
     const s = novoState(1000, CHAVE);
     expect(stateValido(s, s, 1000, CHAVE)).toBe(true);
   });
-  it('recusa cookie diferente, validade adulterada, vencido, outra chave e ausente', () => {
+  it('refuses a different cookie, tampered validity, expired, another key and absent', () => {
     const s = novoState(1000, CHAVE);
     expect(stateValido(s, novoState(1000, CHAVE), 1000, CHAVE)).toBe(false);
     const [nonce, exp, sig] = s.split('.');
@@ -38,8 +38,8 @@ describe('state', () => {
   });
 });
 
-describe('URL, origem e config', () => {
-  it('URL pede offline, consentimento e os escopos', () => {
+describe('URL, origin and config', () => {
+  it('URL asks for offline, consent and the scopes', () => {
     const u = new URL(urlDeAutorizacao(CFG, 'https://painel.exemplo/api/google/callback', 'st'));
     expect(u.origin + u.pathname).toBe('https://accounts.google.com/o/oauth2/v2/auth');
     expect(Object.fromEntries(u.searchParams)).toMatchObject({
@@ -52,7 +52,7 @@ describe('URL, origem e config', () => {
       scope: ESCOPOS.join(' '),
     });
   });
-  it('origem pelo proxy; localhost em http; PUBLIC_URL manda', () => {
+  it('origin through the proxy; localhost on http; PUBLIC_URL wins', () => {
     expect(
       origemPublica(
         new Headers({ 'x-forwarded-host': 'painel.exemplo', 'x-forwarded-proto': 'https', host: 'interno:8080' }),
@@ -64,11 +64,11 @@ describe('URL, origem e config', () => {
       'https://fixo.exemplo',
     );
   });
-  it('configOAuth exige id e segredo', () => {
+  it('configOAuth requires id and secret', () => {
     expect(configOAuth({ GOOGLE_CLIENT_ID: 'a' })).toBeNull();
     expect(configOAuth({ GOOGLE_CLIENT_ID: 'a', GOOGLE_CLIENT_SECRET: 'b' })).toEqual({ clientId: 'a', clientSecret: 'b' });
   });
-  it('escopos: precisa dos dois da agenda', () => {
+  it('scopes: needs both calendar ones', () => {
     expect(escoposSuficientes(ESCOPOS.join(' '))).toBe(true);
     expect(escoposSuficientes('openid email https://www.googleapis.com/auth/calendar.calendarlist.readonly')).toBe(false);
     expect(escoposSuficientes(undefined)).toBe(false);
@@ -76,20 +76,20 @@ describe('URL, origem e config', () => {
 });
 
 describe('token do Google', () => {
-  it('invalid_grant vira desconectado', async () => {
+  it('invalid_grant becomes disconnected', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(JSON.stringify({ error: 'invalid_grant' }), { status: 400 }),
     );
     await expect(renovar(CFG, 'rt')).rejects.toMatchObject({ codigo: 'desconectado' });
   });
-  it('5xx e rede fora viram indisponível', async () => {
+  it('5xx and network down become unavailable', async () => {
     vi.spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(new Response('x', { status: 503 }))
       .mockRejectedValueOnce(new Error('rede'));
     await expect(renovar(CFG, 'rt')).rejects.toMatchObject({ codigo: 'google_indisponivel' });
     await expect(renovar(CFG, 'rt')).rejects.toMatchObject({ codigo: 'google_indisponivel' });
   });
-  it('renovação manda o refresh_token e devolve o access', async () => {
+  it('renewal sends the refresh_token and returns the access', async () => {
     const f = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(new Response(JSON.stringify({ access_token: 'at', expires_in: 3599 }), { status: 200 }));
@@ -101,7 +101,7 @@ describe('token do Google', () => {
       'cid',
     ]);
   });
-  it('e-mail do id_token', () => {
+  it('email from the id_token', () => {
     const payload = Buffer.from(JSON.stringify({ email: 'eu@exemplo.com' })).toString('base64url');
     expect(emailDoIdToken(`h.${payload}.s`)).toBe('eu@exemplo.com');
     expect(emailDoIdToken('lixo')).toBeNull();
@@ -110,7 +110,7 @@ describe('token do Google', () => {
 });
 
 describe('token-store', () => {
-  it('grava com permissão 0600, lê e apaga', async () => {
+  it('writes with 0600 permission, reads and deletes', async () => {
     const arq = join(await mkdtemp(join(tmpdir(), 'wac-google-')), '.google', 'token.json');
     expect(await lerToken(arq)).toBeNull();
     const t = { refresh_token: 'rt', access_token: 'at', expira_em: 1, email: null, escopos: ['x'] };
@@ -120,7 +120,7 @@ describe('token-store', () => {
     await apagarToken(arq);
     expect(await lerToken(arq)).toBeNull();
   });
-  it('arquivo sem refresh_token conta como desconectado', async () => {
+  it('a file without a refresh_token counts as disconnected', async () => {
     const arq = join(await mkdtemp(join(tmpdir(), 'wac-google-')), '.google', 'token.json');
     await mkdir(dirname(arq), { recursive: true });
     await writeFile(arq, JSON.stringify({ access_token: 'x' }));

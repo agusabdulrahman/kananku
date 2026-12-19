@@ -17,16 +17,16 @@ describe('chatsEfetivos', () => {
   const c = contatos([['98200000000001', '5511999999999']]);
   const existentes = new Set(['grupo-a', 'dm-5511999999999', 'dm-98200000000001', 'dm-5511888888888']);
 
-  it('DM liberada pelo telefone abre o irmão por LID, e vice-versa', () => {
+  it('a DM released by phone opens the LID sibling, and vice versa', () => {
     expect(chatsEfetivos(['dm-5511999999999'], c, existentes)).toEqual(new Set(['dm-5511999999999', 'dm-98200000000001']));
     expect(chatsEfetivos(['dm-98200000000001'], c, existentes)).toEqual(new Set(['dm-5511999999999', 'dm-98200000000001']));
   });
-  it('não abre DM de outra pessoa nem grupo não liberado', () => {
+  it('does not open another person\'s DM nor an unreleased group', () => {
     const s = chatsEfetivos(['dm-5511999999999'], c, existentes);
     expect(s.has('dm-5511888888888')).toBe(false);
     expect(s.has('grupo-a')).toBe(false);
   });
-  it('dois LIDs de pessoas diferentes: liberar o telefone de uma não abre o LID da outra', () => {
+  it('two LIDs of different people: releasing one\'s phone does not open the other\'s LID', () => {
     const dois = contatos([
       ['98200000000001', '5511999999999'],
       ['98200000000002', '5511888888888'],
@@ -36,10 +36,10 @@ describe('chatsEfetivos', () => {
     expect(s).toEqual(new Set(['dm-5511999999999', 'dm-98200000000001']));
     expect(s.has('dm-98200000000002')).toBe(false);
   });
-  it('grupo é ele mesmo', () => {
+  it('a group is itself', () => {
     expect(chatsEfetivos(['grupo-a'], c, existentes)).toEqual(new Set(['grupo-a']));
   });
-  it('irmão que não existe no coletor não entra; o slug liberado sempre fica', () => {
+  it('a sibling that does not exist in the collector does not enter; the released slug always stays', () => {
     expect(chatsEfetivos(['dm-5511999999999'], c, new Set())).toEqual(new Set(['dm-5511999999999']));
   });
 });
@@ -48,20 +48,20 @@ describe('irmaosPermitidos', () => {
   const c = contatos([['98200000000001', '5511999999999']]);
   const existentes = new Set(['dm-5511999999999', 'dm-98200000000001', 'grupo-a']);
 
-  it('DM: o próprio slug e o irmão liberado (telefone primeiro)', () => {
+  it('DM: its own slug and the released sibling (phone first)', () => {
     const chats = new Set(['dm-5511999999999', 'dm-98200000000001']);
     expect(irmaosPermitidos(chats, 'dm-98200000000001', c, existentes)).toEqual(['dm-5511999999999', 'dm-98200000000001']);
   });
-  it('irmão fora da lista liberada não entra', () => {
+  it('a sibling outside the released list does not enter', () => {
     expect(irmaosPermitidos(new Set(['dm-98200000000001']), 'dm-98200000000001', c, existentes)).toEqual(['dm-98200000000001']);
   });
-  it('grupo é só ele', () => {
+  it('a group is only itself', () => {
     expect(irmaosPermitidos(new Set(['grupo-a']), 'grupo-a', c, existentes)).toEqual(['grupo-a']);
   });
 });
 
 describe('exigirChat', () => {
-  it('chat fora da lista é 404', () => {
+  it('a chat outside the list is 404', () => {
     const a = { usuario: {} as never, chats: new Set(['grupo-a']) };
     expect(() => exigirChat(a, 'grupo-a')).not.toThrow();
     try {
@@ -79,14 +79,14 @@ describe('slugCanonico', () => {
     ['98200000000001', '5511999999999'],
     ['98200000000002', '5511999999999'],
   ]);
-  it('o do telefone, quando está entre os irmãos', () => {
+  it('the phone one, when it is among the siblings', () => {
     expect(slugCanonico(['dm-98200000000001', 'dm-5511999999999'], c)).toBe('dm-5511999999999');
   });
-  it('só LIDs: o mesmo resultado em qualquer ordem', () => {
+  it('only LIDs: the same result in any order', () => {
     expect(slugCanonico(['dm-98200000000002', 'dm-98200000000001'], c)).toBe('dm-98200000000001');
     expect(slugCanonico(['dm-98200000000001', 'dm-98200000000002'], c)).toBe('dm-98200000000001');
   });
-  it('grupo é ele mesmo', () => {
+  it('a group is itself', () => {
     expect(slugCanonico(['grupo-a'], c)).toBe('grupo-a');
   });
 });

@@ -59,7 +59,7 @@ describe('parseRange', () => {
 });
 
 describe('media byte ranges', () => {
-  it('mantém a resposta completa sem Range', async () => {
+  it('keeps the full response without Range', async () => {
     const response = await request();
     expect(response.status, MARKER).toBe(200);
     expect(response.headers.get('Content-Length'), MARKER).toBe('1000');

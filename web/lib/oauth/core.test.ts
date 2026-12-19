@@ -34,7 +34,7 @@ const pedido = (clientId: string) => ({
 });
 
 describe("registro", () => {
-  it("aceita https e localhost, recusa http público e fragmento", () => {
+  it("accepts https and localhost, refuses public http and a fragment", () => {
     expect(redirectValido(VOLTA)).toBe(true);
     expect(redirectValido("http://localhost:3000/cb")).toBe(true);
     expect(redirectValido("http://exemplo.com/cb")).toBe(false);
@@ -42,20 +42,20 @@ describe("registro", () => {
     expect(redirectValido("javascript:alert(1)")).toBe(false);
   });
 
-  it("recusa cliente sem redirect válido", () => {
+  it("refuses a client without a valid redirect", () => {
     expect(() => registrarCliente(estadoVazio(), { redirect_uris: ["http://mal.com"] }, T0)).toThrow(ErroOAuth);
     expect(() => registrarCliente(estadoVazio(), {}, T0)).toThrow(ErroOAuth);
   });
 
-  it("sem nome, usa o host do redirect", () => {
+  it("without a name, uses the redirect's host", () => {
     const e = estadoVazio();
     const { cliente } = registrarCliente(e, { redirect_uris: [VOLTA] }, T0);
     expect(cliente.nome).toBe("claude.ai");
   });
 });
 
-describe("autorização", () => {
-  it("exige cliente conhecido, redirect registrado e PKCE S256", () => {
+describe("authorization", () => {
+  it("requires a known client, a registered redirect and PKCE S256", () => {
     const { e, clientId } = preparar();
     expect(validarAutorizacao(e, pedido(clientId)).nome).toBe("Claude");
     expect(() => validarAutorizacao(e, { ...pedido(clientId), clientId: "outro" })).toThrow(/Unknown/);
@@ -67,7 +67,7 @@ describe("autorização", () => {
 });
 
 describe("fluxo completo", () => {
-  it("código vira tokens, acesso vale com o escopo dado e o código não serve duas vezes", () => {
+  it("the code becomes tokens, access is valid with the given scope and the code cannot be used twice", () => {
     const { e, clientId } = preparar();
     const code = emitirCodigo(e, { ...pedido(clientId), escopo: "leitura" }, T0);
     const t = trocarCodigo(e, { code, verifier: VERIFIER, clientId, redirectUri: VOLTA }, T0 + 1000);
@@ -81,7 +81,7 @@ describe("fluxo completo", () => {
     expect(JSON.stringify(e)).not.toContain(code);
   });
 
-  it("verifier errado, código expirado ou de outro cliente não passam", () => {
+  it("wrong verifier, expired code or one from another client do not pass", () => {
     const { e, clientId } = preparar();
     const c1 = emitirCodigo(e, { ...pedido(clientId), escopo: "envio" }, T0);
     expect(() => trocarCodigo(e, { code: c1, verifier: "errado", clientId, redirectUri: VOLTA }, T0)).toThrow(
@@ -97,7 +97,7 @@ describe("fluxo completo", () => {
     );
   });
 
-  it("token de acesso expira; a renovação gira o par e invalida o antigo", () => {
+  it("the access token expires; renewal rotates the pair and invalidates the old one", () => {
     const { e, clientId } = preparar();
     const code = emitirCodigo(e, { ...pedido(clientId), escopo: "envio" }, T0);
     const t1 = trocarCodigo(e, { code, verifier: VERIFIER, clientId, redirectUri: VOLTA }, T0);
@@ -110,7 +110,7 @@ describe("fluxo completo", () => {
     );
   });
 
-  it("revogar derruba acesso e renovação da concessão", () => {
+  it("revoking drops access and renewal of the grant", () => {
     const { e, clientId } = preparar();
     const code = emitirCodigo(e, { ...pedido(clientId), escopo: "leitura" }, T0);
     const t = trocarCodigo(e, { code, verifier: VERIFIER, clientId, redirectUri: VOLTA }, T0);
@@ -123,7 +123,7 @@ describe("fluxo completo", () => {
 });
 
 describe("podar", () => {
-  it("tira expirados e clientes que nunca foram autorizados depois de 1 dia", () => {
+  it("removes expired ones and clients never authorized after 1 day", () => {
     const { e, clientId } = preparar();
     emitirCodigo(e, { ...pedido(clientId), escopo: "leitura" }, T0);
     podar(e, T0 + 2 * 24 * 60 * 60_000);

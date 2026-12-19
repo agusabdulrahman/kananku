@@ -5,7 +5,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-// E2E: sobe o MCP de verdade (stdio) com um grupo renomeado num diretório temporário
+// E2E: starts the real MCP (stdio) with a renamed group in a temporary directory
 // e chama as tools de leitura pelo nome novo, pelo slug antigo e pelo jid.
 const SLUG = 'acme-corp';
 const JID = '120363000000000001@g.us';
@@ -83,38 +83,38 @@ afterAll(async () => {
   if (dir) await rm(dir, { recursive: true, force: true });
 });
 
-describe('MCP: grupo renomeado é achado por slug, nome novo e jid', () => {
+describe('MCP: a renamed group is found by slug, new name and jid', () => {
   for (const [rotulo, grupo] of [
     ['slug estável', SLUG],
     ['nome novo', NOME_NOVO],
     ['jid', JID],
   ] as const) {
-    it(`buscar acha o histórico pelo ${rotulo}`, async () => {
+    it(`buscar finds the history by ${rotulo}`, async () => {
       const r = (await chamar('buscar', { grupo, texto: 'orçamento' })) as { encontrados: number };
       expect(r.encontrados).toBe(1);
     });
 
-    it(`resumo_do_dia lê o dia pelo ${rotulo}`, async () => {
+    it(`resumo_do_dia reads the day by ${rotulo}`, async () => {
       const r = (await chamar('resumo_do_dia', { grupo, data: '2026-12-05' })) as { grupo: string; total?: number; mensagens?: unknown[] };
       const total = r.total ?? r.mensagens?.length ?? 0;
       expect(total).toBe(2);
       expect(r.grupo).toBe(grupo);
     });
 
-    it(`ler_notas lê a nota pelo ${rotulo}`, async () => {
+    it(`ler_notas reads the note by ${rotulo}`, async () => {
       const r = (await chamar('ler_notas', { grupo })) as { grupo: string; nota: string | null };
       expect(r.nota).toBe('cliente pediu prazo');
       expect(r.grupo).toBe(grupo);
     });
 
-    it(`ler_mensagens lê o histórico pelo ${rotulo}`, async () => {
+    it(`ler_mensagens reads the history by ${rotulo}`, async () => {
       const r = (await chamar('ler_mensagens', { grupo })) as { mensagens?: unknown[] } | unknown[];
       const lista = Array.isArray(r) ? r : (r.mensagens ?? []);
       expect(lista.length).toBe(2);
     });
   }
 
-  it('devolve nota_slug quando a entrada foi traduzida', async () => {
+  it('returns nota_slug when the input was translated', async () => {
     const r = (await chamar('buscar', { grupo: NOME_NOVO, texto: 'orçamento' })) as { nota_slug?: string };
     expect(r.nota_slug).toContain(SLUG);
   });

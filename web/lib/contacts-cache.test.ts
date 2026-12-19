@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-// O mapa de contatos lê DATA_DIR (resolvido no import de ./paths a partir de WAC_DATA_DIR).
+// The contacts map reads DATA_DIR (resolved at the ./paths import from WAC_DATA_DIR).
 let tmp: string;
 let mod: typeof import('./contacts');
 
@@ -22,8 +22,8 @@ afterAll(async () => {
   await rm(tmp, { recursive: true, force: true });
 });
 
-describe('buildContacts com cache', () => {
-  it('sem mudança nos arquivos, devolve o mesmo mapa sem reler', async () => {
+describe('buildContacts with cache', () => {
+  it('with no change to the files, returns the same map without re-reading', async () => {
     const a = await mod.buildContacts();
     const b = await mod.buildContacts();
     expect(b).toBe(a);
@@ -31,7 +31,7 @@ describe('buildContacts com cache', () => {
     expect(a.ownIds.has('999')).toBe(true);
   });
 
-  it('mensagem nova num chat refaz o mapa', async () => {
+  it('a new message in a chat rebuilds the map', async () => {
     const antes = await mod.buildContacts();
     await appendFile(join(tmp, 'data', 'grupo-a', 'messages.jsonl'), linha('222@s.whatsapp.net', 'Bia'));
     const depois = await mod.buildContacts();
@@ -39,7 +39,7 @@ describe('buildContacts com cache', () => {
     expect(depois.names.get('222')).toBe('Bia');
   });
 
-  it('chat novo e time novo também refazem', async () => {
+  it('a new chat and a new team also rebuild', async () => {
     await mkdir(join(tmp, 'data', 'grupo-b'), { recursive: true });
     await writeFile(join(tmp, 'data', 'grupo-b', 'messages.jsonl'), linha('333@s.whatsapp.net', 'Caio'));
     const comChat = await mod.buildContacts();

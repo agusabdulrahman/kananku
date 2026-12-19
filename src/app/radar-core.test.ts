@@ -117,7 +117,7 @@ describe('digest', () => {
     );
   });
 
-  it('a long list is cut at 8 names + "e mais N"', () => {
+  it('a long list is cut at 8 names + "and N more"', () => {
     const p = Array.from({ length: 12 }, (_, i) => ({
       slug: `s${i}`,
       nome: `Chat${i}`,
@@ -132,7 +132,7 @@ describe('digest', () => {
   });
 });
 
-describe('nomes de pendência', () => {
+describe('pending names', () => {
   it('ehNomeLegivel: rejects a raw number/LID, accepts a name with a letter', () => {
     expect(ehNomeLegivel('Carlos')).toBe(true);
     expect(ehNomeLegivel('393444670820')).toBe(false);

@@ -1,104 +1,112 @@
 # Anti-flood
 
-Todo envio que passa pela API de controle do coletor (MCP, painel, API v1, scripts)
-é avaliado antes de sair. A regra é simples: **ninguém atende no ritmo de uma
-máquina**. Quem conversa por WhatsApp responde algumas mensagens por vez, não
-responde o histórico inteiro de um grupo e não domina a conversa.
+Every send that goes through the collector's control API (MCP, panel, API v1,
+scripts) is evaluated before it goes out. The rule is simple: **nobody answers at
+the pace of a machine**. A person chatting on WhatsApp replies a few messages at
+a time, does not answer a group's whole history and does not dominate the
+conversation.
 
-O que o operador digita no próprio celular não passa pela API e nunca é bloqueado.
+What the operator types on their own phone does not go through the API and is
+never blocked.
 
-## Regras
+## Rules
 
-| Regra                                               | Grupo | Conversa (DM) |
-| --------------------------------------------------- | ----- | ------------- |
-| Intervalo mínimo entre envios ao mesmo chat         | 20 s  | 5 s           |
-| Envios por chat em 10 min                           | 4     | 8             |
-| Envios por chat em 1 hora                           | 12    | 30            |
-| Envios automáticos por hora, somando todos os chats | 40    | 40            |
+| Rule                                                  | Group | Conversation (DM) |
+| ----------------------------------------------------- | ----- | ----------------- |
+| Minimum interval between sends to the same chat       | 20 s  | 5 s               |
+| Sends per chat in 10 min                              | 4     | 8                 |
+| Sends per chat in 1 hour                              | 12    | 30                |
+| Automatic sends per hour, summed across all chats     | 40    | 40                |
 
-Só para envio automático em grupo:
+Only for automatic sends in a group:
 
-- **Citação antiga:** não cita (reply) mensagem com mais de 30 min ou com mais de 40
-  mensagens depois dela. Assunto antigo que ainda importa vai numa mensagem geral.
-- **Respostas individuais:** 6 envios citando alguém por grupo, por hora.
-- **Proporção:** na última hora, a conta fala no máximo 10% das vezes no grupo (mínimo
-  de 3). Conta falas, não balões: mensagens seguidas da mesma pessoa, com menos de 2 min
-  entre elas, são uma fala só, porque é assim que gente escreve. Só vale quando pelo
-  menos 3 pessoas (fora a conta) falaram no grupo na última hora: grupo de atendimento
-  com um ou dois clientes é conversa a dois, e ali quem segura o excesso é o ritmo.
+- **Old quote:** it does not quote (reply to) a message that is more than 30 min
+  old or has more than 40 messages after it. An old topic that still matters goes
+  in a general message.
+- **Individual replies:** 6 sends quoting someone per group, per hour.
+- **Proportion:** in the last hour, the account speaks at most 10% of the time in
+  the group (minimum of 3). It counts turns, not bubbles: consecutive messages
+  from the same person, less than 2 min apart, are a single turn, because that is
+  how people write. It only applies when at least 3 people (besides the account)
+  spoke in the group in the last hour: a support group with one or two clients is
+  a two-way conversation, and there the pacing is what holds back excess.
 
-Uma resposta citando a última mensagem recebida pode passar pela cota de citações
-e pela regra de proporção quando a mensagem tem até 5 min e chegou depois do último
-envio aceito no chat. As regras de ritmo da tabela continuam valendo.
+A reply quoting the last received message may pass the quote quota and the
+proportion rule when the message is at most 5 min old and arrived after the last
+send accepted in the chat. The pacing rules in the table still apply.
 
-Uma resposta conta como um envio, independente de quantos balões tenha. Uma entrega
-substituída ou cancelada antes do primeiro balão devolve a vaga.
+A reply counts as one send, regardless of how many bubbles it has. A delivery
+that is replaced or cancelled before the first bubble gives the slot back.
 
-Envio de **pessoa pelo painel** (sessão de login, com `ator: painel`) tem o dobro do
-ritmo e não passa pelas regras de conversa nem pelo bloqueio.
+A send by a **person through the panel** (login session, with `ator: painel`)
+gets double the pace and does not go through the conversation rules or the block.
 
-## Recusa
+## Refusal
 
-Nada é enviado e a API responde **429** com o motivo e o que fazer no lugar:
+Nothing is sent and the API answers **429** with the reason and what to do
+instead:
 
 ```json
 {
-  "error": "anti-flood (ritmo_10min): 4 envios para este grupo em 10 min (limite 4). Uma pessoa não responde nesse ritmo: consolide o que falta numa mensagem só, com os nomes se precisar, ou tente de novo em 3 min. Nada foi enviado.",
+  "error": "anti-flood (ritmo_10min): 4 sends to this group in 10 min (limit 4). A person does not reply at this pace: consolidate what is missing into a single message, with names if needed, or try again in 3 min. Nothing was sent.",
   "anti_flood": { "regra": "ritmo_10min", "requer_revisao": false, "limite": 4, "atual": 4, "libera_em": "2026-12-01T17:41:00.000Z" }
 }
 ```
 
-O MCP devolve `anti_flood` no erro estruturado de texto e mídia. Na API v1, seu
-equivalente fica em `error.details.anti_flood`. Quando `requer_revisao` é `false`,
-o agente usa o motivo e o horário indicado para reorganizar a resposta ou aguardar.
+The MCP returns `anti_flood` in the structured error for text and media. In API
+v1, its equivalent is in `error.details.anti_flood`. When `requer_revisao` is
+`false`, the agent uses the reason and the indicated time to reorganize the reply
+or wait.
 
-## Bloqueio
+## Block
 
-Três tentativas de citar mensagens confirmadas como antigas no mesmo chat em 60 min
-bloqueiam a automação. A recusa que cria o bloqueio já retorna `bloqueado`, e o operador
-recebe um aviso no self-chat. Recusas de intervalo, ritmo, cota de citações e
-proporção limitam o envio atual.
+Three attempts to quote messages confirmed as old in the same chat within 60 min
+block automation. The refusal that creates the block already returns `bloqueado`,
+and the operator gets a notice in the self-chat. Refusals for interval, pacing,
+quote quota and proportion only limit the current send.
 
-Com `requer_revisao: true`, o retorno inclui as chamadas `ler` e `liberar` já
-preenchidas para o chat, além da orientação para decidir. A IA compara as mensagens
-recentes com o que já foi enviado. Se ainda houver uma resposta legítima pendente,
-ela pode liberar aquele chat e tentar uma vez, respeitando o modo de envio.
-O texto do erro também inclui a flag e a chamada de liberação para clientes antigos
-que exibem apenas `error`.
+With `requer_revisao: true`, the return includes the `ler` and `liberar` calls
+already filled in for the chat, plus guidance for deciding. The AI compares the
+recent messages with what was already sent. If a legitimate reply is still
+pending, it may release that chat and try once, respecting the send mode. The
+error text also includes the flag and the release call for older clients that
+display only `error`.
 
-Se chegar uma nova mensagem recente, o coletor reavalia o próximo envio pelas regras
-normais. Se o envio for permitido, libera o chat automaticamente. O coletor também
-reavalia uma resposta que cita diretamente a última mensagem recente ainda pendente.
-Também é possível liberar:
+If a new recent message arrives, the collector re-evaluates the next send under
+the normal rules. If the send is allowed, it releases the chat automatically. The
+collector also re-evaluates a reply that directly quotes the last pending recent
+message. It can also be released by:
 
-- a IA, pela tool `liberar_anti_flood` do MCP (`grupo` = slug ou `todos`; sem grupo, lista os
-  bloqueados). A recusa `bloqueado` já diz isso: junte o que falta numa mensagem só, libere e envie uma vez;
-- a API: `GET /api/anti-flood` lista, `POST /api/anti-flood {"alvo": "<slug>"}` libera;
-- o operador, respondendo no self-chat:
+- the AI, through the MCP tool `liberar_anti_flood` (`grupo` = slug or `todos`;
+  without a group, it lists the blocked ones). The `bloqueado` refusal already
+  says so: combine what is missing into a single message, release and send once;
+- the API: `GET /api/anti-flood` lists, `POST /api/anti-flood {"alvo": "<slug>"}` releases;
+- the operator, replying in the self-chat:
 
 ```
-libera <slug do chat>
+libera <chat slug>
 libera todos
 ```
 
-O bloqueio cai sozinho depois de 12 horas (`bloqueio.expira_h`; `0` deixa só o
-comando de liberação disponível). Depois disso a automação volta a passar pelas regras normais.
+The block expires on its own after 12 hours (`bloqueio.expira_h`; `0` leaves only
+the release command available). After that, automation goes through the normal
+rules again.
 
-## Arquivos (em `DATA_DIR`)
+## Files (in `DATA_DIR`)
 
-- `anti-flood.json` (opcional): ajusta os limites. Só o que estiver no arquivo muda;
-  `{"ativo": false}` desliga tudo. Exemplo:
+- `anti-flood.json` (optional): adjusts the limits. Only what is in the file
+  changes; `{"ativo": false}` turns everything off. Example:
 
   ```json
   { "grupo": { "por10min": 6, "porHora": 20 }, "contaPorHora": 80 }
   ```
 
-  Campos: `grupo` (`intervaloMin_s`, `por10min`, `porHora`, `citacoesPorHora`,
+  Fields: `grupo` (`intervaloMin_s`, `por10min`, `porHora`, `citacoesPorHora`,
   `citacaoIdadeMax_min`, `citacaoDistanciaMax`, `proporcaoMax`, `proporcaoPiso`, `proporcaoMinPessoas`),
   `dm` (`intervaloMin_s`, `por10min`, `porHora`), `contaPorHora`,
-  `painelMultiplicador`, `bloqueio` (`recusas`, `janela_min`, `expira_h`). Lido na partida do coletor.
+  `painelMultiplicador`, `bloqueio` (`recusas`, `janela_min`, `expira_h`). Read when the collector starts.
 
-- `.anti-flood-estado.json`: envios recentes, recusas e bloqueios (o ritmo sobrevive
-  a um restart).
-- `.anti-flood.jsonl`: uma linha por recusa (chat, regra, limite, trecho do texto),
-  para auditoria.
+- `.anti-flood-estado.json`: recent sends, refusals and blocks (the pacing
+  survives a restart).
+- `.anti-flood.jsonl`: one line per refusal (chat, rule, limit, text excerpt),
+  for auditing.

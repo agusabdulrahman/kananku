@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-// DATA_DIR é resolvido no carregamento de ./paths a partir de WAC_DATA_DIR. Por isso
-// setamos a env e só então importamos ./links dinamicamente — assim o índice central
+// DATA_DIR is resolved when ./paths loads, from WAC_DATA_DIR. That is why
+// we set the env and only then import ./links dynamically, so the central index
 // cai num tmp, nunca no data/ real.
 let tmp: string;
 let mod: typeof import('./links');
@@ -20,30 +20,30 @@ afterAll(async () => {
   await rm(tmp, { recursive: true, force: true });
 });
 
-/** Cria um diretório de "repo do cliente" dentro do tmp e devolve o caminho. */
+/** Creates a "client repo" directory inside tmp and returns the path. */
 async function makeRepo(name: string): Promise<string> {
   const dir = join(tmp, name);
   await mkdir(dir, { recursive: true });
   return dir;
 }
 
-describe('índice central (links.json)', () => {
-  it('readLinks vazio retorna {}', async () => {
+describe('central index (links.json)', () => {
+  it('readLinks empty returns {}', async () => {
     expect(await mod.readLinks()).toEqual({});
   });
 
-  it('writeLink + readLinks faz roundtrip e é idempotente', async () => {
+  it('writeLink + readLinks round-trips and is idempotent', async () => {
     const repo = await makeRepo('repo-a');
     const entry = { repoPath: repo, cliente: 'Cliente A', tipo: 'projeto' as const, notas: 'x' };
     await mod.writeLink('grupo-a', entry);
-    await mod.writeClientFiles('grupo-a', entry); // só pra não deixar repoPath órfão
+    await mod.writeClientFiles('grupo-a', entry); // just to avoid leaving an orphan repoPath
     expect((await mod.readLinks())['grupo-a']).toEqual(entry);
 
     await mod.writeLink('grupo-a', entry);
     expect(Object.keys(await mod.readLinks())).toEqual(['grupo-a']);
   });
 
-  it('removeLink tira do índice sem afetar os outros', async () => {
+  it('removeLink removes from the index without affecting the others', async () => {
     const repo = await makeRepo('repo-b');
     const entry = { repoPath: repo, cliente: 'B', tipo: 'dm' as const, notas: '' };
     await mod.writeClientFiles('dm-99', entry);
@@ -55,8 +55,8 @@ describe('índice central (links.json)', () => {
   });
 });
 
-describe('lado do repo do cliente', () => {
-  it('escreve .claude/whatsapp.json com grupo=slug', async () => {
+describe('client repo side', () => {
+  it('writes .claude/whatsapp.json with grupo=slug', async () => {
     const repo = await makeRepo('repo-c');
     await mod.writeClientFiles('dm-123', {
       repoPath: repo,
@@ -68,7 +68,7 @@ describe('lado do repo do cliente', () => {
     expect(raw).toEqual({ grupo: 'dm-123', cliente: 'Faanz', tipo: 'dm', notas: 'app iOS' });
   });
 
-  it('injeta o bloco no CLAUDE.md preservando o conteúdo e sem duplicar', async () => {
+  it('injects the block into CLAUDE.md preserving the content and without duplicating', async () => {
     const repo = await makeRepo('repo-d');
     await writeFile(join(repo, 'CLAUDE.md'), '# Projeto D\n\ninstruções existentes\n', 'utf8');
 
@@ -79,7 +79,7 @@ describe('lado do repo do cliente', () => {
     expect(md).toContain('dm-1');
     expect(md.match(/wa-link:start/g)).toHaveLength(1);
 
-    // Re-linkar (outro slug) faz upsert: continua 1 bloco só, com o slug novo.
+    // Re-linking (another slug) upserts: still a single block, with the new slug.
     await mod.writeClientFiles('dm-2', { repoPath: repo, cliente: 'D', tipo: 'dm', notas: '' });
     md = await readFile(join(repo, 'CLAUDE.md'), 'utf8');
     expect(md.match(/wa-link:start/g)).toHaveLength(1);
@@ -88,7 +88,7 @@ describe('lado do repo do cliente', () => {
     expect(md).toContain('instruções existentes');
   });
 
-  it('cria CLAUDE.md do zero quando não existe', async () => {
+  it('creates CLAUDE.md from scratch when it does not exist', async () => {
     const repo = await makeRepo('repo-e');
     await mod.writeClientFiles('grupo-x', { repoPath: repo, cliente: 'E', tipo: 'grupo', notas: '' });
     const md = await readFile(join(repo, 'CLAUDE.md'), 'utf8');
@@ -96,7 +96,7 @@ describe('lado do repo do cliente', () => {
     expect(md).toContain('grupo-x');
   });
 
-  it('rejeita repoPath relativo ou inexistente', async () => {
+  it('rejects a relative or nonexistent repoPath', async () => {
     await expect(
       mod.writeClientFiles('s', { repoPath: 'relativo/x', cliente: '', tipo: 'projeto', notas: '' }),
     ).rejects.toThrow(/absoluto/);
@@ -111,11 +111,11 @@ describe('lado do repo do cliente', () => {
   });
 });
 
-// ── indexar sem tocar no repo do cliente ─────────────────────────────────────
-// O painel roda na nuvem: o repo do operador não existe no filesystem do
-// container. Indexar o link não pode depender de escrever nesse repo.
-describe('writeClientFiles vs índice', () => {
-  it('recusa repoPath que não existe neste servidor', async () => {
+// ── indexing without touching the client repo ─────────────────────────────────────
+// The panel runs in the cloud: the operator's repo does not exist on the container's
+// filesystem. Indexing the link cannot depend on writing to that repo.
+describe('writeClientFiles vs index', () => {
+  it('refuses a repoPath that does not exist on this server', async () => {
     const { writeClientFiles } = await import('./links');
     await expect(
       writeClientFiles('acme', {
@@ -127,7 +127,7 @@ describe('writeClientFiles vs índice', () => {
     ).rejects.toThrow(/does not exist/);
   });
 
-  it('escreve os arquivos quando o repo existe de verdade', async () => {
+  it('writes the files when the repo really exists', async () => {
     const { writeClientFiles } = await import('./links');
     const repo = await mkdtemp(join(tmpdir(), 'wac-repo-'));
     await writeClientFiles('acme-chat', {
@@ -142,15 +142,15 @@ describe('writeClientFiles vs índice', () => {
   });
 });
 
-// ── vínculo com repositório GitHub ───────────────────────────────────────────
-// O agente de triagem que roda no GitHub precisa saber owner/repo (pra abrir
-// issues) e brainDir (pra achar a memória do Claude Code do projeto).
+// ── link to a GitHub repository ───────────────────────────────────────────
+// The triage agent that runs on GitHub needs to know owner/repo (to open
+// issues) and brainDir (to find the project's Claude Code memory).
 describe('githubValido', () => {
-  it('aceita owner/repo com ponto, hífen e underscore', () => {
+  it('accepts owner/repo with dot, hyphen and underscore', () => {
     expect(mod.githubValido('Org-Exemplo/app-exemplo')).toBe(true);
     expect(mod.githubValido('org/repo.name_x')).toBe(true);
   });
-  it('recusa url, barra a mais e vazio', () => {
+  it('refuses a url, an extra slash and empty', () => {
     expect(mod.githubValido('https://github.com/o/r')).toBe(false);
     expect(mod.githubValido('o/r/x')).toBe(false);
     expect(mod.githubValido('')).toBe(false);
@@ -158,14 +158,14 @@ describe('githubValido', () => {
 });
 
 describe('brainDirDe', () => {
-  it('troca tudo que não é letra, dígito ou hífen por hífen (encoding do Claude Code)', () => {
+  it('replaces everything that is not a letter, digit or hyphen with a hyphen (Claude Code encoding)', () => {
     expect(mod.brainDirDe('/Users/x/projetos/cliente_x')).toBe('-Users-x-projetos-cliente-x');
     expect(mod.brainDirDe('/a/b.c')).toBe('-a-b-c');
   });
 });
 
-describe('writeLink / readLinks com github', () => {
-  it('preserva github e brainDir na leitura e ignora github inválido', async () => {
+describe('writeLink / readLinks with github', () => {
+  it('preserves github and brainDir on read and ignores an invalid github', async () => {
     await mod.writeLink('g1', {
       repoPath: '/Users/x/p/g1', cliente: 'G1', tipo: 'grupo', notas: '',
       github: 'org/g1', brainDir: '-Users-x-p-g1',
@@ -181,12 +181,12 @@ describe('writeLink / readLinks com github', () => {
   });
 });
 
-// ── mesclarLink: POST não pode apagar github/brainDir por omissão ──────────
-// A rota /api/links recebe um corpo parcial a cada edição (ex: só trocar as
-// notas). Sem essa regra, reenviar o form sem o campo github apagaria o
-// vínculo com o repositório — e junto o agente de triagem, que depende dele.
+// ── mesclarLink: POST must not erase github/brainDir by omission ──────────
+// The /api/links route receives a partial body on each edit (e.g. only changing the
+// notes). Without this rule, resending the form without the github field would erase the
+// link to the repository, and with it the triage agent, which depends on it.
 describe('mesclarLink', () => {
-  it('novo sem github mantém o github antigo', () => {
+  it('a new one without github keeps the old github', () => {
     const existente = { repoPath: '/r', cliente: 'C', tipo: 'grupo' as const, notas: '', github: 'org/repo' };
     const novo = { repoPath: '/r', cliente: 'C', tipo: 'grupo' as const, notas: 'nota nova' };
     const resultado = mod.mesclarLink(existente, novo, false);
@@ -201,7 +201,7 @@ describe('mesclarLink', () => {
     expect(resultado.github).toBe('org/repo-novo');
   });
 
-  it('repoPath igual mantém o brainDir existente (não recomputa)', () => {
+  it('the same repoPath keeps the existing brainDir (does not recompute)', () => {
     const existente = {
       repoPath: '/r', cliente: 'C', tipo: 'grupo' as const, notas: '', brainDir: '-brain-manual',
     };
@@ -219,7 +219,7 @@ describe('mesclarLink', () => {
     expect(resultado.brainDir).toBe(mod.brainDirDe('/novo/caminho'));
   });
 
-  it('sem existente calcula o brainDir a partir do repoPath do novo', () => {
+  it('with no existing one computes the brainDir from the new one\'s repoPath', () => {
     const novo = { repoPath: '/a/b', cliente: 'C', tipo: 'grupo' as const, notas: '' };
     const resultado = mod.mesclarLink(undefined, novo, false);
     expect(resultado.brainDir).toBe(mod.brainDirDe('/a/b'));

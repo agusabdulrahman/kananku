@@ -5,288 +5,288 @@ description: Build, run, and drive the WhatsApp group collector — the Baileys 
 
 # Run: WhatsApp Automation
 
-Coleta conteúdo de grupos de WhatsApp (áudio/vídeo/imagem/documento/texto) e expõe
-tudo pra IA. São **5 processos**: `wa-collector` (daemon Baileys), `wa-panel`
-(Next.js em :3000), `wa-transcriber` (serviço MLX em :4320), `wa-notifier`
-(notificação de mensagens de cliente, ver seção abaixo) e o **MCP server**
-(stdio, sob demanda). O MCP é dirigido pelo **driver** abaixo. Tools de escrita
-`preparar_resposta` (contexto antes de redigir) e `revisar_texto` (revisa sem
-enviar) entram no pipeline de envio — ver seção "Regra: enviar mensagem no
-grupo" abaixo.
+Collects content from WhatsApp groups (audio/video/image/document/text) and exposes
+everything to the AI. There are **5 processes**: `wa-collector` (Baileys daemon), `wa-panel`
+(Next.js on :3000), `wa-transcriber` (MLX service on :4320), `wa-notifier`
+(notification of client messages, see the section below) and the **MCP server**
+(stdio, on demand). The MCP is driven by the **driver** below. The write tools
+`preparar_resposta` (context before drafting) and `revisar_texto` (reviews without
+sending) are part of the send pipeline — see the section "Rule: sending a message to
+the group" below.
 
-> **Como os 3 primeiros rodam:** em **dev local** é `npm run dev` na
-> raiz, que sobe os três via `concurrently` — **não pm2**. Em **produção** é pm2
-> (`ecosystem.config.cjs`). Os dois caminhos existem; veja "Run" abaixo. `pm2 ls`
-> vazio NÃO significa serviços fora — confirme sempre pelos smoke `curl`
-> (:3000 / :4310 / :4320), não pelo pm2.
+> **How the first 3 run:** in **local dev** it is `npm run dev` at the
+> root, which starts the three through `concurrently` — **not pm2**. In **production** it is pm2
+> (`ecosystem.config.cjs`). Both paths exist; see "Run" below. An empty `pm2 ls` does
+> NOT mean services are down — always confirm with the `curl` smoke tests
+> (:3000 / :4310 / :4320), not with pm2.
 
-> **Plataforma: macOS Apple Silicon.** A transcrição usa `mlx_whisper` (MLX), que
-> **só roda em Apple Silicon** — em Linux o coletor e o painel sobem, mas o
-> transcriber não. Paths neste arquivo são relativos à raiz do repo.
+> **Platform: macOS Apple Silicon.** Transcription uses `mlx_whisper` (MLX), which
+> **only runs on Apple Silicon** — on Linux the collector and the panel start, but the
+> transcriber does not. Paths in this file are relative to the repo root.
 
-## Mais de uma conta: um MCP por coletor
+## More than one account: one MCP per collector
 
-- **`whatsapp-collector`** = coletor principal. É o default.
-- Uma segunda conta (ex.: um WhatsApp pessoal) roda num coletor próprio, com um segundo MCP
-  (no exemplo, `whatsapp-pessoal`): mesmas tools, mesmo código, outro trio `WAC_*` de acesso. Use
-  quando o operador citar essa conta ou o chat não existir no principal. Contas diferentes → slugs
-  diferentes; `listar_grupos` em cada um. Plantão nela: `PLANTAO_CLOUD=pessoal` no `plantao-stream.sh`.
+- **`whatsapp-collector`** = the main collector. It is the default.
+- A second account (e.g. a personal WhatsApp) runs on its own collector, with a second MCP
+  (in the example, `whatsapp-pessoal`): same tools, same code, another `WAC_*` access trio. Use it
+  when the operator mentions that account or the chat does not exist on the main one. Different accounts → different
+  slugs; `listar_grupos` on each. Standby on it: `PLANTAO_CLOUD=pessoal` in `plantao-stream.sh`.
 
-## ⚠️ Regra: enviar mensagem (grupo ou DM) → humanizar SEMPRE
+## ⚠️ Rule: sending a message (group or DM) → ALWAYS humanize
 
-Sempre que o usuário pedir para **enviar, responder ou redigir uma mensagem** num
-grupo (via `responder`, `responder_midia` com legenda, pelo painel, ou pela API de controle `:4310`):
+Whenever the user asks to **send, reply to or draft a message** in a
+group (via `responder`, `responder_midia` with a caption, through the panel, or through the `:4310` control API):
 
-Pipeline de envio, nesta ordem: `preparar_resposta(grupo)` → skill de voz do operador
-(`voz-do-operador` preenchida (o nome vem de `WAC_SKILL_VOZ`)) → `comunicacao-cliente` (conduta) →
-no modo `confirmar`, `revisar_texto` e mostrar ao operador o texto já revisado → `responder`
-com `candidatos` (2-3 versões) ou `baloes`. `humanizer` não entra em balão de conversa. Se a revisão recusar, reescreva seguindo `sugestoes`; não use `revisao: 'ignorar'`
-sem OK explícito do operador.
+Send pipeline, in this order: `preparar_resposta(grupo)` → the operator's voice skill
+(filled-in `voz-do-operador` (the name comes from `WAC_SKILL_VOZ`)) → `comunicacao-cliente` (conduct) →
+in `confirmar` mode, `revisar_texto` and show the operator the already-reviewed text → `responder`
+with `candidatos` (2-3 versions) or `baloes`. `humanizer` does not go into a conversation bubble. If the review refuses, rewrite following `sugestoes`; do not use `revisao: 'ignorar'`
+without the operator's explicit OK.
 
-1. **Antes de redigir**, chame `preparar_resposta(grupo)` — devolve o estilo recente do chat
-   e o que o cliente deixou em aberto, com `instrucoes` numéricas.
-2. **Rascunhe** a mensagem com a skill de voz do operador (`voz-do-operador`).
-3. **Se for mensagem pra cliente/parceiro**, aplique depois a skill
-   **`comunicacao-cliente`** — a camada de conduta: o que responder e o que deixar, os três
-   modos (factual/delicado/grave), como comunicar erro sem se rebaixar, regras de relação e
-   qual `urgencia` passar. Ela não opina sobre forma (isso é da voz) nem repete os tells
-   (isso o `responder` recusa em código). `humanizer` só em prosa longa, se o operador pedir.
-4. **Confirme antes de enviar** (mostre texto + grupo), EXCETO quando o usuário já
-   liberou envio direto pra aquele contexto (ex: suporte técnico onde ele autorizou
-   responder o cliente na hora). A exceção NÃO cobre primeiro contato: mensagem pra quem a
-   conta nunca falou sempre passa pelo OK do texto. No modo `confirmar`, rode `revisar_texto` primeiro e
-   mostre ao operador o texto já revisado (fica mais fácil aprovar sabendo que passou).
-5. Só então envie: `responder` aceita `candidatos` (2-3 versões — o código envia a que
-   menos destoa do chat) ou `baloes` (já decidida a quebra). A revisão de estilo (`web/lib/estilo/`)
-   roda dentro do `responder`/`responder_midia`/`editar_mensagem` antes do envio de verdade;
-   se recusar, ela devolve `hits`/`sugestoes` — reescreva e chame de novo, nada foi enviado.
-   `revisao: 'ignorar'` pula só o score (nunca os bloqueios) e só com OK explícito do operador
-   pro texto exatamente como está.
-6. **Ticket e cancelamento:** `responder` devolve um `ticket` na hora e a entrega sai depois,
-   com latência humana (segundos numa conversa ativa, minutos a horas numa fria). Guarde o
-   ticket; `status_envio(ticket)` consulta. Se o plantão imprimir `Entrega interrompida
-   (mensagem nova, …)`, o cliente falou antes do balão sair: `ler_mensagens` →
-   `preparar_resposta` → `responder` de novo (o novo ticket substitui o anterior). Se o
-   operador disser "cancela", chame `cancelar_envio(grupo)` NA HORA, sem confirmar. Depois de
-   qualquer cancelamento ou interrupção, `ler_mensagens` antes de reenviar — parte pode ter
-   saído. `urgencia: 'agora'` só quando o cliente espera um ok imediato.
+1. **Before drafting**, call `preparar_resposta(grupo)` — it returns the chat's recent style
+   and what the client left open, with numeric `instrucoes`.
+2. **Draft** the message with the operator's voice skill (`voz-do-operador`).
+3. **If it is a message to a client/partner**, then apply the skill
+   **`comunicacao-cliente`** — the conduct layer: what to answer and what to leave, the three
+   modes (factual/delicate/grave), how to communicate an error without belittling yourself, relationship rules and
+   which `urgencia` to pass. It does not opine on form (that belongs to the voice) nor repeat the tells
+   (`responder` refuses those in code). `humanizer` only for long prose, if the operator asks.
+4. **Confirm before sending** (show text + group), EXCEPT when the user already
+   released direct sending for that context (e.g. technical support where they authorized
+   answering the client on the spot). The exception does NOT cover first contact: a message to someone the
+   account has never spoken with always goes through the OK on the text. In `confirmar` mode, run `revisar_texto` first and
+   show the operator the already-reviewed text (it is easier to approve knowing it passed).
+5. Only then send: `responder` accepts `candidatos` (2-3 versions — the code sends the one that
+   deviates least from the chat) or `baloes` (the split already decided). The style review (`web/lib/estilo/`)
+   runs inside `responder`/`responder_midia`/`editar_mensagem` before the real send;
+   if it refuses, it returns `hits`/`sugestoes` — rewrite and call again, nothing was sent.
+   `revisao: 'ignorar'` skips only the score (never the blocks) and only with the operator's explicit OK
+   on the text exactly as it is.
+6. **Ticket and cancellation:** `responder` returns a `ticket` right away and the delivery goes out later,
+   with human latency (seconds in an active conversation, minutes to hours in a cold one). Keep the
+   ticket; `status_envio(ticket)` queries it. If the standby prints `Entrega interrompida
+   (mensagem nova, …)`, the client spoke before the bubble went out: `ler_mensagens` →
+   `preparar_resposta` → `responder` again (the new ticket replaces the previous one). If the
+   operator says "cancela", call `cancelar_envio(grupo)` RIGHT AWAY, without confirming. After
+   any cancellation or interruption, `ler_mensagens` before resending — part of it may have
+   gone out. `urgencia: 'agora'` only when the client is waiting for an immediate ok.
 
-Isso vale para qualquer envio, a grupo ou a DM (primeiro contato incluído) — é uma regra fixa, não opcional.
+This applies to any send, to a group or a DM (first contact included) — it is a fixed rule, not optional.
 
-## 🚨 Regras duras de envio
+## 🚨 Hard rules for sending
 
-O caso clássico: um envio "falha" no transporte, o agente contorna re-enviando por outro canal —
-e o destinatário recebe a mensagem em dobro (a original TINHA saído), mais um "teste" solto no
-meio. Pra isso nunca acontecer:
+The classic case: a send "fails" in transport, the agent works around it by resending through another channel —
+and the recipient gets the message twice (the original HAD gone out), plus a loose "test" in the
+middle. So that this never happens:
 
-1. **Nunca envie mensagem sem pedido explícito do operador PARA AQUELE chat** — nem "teste",
-   nem diagnóstico, nem "confirmar que o canal voltou". Envio falhou? Reporte a falha e pare;
-   não contorne enviando por outro canal.
-2. **Mensagem de teste é só em chat de teste** (um grupo dedicado a isso) — jamais em chat real.
-3. **Antes de re-tentar um envio que "falhou":** rode `ler_mensagens` no chat e confira se a
-   mensagem original saiu (`fromMe` recente com o mesmo texto). Erro de transporte NÃO significa
-   que a mensagem não chegou. Só re-envie se comprovadamente não saiu.
-4. **`Erro: fetch failed` no `responder`** normalmente é o MCP da sessão desatualizado (config
-   carregada no boot) ou o coletor local desligado. O fix é reconectar o MCP (`/mcp` → reconnect)
-   ou reiniciar a sessão — não é improvisar um canal alternativo de envio.
+1. **Never send a message without an explicit request from the operator FOR THAT chat** — not a "test",
+   nor a diagnostic, nor "confirm the channel is back". Send failed? Report the failure and stop;
+   do not work around it by sending through another channel.
+2. **A test message goes only to a test chat** (a group dedicated to it) — never to a real chat.
+3. **Before retrying a send that "failed":** run `ler_mensagens` on the chat and check whether the
+   original message went out (recent `fromMe` with the same text). A transport error does NOT mean
+   the message did not arrive. Only resend if it provably did not go out.
+4. **`Erro: fetch failed` on `responder`** is usually the session's MCP being out of date (config
+   loaded at boot) or the local collector being off. The fix is to reconnect the MCP (`/mcp` → reconnect)
+   or restart the session — not to improvise an alternative send channel.
 
-> Opcional, só para prosa longa (proposta, changelog): a skill `humanizer`
+> Optional, only for long prose (proposal, changelog): the `humanizer` skill
 > (`git clone https://github.com/blader/humanizer.git ~/.claude/skills/humanizer`).
-> Nunca em balão de conversa.
+> Never in a conversation bubble.
 
 ## Prerequisites
 
 ```bash
-# Node 20+ (testado v24), pm2, ffmpeg, e o mlx_whisper via uv tool
+# Node 20+ (tested v24), pm2, ffmpeg, and mlx_whisper via uv tool
 brew install ffmpeg
 npm install -g pm2
-uv tool install mlx-whisper        # instala em ~/.local/share/uv/tools/mlx-whisper
+uv tool install mlx-whisper        # installs to ~/.local/share/uv/tools/mlx-whisper
 ```
 
-Precisa de uma **conta de WhatsApp** pra parear (QR na 1ª execução).
+You need a **WhatsApp account** to pair (QR on the first run).
 
 ## Build
 
 ```bash
-npm install                  # deps do coletor (raiz)
-npm run build                # coletor -> dist/
-cd web && npm install && npm run build && cd ..   # painel + MCP (Next.js)
+npm install                  # collector deps (root)
+npm run build                # collector -> dist/
+cd web && npm install && npm run build && cd ..   # panel + MCP (Next.js)
 ```
 
 ## Run
 
-**Dev local:** um comando na raiz sobe os três processos via `concurrently`.
+**Local dev:** one command at the root starts the three processes through `concurrently`.
 
 ```bash
-npm run dev                   # roda `npm run sync` e sobe collector + panel + transcriber
+npm run dev                   # runs `npm run sync` and starts collector + panel + transcriber
 ```
 
-**Produção (24/7):** pm2.
+**Production (24/7):** pm2.
 
 ```bash
 pm2 start ecosystem.config.cjs && pm2 save
 pm2 ls                        # wa-collector / wa-panel / wa-transcriber = online
 ```
 
-> Não confie no `pm2 ls` pra saber se está no ar — em dev ele vem **vazio** mesmo com
-> tudo rodando. Use os smoke `curl` abaixo.
+> Do not rely on `pm2 ls` to know whether it is up — in dev it comes back **empty** even with
+> everything running. Use the `curl` smoke tests below.
 
-**1ª vez — parear:** abra `http://localhost:3000/config` (o QR aparece ali). Escaneie no
-WhatsApp › Aparelhos conectados. A sessão fica em `auth/` e reconecta sozinha depois.
-Marque os grupos a monitorar em `/config`.
+**First time — pair:** open `http://localhost:3000/config` (the QR appears there). Scan it in
+WhatsApp › Linked devices. The session stays in `auth/` and reconnects on its own afterwards.
+Mark the groups to monitor in `/config`.
 
-Smoke dos serviços (todos devem responder):
+Smoke test of the services (all should answer):
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/   # 200
-curl -s http://127.0.0.1:4310/health                              # {"ok":true}  (controle/envio)
+curl -s http://127.0.0.1:4310/health                              # {"ok":true}  (control/send)
 curl -s http://127.0.0.1:4320/health                              # {"ok":true,...} (transcriber)
 ```
 
 ## Drive the MCP (agent path) — primary
 
-O driver sobe o MCP server, faz o handshake stdio e lista/chama ferramentas:
+The driver starts the MCP server, does the stdio handshake and lists/calls tools:
 
 ```bash
-# lista as ferramentas
+# list the tools
 node .claude/skills/run-whatsapp-automation/driver.mjs
 
-# chamar uma ferramenta (args em JSON)
+# call a tool (args as JSON)
 node .claude/skills/run-whatsapp-automation/driver.mjs call listar_grupos
 node .claude/skills/run-whatsapp-automation/driver.mjs call buscar '{"texto":"MCP"}'
 node .claude/skills/run-whatsapp-automation/driver.mjs call resumo_do_dia '{"grupo":"meu-grupo"}'
-node .claude/skills/run-whatsapp-automation/driver.mjs call ver_imagem '{"grupo":"meu-grupo","mediaPath":"meu-grupo/image/<arquivo>.jpg"}'
-node .claude/skills/run-whatsapp-automation/driver.mjs call ler_documento '{"grupo":"meu-grupo","mediaPath":"meu-grupo/document/<arquivo>.pdf"}'
-node .claude/skills/run-whatsapp-automation/driver.mjs call ver_video '{"grupo":"meu-grupo","mediaPath":"meu-grupo/gif/<arquivo>.mp4","frames":3}'  # GIF/vídeo: amostra frames (precisa de ffmpeg)
-# responder_midia ENVIA de verdade — só após confirmar com o usuário (legenda na voz do operador, revisada como o responder):
+node .claude/skills/run-whatsapp-automation/driver.mjs call ver_imagem '{"grupo":"meu-grupo","mediaPath":"meu-grupo/image/<file>.jpg"}'
+node .claude/skills/run-whatsapp-automation/driver.mjs call ler_documento '{"grupo":"meu-grupo","mediaPath":"meu-grupo/document/<file>.pdf"}'
+node .claude/skills/run-whatsapp-automation/driver.mjs call ver_video '{"grupo":"meu-grupo","mediaPath":"meu-grupo/gif/<file>.mp4","frames":3}'  # GIF/video: samples frames (needs ffmpeg)
+# responder_midia REALLY SENDS — only after confirming with the user (caption in the operator's voice, reviewed like responder):
 node .claude/skills/run-whatsapp-automation/driver.mjs call responder_midia '{"grupo":"Acme Corp","kind":"document","path":"/abs/contrato.pdf","fileName":"contrato.pdf","caption":"segue o contrato"}'
-# alertar_chat liga/desliga a notificação de tela de um chat; novidades puxa o que chegou (ver seção abaixo):
+# alertar_chat turns a chat's screen notification on/off; novidades pulls what arrived (see section below):
 node .claude/skills/run-whatsapp-automation/driver.mjs call alertar_chat '{"grupo":"dm-<id>","ativar":true}'
 node .claude/skills/run-whatsapp-automation/driver.mjs call novidades '{}'
 ```
 
-O driver resolve a raiz do repo sozinho e injeta `WAC_DATA_DIR`/`WAC_GROUPS_CONFIG`
-absolutos. Saída de texto vai pro stdout; imagens viram `[imagem image/jpeg, N bytes]`.
+The driver resolves the repo root by itself and injects absolute `WAC_DATA_DIR`/`WAC_GROUPS_CONFIG`.
+Text output goes to stdout; images become `[image image/jpeg, N bytes]`.
 
-**No Claude Code** o MCP já está registrado em `.mcp.json` (escopo do projeto) —
-aprove no 1º uso; ferramentas novas exigem reload da sessão.
+**In Claude Code** the MCP is already registered in `.mcp.json` (project scope) —
+approve it on first use; new tools require a session reload.
 
 ## Drive the panel (web)
 
-Web app em `http://localhost:3000`. Telas: `/` (grupos), `/g/<slug>` (timeline),
-`/config` (conexão/QR, grupos, time, modelo), `/novo` (nova conversa), `/links`
-(linkar projeto↔conversa, ver seção abaixo). Verificado por navegador (screenshot)
-e pelos `curl` acima.
+Web app at `http://localhost:3000`. Screens: `/` (groups), `/g/<slug>` (timeline),
+`/config` (connection/QR, groups, team, model), `/novo` (new conversation), `/links`
+(link project↔conversation, see section below). Verified through the browser (screenshot)
+and the `curl` calls above.
 
-## Monitorar / acompanhar (grupos e DMs)
+## Monitor / follow (groups and DMs)
 
-Três coisas distintas — não confunda (é onde os agentes mais se perdem):
+Three distinct things — do not mix them up (it is where agents get lost most):
 
-- **Coleta** (`watch`): a flag `watch` em `groups.config.json` (ou no painel `/config`)
-  liga/desliga a captura — e **só vale pra grupo**. **DM é coletado SEMPRE,
-  automaticamente**, desde a 1ª mensagem; não há (nem precisa) flag pra ligar. O slug
-  de um DM é `dm-<id>` (ex: `dm-<id>`).
-- **Copiloto do painel** (`copilot` no `.triage.json`): liga sugestões de resposta
-  **dentro da interface web** (não envia nada). É uma IA embutida no painel, **opt-in
-  por conversa, ligada só pelo painel**. NÃO é o agente que consome este MCP — se você
-  é o Claude/Codex usando o MCP, o copiloto do painel não te diz respeito.
-- **Alerta / wake-on-message** (`alertar` no `.triage.json`): opt-in por conversa pra **ser
-  avisado quando chega mensagem de cliente**. Liga com `alertar_chat {grupo, ativar}` (ou no
-  painel). Um processo `wa-notifier` (separado) observa os chats marcados e dispara uma
-  **notificação de tela** (macOS) quando o cliente escreve. Ao ser avisado, chame `novidades` pra puxar
-  o que chegou desde a última vez (avança um checkpoint próprio; `marcar:false` só espia).
-- **Triagem**: `marcar_resolvido` / `silenciar_grupo` / `anotar` / `ler_notas` /
-  `estado_triagem` — tudo por slug, vale pra DM também.
+- **Collection** (`watch`): the `watch` flag in `groups.config.json` (or in the panel's `/config`)
+  turns capture on/off — and **it only applies to groups**. **A DM is ALWAYS collected,
+  automatically**, from the 1st message; there is no flag (and none is needed) to turn it on. A DM's
+  slug is `dm-<id>` (e.g. `dm-<id>`).
+- **Panel copilot** (`copilot` in `.triage.json`): turns on reply suggestions
+  **inside the web interface** (it sends nothing). It is an AI embedded in the panel, **opt-in
+  per conversation, turned on only through the panel**. It is NOT the agent that consumes this MCP — if you
+  are Claude/Codex using the MCP, the panel copilot is not your concern.
+- **Alert / wake-on-message** (`alertar` in `.triage.json`): opt-in per conversation to **be
+  notified when a client message arrives**. Turn it on with `alertar_chat {grupo, ativar}` (or in the
+  panel). A separate `wa-notifier` process watches the marked chats and fires a
+  **screen notification** (macOS) when the client writes. When notified, call `novidades` to pull
+  what arrived since the last time (it advances its own checkpoint; `marcar:false` only peeks).
+- **Triage**: `marcar_resolvido` / `silenciar_grupo` / `anotar` / `ler_notas` /
+  `estado_triagem` — all by slug, applies to a DM too.
 
-> Pedido típico: "acompanhar/monitorar o contato do fulano". O DM **já está coletado**
-> (procure a pasta `dm-<id>` em `data/`, use `listar_grupos`/`ler_mensagens`). **Não saia
-> procurando uma flag de watch pra DM — ela não existe.** Pra "ser avisado quando ele
-> escrever", ligue `alertar_chat`; o `wa-notifier` te notifica e você puxa com `novidades`.
-> (Lembrete técnico: não há push que acorde uma sessão Claude ociosa — a notificação é pro
-> humano, que então te aciona; daí você chama `novidades`.)
+> Typical request: "follow/monitor so-and-so's contact". The DM **is already collected**
+> (look for the `dm-<id>` folder in `data/`, use `listar_grupos`/`ler_mensagens`). **Do not go
+> looking for a watch flag for a DM — it does not exist.** For "be notified when they
+> write", turn on `alertar_chat`; the `wa-notifier` notifies you and you pull with `novidades`.
+> (Technical reminder: there is no push that wakes an idle Claude session — the notification is for the
+> human, who then calls you; then you call `novidades`.)
 
-> Pedido típico: "manda mensagem pro fulano, o número é X" e a conta NUNCA falou com esse número.
-> **Funciona, e não precisa de nada antes**: não procure em `listar_contatos`, não procure pasta
-> `dm-<id>` (ela só nasce depois da 1ª mensagem), não conclua que "não dá". Chame
-> `responder { grupo: "dm-<55DDDnúmero>" }`: só dígitos, prefixe `55` + DDD se o operador passou
-> sem ("11 99999-9999" vira `dm-5511999999999`), e deixe o nono dígito COMO VEIO, sem testar
-> variações. `preparar_resposta`, `revisar_texto` e `estado_triagem` funcionam nesse slug mesmo
-> com o chat ainda vazio (modo `confirmar`, conversa fria), então o fluxo de redação é o de sempre.
-> O coletor pergunta ao WhatsApp qual é a conta desse número antes de enviar:
-> no Brasil muita conta é registrada SEM o nono dígito, e mandar pro número digitado dá um tique
-> e nunca entrega. Três desfechos:
-> - **entregou no mesmo número** → segue normal.
-> - **retorno com `jid_corrigido_de`** → a conta é outra grafia do número; passe a usar o
->   `slug_correto` do retorno pra ler e responder (é lá que a resposta da pessoa vai cair).
-> - **recusa "não está no WhatsApp"** → nada saiu; confira o número com o operador.
+> Typical request: "message so-and-so, the number is X" and the account has NEVER spoken with that number.
+> **It works, and needs nothing beforehand**: do not search `listar_contatos`, do not look for a `dm-<id>`
+> folder (it is only born after the 1st message), do not conclude "it cannot be done". Call
+> `responder { grupo: "dm-<55DDDnumber>" }`: digits only, prefix `55` + area code if the operator gave it
+> without ("11 99999-9999" becomes `dm-5511999999999`), and leave the ninth digit AS IT CAME, without trying
+> variations. `preparar_resposta`, `revisar_texto` and `estado_triagem` work on that slug even
+> with the chat still empty (`confirmar` mode, cold conversation), so the drafting flow is the usual one.
+> The collector asks WhatsApp which account that number belongs to before sending:
+> in Brazil many accounts are registered WITHOUT the ninth digit, and sending to the typed number gives one tick
+> and never delivers. Three outcomes:
+> - **delivered to the same number** → proceed as normal.
+> - **return with `jid_corrigido_de`** → the account is another spelling of the number; start using the
+>   return's `slug_correto` to read and reply (that is where the person's reply will land).
+> - **refusal "not on WhatsApp"** → nothing went out; check the number with the operator.
 >
-> Latência: chat sem histórico cai no regime FRIO (a mensagem pode levar de minutos a horas pra
-> sair). Se a pessoa acabou de pedir contato e está esperando, passe `urgencia: "agora"`.
+> Latency: a chat with no history falls into the COLD regime (the message can take minutes to hours to
+> go out). If the person just asked for contact and is waiting, pass `urgencia: "agora"`.
 >
-> Conduta de primeiro contato (quem, o quê, quanto): skill `comunicacao-cliente`.
+> First-contact conduct (who, what, how much): `comunicacao-cliente` skill.
 
-## Linkar um projeto a uma conversa
+## Link a project to a conversation
 
-Amarra um repositório de cliente a um grupo/DM, pra qualquer Claude aberto naquele repo
-já saber qual conversa consultar. Dois lados:
+Ties a client repository to a group/DM, so any Claude opened in that repo
+already knows which conversation to consult. Two sides:
 
-- **No repo do cliente:** `.claude/whatsapp.json` (`{ grupo, cliente, tipo, notas }`,
-  `grupo` = slug) + uma linha entre `<!-- wa-link:start -->` / `<!-- wa-link:end -->` no
-  `CLAUDE.md` (é ela que faz o Claude descobrir o link sozinho no boot). Versionar é a
-  critério do dono do repo.
-- **Aqui:** `data/links.json` (índice central slug→repo que o painel usa). Gitignored.
+- **In the client repo:** `.claude/whatsapp.json` (`{ grupo, cliente, tipo, notas }`,
+  `grupo` = slug) + a line between `<!-- wa-link:start -->` / `<!-- wa-link:end -->` in
+  `CLAUDE.md` (that is what makes Claude discover the link on its own at boot). Versioning it is up to
+  the repo owner.
+- **Here:** `data/links.json` (central slug→repo index the panel uses). Gitignored.
 
-**Criar** (não improvise outro caminho): o slash command `/link-whatsapp` rodado dentro
-do repo do cliente, **ou** a tela `/links` do painel. Os dois escrevem os dois lados.
+**Create** (do not improvise another path): the `/link-whatsapp` slash command run inside
+the client repo, **or** the panel's `/links` screen. Both write both sides.
 
-**Consumir** (Claude no repo do cliente): leia `.claude/whatsapp.json`, pegue o `grupo`,
-e use esse slug nas chamadas do MCP `whatsapp-collector` (`resumo_do_dia`, `ler_mensagens`,
-`buscar`, etc.). Se central e repo divergirem (ex: repo movido), **re-rode o link** em vez
-de caçar o caminho certo.
+**Consume** (Claude in the client repo): read `.claude/whatsapp.json`, take the `grupo`,
+and use that slug in calls to the `whatsapp-collector` MCP (`resumo_do_dia`, `ler_mensagens`,
+`buscar`, etc.). If the central index and the repo diverge (e.g. the repo moved), **re-run the link** instead of
+hunting for the right path.
 
 ## Human path
 
-`cd web && npm run dev` sobe só o painel em :3000 (útil pra mexer no front sem o coletor).
-O `npm run dev` da raiz sobe os três juntos (ver "Run").
+`cd web && npm run dev` starts only the panel on :3000 (useful for working on the front end without the collector).
+The root's `npm run dev` starts all three together (see "Run").
 
-## Sync nuvem→local (opcional)
+## Cloud→local sync (optional)
 
-Quando o coletor roda 24/7 na nuvem (captura mesmo com a máquina local desligada), a máquina local puxa
-o que perdeu no período off via `WAC_CLOUD_URL`/`WAC_CLOUD_USER`/`WAC_CLOUD_PASS` no
-`.env` (URL do painel na nuvem + Basic Auth). Com isso:
-- `npm run dev` roda `npm run sync` **antes** de subir o coletor local (janela
-  segura) — merge por `id` do `messages.jsonl` (+ sidecars) da nuvem no `data/`
-  local, sem perder o que o coletor local já gravou. `npm run sync` roda o pull à mão.
-- **Mídia sob demanda:** ao transcrever/ver uma mídia que só chegou na nuvem durante
-  o off (`ensureLocalMedia`), a máquina local baixa o arquivo e cacheia. Sem `WAC_CLOUD_URL`,
-  tudo se comporta como antes (sync e fallback desligados).
-- O coletor local segue rodando (redundância); a nuvem é o backup que preenche gaps.
-- **Escopo** (`WAC_SYNC_SCOPE`): `local` (default) só sincroniza grupos que a máquina local já tem; `all` traz tudo (a nuvem costuma ter dez vezes mais grupos/DMs da history sync do que os acompanhados). Paralelismo via `WAC_SYNC_CONCURRENCY` (default 8). O texto vai **gzipado** (o `tailscale serve` userspace trava com payloads >~1.5MB).
+When the collector runs 24/7 in the cloud (captures even with the local machine off), the local machine pulls
+what it missed during the off period via `WAC_CLOUD_URL`/`WAC_CLOUD_USER`/`WAC_CLOUD_PASS` in the
+`.env` (cloud panel URL + Basic Auth). With that:
+- `npm run dev` runs `npm run sync` **before** starting the local collector (safe
+  window) — it merges by `id` the cloud's `messages.jsonl` (+ sidecars) into the local
+  `data/`, without losing what the local collector already wrote. `npm run sync` runs the pull by hand.
+- **Media on demand:** when transcribing/viewing a media that only arrived in the cloud during
+  the off period (`ensureLocalMedia`), the local machine downloads the file and caches it. Without `WAC_CLOUD_URL`,
+  everything behaves as before (sync and fallback off).
+- The local collector keeps running (redundancy); the cloud is the backup that fills the gaps.
+- **Scope** (`WAC_SYNC_SCOPE`): `local` (default) only syncs groups the local machine already has; `all` brings everything (the cloud usually has ten times more groups/DMs from history sync than the ones being followed). Parallelism via `WAC_SYNC_CONCURRENCY` (default 8). The text goes **gzipped** (the userspace `tailscale serve` hangs with payloads >~1.5MB).
 
-## Gotchas (cicatrizes)
+## Gotchas (scars)
 
-- **MLX é Apple-Silicon only.** `mlx_whisper` não importa no python padrão (instalado via `uv tool`); o `ecosystem.config.cjs` aponta o `interpreter` pra `~/.local/share/uv/tools/mlx-whisper/bin/python`. Em Linux, troque por whisper.cpp.
-- **Transcriber é preguiçoso/morno:** ~2.4MB parado, carrega o modelo no 1º uso (~3.8s), reusa quente (~1.3s), e **libera a RAM após 180s ocioso**. Se o serviço estiver fora, o Node cai pro CLI `mlx_whisper` (mais lento).
-- **Mensagens próprias enviadas pela API vêm como `type:'append'`** no Baileys (não `'notify'`) — por isso o `gateway.sendText` mapeia e emite a própria mensagem; senão o balão "Você" não aparece. As enviadas do celular em tempo real são `'notify'`.
-- **MCP via tsx:** o `tsx` está em `web/node_modules` (não na raiz). O driver usa `web/node_modules/.bin/tsx`. `web` não é `type:module` → o server usa `main()` (top-level await quebraria em CJS).
-- **Envio é real e local:** controle (:4310) e painel mandam mensagem como você — só em `127.0.0.1`, nunca expor. Boot do pm2 exige `pm2 startup` (sudo, 1x).
-- **`data/`, `auth/`, `groups.config.json`** são gitignored (conteúdo + sessão). Não versionar.
-- **Grupo renomeado NÃO muda o slug.** O slug é estável por jid (persistido no
-  `groups.config.json` na primeira vez que o grupo é visto); renomear só troca o `name`.
-  `listar_grupos` traz um bloco `renomeados` quando nome atual ≠ slug, e
-  `ler_mensagens`/`responder` aceitam o nome novo e traduzem pro slug estável sozinhos.
-  Se um chat parecer "mudo"/congelado, suspeite de rename ANTES de achar que o sync quebrou.
-  Diretório duplicado de rename antigo (anterior à feature): fundir com
-  `npm run migrar-slug -- <slug-canonico> <slug-duplicado>` (na nuvem: via `railway ssh`,
+- **MLX is Apple-Silicon only.** `mlx_whisper` does not import in the default python (installed via `uv tool`); `ecosystem.config.cjs` points the `interpreter` at `~/.local/share/uv/tools/mlx-whisper/bin/python`. On Linux, swap in whisper.cpp.
+- **The transcriber is lazy/warm:** ~2.4MB idle, loads the model on first use (~3.8s), reuses it warm (~1.3s), and **frees the RAM after 180s idle**. If the service is down, Node falls back to the `mlx_whisper` CLI (slower).
+- **Own messages sent through the API come as `type:'append'`** in Baileys (not `'notify'`) — that is why `gateway.sendText` maps and emits the own message; otherwise the "Você" bubble does not appear. Ones sent from the phone in real time are `'notify'`.
+- **MCP via tsx:** `tsx` is in `web/node_modules` (not at the root). The driver uses `web/node_modules/.bin/tsx`. `web` is not `type:module` → the server uses `main()` (top-level await would break in CJS).
+- **Sending is real and local:** control (:4310) and the panel send messages as you — only on `127.0.0.1`, never expose. pm2 boot needs `pm2 startup` (sudo, once).
+- **`data/`, `auth/`, `groups.config.json`** are gitignored (content + session). Do not version.
+- **A renamed group does NOT change the slug.** The slug is stable per jid (persisted in
+  `groups.config.json` the first time the group is seen); renaming only changes the `name`.
+  `listar_grupos` brings a `renomeados` block when the current name ≠ slug, and
+  `ler_mensagens`/`responder` accept the new name and translate it to the stable slug on their own.
+  If a chat seems "mute"/frozen, suspect a rename BEFORE concluding the sync broke.
+  A duplicate directory from an old rename (before the feature): merge with
+  `npm run migrar-slug -- <canonical-slug> <duplicate-slug>` (in the cloud: via `railway ssh`,
   `cd /app && npx tsx scripts/migrar-slug.ts ...`).
 
 ## Troubleshooting
 
-| Sintoma | Fix |
+| Symptom | Fix |
 |---|---|
-| `ModuleNotFoundError: mlx_whisper` | Use o python do uv tool (o ecosystem já seta `interpreter`). |
+| `ModuleNotFoundError: mlx_whisper` | Use the uv tool's python (the ecosystem already sets `interpreter`). |
 | driver: `spawn .../tsx ENOENT` | `cd web && npm install -D tsx` |
-| `Top-level await ... cjs` no MCP | server precisa do wrapper `main()` (já aplicado). |
-| Balão "Você" não aparece após enviar | coletor precisa do `gateway.sendText` que auto-emite (rebuild `npm run build` + `pm2 restart wa-collector`). |
-| `connection: qr` não some | pareie o QR em `/config`; sessão deslogada → apague `auth/` e pareie de novo. |
-| Chat "parou de receber" mas outros chats seguem vivos | Provável rename do grupo: confira `renomeados` no `listar_grupos` e siga usando o slug estável; split antigo → `npm run migrar-slug`. |
+| `Top-level await ... cjs` in the MCP | the server needs the `main()` wrapper (already applied). |
+| "Você" bubble does not appear after sending | the collector needs the `gateway.sendText` that auto-emits (rebuild `npm run build` + `pm2 restart wa-collector`). |
+| `connection: qr` does not go away | pair the QR in `/config`; session logged out → delete `auth/` and pair again. |
+| A chat "stopped receiving" but other chats stay alive | Likely a group rename: check `renomeados` in `listar_grupos` and keep using the stable slug; old split → `npm run migrar-slug`. |

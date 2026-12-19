@@ -19,17 +19,17 @@ const ana = {
 };
 
 describe('store de contas', () => {
-  it('sem arquivo → lista vazia; acharUsuario → null', async () => {
+  it('no file → empty list; acharUsuario → null', async () => {
     expect(await mod.lerUsuarios()).toEqual([]);
     expect(await mod.acharUsuario('ana')).toBeNull();
   });
-  it('alterarUsuarios grava e o cache enxerga a mudança', async () => {
+  it('alterarUsuarios writes and the cache sees the change', async () => {
     await mod.alterarUsuarios((l) => { l.push({ ...ana }); });
     expect((await mod.acharUsuario('ana'))?.chats).toEqual(['grupo-a']);
     await mod.alterarUsuarios((l) => { l[0]!.chats = ['grupo-b']; });
     expect((await mod.acharUsuario('ana'))?.chats).toEqual(['grupo-b']);
   });
-  it('alterações concorrentes não se perdem', async () => {
+  it('concurrent changes are not lost', async () => {
     await Promise.all(
       ['bia', 'caio', 'duda'].map((login) =>
         mod.alterarUsuarios((l) => { l.push({ ...ana, login }); }),
@@ -37,7 +37,7 @@ describe('store de contas', () => {
     );
     expect((await mod.lerUsuarios()).map((u) => u.login).sort()).toEqual(['ana', 'bia', 'caio', 'duda']);
   });
-  it('arquivo corrompido → ninguém entra (lista vazia), sem exceção; alterarUsuarios recusa', async () => {
+  it('corrupted file → nobody gets in (empty list), no exception; alterarUsuarios refuses', async () => {
     await writeFile(mod.usuariosFile(), '{não é json');
     expect(await mod.lerUsuarios()).toEqual([]);
     const conteudoOriginal = await readFile(mod.usuariosFile(), 'utf8');
@@ -47,9 +47,9 @@ describe('store de contas', () => {
   it('publico() tira a senha', () => {
     expect('senha' in mod.publico(ana)).toBe(false);
   });
-  it('cache não fica velho quando o arquivo muda por fora com o mesmo mtime', async () => {
+  it('the cache does not go stale when the file changes externally with the same mtime', async () => {
     const f = mod.usuariosFile();
-    const T = 1_790_000_000; // segundos inteiros: o mtime fica idêntico nas duas escritas
+    const T = 1_790_000_000; // whole seconds: the mtime stays identical across both writes
     await writeFile(f, JSON.stringify([{ ...ana, ativo: true }]));
     await utimes(f, T, T);
     expect((await mod.acharUsuario('ana'))?.ativo).toBe(true);
@@ -59,7 +59,7 @@ describe('store de contas', () => {
     expect((await mod.acharUsuario('ana'))?.versao).toBe(22);
   });
 
-  it('alterarUsuarios recusa arquivo com entrada inválida em vez de descartá-la ao gravar', async () => {
+  it('alterarUsuarios refuses a file with an invalid entry instead of discarding it on write', async () => {
     const f = mod.usuariosFile();
     const casos: unknown[] = [
       { ...ana, login: 'eva', nome: 7 },
@@ -72,7 +72,7 @@ describe('store de contas', () => {
       await writeFile(f, conteudo);
       await expect(mod.alterarUsuarios((l) => { l.push({ ...ana, login: 'fabi' }); })).rejects.toThrow(/unreadable/);
       expect(await readFile(f, 'utf8')).toBe(conteudo);
-      // O login segue enxergando só as entradas válidas.
+      // The login keeps seeing only the valid entries.
       expect((await mod.lerUsuarios()).map((u) => u.login)).toEqual(['ana']);
     }
   });

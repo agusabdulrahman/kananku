@@ -16,7 +16,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it('arquivo local existe → retorna sem rede', async () => {
+it('local file exists → returns without network', async () => {
   vi.stubEnv('WAC_CLOUD_URL', '');
   const fetchSpy = vi.spyOn(globalThis, 'fetch');
   const { ensureLocalMedia } = await import('./cloud-media');
@@ -26,13 +26,13 @@ it('arquivo local existe → retorna sem rede', async () => {
   expect(fetchSpy).not.toHaveBeenCalled();
 });
 
-it('sem arquivo e sem nuvem → erro claro', async () => {
+it('no file and no cloud → clear error', async () => {
   vi.stubEnv('WAC_CLOUD_URL', '');
   const { ensureLocalMedia } = await import('./cloud-media');
   await expect(ensureLocalMedia('g/audio/nao.ogg')).rejects.toThrow(/WAC_CLOUD_URL/);
 });
 
-it('sem arquivo e com nuvem → baixa e cacheia', async () => {
+it('no file and with cloud → downloads and caches', async () => {
   vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
   vi.stubEnv('WAC_CLOUD_USER', 'u');
   vi.stubEnv('WAC_CLOUD_PASS', 'p');

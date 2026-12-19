@@ -3,7 +3,7 @@ import { BASELINE_PADRAO } from "./baseline";
 import { resumirEstilo } from "./resumo";
 
 describe("resumirEstilo", () => {
-  it("conta aberturas, verbos, pontuação e tamanhos", () => {
+  it("counts openings, verbs, punctuation and sizes", () => {
     const r = resumirEstilo(["Opa, ajustei o painel", "ajustei a conta: ficou", "Subi tudo.", "opa, vou ver", "beleza"], BASELINE_PADRAO);
     expect(r.ultimas).toBe(5);
     expect(r.aberturas).toEqual(["opa", "ajustei", "subi", "opa", "beleza"]);
@@ -12,7 +12,7 @@ describe("resumirEstilo", () => {
     expect(r.pontuacao.ponto_final).toBe(1);
     expect(r.tamanhos).toHaveLength(5);
   });
-  it("instruções aparecem só quando o número justifica", () => {
+  it("instructions appear only when the number justifies it", () => {
     const limpo = resumirEstilo(["subi", "pode testar?", "vou olhar isso amanhã cedo e te falo", "fechou", "boa"], BASELINE_PADRAO);
     expect(limpo.instrucoes).toEqual([]);
     const sujo = resumirEstilo(["Opa, ajustei: ficou.", "Opa, ajustei: subiu.", "Opa, alinhei: pronto.", "Ok: sim.", "Vou ver: hoje."], BASELINE_PADRAO);
@@ -21,12 +21,12 @@ describe("resumirEstilo", () => {
     expect(sujo.instrucoes.join(" ")).toMatch(/pergunta/);
     for (const i of sujo.instrucoes) expect(i).not.toMatch(/não use/i);
   });
-  it("janela vazia", () => {
+  it("empty window", () => {
     const r = resumirEstilo([], BASELINE_PADRAO);
     expect(r.ultimas).toBe(0);
     expect(r.instrucoes).toEqual([]);
   });
-  it("avisa quando a média de tamanho das mensagens recentes estoura a mediana do operador", () => {
+  it("warns when the average size of recent messages exceeds the operator's median", () => {
     const r = resumirEstilo(
       [
         "fiz o levantamento completo dos dados que faltavam na aba de exportação e já ajustei a consulta principal",

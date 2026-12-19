@@ -8,7 +8,7 @@
  *   node driver.mjs call resumo_do_dia '{"grupo":"meu-grupo"}'
  *   node driver.mjs call ver_imagem '{"grupo":"x","mediaPath":"x/image/y.jpg"}'
  *
- * Resolve a raiz do repo a partir da própria localização (.claude/skills/...).
+ * Resolves the repo root from its own location (.claude/skills/...).
  */
 import { spawn } from "node:child_process";
 import { dirname, resolve } from "node:path";

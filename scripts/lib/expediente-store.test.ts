@@ -25,7 +25,7 @@ describe('lerExpediente', () => {
     expect(cfg.dias.seg).toEqual(['09:00', '18:00']);
   });
 
-  it('merge: arquivo parcial preenche o resto com default', async () => {
+  it('merge: a partial file fills the rest with defaults', async () => {
     await writeFile(
       join(dir, 'expediente.json'),
       JSON.stringify({ ativo: true, recado_fora: 'Volto segunda' }),
@@ -34,12 +34,12 @@ describe('lerExpediente', () => {
     const cfg = await lerExpediente(dir);
     expect(cfg.ativo).toBe(true);
     expect(cfg.recado_fora).toBe('Volto segunda');
-    // não veio no arquivo → default
+    // not in the file → default
     expect(cfg.timezone).toBe(EXPEDIENTE_DEFAULT.timezone);
     expect(cfg.recado_dentro).toBe(EXPEDIENTE_DEFAULT.recado_dentro);
   });
 
-  it('Invalid JSON → default (não quebra)', async () => {
+  it('Invalid JSON → default (does not break)', async () => {
     await writeFile(join(dir, 'expediente.json'), '{ não é json', 'utf8');
     const cfg = await lerExpediente(dir);
     expect(cfg.ativo).toBe(false);
@@ -47,11 +47,11 @@ describe('lerExpediente', () => {
 });
 
 describe('estado aplicado', () => {
-  it('null quando nunca gravado', async () => {
+  it('null when never written', async () => {
     expect(await lerEstadoAplicado(dir)).toBeNull();
   });
 
-  it('grava e relê (round-trip)', async () => {
+  it('writes and re-reads (round-trip)', async () => {
     await gravarEstadoAplicado(dir, 'fora');
     expect(await lerEstadoAplicado(dir)).toBe('fora');
     await gravarEstadoAplicado(dir, 'dentro');

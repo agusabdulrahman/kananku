@@ -44,7 +44,7 @@ function ticket(jid: string, over: Partial<Parameters<typeof novoTicket>[0]> = {
   });
 }
 
-describe('fila-core — balão repetido e duração', () => {
+describe('fila-core — repeated bubble and duration', () => {
   it('filtrarRepetidos drops a bubble equal to recent text, ignoring case, spaces and trailing punctuation', () => {
     const r = filtrarRepetidos(
       ['Bom dia irmão!', 'vi o vídeo', 'novidade'],
@@ -73,7 +73,7 @@ describe('fila-core — balão repetido e duração', () => {
   });
 });
 
-describe('fila-core — enfileirar e substituir', () => {
+describe('fila-core — enqueue and replace', () => {
   it('one ticket per chat: the new one cancels the previous with reason substituido and returns the previous', () => {
     const e = novoEstado();
     const a = ticket(JID_A);
@@ -95,7 +95,7 @@ describe('fila-core — enfileirar e substituir', () => {
   });
 });
 
-describe('fila-core — próximo a executar', () => {
+describe('fila-core — next to run', () => {
   it('only fires when entregarEm has arrived and the client is quiet', () => {
     const e = novoEstado();
     const t = ticket(JID_A);
@@ -166,7 +166,7 @@ describe('fila-core — visto', () => {
   });
 });
 
-describe('fila-core — mensagem nova e interrupções', () => {
+describe('fila-core — new message and interruptions', () => {
   it('a new message on a scheduled ticket postpones 20–45 s and counts', () => {
     const e = novoEstado();
     const t = ticket(JID_A);
@@ -212,7 +212,7 @@ describe('fila-core — mensagem nova e interrupções', () => {
   });
 });
 
-describe('fila-core — falha, reinício, poda', () => {
+describe('fila-core — failure, restart, pruning', () => {
   it('a failure reschedules +60 s up to 3 attempts, then interrompido(falha)', () => {
     const e = novoEstado();
     const t = ticket(JID_A);

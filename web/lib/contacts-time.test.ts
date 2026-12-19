@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-// O mapa de contatos lê DATA_DIR (resolvido no import de ./paths a partir de WAC_DATA_DIR).
+// The contacts map reads DATA_DIR (resolved at the ./paths import from WAC_DATA_DIR).
 let tmp: string;
 let mod: typeof import('./contacts');
 
@@ -26,7 +26,7 @@ beforeAll(async () => {
     },
   };
   await writeFile(join(data, '.contacts.json'), JSON.stringify(sidecar));
-  // Marcada antes de o WhatsApp passar a mandar o telefone: só o LID está gravado.
+  // Marked before WhatsApp started sending the phone number: only the LID is stored.
   await writeFile(join(data, '.team.json'), JSON.stringify(['100000000000001']));
   process.env.WAC_DATA_DIR = data;
   mod = await import('./contacts');
@@ -36,8 +36,8 @@ afterAll(async () => {
   await rm(tmp, { recursive: true, force: true });
 });
 
-describe('buildContacts e o time', () => {
-  it('quem foi marcado pelo LID também é do time quando escreve pelo telefone', async () => {
+describe('buildContacts and the team', () => {
+  it('whoever was marked by LID is also on the team when writing by phone', async () => {
     const c = await mod.buildContacts();
     expect(mod.roleOf(c, '100000000000001')).toBe('team');
     expect(mod.roleOf(c, '5511900000001')).toBe('team');

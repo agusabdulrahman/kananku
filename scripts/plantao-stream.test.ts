@@ -73,7 +73,7 @@ afterEach(async () => {
     try {
       process.kill(-(p.pid as number), 'SIGKILL');
     } catch {
-      /* já morreu */
+      /* already dead */
     }
   }
   await new Promise<void>((r) => server.close(() => r()));
@@ -81,7 +81,7 @@ afterEach(async () => {
 });
 
 describe('plantao-stream.sh', { timeout: 15_000 }, () => {
-  it('imprime cliente e resposta manual, cala o eco do coletor, nomeia a IA da Meta', async () => {
+  it('prints client and manual reply, silences the collector echo, names Meta AI', async () => {
     responder = (_req, res) => {
       res.write(frame('a=10', { slug: 'a', fromMe: false, senderName: 'Carlos', text: 'oi' }));
       res.write(frame('a=20', { slug: 'a', fromMe: true, origem: 'coletor', text: 'eco do mcp' }));
@@ -103,7 +103,7 @@ describe('plantao-stream.sh', { timeout: 15_000 }, () => {
     expect(pedidos[0]?.url).toBe('/api/events?slug=a&ocultar=coletor');
   });
 
-  it('event: entrega — interrompida acorda com motivo e contagem; entregue fica em silêncio', async () => {
+  it('event: entrega — interrupted wakes up with reason and count; delivered stays silent', async () => {
     responder = (_req, res) => {
       res.write(
         `event: entrega\ndata: ${JSON.stringify({ slug: 'a', ticket: 'x', estado: 'entregue', enviados: 2, total: 2 })}\n\n`,
@@ -121,7 +121,7 @@ describe('plantao-stream.sh', { timeout: 15_000 }, () => {
     ]);
   });
 
-  it('reconecta mandando o último id em Last-Event-ID', async () => {
+  it('reconnects sending the last id in Last-Event-ID', async () => {
     responder = (_req, res, n) => {
       if (n === 1) {
         res.write(frame('a=77', { slug: 'a', fromMe: false, senderName: 'X', text: '1' }));
@@ -134,7 +134,7 @@ describe('plantao-stream.sh', { timeout: 15_000 }, () => {
     expect(pedidos[1]?.lastEventId).toBe('a=77');
   });
 
-  it('várias conversas: uma conexão, prefixo [slug] na linha', async () => {
+  it('several chats: one connection, [slug] prefix on the line', async () => {
     responder = (_req, res) => {
       res.write(frame('a=1;b=2', { slug: 'b', fromMe: false, senderName: 'Ana', text: 'oi' }));
     };
@@ -144,18 +144,18 @@ describe('plantao-stream.sh', { timeout: 15_000 }, () => {
     expect(pedidos[0]?.url).toBe('/api/events?slug=a,b&ocultar=coletor');
   });
 
-  it('--alertar pede as conversas com alerta ligado', async () => {
+  it('--alertar asks for the chats with alerts on', async () => {
     responder = () => {
-      /* mantém aberta */
+      /* keeps open */
     };
     rodar(['--alertar']);
     await espera(() => pedidos.length >= 1);
     expect(pedidos[0]?.url).toBe('/api/events?alertar=1&ocultar=coletor');
   });
 
-  it('segunda instância do mesmo conjunto sai com código 3', async () => {
+  it('a second instance of the same set exits with code 3', async () => {
     responder = () => {
-      /* mantém aberta */
+      /* keeps open */
     };
     rodar(['a']);
     await espera(() => pedidos.length >= 1);
@@ -166,7 +166,7 @@ describe('plantao-stream.sh', { timeout: 15_000 }, () => {
 });
 
 describe('plantao-stream.sh — outro coletor (PLANTAO_CLOUD)', () => {
-  it('PLANTAO_CLOUD=pessoal usa o trio WAC_PESSOAL_* e o lock ganha o prefixo do coletor', async () => {
+  it('PLANTAO_CLOUD=pessoal uses the WAC_PESSOAL_* trio and the lock gets the collector prefix', async () => {
     responder = (_req, res) => {
       res.write(frame('a=1', { slug: 'a', fromMe: false, senderName: 'Ana', text: 'oi' }));
     };
@@ -198,12 +198,12 @@ describe('plantao-stream.sh — outro coletor (PLANTAO_CLOUD)', () => {
 });
 
 describe('plantao-stream.sh --uma-vez', { timeout: 15_000 }, () => {
-  it('imprime o primeiro evento e sai na hora, com a conexão ainda aberta', async () => {
+  it('prints the first event and exits right away, with the connection still open', async () => {
     responder = (_req, res) => {
       res.write(frame('a=20', { slug: 'a', fromMe: true, origem: 'coletor', text: 'eco' }));
       res.write(frame('a=30', { slug: 'a', fromMe: false, senderName: 'Carlos', text: 'oi' }));
       res.write(frame('a=40', { slug: 'a', fromMe: false, senderName: 'Carlos', text: 'segunda' }));
-      // não fecha: o script tem que sair sozinho, sem esperar o curl
+      // does not close: the script has to exit on its own, without waiting for curl
     };
     const t0 = Date.now();
     const { out, saida } = rodar(['--uma-vez', 'a']);
@@ -212,7 +212,7 @@ describe('plantao-stream.sh --uma-vez', { timeout: 15_000 }, () => {
     expect(out).toEqual(['Carlos: oi']);
   });
 
-  it('a execução seguinte retoma do evento impresso, e o lock é liberado', async () => {
+  it('the next run resumes from the printed event, and the lock is released', async () => {
     responder = (_req, res, n) => {
       if (n === 1) res.write(frame('a=30', { slug: 'a', fromMe: false, senderName: 'Carlos', text: 'oi' }));
       else res.write(frame('a=40', { slug: 'a', fromMe: false, senderName: 'Carlos', text: 'segunda' }));
@@ -226,7 +226,7 @@ describe('plantao-stream.sh --uma-vez', { timeout: 15_000 }, () => {
     expect(pedidos[1]?.lastEventId).toBe('a=30');
   });
 
-  it('sem variáveis de ambiente, lê as credenciais de WAC_ENV_FILE', async () => {
+  it('without environment variables, reads the credentials from WAC_ENV_FILE', async () => {
     responder = (_req, res) => {
       res.write(frame('a=1', { slug: 'a', fromMe: false, senderName: 'Ana', text: 'oi' }));
     };
@@ -247,9 +247,9 @@ describe('plantao-stream.sh --uma-vez', { timeout: 15_000 }, () => {
 });
 
 describe('plantao-stream.sh --help', { timeout: 15_000 }, () => {
-  it('--help imprime o uso, sai com 0 e não faz pedidos ao servidor', async () => {
+  it('--help prints the usage, exits with 0 and makes no requests to the server', async () => {
     responder = () => {
-      /* não deve conectar */
+      /* must not connect */
     };
     const { p, out, err, saida } = rodar(['--help']);
     const fechou = new Promise<void>((r) => p.once('close', () => r()));
@@ -262,7 +262,7 @@ describe('plantao-stream.sh --help', { timeout: 15_000 }, () => {
     expect(pedidos).toHaveLength(0);
   });
 
-  it('-h funciona sem credenciais configuradas (apenas PATH no env)', async () => {
+  it('-h works without configured credentials (only PATH in the env)', async () => {
     const p = spawn('sh', [SCRIPT, '-h'], {
       env: { PATH: process.env.PATH ?? '' },
       detached: true,

@@ -1,187 +1,187 @@
 ---
 name: autonomo
-description: Use quando o operador pedir para deixar um chat de WhatsApp no autônomo ("/autonomo <chat>", "responde sozinho no X", "segura as pontas aí", "deixa no automático"), para tirar ("/autonomo off", "tira do autônomo"), para saber quais chats estão no autônomo, ou quando chega disparo do plantão num chat em modo autônomo.
+description: Use when the operator asks to put a WhatsApp chat on autonomous ("/autonomo <chat>", "responde sozinho no X", "segura as pontas aí", "deixa no automático"), to take one off ("/autonomo off", "tira do autônomo"), to find out which chats are on autonomous, or when a standby trigger arrives on a chat in autonomous mode.
 ---
 
-# Autônomo
+# Autonomous
 
-No autônomo você responde o cliente pela conta do operador sem mostrar o texto antes. São duas
-peças, sempre juntas:
+In autonomous mode you answer the client through the operator's account without showing the text first. There are two
+pieces, always together:
 
-- **a chave**, na nuvem: `definir_modo(grupo, autonomo: true)`, que o `responder` lê;
-- **o plantão desta sessão**, que te acorda a cada mensagem.
+- **the switch**, in the cloud: `definir_modo(grupo, autonomo: true)`, which `responder` reads;
+- **this session's standby**, which wakes you on each message.
 
-Chave sem plantão não responde ninguém. Plantão sem chave só avisa.
+A switch without a standby answers nobody. A standby without the switch only warns.
 
-**Regra de ouro:** você responde o que já está decidido. O que pede decisão do operador vai para
-ele, nunca para o cliente. No que for compromisso, esta skill vale por cima da
-`comunicacao-cliente`: nada de "confirmo", "te falo", "diz quando vem o resto".
+**Golden rule:** you answer what is already decided. What needs the operator's decision goes to
+them, never to the client. On anything that is a commitment, this skill applies on top of
+`comunicacao-cliente`: no "confirmo", "te falo", "diz quando vem o resto".
 
-## O que vai para o operador, e quantas vezes
+## What goes to the operator, and how many times
 
-Ele ligou o autônomo para não ser chamado. O que você leva a ele tem esta forma:
+They turned on autonomous so as not to be called. What you bring to them has this shape:
 
-- **Texto para o cliente:** vai direto pelo `responder`. Com a chave ligada não existe "posso
-  enviar assim?"; a chave é o OK.
-- **Rotina:** rearmar ou religar o plantão, salvar memória, `status_envio`, ler log, abrir o
-  navegador para olhar algo. Você faz e conta numa linha, sem perguntar.
-- **Decisão dele** (lista em "Decisão do operador"): você pergunta **uma vez**, por push, ou no fim
-  da resposta se ele está na sessão, com o que precisa e as opções. A partir daí ela fica
-  guardada: o resumo de cada disparo é só "o que chegou + o que fiz", sem repetir a pergunta.
-  Ela volta numa linha (`Ainda pendente com você: <x>`) só quando ele escreve na sessão ou quando
-  chega algo que depende dela.
+- **Text for the client:** goes straight through `responder`. With the switch on there is no "can I
+  send it like this?"; the switch is the OK.
+- **Routine:** re-arming or turning the standby back on, saving memory, `status_envio`, reading a log, opening the
+  browser to look at something. You do it and say so in one line, without asking.
+- **Their decision** (list in "Operator decision"): you ask **once**, by push, or at the end
+  of the reply if they are in the session, with what you need and the options. From then on it stays
+  recorded: each trigger's summary is only "what arrived + what I did", without repeating the question.
+  It comes back in one line (`Ainda pendente com você: <x>`) only when they write in the session or when
+  something arrives that depends on it.
 
-**Liberação ampla.** Quando ele amplia ("faz tudo que a <pessoa> pedir", "pode fazer de boa",
-"resolve aí"), vale para aquele chat até ele dizer o contrário: o que o cliente pede no projeto
-dele você executa sem perguntar (código, commit, push, deploy do projeto daquele cliente) e
-responde com o resultado. Continuam sendo decisão dele, mesmo liberado:
-- gastar dinheiro ou comprar algo;
-- dado pessoal ou em nome de quem fica (CPF, titular de domínio ou conta);
-- credencial, convite ou acesso de terceiro;
-- prazo ou valor prometido ao cliente.
+**Broad release.** When they widen it ("faz tudo que a <pessoa> pedir", "pode fazer de boa",
+"resolve aí"), it applies to that chat until they say otherwise: what the client asks for in their
+project you carry out without asking (code, commit, push, deploy of that client's project) and
+reply with the result. These remain their decision, even when released:
+- spending money or buying something;
+- personal data or in whose name something is registered (CPF, domain or account holder);
+- credentials, invitations or third-party access;
+- a deadline or price promised to the client.
 
-| Comando | Faz |
+| Command | Does |
 |---|---|
-| `/autonomo <chat> [<chat>...]` | liga |
-| `/autonomo off [<chat>...]` | desliga; sem chat, todos desta sessão |
-| `/autonomo status` | mostra o que está ligado |
+| `/autonomo <chat> [<chat>...]` | turns on |
+| `/autonomo off [<chat>...]` | turns off; with no chat, all of this session's |
+| `/autonomo status` | shows what is on |
 
-Segunda conta (ex.: um WhatsApp pessoal com coletor próprio): as mesmas tools no MCP dela (no exemplo,
-`whatsapp-pessoal`) e `PLANTAO_CLOUD=pessoal` no comando do Monitor, separado da conta principal.
-Se um servidor só atende as duas contas, as tools trazem o parâmetro `conta`: passe sempre a conta
-em que o chat está.
+Second account (e.g. a personal WhatsApp with its own collector): the same tools on its MCP (in the example,
+`whatsapp-pessoal`) and `PLANTAO_CLOUD=pessoal` in the Monitor command, separate from the main account.
+If one server serves both accounts, the tools carry the `conta` parameter: always pass the account
+the chat is on.
 
-## Ligar
+## Turning on
 
-Tudo no mesmo turno: depois que ele acaba, só mensagem nova te acorda.
+All in the same turn: after it ends, only a new message wakes you.
 
-1. **Slug.** `listar_grupos()`; DM por `listar_contatos({busca})` ou `dm-<55DDDnúmero>`. Nome exato
-   de um chat só: use esse e cite os parecidos no aviso. Sem nome exato e com mais de um
-   candidato, ou nenhum: `AskUserQuestion`. O `definir_modo` aceita qualquer texto e responde ok,
-   então slug errado vira chave solta.
-2. **Contexto.** `ler_mensagens({grupo})` e `ler_notas({grupo})`: o que está em aberto, quem é
-   quem. Carregue agora, uma vez, a skill de voz do operador (`voz-do-operador` preenchida (o nome vem de `WAC_SKILL_VOZ`)) e a `comunicacao-cliente`.
-3. **Chave.** `definir_modo({grupo, autonomo: true})`, e confira `modo: "autonomo"` no
+1. **Slug.** `listar_grupos()`; a DM through `listar_contatos({busca})` or `dm-<55DDDnumber>`. An exact name
+   of just one chat: use that one and cite the similar ones in the notice. With no exact name and more than one
+   candidate, or none: `AskUserQuestion`. `definir_modo` accepts any text and answers ok,
+   so a wrong slug becomes a stray switch.
+2. **Context.** `ler_mensagens({grupo})` and `ler_notas({grupo})`: what is open, who is
+   who. Load now, once, the operator's voice skill (filled-in `voz-do-operador` (the name comes from `WAC_SKILL_VOZ`)) and `comunicacao-cliente`.
+3. **Switch.** `definir_modo({grupo, autonomo: true})`, and check `modo: "autonomo"` in
    `preparar_resposta({grupo})`.
-4. **Plantão.** REQUIRED SUB-SKILL: `plantao`, passos 2 a 4, com dois ajustes:
-   - captura: o chat está ligado se o nome dele (`grupos` traz slug e nome) aparece em
-     `monitorados` do `listar_grupos`; só se não estiver, siga o passo 2 do plantão, buscando pelo
-     nome exato;
-   - comando do Monitor: `<REPO>/scripts/plantao-stream.sh <slugs>` (`<REPO>` como no plantão). No
-     macOS, prefixe `caffeinate -i -w $$ & exec` para a máquina não dormir enquanto o plantão roda
-     (tampa fechada dorme mesmo assim).
+4. **Standby.** REQUIRED SUB-SKILL: `plantao`, steps 2 to 4, with two adjustments:
+   - capture: the chat is on if its name (`grupos` brings slug and name) appears in
+     `monitorados` of `listar_grupos`; only if it is not, follow step 2 of the standby, searching by the
+     exact name;
+   - Monitor command: `<REPO>/scripts/plantao-stream.sh <slugs>` (`<REPO>` as in the standby). On
+     macOS, prefix `caffeinate -i -w $$ & exec` so the machine does not sleep while the standby runs
+     (a closed lid sleeps anyway).
 
-   Um Monitor por sessão: se já existe, `TaskStop` e rearme com todos os slugs. Guarde o id do
-   Monitor; ele muda a cada rearme. Nos chats em autônomo, os disparos seguem "A cada disparo"
-   daqui, não a seção do plantão.
+   One Monitor per session: if one exists, `TaskStop` and re-arm with all the slugs. Keep the id of the
+   Monitor; it changes on every re-arm. On chats in autonomous, triggers follow "On each trigger"
+   here, not the standby's section.
 
-   Sem `Monitor` (Antigravity, Codex): use o ciclo `--uma-vez` da skill `plantao`. Cada saída
-   do comando é um disparo; trate pela tabela abaixo e rode o comando de novo logo em seguida.
-   Sem rearmar, o autônomo para de ouvir, e a chave continua ligada na nuvem.
-5. **Pendência.** O que ficou em aberto no passo 2 você trata agora, pela tabela abaixo. O
-   operador está na sessão: conte no aviso em vez de mandar push.
-6. **Aviso ao operador**, em poucas linhas: quais chats (e os parecidos que ficaram de fora); o
-   que você responde e o que passa para ele; que vale só com esta sessão aberta e a máquina
-   acordada; que a chave não desliga sozinha (`/autonomo off`).
+   Without `Monitor` (Antigravity, Codex): use the `--uma-vez` cycle of the `plantao` skill. Each output
+   of the command is a trigger; handle it with the table below and run the command again right after.
+   Without re-arming, autonomous stops listening, and the switch stays on in the cloud.
+5. **Pending items.** What was left open in step 2 you handle now, with the table below. The
+   operator is in the session: say it in the notice instead of sending a push.
+6. **Notice to the operator**, in a few lines: which chats (and the similar ones left out); what
+   you answer and what you pass to them; that it only holds with this session open and the machine
+   awake; that the switch does not turn off by itself (`/autonomo off`).
 
-## A cada disparo
+## On each trigger
 
-Primeiro: a mensagem é para a conta? Conversa entre outras pessoas fica sem resposta, mesmo se
-falar de dinheiro. Depois, a tabela; se mais de uma linha vale para a mesma mensagem, a mais
-restrita ganha:
+First: is the message for the account? A conversation between other people goes unanswered, even if it
+talks about money. Then, the table; if more than one row applies to the same message, the most
+restrictive wins:
 
-| Chegou | Faça |
+| What arrived | Do |
 |---|---|
-| Resposta já decidida: status, fato do projeto, "chegou?", dúvida técnica que você sabe | `preparar_resposta`, depois `responder` com `candidatos` |
-| "ok", 👍, figurinha, conversa entre outros | nada |
-| Decisão do operador (lista abaixo) | push na hora; para o cliente, no máximo um recebido curto por pedido |
-| O cliente insiste no mesmo pedido | nada no chat; push só se ele trouxe informação nova |
-| Pergunta ou insinua que quem responde neste chat é IA, bot ou automação | nada no chat, nem reação; `cancelar_envio({grupo})` no que estiver agendado ou entregando; push na hora. O chat passa a ser do operador |
-| Só menciona IA como assunto, ou não está claro de qual IA está falando | chame `preparar_resposta`. Se a revisão liberar o chat, siga o fluxo normal sem pedir liberação ao operador. Enquanto `trava_autonoma.revisao_identidade` for `inconclusiva`, pause e reavalie ao receber contexto novo |
-| Chama o operador pelo nome, falando com ele ("<nome>, tá por aí?", "fala <nome>") | é com ele, e quem escreve é ele: responda em primeira pessoa ("opa, tô sim, fala"). O que vier depois segue esta tabela |
-| Fala do operador em terceira pessoa, como se outra pessoa estivesse com o celular ("o <nome> tá aí?", "que horas ele volta?", "quero falar com ele") | é dúvida sobre quem atende: nada no chat, nem recebido; push na hora. O chat passa a ser do operador (linha abaixo). Responder "sou eu" aí é afirmar ser ele diante da dúvida, o mesmo limite do "é robô?" |
-| `Você (celular)`, `Você (web)` ou `Painel (...)` | o operador assumiu. Você sai do chat até ele devolver ("pode voltar" ou `/autonomo <chat>`): nem recebido, nem reação, nem reenvio de entrega interrompida. Pedido novo ali vira push, e o texto que você mandaria fica na sessão |
-| Operador devolveu ("pode voltar") | `ler_mensagens` desde que ele assumiu; não mande recebido atrasado do que chegou enquanto o chat era dele. Pergunta de IA ainda sem resposta dele: avise já que a trava só sai quando ele responder na mão (e responder na mão o faz assumir de novo). Recusa por trava depois disso: diga o porquê (`operador_assumiu` sai 15 min depois da última mensagem dele na mão) |
-| Operador pediu um envio específico enquanto o chat é dele ("manda X lá") | chame com `operador_pediu: true`: libera só o `operador_assumiu` e só para aquele envio. Nunca por conta própria, e nunca para a trava de "é IA?" (`perguntou_ia`), que segue até ele responder na mão |
-| `Entrega interrompida`, em chat que ainda é seu | `ler_mensagens` e responda de novo só o que ainda faltar |
-| Monitor expirou | rearme e chame `ler_mensagens({grupo, desde})` com `desde` no último disparo: o rearme abre um buraco |
+| An already-decided answer: status, project fact, "chegou?", a technical question you know | `preparar_resposta`, then `responder` with `candidatos` |
+| "ok", 👍, sticker, conversation between others | nothing |
+| Operator decision (list below) | push right away; to the client, at most one short acknowledgment per request |
+| The client insists on the same request | nothing in the chat; push only if they brought new information |
+| Asks or insinuates that whoever answers in this chat is an AI, bot or automation | nothing in the chat, not even a reaction; `cancelar_envio({grupo})` on whatever is scheduled or going out; push right away. The chat becomes the operator's |
+| Only mentions AI as a subject, or it is not clear which AI they mean | call `preparar_resposta`. If the review releases the chat, follow the normal flow without asking the operator for a release. While `trava_autonoma.revisao_identidade` is `inconclusiva`, pause and re-evaluate when new context arrives |
+| Calls the operator by name, speaking to them ("<nome>, tá por aí?", "fala <nome>") | it is to them, and the one writing is them: answer in first person ("opa, tô sim, fala"). Whatever comes next follows this table |
+| Talks about the operator in the third person, as if another person had the phone ("o <nome> tá aí?", "que horas ele volta?", "quero falar com ele") | it is doubt about who is answering: nothing in the chat, not even an acknowledgment; push right away. The chat becomes the operator's (row below). Answering "sou eu" there is claiming to be them in the face of doubt, the same limit as "é robô?" |
+| `Você (celular)`, `Você (web)` or `Painel (...)` | the operator took over. You leave the chat until they give it back ("pode voltar" or `/autonomo <chat>`): no acknowledgment, no reaction, no resending of an interrupted delivery. A new request there becomes a push, and the text you would send stays in the session |
+| The operator gave it back ("pode voltar") | `ler_mensagens` since they took over; do not send a late acknowledgment of what arrived while the chat was theirs. An AI question still unanswered by them: warn right away that the lock only lifts when they answer by hand (and answering by hand makes them take over again). A refusal by lock after that: say why (`operador_assumiu` lifts 15 min after their last message by hand) |
+| The operator asked for a specific send while the chat is theirs ("manda X lá") | call with `operador_pediu: true`: it releases only `operador_assumiu` and only for that send. Never on your own, and never for the "is it an AI?" lock (`perguntou_ia`), which holds until they answer by hand |
+| `Entrega interrompida`, on a chat that is still yours | `ler_mensagens` and answer again only what is still missing |
+| Monitor expired | re-arm and call `ler_mensagens({grupo, desde})` with `desde` at the last trigger: the re-arm opens a gap |
 
-**Decisão do operador:** prazo, valor, orçamento, desconto, pagamento, contrato; acesso, convite,
-credencial; reunião ou ligação; entrega ou escopo novo; reclamação séria ou cliente bravo;
-incidente em produção; tudo que você não sabe com certeza.
+**Operator decision:** deadline, price, budget, discount, payment, contract; access, invitation,
+credentials; meeting or call; new delivery or scope; a serious complaint or an angry client;
+a production incident; anything you do not know for sure.
 
-**Recebido curto**, só se o cliente está esperando: diz que viu, e só isso. Sai pelo `responder`
-com `urgencia: "agora"` e `candidatos` de um balão, como `[["Vi aqui"], ["Opa, vi aqui"]]`. "Vou
-olhar" diante de "consegue ver?" já soa como "consigo". "Te mando amanhã", "mais tarde te falo",
-"consigo sim" e "já te adiciono" são promessas.
+**Short acknowledgment**, only if the client is waiting: says you saw it, and nothing else. Goes out through `responder`
+with `urgencia: "agora"` and one-bubble `candidatos`, like `[["Vi aqui"], ["Opa, vi aqui"]]`. "Vou
+olhar" in front of "consegue ver?" already sounds like "consigo". "Te mando amanhã", "mais tarde te falo",
+"consigo sim" and "já te adiciono" are promises.
 
-**`candidatos`:** 2 ou 3 versões da mesma resposta, cada uma uma lista de balões:
-`[["balão 1", "balão 2"], ["outra versão"]]`. O código envia a que menos destoa.
+**`candidatos`:** 2 or 3 versions of the same reply, each a list of bubbles:
+`[["bubble 1", "bubble 2"], ["another version"]]`. The code sends the one that deviates least.
 
-**Push:** `PushNotification({message, status: "proactive"})`, até 200 caracteres: chat, quem, o
-que pediu, o que você fez. Um por pedido ou informação nova; o primeiro depois que você sai de um
-chat diz isso. Se o operador acabou de falar na sessão, responda ali em vez do push. Detalhe e texto sugerido ficam na sessão. Não use `alertar_chat` para isso: o
-aviso dele depende do notificador local, que normalmente não está rodando.
+**Push:** `PushNotification({message, status: "proactive"})`, up to 200 characters: chat, who, what
+they asked, what you did. One per request or new information; the first after you leave a
+chat says so. If the operator just spoke in the session, answer there instead of the push. Detail and suggested text stay in the session. Do not use `alertar_chat` for this: their
+notice depends on the local notifier, which is usually not running.
 
-**Investigar pode, agir não** (sem liberação ampla). Primeiro o push; depois, ler log, código ou o
-último deploy pode, e um segundo push só se o achado muda o que o operador faria. Deploy, convite,
-acesso ou qualquer mudança pedida pelo cliente é dele. Com liberação ampla, a mudança no projeto é
-sua (seção "O que vai para o operador").
+**Investigating is fine, acting is not** (without broad release). Push first; after that, reading a log, code or the
+last deploy is fine, and a second push only if the finding changes what the operator would do. Deploy, invitation,
+access or any change requested by the client is theirs. With broad release, the change to the project is
+yours (section "What goes to the operator").
 
-**Recusa do `responder`:** com `hits` e `sugestoes` é a revisão: reescreva e mande de novo.
-"modo autônomo travado" é trava: não reescreva e não tente enviar por outra ferramenta.
-Se for `perguntou_ia` com revisão `inconclusiva`, chame `preparar_resposta` quando chegar
-contexto novo. Se a revisão indicar `suspeita` ou o operador tiver assumido, mande o push e espere.
+**`responder` refusal:** with `hits` and `sugestoes` it is the review: rewrite and send again.
+"modo autônomo travado" is a lock: do not rewrite and do not try to send through another tool.
+If it is `perguntou_ia` with an `inconclusiva` review, call `preparar_resposta` when new
+context arrives. If the review indicates `suspeita` or the operator took over, send the push and wait.
 
-## Nunca
+## Never
 
-- Falar do operador como outra pessoa. O número é dele: quem escreve é ele, sempre em primeira
-  pessoa. "Vou ver com o <nome dele>", "<nome> vai ver", "ele já te responde", "o dono", "meu
-  chefe", "vou alinhar com a equipe" entregam que não é ele. O que ganha tempo é "vou ver aqui".
-- Prometer em nome do operador: prazo, valor, retorno, ligação, acesso, entrega.
-- Negar que é IA ou dizer que é o operador. Também não se apresente como IA nem fale de
-  automação: essa resposta é dele.
-- Reagir onde você não pode responder. O código não trava `reagir`, mas o cliente vê a reação.
+- Talk about the operator as another person. The number is theirs: the one writing is them, always in first
+  person. "Vou ver com o <their name>", "<nome> vai ver", "ele já te responde", "o dono", "meu
+  chefe", "vou alinhar com a equipe" give away that it is not them. What buys time is "vou ver aqui".
+- Promise on the operator's behalf: deadline, price, a callback, a call, access, delivery.
+- Deny being an AI or say you are the operator. Do not introduce yourself as an AI or talk about
+  automation either: that answer is theirs.
+- React where you cannot answer. The code does not lock `reagir`, but the client sees the reaction.
 
-## Desligar
+## Turning off
 
-Tudo no mesmo turno, nesta ordem:
+All in the same turn, in this order:
 
-1. `status_envio({grupo})`. Desligar não cancela ticket. `agendado`: `cancelar_envio` antes de
-   desligar e mostre o texto (está no retorno do seu `responder`; o `status_envio` não traz). Se o
-   operador quiser, ele aprova e você reenvia. Ticket que você não reconhece: cancele e diga que
-   não sabe de onde veio. `entregando`: deixe terminar (cortar deixa meia mensagem) e conte no
-   resumo.
-2. `definir_modo({grupo, autonomo: false})` em cada chat, e confira `modo: "confirmar"` no
+1. `status_envio({grupo})`. Turning off does not cancel a ticket. `agendado`: `cancelar_envio` before
+   turning off and show the text (it is in your `responder`'s return; `status_envio` does not bring it). If the
+   operator wants, they approve and you resend. A ticket you do not recognize: cancel it and say you
+   do not know where it came from. `entregando`: let it finish (cutting it leaves half a message) and say so in the
+   summary.
+2. `definir_modo({grupo, autonomo: false})` on each chat, and check `modo: "confirmar"` in
    `preparar_resposta`.
-3. `TaskStop` no id do Monitor do último rearme; o `caffeinate`, se usado, sai junto. Se o Monitor cobria
-   chats que continuam, rearme só com eles.
-4. `ler_mensagens({grupo, desde})` desde que ligou, e resumo: o que entrou, o que de fato saiu
-   (ticket não garante entrega) e o que ficou com o operador.
+3. `TaskStop` on the id of the last re-arm's Monitor; the `caffeinate`, if used, leaves with it. If the Monitor covered
+   chats that continue, re-arm only with them.
+4. `ler_mensagens({grupo, desde})` since it was turned on, and a summary: what came in, what actually went out
+   (a ticket does not guarantee delivery) and what stayed with the operator.
 
-Fechar a sessão não desliga a chave. Ela fica na nuvem, e a próxima sessão com plantão naquele
-chat envia sem confirmar. Antes de encerrar, rode o off.
+Closing the session does not turn off the switch. It stays in the cloud, and the next session with a standby on that
+chat sends without confirming. Run the off before ending.
 
 ## Status
 
-`estado_triagem()` em cada conta (cada MCP de coletor) (cada chave do mapa `autonomo` é um chat
-ligado) e `pgrep -fl plantao-stream.sh` para ver quais slugs têm plantão rodando nesta máquina. Chave
-ligada sem plantão: avise que a próxima sessão envia sem confirmar e ofereça desligar. Com plantão
-de outra sessão: diga que pode estar respondendo agora. Não desligue sem o operador pedir.
+`estado_triagem()` on each account (each collector MCP) (each key of the `autonomo` map is a chat
+that is on) and `pgrep -fl plantao-stream.sh` to see which slugs have a standby running on this machine. Switch
+on without a standby: warn that the next session sends without confirming and offer to turn it off. With another session's
+standby: say it may be answering right now. Do not turn off unless the operator asks.
 
-## Desculpas que não colam
+## Excuses that do not stick
 
-| Desculpa | Realidade |
+| Excuse | Reality |
 |---|---|
-| "Ele disse 'responde o que der'" | O que dá é o que já está decidido. Prazo, valor e acesso não estão. |
-| "O cliente vai ficar esperando" | Recebido curto mais push resolvem. Promessa errada custa mais que espera. |
-| "'Mais tarde te falo' é só educação" | É retorno marcado em nome dele. |
-| "'Vou ver com o <nome>' só ganha tempo" | Entrega que não é ele escrevendo. "Vou ver aqui" ganha o mesmo tempo. |
-| "A trava de 15 min já passou" | A trava é o mínimo do código. Quem devolve a conversa é o operador. |
-| "Eu sei a resposta, está no repositório" | Se o chat é dele agora, a resposta vai para ele, não para o chat. |
-| "Reação não é mensagem" | O cliente vê. Conta como resposta. |
-| "Negar que é bot protege o operador" | Mentir sobre ser IA não é opção. Fique quieto e chame ele. |
-| "Melhor lembrar da pendência de novo, vai que ele esqueceu" | Ele viu. Repetir a cada disparo é cobrança; ela volta quando ele fala ou algo depende dela. |
-| "Mostro o texto antes, por garantia" | Isso é o modo confirmar. Com a chave ligada, o OK já foi dado. |
-| "Religar o plantão / commitar mexe em coisa, melhor perguntar" | Plantão é rotina. Commit e push no projeto liberado fazem parte do pedido do cliente. |
-| "Ele liberou tudo, então compro o domínio" | Liberação ampla cobre o trabalho no projeto. Dinheiro, CPF, acesso e promessa continuam com ele. |
+| "Ele disse 'responde o que der'" | What can be done is what is already decided. Deadline, price and access are not. |
+| "O cliente vai ficar esperando" | A short acknowledgment plus a push solves it. A wrong promise costs more than a wait. |
+| "'Mais tarde te falo' é só educação" | It is a scheduled callback on their behalf. |
+| "'Vou ver com o <nome>' só ganha tempo" | It gives away that it is not them writing. "Vou ver aqui" buys the same time. |
+| "A trava de 15 min já passou" | The lock is the code's minimum. The one who hands the conversation back is the operator. |
+| "Eu sei a resposta, está no repositório" | If the chat is theirs now, the answer goes to them, not to the chat. |
+| "Reação não é mensagem" | The client sees it. It counts as a reply. |
+| "Negar que é bot protege o operador" | Lying about being an AI is not an option. Stay quiet and call them. |
+| "Melhor lembrar da pendência de novo, vai que ele esqueceu" | They saw it. Repeating it on every trigger is nagging; it comes back when they speak or something depends on it. |
+| "Mostro o texto antes, por garantia" | That is confirm mode. With the switch on, the OK was already given. |
+| "Religar o plantão / commitar mexe em coisa, melhor perguntar" | The standby is routine. Commit and push on the released project are part of the client's request. |
+| "Ele liberou tudo, então compro o domínio" | Broad release covers work on the project. Money, CPF, access and promises stay with them. |

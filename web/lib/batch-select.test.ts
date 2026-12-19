@@ -2,18 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { BATCH_LIMIT, selectBatch } from './batch-select';
 
 describe('selectBatch', () => {
-  it('inclui os da nuvem, mas prioriza locais primeiro', () => {
+  it('includes the cloud ones, but prioritizes local ones first', () => {
     const paths = ['nuvem1.ogg', 'local1.ogg', 'nuvem2.ogg', 'local2.ogg'];
     const locais = new Set(['local1.ogg', 'local2.ogg']);
     const plan = selectBatch(paths, locais, 10);
-    // locais vêm antes na ordem de processamento
+    // local ones come first in the processing order
     expect(plan.processar.slice(0, 2)).toEqual(['local1.ogg', 'local2.ogg']);
     expect(plan.processar).toContain('nuvem1.ogg');
     expect(plan.daNuvem).toBe(2);
     expect(plan.restantes).toBe(0);
   });
 
-  it('respeita o teto (não processa dezenas de uma vez) — a proteção contra travar', () => {
+  it('respects the cap (does not process dozens at once), the protection against hanging', () => {
     const paths = Array.from({ length: 30 }, (_, i) => `m${i}.ogg`);
     const locais = new Set(paths);
     const plan = selectBatch(paths, locais, 8);
@@ -21,7 +21,7 @@ describe('selectBatch', () => {
     expect(plan.restantes).toBe(22);
   });
 
-  it('o cenário real: rajada de 7 áudios toda na nuvem → processa todos (cabem no teto)', () => {
+  it('the real scenario: a burst of 7 audios all in the cloud → processes all (they fit in the cap)', () => {
     const paths = Array.from({ length: 7 }, (_, i) => `nuvem${i}.ogg`);
     const plan = selectBatch(paths, new Set(), 8); // nenhum local
     expect(plan.processar).toHaveLength(7); // a IA chama 1x, recebe os 7
@@ -37,13 +37,13 @@ describe('selectBatch', () => {
     expect(plan.restantes).toBe(12);
   });
 
-  it('default usa BATCH_LIMIT', () => {
+  it('default uses BATCH_LIMIT', () => {
     const paths = Array.from({ length: BATCH_LIMIT + 5 }, (_, i) => `m${i}.ogg`);
     const plan = selectBatch(paths, new Set(paths));
     expect(plan.processar).toHaveLength(BATCH_LIMIT);
   });
 
-  it('lista vazia → nada a fazer', () => {
+  it('empty list → nothing to do', () => {
     const plan = selectBatch([], new Set());
     expect(plan.processar).toEqual([]);
     expect(plan.restantes).toBe(0);

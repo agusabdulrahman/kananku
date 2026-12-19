@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-// Mensagem recebida em DM pode estar gravada com `sender` vazio. Quem escreveu é o
-// outro lado da conversa (o `groupJid`); em grupo não dá para saber, fica como está.
+// A message received in a DM may be stored with an empty `sender`. Who wrote it is the
+// other side of the conversation (the `groupJid`); in a group it cannot be known, it stays as is.
 let tmp: string;
 let data: typeof import('./data');
 let contatos: typeof import('./contacts');
@@ -68,7 +68,7 @@ beforeAll(async () => {
       text: 'oi',
     }),
   );
-  // O contato da DM é do time.
+  // The DM contact is on the team.
   await writeFile(join(dir, '.team.json'), JSON.stringify(['5511900000002']));
   process.env.WAC_DATA_DIR = dir;
   data = await import('./data');
@@ -76,13 +76,13 @@ beforeAll(async () => {
   inbox = await import('./inbox');
 });
 
-describe('ordenação do histórico recuperado', () => {
-  it('ordena mensagens antes de montar a janela e preserva a ordem dentro do mesmo segundo', async () => {
+describe('ordering of the recovered history', () => {
+  it('sorts messages before building the window and preserves order within the same second', async () => {
     expect((await data.readGroupRecords('backfill')).map((m) => m.id)).toEqual(['antiga', 'recente', 'recente-2']);
     expect((await data.readGroupMessages('backfill', { limit: 2 })).map((m) => m.id)).toEqual(['recente', 'recente-2']);
   });
 
-  it('traz a mensagem antiga e a chamada anterior na página certa', async () => {
+  it('brings the old message and the previous call on the right page', async () => {
     const pagina = await data.readGroupMessages('backfill', { before: 'recente', limit: 2 });
     expect(pagina.map((m) => m.id)).toEqual(['antiga', 'call:C1']);
     expect(await data.readGroupMessages('backfill', { before: 'antiga', limit: 2 })).toEqual([]);
@@ -93,24 +93,24 @@ afterAll(async () => {
   await rm(tmp, { recursive: true, force: true });
 });
 
-describe('remetente vazio na leitura', () => {
-  it('recebida em DM fica com o outro lado da conversa', async () => {
+describe('empty sender on read', () => {
+  it('received in a DM keeps the other side of the conversation', async () => {
     const [minha, dele] = await data.readGroupRecords('dm-5511900000002');
     expect(minha?.sender).toBe('5511888888888@s.whatsapp.net');
     expect(dele?.sender).toBe(DM);
   });
 
-  it('em grupo continua vazio', async () => {
+  it('in a group it stays empty', async () => {
     const [m] = await data.readGroupRecords('grupo-b');
     expect(m?.sender).toBe('');
   });
 
-  it('o nome do contato da DM entra no índice', async () => {
+  it('the DM contact\'s name enters the index', async () => {
     const c = await contatos.buildContacts();
     expect(c.names.get('5511900000002')).toBe('Fulano Souza');
   });
 
-  it('mensagem do time na DM não conta como cliente esperando', async () => {
+  it('a team message in the DM does not count as a client waiting', async () => {
     const c = await contatos.buildContacts();
     const registros = await data.readGroupRecords('dm-5511900000002');
     expect(inbox.evaluateGroup(registros, c)).toBeNull();

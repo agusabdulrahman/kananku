@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """
-Extrai o perfil de escrita do operador a partir do histórico coletado.
+Extracts the operator's writing profile from the collected history.
 
-A ideia: em vez de descrever a própria voz de memória (que sempre sai idealizada),
-medir como você REALMENTE escreve, nas suas mensagens já enviadas. O relatório que
-sai daqui preenche a SKILL.md desta pasta.
+The idea: instead of describing your own voice from memory (which always comes out idealized),
+measure how you REALLY write, in the messages you already sent. The report that
+comes out of here fills in this folder's SKILL.md.
 
-Recorte importante — passe --antes com a data em que a automação começou a enviar
-por você. Depois dessa data as mensagens `fromMe` são da IA, e incluí-las faz o
-perfil aprender o próprio eco.
+Important cutoff — pass --antes with the date the automation started sending
+for you. After that date the `fromMe` messages are the AI's, and including them makes the
+profile learn its own echo.
 
-Uso:
+Usage:
     python3 extrair-voz.py --data data --antes 2026-06-01
     python3 extrair-voz.py --data data --antes 2026-06-01 --chats dm-5511999 grupo-x
 """
@@ -37,7 +37,7 @@ TRABALHO = re.compile(
 
 
 def carregar(data_dir, antes, chats):
-    """Devolve {slug: [mensagens minhas com texto]} dentro do recorte."""
+    """Returns {slug: [my messages with text]} within the cutoff."""
     por_chat = {}
     for msgs in sorted(pathlib.Path(data_dir).glob("*/messages.jsonl")):
         slug = msgs.parent.name
@@ -48,7 +48,7 @@ def carregar(data_dir, antes, chats):
             try:
                 m = json.loads(linha)
             except json.JSONDecodeError:
-                continue  # linha truncada
+                continue  # truncated line
             ts = m.get("timestamp") or ""
             if not ts or (antes and ts >= antes) or not m.get("fromMe"):
                 continue
@@ -66,7 +66,7 @@ def proporcao(textos, teste):
 
 
 def registro(textos):
-    """Score alto = informal (risada, gíria, balão curto). Baixo = registro de trabalho."""
+    """High score = informal (laughter, slang, short bubble). Low = work register."""
     n = len(textos)
     riso = sum(1 for t in textos if RISO.search(t)) / n
     giria = sum(1 for t in textos if GIRIA.search(t)) / n
@@ -76,10 +76,10 @@ def registro(textos):
 
 
 def triagem(por_chat, minimo):
-    print(f"\n{'='*70}\nTRIAGEM — separe os chats por registro antes de extrair\n{'='*70}")
-    print("Score alto = pessoal/informal. Score baixo = trabalho.")
-    print("Rode de novo com --chats <slugs> para extrair cada grupo separado.\n")
-    print(f"{'score':>6} {'msgs':>6} {'médio':>6}  chat")
+    print(f"\n{'='*70}\nTRIAGE — separate the chats by register before extracting\n{'='*70}")
+    print("High score = personal/informal. Low score = work.")
+    print("Run again with --chats <slugs> to extract each group separately.\n")
+    print(f"{'score':>6} {'msgs':>6} {'avg':>6}  chat")
     linhas = []
     for slug, msgs in por_chat.items():
         if len(msgs) < minimo:
@@ -89,11 +89,11 @@ def triagem(por_chat, minimo):
         linhas.append((registro(textos), len(textos), medio, slug))
     for score, n, medio, slug in sorted(linhas, reverse=True):
         print(f"{score:>6} {n:>6} {medio:>6}  {slug}")
-    print(f"\n{len(linhas)} chats com pelo menos {minimo} mensagens suas.")
+    print(f"\n{len(linhas)} chats with at least {minimo} messages from you.")
 
 
 def rajadas(por_chat, gap=90):
-    """Balões consecutivos do mesmo remetente contam como uma rajada."""
+    """Consecutive bubbles from the same sender count as one burst."""
     tamanhos = collections.Counter()
     for msgs in por_chat.values():
         corrente = 1
@@ -113,37 +113,37 @@ def perfil(por_chat):
     textos = [m["t"] for msgs in por_chat.values() for m in msgs]
     n = len(textos)
     if not n:
-        print("Nenhuma mensagem no recorte. Confira --data e --antes.")
+        print("No messages within the cutoff. Check --data and --antes.")
         return
 
-    print(f"\n{'='*70}\nPERFIL — {n} mensagens suas, {len(por_chat)} chats\n{'='*70}")
+    print(f"\n{'='*70}\nPROFILE — {n} messages from you, {len(por_chat)} chats\n{'='*70}")
 
     tam = sorted(len(t) for t in textos)
-    print(f"\n## Tamanho do balão")
-    print(f"  mediana {tam[n//2]} · p25 {tam[n//4]} · p75 {tam[3*n//4]} · p95 {tam[int(.95*n)]}")
+    print(f"\n## Bubble size")
+    print(f"  median {tam[n//2]} · p25 {tam[n//4]} · p75 {tam[3*n//4]} · p95 {tam[int(.95*n)]}")
 
     r = rajadas(por_chat)
     total_r = sum(r.values())
     media_r = sum(k * v for k, v in r.items()) / total_r
-    print(f"\n## Rajada (balões seguidos, gap < 90s)")
-    print(f"  média {media_r:.2f} balões · " + " · ".join(
+    print(f"\n## Burst (consecutive bubbles, gap < 90s)")
+    print(f"  average {media_r:.2f} bubbles · " + " · ".join(
         f"{k}: {v/total_r*100:.0f}%" for k, v in sorted(r.items())[:5]))
 
-    print(f"\n## Pontuação e caixa (preencha a tabela da SKILL.md com isto)")
+    print(f"\n## Punctuation and case (fill in the SKILL.md table with this)")
     for rotulo, teste in [
-        ("sem pontuação final", lambda t: t[-1] not in ".?!…"),
-        ("ponto final", lambda t: t.endswith(".") and not t.endswith("...")),
-        ("interrogação", lambda t: t.endswith("?")),
-        ("vírgula", lambda t: "," in t),
-        ("maiúscula inicial", lambda t: t[:1].isupper()),
-        ("tudo minúsculo", lambda t: t == t.lower() and any(c.isalpha() for c in t)),
+        ("no final punctuation", lambda t: t[-1] not in ".?!…"),
+        ("final period", lambda t: t.endswith(".") and not t.endswith("...")),
+        ("question mark", lambda t: t.endswith("?")),
+        ("comma", lambda t: "," in t),
+        ("initial capital", lambda t: t[:1].isupper()),
+        ("all lowercase", lambda t: t == t.lower() and any(c.isalpha() for c in t)),
         ("emoji", lambda t: bool(EMOJI.search(t))),
-        ("risada", lambda t: bool(RISO.search(t))),
-        ("multi-linha", lambda t: "\n" in t),
+        ("laughter", lambda t: bool(RISO.search(t))),
+        ("multi-line", lambda t: "\n" in t),
     ]:
         print(f"  {rotulo:>22}: {proporcao(textos, teste):.0f}%")
 
-    print(f"\n## Abreviação — conte os dois lados antes de escolher um")
+    print(f"\n## Abbreviation — count both sides before choosing one")
     baixo = [t.lower() for t in textos]
     def conta(p):
         return sum(len(re.findall(rf"\b{p}\b", t)) for t in baixo)
@@ -151,7 +151,7 @@ def perfil(por_chat):
                  ("tb", "também"), ("n", "não"), ("to", "estou"), ("ta", "está")]:
         print(f"  {a}={conta(a):<5} {b}={conta(b)}")
 
-    print(f"\n## Teto de frequência — nenhum marcador deve virar bordão")
+    print(f"\n## Frequency cap — no marker should become a catchphrase")
     primeiras = collections.Counter()
     for t in textos:
         w = re.split(r"[\s,!?.]+", t.strip().lower())[0][:12]
@@ -159,15 +159,15 @@ def perfil(por_chat):
             primeiras[w] += 1
     total_p = sum(primeiras.values())
     topo, qtd = primeiras.most_common(1)[0]
-    print(f"  {len(primeiras)} aberturas distintas · a mais comum ('{topo}') é só {qtd/total_p*100:.1f}%")
+    print(f"  {len(primeiras)} distinct openings · the most common ('{topo}') is only {qtd/total_p*100:.1f}%")
     print("  top 15: " + " · ".join(f"{k} {v/total_p*100:.1f}%" for k, v in primeiras.most_common(15)))
 
-    print(f"\n## Abertura: primeiro contato vs continuação")
+    print(f"\n## Opening: first contact vs continuation")
     prim, cont = [], []
     for msgs in por_chat.values():
         prim.append(msgs[0]["t"])
         cont.extend(m["t"] for m in msgs[1:])
-    for rotulo, pool in [("1º contato", prim), ("continuação", cont)]:
+    for rotulo, pool in [("1st contact", prim), ("continuation", cont)]:
         if not pool:
             continue
         marca = {p: proporcao(pool, lambda t, p=p: t.lower().startswith(p))
@@ -175,47 +175,47 @@ def perfil(por_chat):
         print(f"  {rotulo:>12} (n={len(pool)}): " +
               " · ".join(f"{k} {v:.0f}%" for k, v in marca.items() if v >= 1))
 
-    print(f"\n## Emoji usado (a paleta é fechada — fora dela entrega)")
+    print(f"\n## Emoji used (the palette is closed — outside it gives you away)")
     emo = collections.Counter(e for t in textos for e in EMOJI.findall(t))
-    print("  " + (" ".join(f"{k}×{v}" for k, v in emo.most_common(12)) or "(nenhum)"))
+    print("  " + (" ".join(f"{k}×{v}" for k, v in emo.most_common(12)) or "(none)"))
 
-    print(f"\n## Risada, exatamente como você escreve")
+    print(f"\n## Laughter, exactly as you write it")
     riso = collections.Counter(r for t in textos for r in RISO.findall(t.lower()))
-    print("  " + (" · ".join(f"'{k}' ×{v}" for k, v in riso.most_common(8)) or "(nenhuma)"))
+    print("  " + (" · ".join(f"'{k}' ×{v}" for k, v in riso.most_common(8)) or "(none)"))
 
-    print(f"\n## Palavras mais usadas")
+    print(f"\n## Most used words")
     palavras = collections.Counter()
     for t in baixo:
         palavras.update(re.findall(r"[a-zà-ú0-9']+", t))
     print("  " + ", ".join(f"{k}({v})" for k, v in palavras.most_common(40)))
 
-    print(f"\n## Mensagens que você mais repete")
+    print(f"\n## Messages you repeat most")
     repetidas = collections.Counter(t.lower() for t in textos if len(t) < 40)
     print("  " + ", ".join(f'"{k}"×{v}' for k, v in repetidas.most_common(15)))
 
-    print("\nAgora leia 30–40 rajadas suas de verdade antes de escrever a SKILL.md —")
-    print("estatística dá as proporções, mas o ritmo e o jeito de virar uma frase")
-    print("só aparecem lendo. Copie exemplos REAIS pra skill, não invente frases.\n")
+    print("\nNow read 30–40 of your real bursts before writing SKILL.md —")
+    print("statistics give the proportions, but the rhythm and the way of turning a sentence")
+    print("only show up by reading. Copy REAL examples into the skill, do not invent sentences.\n")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--data", default="data", help="diretório do coletor (default: data)")
+    ap.add_argument("--data", default="data", help="collector directory (default: data)")
     ap.add_argument("--antes", default=None, metavar="YYYY-MM-DD",
-                    help="use só mensagens ANTERIORES a esta data — a data em que a "
-                         "automação começou a enviar por você")
+                    help="use only messages BEFORE this date — the date the "
+                         "automation started sending for you")
     ap.add_argument("--chats", nargs="*", default=None,
-                    help="restringe a estes slugs (use depois da triagem)")
+                    help="restrict to these slugs (use after triage)")
     ap.add_argument("--min", type=int, default=25,
-                    help="mínimo de mensagens suas pra um chat entrar na triagem")
+                    help="minimum number of your messages for a chat to enter triage")
     ap.add_argument("--triagem", action="store_true",
-                    help="só lista os chats por registro, sem extrair o perfil")
+                    help="only lists the chats by register, without extracting the profile")
     args = ap.parse_args()
 
     por_chat = carregar(args.data, args.antes, set(args.chats) if args.chats else None)
     if not por_chat:
-        print(f"Nada encontrado em {args.data}/*/messages.jsonl dentro do recorte.")
+        print(f"Nothing found in {args.data}/*/messages.jsonl within the cutoff.")
         return
     if args.triagem or not args.chats:
         triagem(por_chat, args.min)

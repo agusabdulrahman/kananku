@@ -1,109 +1,109 @@
 ---
 name: plantao
-description: Use quando o operador pedir pra "ficar de olho", "monitorar", "me avisa/me acorda quando chegar mensagem" num chat de WhatsApp — em qualquer sessão, de qualquer diretório. Também quando um monitor de WhatsApp já armado está mudo/não dispara.
+description: Use when the operator asks to "ficar de olho", "monitorar", "me avisa/me acorda quando chegar mensagem" on a WhatsApp chat — in any session, from any directory. Also when an already-armed WhatsApp monitor is silent/not firing.
 ---
 
-# Plantão de mensagens WhatsApp
+# WhatsApp message standby (plantão)
 
 ## Overview
 
-Arma **UM** Monitor do harness que acorda o agente a cada mensagem nova de um chat,
-via **SSE da nuvem** — funciona com o Mac "limpo" (não precisa de coletor local, `npm run dev`,
-pm2 nem sync). O coletor 24/7 é o da nuvem (Railway); o Mac só segura uma conexão HTTP.
+Arms **ONE** harness Monitor that wakes the agent on every new message in a chat,
+via **SSE from the cloud** — it works with a "clean" Mac (no local collector, `npm run dev`,
+pm2 or sync needed). The 24/7 collector is the cloud one (Railway); the Mac only holds an HTTP connection.
 
-REPO = raiz do repositório do kananku, ou a pasta do plugin quando instalado como plugin (no
-Antigravity, `~/.gemini/config/plugins/wacrew`). Use paths ABSOLUTOS (a sessão pode estar em
-outro diretório). No Claude Code, com a skill instalada por symlink, descubra assim:
+REPO = the root of the kananku repository, or the plugin folder when installed as a plugin (in
+Antigravity, `~/.gemini/config/plugins/wacrew`). Use ABSOLUTE paths (the session may be in
+another directory). In Claude Code, with the skill installed by symlink, find it like this:
 ```bash
 REPO="$(dirname "$(dirname "$(dirname "$(readlink -f ~/.claude/skills/plantao)")")")"
 ```
 
-## Passos
+## Steps
 
-**0. Se o pedido NÃO nomeia o chat** ("fica de olho no whatsapp", "arma um plantão aí") **ou o
-nome é ambíguo**, descubra por contexto — NUNCA escolha sozinho:
-- Repo linkado? Se existir `.claude/whatsapp.json` no projeto atual, o chat é o de lá (use o slug
-  e pule pro passo 2).
-- Senão, derive tokens do projeto (nome da pasta do cwd, `"name"` do package.json) e ranqueie os
-  chats parecidos: `$REPO/scripts/plantao-candidatos.sh <tokens>` (sem tokens = mais ativos).
-- Monte um `AskUserQuestion` com os até 4 candidatos como opções (label = nome do chat) — quem
-  quiser outro usa o "Other" (digita o nome, resolva pelo passo 1).
+**0. If the request does NOT name the chat** ("fica de olho no whatsapp", "arma um plantão aí") **or the
+name is ambiguous**, work it out from context — NEVER pick on your own:
+- Linked repo? If `.claude/whatsapp.json` exists in the current project, the chat is the one there (use the slug
+  and skip to step 2).
+- Otherwise, derive tokens from the project (the cwd's folder name, `"name"` in package.json) and rank the similar
+  chats: `$REPO/scripts/plantao-candidatos.sh <tokens>` (no tokens = the most active).
+- Build an `AskUserQuestion` with up to 4 candidates as options (label = chat name) — whoever
+  wants another uses "Other" (types the name, resolve it through step 1).
 
-**1. Resolver o slug** (nome do chat → slug):
+**1. Resolve the slug** (chat name → slug):
 ```bash
-# credenciais: ~/.wacrew/env (vale em qualquer runtime) ou o arquivo de variáveis da raiz do repo
+# credentials: ~/.wacrew/env (works in any runtime) or the variables file at the repo root
 for f in "$HOME/.wacrew/env" "$REPO/.env"; do [ -f "$f" ] && { set -a; . "$f"; set +a; break; }; done
 curl -s -u "$WAC_CLOUD_USER:$WAC_CLOUD_PASS" "$WAC_CLOUD_URL/api/groups/summary" \
   | python3 -c 'import sys,json
 for g in json.load(sys.stdin):
-    if "NOME_BUSCADO".lower() in (str(g.get("name",""))+g.get("slug","")).lower():
+    if "SEARCHED_NAME".lower() in (str(g.get("name",""))+g.get("slug","")).lower():
         print(g["slug"],"|",g["name"])'
 ```
 
-**2. Checar a CAPTURA do grupo (pegadinha de grupo novo/recém-criado):** grupo novo nasce com
-`watch: false` na nuvem — o monitor ficaria armado mas **surdo pra sempre**. Cheque em
-`GET /api/groups` (procure o chat pelo nome). Atenção: esse endpoint traz `id`/`name`/`watch`
-mas **NÃO traz `slug`** — slug vem só do `/api/groups/summary` (passo 1); não tente tirar daqui.
-Se `"watch": false`, ligue:
+**2. Check the group's CAPTURE (the new/just-created group pitfall):** a new group is born with
+`watch: false` in the cloud — the monitor would be armed but **deaf forever**. Check in
+`GET /api/groups` (look the chat up by name). Note: this endpoint brings `id`/`name`/`watch`
+but **NOT `slug`** — the slug only comes from `/api/groups/summary` (step 1); do not try to take it from here.
+If `"watch": false`, turn it on:
 ```bash
 curl -s -u "$WAC_CLOUD_USER:$WAC_CLOUD_PASS" -X POST -H "content-type: application/json" \
-  -d '{"id":"<jid do grupo>","watch":true}' "$WAC_CLOUD_URL/api/groups"
+  -d '{"id":"<group jid>","watch":true}' "$WAC_CLOUD_URL/api/groups"
 ```
-(O coletor da nuvem tem hot-reload do config — vale na hora, sem restart.)
+(The cloud collector hot-reloads the config — it takes effect immediately, no restart.)
 
-**3. Matar monitor zumbi:** `TaskList` → `TaskStop` em qualquer Monitor antigo do MESMO chat.
-Armar sem matar o antigo = disparo em duplicata/triplicata.
+**3. Kill zombie monitors:** `TaskList` → `TaskStop` on any old Monitor of the SAME chat.
+Arming without killing the old one = duplicate/triplicate triggers.
 
-**4. Armar o Monitor** (o script encapsula SSE + reconexão com retomada + lock + filtro):
+**4. Arm the Monitor** (the script encapsulates SSE + reconnection with resume + lock + filter):
 ```
-Monitor(timeout_ms: 1800000, description: "Plantão SSE em <slug>[, <slug2>...]", command:
+Monitor(timeout_ms: 1800000, description: "SSE standby on <slug>[, <slug2>...]", command:
   $REPO/scripts/plantao-stream.sh <slug> [<slug2> ...])
 ```
-($REPO expandido pro path absoluto real — o Monitor não herda variáveis da sua sessão.)
-**O Monitor do harness expira: teto de 30 min (`timeout_ms: 1800000`), não existe mais
-`persistent`.** Na notificação de expiração, rearme com o MESMO command na hora — o lock do
-script libera sozinho (pid morto) e o plantão novo começa em "agora"; o buraco é de segundos.
-Se a sessão ficou parada muito tempo, confira o chat com `ler_mensagens` em vez de confiar só
-no disparo.
-Vários chats = UM Monitor com vários slugs (uma conexão só; a linha vem com `[slug]` na frente).
-`--alertar` no lugar dos slugs acompanha todos os chats com `alertar` ligado na triagem.
-**Coletor PESSOAL** (o 2º container, WhatsApp pessoal do operador): prefixe `PLANTAO_CLOUD=pessoal`
-no command (`PLANTAO_CLOUD=pessoal $REPO/scripts/plantao-stream.sh <slug>`); o script usa o trio
-`WAC_PESSOAL_*` do arquivo de ambiente da raiz. Slugs do pessoal vêm do MCP `whatsapp-pessoal`
-(`listar_grupos` lá), não do principal — são contas diferentes.
-Se o Monitor morrer na hora com código 3 e "plantão já ativo", já existe plantão desse
-conjunto nesta máquina (outra sessão ou zumbi) — não é erro do script; ache e mate o antigo.
+($REPO expanded to the real absolute path — the Monitor does not inherit your session's variables.)
+**The harness Monitor expires: a 30 min cap (`timeout_ms: 1800000`), `persistent` no
+longer exists.** On the expiry notification, re-arm with the SAME command right away — the script's lock
+frees itself (dead pid) and the new standby starts at "now"; the gap is seconds.
+If the session sat idle for a long time, check the chat with `ler_mensagens` instead of trusting only
+the trigger.
+Several chats = ONE Monitor with several slugs (a single connection; the line comes with `[slug]` in front).
+`--alertar` in place of the slugs follows all the chats with `alertar` on in triage.
+**PERSONAL collector** (the 2nd container, the operator's personal WhatsApp): prefix `PLANTAO_CLOUD=pessoal`
+in the command (`PLANTAO_CLOUD=pessoal $REPO/scripts/plantao-stream.sh <slug>`); the script uses the
+`WAC_PESSOAL_*` trio from the root environment file. Personal slugs come from the `whatsapp-pessoal` MCP
+(`listar_grupos` there), not from the main one — they are different accounts.
+If the Monitor dies right away with code 3 and "plantão já ativo", a standby for that
+set already exists on this machine (another session or a zombie) — it is not a script error; find and kill the old one.
 
-**5. Confirmar pro operador:** plantão armado; o que o próprio agente/MCP manda não dispara;
-resposta manual dele (celular/web) dispara como contexto.
+**5. Confirm to the operator:** standby armed; what the agent/MCP itself sends does not fire;
+their manual reply (phone/web) fires as context.
 
-## Quando o monitor disparar
+## When the monitor fires
 
-Cada linha é um evento, e o prefixo diz quem escreveu:
-- `Fulano: texto` — mensagem recebida. Se precisar de contexto/mídia, use as tools MCP
-  (`ler_mensagens` etc.). **Não responda no grupo por conta própria** — o pedido foi "me avisa";
-  respeite o modo do chat (`confirmar` é o default).
-- `Você (celular): texto` / `Você (web): texto` — o OPERADOR respondeu na mão. Absorva como
-  contexto (ele já cuidou daquilo; não repita, não responda por cima, não avise que viu). Só
-  fale se o que ele escreveu contradiz algo que você sabe do projeto.
-- `Painel (<login>): texto` — alguém da equipe (ou o próprio operador, com o login dele)
-  respondeu pelo painel; é contexto, não responder por cima nem repetir.
-- `IA da Meta (sua conta): texto` — resposta automática da Meta em nome da conta. Trate como
-  contexto e avise o operador se ela prometeu algo errado.
-- O que o próprio agente/MCP mandou NÃO aparece (o servidor oculta `origem: coletor`).
+Each line is an event, and the prefix says who wrote:
+- `Fulano: text` — received message. If you need context/media, use the MCP tools
+  (`ler_mensagens` etc.). **Do not reply in the group on your own** — the request was "tell me";
+  respect the chat's mode (`confirmar` is the default).
+- `Você (celular): text` / `Você (web): text` — the OPERATOR replied by hand. Absorb it as
+  context (they already handled it; do not repeat, do not reply on top of it, do not say you saw it). Only
+  speak up if what they wrote contradicts something you know about the project.
+- `Painel (<login>): text` — someone on the team (or the operator themself, with their login)
+  replied through the panel; it is context, do not reply on top of it or repeat it.
+- `IA da Meta (sua conta): text` — Meta's automatic reply on behalf of the account. Treat it as
+  context and warn the operator if it promised something wrong.
+- What the agent/MCP itself sent does NOT appear (the server hides `origem: coletor`).
 
-Conexão que cai (deploy, wifi) reconecta sozinha e retoma de onde parou — nada se perde no
-buraco (teto de 200 mensagens por chat; acima disso o servidor avisa que truncou).
+A connection that drops (deploy, wifi) reconnects on its own and resumes where it left off — nothing is lost in the
+gap (cap of 200 messages per chat; above that the server warns it truncated).
 
-## Erros comuns
+## Common mistakes
 
-- **Receita antiga (`tail -F` no `data/<slug>/messages.jsonl` local):** só funciona com o coletor
-  LOCAL rodando (`npm run dev`). Com o Mac limpo o arquivo não cresce e o monitor fica MUDO.
-  Use sempre o script da nuvem (passo 4); a receita local é só pra quando o dev está de pé.
-- **Pular o passo 2:** monitor armado num grupo com `watch: false` nunca dispara.
-- **Monitor mudo depois de renomearem o grupo:** o slug é estável por jid (não muda com o
-  nome), então o plantão continua válido — mas se o monitor foi armado ANTES da era do slug
-  estável num slug derivado do nome antigo/novo errado, re-resolva o slug no passo 1
-  (`listar_grupos` traz `renomeados`) e rearme.
-- **Checar pm2/coletor local como pré-requisito:** não é — o plantão via nuvem não precisa de
-  processo local nenhum.
+- **Old recipe (`tail -F` on the local `data/<slug>/messages.jsonl`):** it only works with the LOCAL
+  collector running (`npm run dev`). With a clean Mac the file does not grow and the monitor stays SILENT.
+  Always use the cloud script (step 4); the local recipe is only for when the dev setup is up.
+- **Skipping step 2:** a monitor armed on a group with `watch: false` never fires.
+- **Silent monitor after the group was renamed:** the slug is stable per jid (it does not change with the
+  name), so the standby stays valid — but if the monitor was armed BEFORE the stable-slug era
+  on a slug derived from the wrong old/new name, re-resolve the slug in step 1
+  (`listar_grupos` brings `renomeados`) and re-arm.
+- **Checking pm2/local collector as a prerequisite:** it is not — the standby via the cloud needs no
+  local process at all.

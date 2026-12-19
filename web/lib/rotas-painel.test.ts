@@ -3,7 +3,7 @@ import { destinoSemSessao, rotasPainel } from './rotas-painel';
 
 const msg = { id: 'M1', groupJid: '120363000000000000@g.us', sender: '5511999999999@s.whatsapp.net', fromMe: false };
 
-describe('rotas do dono = as de hoje (sem mudança de comportamento)', () => {
+describe('owner routes = today\'s (no behavior change)', () => {
   const r = rotasPainel('dono');
   it('leitura', () => {
     expect(r.inicio).toBe('/');
@@ -36,7 +36,7 @@ describe('rotas do dono = as de hoje (sem mudança de comportamento)', () => {
 
 describe('rotas do atendimento', () => {
   const r = rotasPainel('atendimento');
-  it('tudo sob /api/atendimento, endereçado por slug, sem copiloto/time', () => {
+  it('everything under /api/atendimento, addressed by slug, without copilot/team', () => {
     expect(r.inicio).toBe('/atendimento');
     expect(r.caixa).toBe('/atendimento');
     expect(r.fila).toBe('/api/atendimento/fila');
@@ -57,13 +57,13 @@ describe('rotas do atendimento', () => {
 });
 
 describe('destinoSemSessao', () => {
-  it('atendimento: 401 leva ao login voltando pra onde estava', () => {
+  it('attendance: 401 leads to login returning to where it was', () => {
     expect(destinoSemSessao(rotasPainel('atendimento'), 401, '/atendimento/g/grupo-a')).toBe('/login?next=%2Fatendimento%2Fg%2Fgrupo-a');
   });
-  it('atendimento: outros status não mexem na navegação', () => {
+  it('attendance: other statuses do not affect navigation', () => {
     for (const s of [200, 403, 404, 422, 500]) expect(destinoSemSessao(rotasPainel('atendimento'), s, '/atendimento')).toBeNull();
   });
-  it('dono: nunca redireciona (comportamento de sempre)', () => {
+  it('owner: never redirects (the usual behavior)', () => {
     expect(destinoSemSessao(rotasPainel('dono'), 401, '/g/grupo-a')).toBeNull();
   });
 });

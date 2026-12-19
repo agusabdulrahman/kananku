@@ -1,110 +1,109 @@
-# Voz do operador — como preencher
+# Operator voice — how to fill it in
 
-Esta pasta é um **molde**. Ela não descreve ninguém até você rodar a extração sobre o
-seu próprio histórico e preencher os campos `{{...}}` do `SKILL.md`.
+This folder is a **template**. It does not describe anyone until you run the extraction over
+your own history and fill in the `{{...}}` fields of `SKILL.md`.
 
-**Caminho rápido:** peça ao seu agente para rodar a ferramenta `gerar_voz` do MCP. Ela mede
-o seu histórico direto no coletor (local ou na nuvem), separa sozinha o que você digitou do
-que a automação mandou, divide trabalho e pessoal e devolve o `SKILL.md` preenchido, com
-exemplos reais. O agente mostra a triagem, você corrige o que estiver no modo errado, e ele
-grava a skill. O passo a passo abaixo é o caminho manual, para quem quer revisar cada número.
+**Fast path:** ask your agent to run the MCP `gerar_voz` tool. It measures
+your history directly on the collector (local or cloud), separates what you typed from
+what the automation sent by itself, splits work from personal and returns the filled-in `SKILL.md`, with
+real examples. The agent shows the triage, you correct whatever is in the wrong mode, and it
+saves the skill. The step-by-step below is the manual path, for those who want to review every number.
 
-O objetivo: quando o agente escrever uma mensagem que vai pro WhatsApp em seu nome, que
-ela soe como **você**, e não como um assistente educado. A diferença entre as duas
-coisas é medível, e é isso que o script mede.
+The goal: when the agent writes a message that goes to WhatsApp in your name, it should
+sound like **you**, and not like a polite assistant. The difference between the two
+is measurable, and that is what the script measures.
 
-## Por que não basta descrever seu estilo
+## Why describing your style is not enough
 
-Se você escrever "sou informal, uso gíria, escrevo curto", o resultado vai ser uma
-caricatura genérica de informalidade. Ninguém sabe de cabeça que usa vírgula em 28% das
-mensagens, ou que a palavra com que mais começa mensagem representa só 4% delas.
+If you write "I am informal, I use slang, I write short", the result will be a generic
+caricature of informality. Nobody knows offhand that they use a comma in 28% of
+messages, or that the word they open messages with most represents only 4% of them.
 
-Esses números são o que separa "informal" de **você**. E eles já estão no seu histórico.
+Those numbers are what separates "informal" from **you**. And they are already in your history.
 
-## Passo 1 — descubra a data de corte
+## Step 1 — find the cutoff date
 
-A data em que a automação começou a enviar mensagem por você. Tudo a partir dali é
-texto de IA, e incluir isso faz o perfil aprender o próprio eco em vez do seu jeito.
+The date on which the automation started sending messages for you. Everything from then on is
+AI text, and including it makes the profile learn its own echo instead of your way of writing.
 
-Se você acabou de instalar o coletor e nunca automatizou envio, use a data de hoje.
+If you just installed the collector and never automated sending, use today's date.
 
-## Passo 2 — triagem: separe pessoal de trabalho
+## Step 2 — triage: separate personal from work
 
 ```bash
 python3 .claude/skills/voz-do-operador/extrair-voz.py \
     --data data --antes 2026-06-01 --triagem
 ```
 
-Sai uma lista de chats ordenada por registro: score alto = informal/pessoal, score
-baixo = trabalho. Você vai extrair **dois perfis separados**, porque quase todo mundo
-escreve diferente com um amigo e com um cliente — e é o perfil de trabalho que o
-atendimento usa.
+It prints a list of chats sorted by register: high score = informal/personal, low
+score = work. You will extract **two separate profiles**, because almost everyone
+writes differently to a friend and to a client — and it is the work profile that
+customer support uses.
 
-Anote os slugs de cada grupo. Confie no seu julgamento, não só no score: você sabe quem
-é cliente e quem é amigo.
+Note down the slugs of each group. Trust your own judgment, not only the score: you know who
+is a client and who is a friend.
 
-## Passo 3 — extraia cada perfil
+## Step 3 — extract each profile
 
 ```bash
-# perfil profissional (chats de trabalho)
+# professional profile (work chats)
 python3 .claude/skills/voz-do-operador/extrair-voz.py \
     --data data --antes 2026-06-01 --chats slug-cliente-1 slug-cliente-2 ...
 
-# perfil pessoal (chats de amigo/família)
+# personal profile (friend/family chats)
 python3 .claude/skills/voz-do-operador/extrair-voz.py \
     --data data --antes 2026-06-01 --chats slug-amigo-1 slug-amigo-2 ...
 ```
 
-O relatório traz tamanho de balão, rajada, pontuação, caixa, pares de abreviação,
-teto de frequência das aberturas, paleta de emoji, grafia da risada e as palavras mais
-repetidas.
+The report brings bubble size, burst, punctuation, case, abbreviation pairs,
+opening frequency cap, emoji palette, laughter spelling and the most
+repeated words.
 
-## Passo 4 — leia antes de escrever
+## Step 4 — read before you write
 
-**Estatística dá as proporções; ela não dá o ritmo.** Abra 30 ou 40 rajadas suas de
-verdade e leia. É lendo que aparecem as coisas que nenhum contador pega: como você vira
-uma frase no meio, como você discorda sem dizer não, a partícula que você usa e mais
-ninguém usa.
+**Statistics give the proportions; they do not give the rhythm.** Open 30 or 40 of your real
+bursts and read them. Reading is where things no counter catches show up: how you turn
+a sentence midway, how you disagree without saying no, the particle you use and nobody else does.
 
-Copie exemplos **reais** pro `SKILL.md`. Não escreva exemplos "no estilo de" — o valor
-inteiro do arquivo vem de ele não ser inventado.
+Copy **real** examples into `SKILL.md`. Do not write examples "in the style of" — the whole
+value of the file comes from it not being made up.
 
-## Passo 5 — preencha o SKILL.md
+## Step 5 — fill in SKILL.md
 
-Substitua todo `{{...}}`. Um campo deixado pela metade é pior que vazio: parece
-autoridade e não é.
+Replace every `{{...}}`. A field left half done is worse than empty: it looks like
+authority and is not.
 
-Duas seções merecem cuidado extra:
+Two sections deserve extra care:
 
-- **Teto de frequência.** É a regra que mais protege a voz. Se o agente usar seu
-  bordão preferido em toda mensagem, ele vai estar dezenas de vezes acima da sua
-  frequência real, e isso soa robô mesmo com o vocabulário certo.
-- **O que não aparece no profissional.** Compare os dois perfis: o que tem contagem
-  alta no pessoal e **zero** no trabalho é exatamente o que não pode vazar pro cliente.
+- **Frequency cap.** It is the rule that protects the voice most. If the agent uses your
+  favorite catchphrase in every message, it will be dozens of times above your real
+  frequency, and that sounds robotic even with the right vocabulary.
+- **What does not appear in the professional profile.** Compare the two profiles: what has a high
+  count in the personal one and **zero** in the work one is exactly what must not leak to the client.
 
-## Passo 6 — teste com gabarito
+## Step 6 — test against an answer key
 
-Pegue uma conversa real e reescreva algumas mensagens suas usando a skill. Compare com
-o que você realmente escreveu na época. Onde divergir, o arquivo está errado — ajuste
-o arquivo, não a sua memória.
+Take a real conversation and rewrite some of your messages using the skill. Compare with
+what you actually wrote at the time. Where they diverge, the file is wrong — adjust
+the file, not your memory.
 
-## Passo 7 — deixe o agente obrigado a usar
+## Step 7 — make the agent required to use it
 
-Instrução em prompt é lembrete; o agente pode passar reto. Este projeto traz duas
-camadas mais fortes, e elas já estão configuradas:
+An instruction in a prompt is a reminder; the agent can skip it. This project ships two
+stronger layers, and they are already configured:
 
-- **`instructions` do servidor MCP** (`web/mcp/server.ts`) — carrega no início da
-  sessão, antes de qualquer decisão de envio.
-- **hook `PreToolUse`** (`.claude/hooks/exigir-voz.sh`) — nega a chamada das tools de
-  envio quando a skill de voz não foi carregada na sessão. O agente lê o motivo,
-  carrega e tenta de novo sozinho.
+- **MCP server `instructions`** (`web/mcp/server.ts`) — loaded at the start of the
+  session, before any send decision.
+- **`PreToolUse` hook** (`.claude/hooks/exigir-voz.sh`) — denies the call to the send
+  tools when the voice skill was not loaded in the session. The agent reads the reason,
+  loads it and tries again on its own.
 
-O hook procura a skill pelo nome. Se você renomear a sua, ajuste o `SKILL` no script.
+The hook looks for the skill by name. If you rename yours, adjust `SKILL` in the script.
 
-## Privacidade
+## Privacy
 
-**Não versione o corpus extraído nem a sua skill preenchida.** Os dois contêm conversa
-privada sua e de terceiros. Guarde a skill preenchida fora do repositório (por exemplo
-em `~/.claude/skills/<sua-voz>/`), e o corpus num diretório ignorado pelo git.
+**Do not version the extracted corpus or your filled-in skill.** Both contain
+private conversation of yours and of third parties. Keep the filled-in skill outside the repository (for example
+in `~/.claude/skills/<your-voice>/`), and the corpus in a directory ignored by git.
 
-Este molde é a única parte que vai pro repositório.
+This template is the only part that goes into the repository.

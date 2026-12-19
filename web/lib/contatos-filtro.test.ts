@@ -10,7 +10,7 @@ const lista: ContatoLinha[] = [
 ];
 
 describe('filtrarContatos', () => {
-  it('agrupa telefone e LID da mesma pessoa numa linha, com o slug da DM', () => {
+  it('groups the phone and LID of the same person in one row, with the DM slug', () => {
     const r = filtrarContatos(lista, 'dr paulo');
     expect(r.total).toBe(1);
     expect(r.mostrados[0]).toMatchObject({
@@ -21,23 +21,23 @@ describe('filtrarContatos', () => {
     });
   });
 
-  it('busca por número acha pelo id/dmJid, com ou sem formatação', () => {
+  it('search by number finds by id/dmJid, with or without formatting', () => {
     expect(filtrarContatos(lista, '+55 11 98765-0001').mostrados[0]?.slug).toBe('dm-5511987650001');
     expect(filtrarContatos(lista, '87650001').total).toBe(1);
   });
 
-  it('busca por nome ignora acento e caixa', () => {
+  it('search by name ignores accents and case', () => {
     expect(filtrarContatos(lista, 'jose acao').total).toBe(1);
   });
 
-  it('sem busca aplica o limite e avisa que truncou', () => {
+  it('without a search applies the limit and warns that it truncated', () => {
     const r = filtrarContatos(lista, undefined, 2);
     expect(r.mostrados).toHaveLength(2);
     expect(r.total).toBe(4);
     expect(r.truncado).toBe(true);
   });
 
-  it('sem dmJid o contato fica sozinho e sem slug', () => {
+  it('without a dmJid the contact stays alone and without a slug', () => {
     const r = filtrarContatos(lista, 'ação');
     expect(r.mostrados[0]).toMatchObject({ slug: null, ids: ['123'] });
   });

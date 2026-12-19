@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { OrcaCommandResult, OrcaPendingCommand, OrcaSnapshot } from './orca-bridge';
 
-// O loop é testado com a CLI e a nuvem simuladas: o que importa é o comportamento do
+// The loop is tested with the CLI and the cloud simulated: what matters is the behavior of the
 // agendamento, do watch por destino e do retorno dos resultados.
 const pushes: Array<{ url: string; commandResults: OrcaCommandResult[] }> = [];
 const respostas = new Map<string, () => { pendingCommands?: OrcaPendingCommand[]; watch?: string[] }>();
@@ -50,7 +50,7 @@ afterAll(async () => {
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 describe('watch por destino', () => {
-  it('a união sobrevive a um destino que responde sem watch', () => {
+  it('the union survives a destination that answers without watch', () => {
     relay.registrarTerminaisAssistidos('https://a', ['t1', 't2']);
     relay.registrarTerminaisAssistidos('https://b', ['t2', 't3']);
     expect([...relay.terminaisAssistidosAgora()].sort()).toEqual(['t1', 't2', 't3']);
@@ -62,7 +62,7 @@ describe('watch por destino', () => {
 });
 
 describe('loop do relay', () => {
-  it('sobrevive a callback que lança, devolve o resultado do push imediato e mantém o watch por destino', async () => {
+  it('survives a callback that throws, returns the immediate push result and keeps the watch per destination', async () => {
     const A = 'https://a.example';
     const B = 'https://b.example';
     // A devolve um comando no 1º push e, no push imediato seguinte, outro comando + watch.
@@ -82,12 +82,12 @@ describe('loop do relay', () => {
       unref: false,
       onCycle: (info) => {
         ciclos.push({ url: info.destino.url, lock: info.lock });
-        // Callback que lança não pode matar o loop (item do revisor).
+        // A callback that throws must not kill the loop (reviewer's item).
         if (ciclos.length === 1) throw new Error('callback quebrado');
       },
       onError: () => {
         erros++;
-        // O onCycle quebrado cai aqui; este também lança, direto no agendamento.
+        // The broken onCycle falls here; this one also throws, directly in the scheduling.
         if (erros === 1) throw new Error('onError quebrado');
       },
     });
@@ -95,7 +95,7 @@ describe('loop do relay', () => {
     // O primeiro ciclo sai em 800 ms; depois, a cada 30 ms.
     await esperar(1500);
 
-    // O loop continuou depois dos callbacks que lançaram.
+    // The loop kept going after the callbacks that threw.
     expect(ciclos.filter((c) => c.url === A && c.lock).length).toBeGreaterThan(5);
     expect(ciclos.filter((c) => c.url === B && c.lock).length).toBeGreaterThan(5);
     expect(erros).toBe(1);
@@ -107,7 +107,7 @@ describe('loop do relay', () => {
     // B nunca recebeu resultado de A.
     expect(pushes.filter((p) => p.url === B).flatMap((p) => p.commandResults)).toEqual([]);
 
-    // Watch de A permanece mesmo com B respondendo sem watch a cada ciclo.
+    // A's watch stays even with B answering without watch on every cycle.
     expect(relay.terminaisAssistidosAgora()).toEqual(['tA']);
   });
 });

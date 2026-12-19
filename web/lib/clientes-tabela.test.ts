@@ -14,7 +14,7 @@ import {
 } from './clientes-tabela';
 import type { Contrato } from './contratos';
 
-// 12/10/2026 15:00 em Brasília.
+// 12/10/2026 15:00 in Brasília.
 const AGORA = Date.parse('2026-10-12T18:00:00Z');
 
 const SEM: Contrato = { estado: 'sem', inicio: null, fim: null, valorMensal: null, limiteMensagens: null, nota: '' };
@@ -40,13 +40,13 @@ function linha(over: Partial<LinhaCliente> = {}): LinhaCliente {
 }
 
 describe('atividadeDiaria', () => {
-  it('conta por dia de Brasília, do mais antigo para hoje', () => {
+  it('counts by Brasília day, from oldest to today', () => {
     const dias = atividadeDiaria(
       [
         { timestamp: '2026-10-12T13:00:00Z' }, // hoje 10:00
         { timestamp: '2026-10-12T17:59:00Z' }, // hoje 14:59
-        { timestamp: '2026-10-12T02:59:00Z' }, // 11/10 23:59 em Brasília
-        { timestamp: '2026-09-13T12:00:00Z' }, // 29 dias atrás
+        { timestamp: '2026-10-12T02:59:00Z' }, // 11/10 23:59 in Brasília
+        { timestamp: '2026-09-13T12:00:00Z' }, // 29 days ago
       ],
       AGORA,
     );
@@ -57,10 +57,10 @@ describe('atividadeDiaria', () => {
     expect(dias.reduce((a, b) => a + b, 0)).toBe(4);
   });
 
-  it('ignora o que é mais velho que a janela, futuro ou inválido', () => {
+  it('ignores what is older than the window, future or invalid', () => {
     const dias = atividadeDiaria(
       [
-        { timestamp: '2026-09-12T12:00:00Z' }, // 30 dias atrás: fora
+        { timestamp: '2026-09-12T12:00:00Z' }, // 30 days ago: outside
         { timestamp: '2026-10-12T19:00:00Z' }, // depois de agora
         { timestamp: 'lixo' },
       ],
@@ -69,18 +69,18 @@ describe('atividadeDiaria', () => {
     expect(dias.every((n) => n === 0)).toBe(true);
   });
 
-  it('aceita outro tamanho de janela', () => {
+  it('accepts another window size', () => {
     expect(atividadeDiaria([{ timestamp: '2026-10-12T13:00:00Z' }], AGORA, 7)).toEqual([0, 0, 0, 0, 0, 0, 1]);
   });
 });
 
 describe('rotuloUltimaMsg', () => {
-  it('hoje mostra a hora de Brasília', () => {
+  it('today shows the Brasília time', () => {
     expect(rotuloUltimaMsg('2026-10-12T13:05:00Z', AGORA)).toBe('10:05');
   });
-  it('ontem, dia da semana até 6 dias, depois dia e mês', () => {
+  it('yesterday, weekday up to 6 days, then day and month', () => {
     expect(rotuloUltimaMsg('2026-10-11T23:00:00Z', AGORA)).toBe('yesterday'); // 11/10 20:00
-    expect(rotuloUltimaMsg('2026-10-12T02:00:00Z', AGORA)).toBe('yesterday'); // 11/10 23:00 em Brasília
+    expect(rotuloUltimaMsg('2026-10-12T02:00:00Z', AGORA)).toBe('yesterday'); // 11/10 23:00 in Brasília
     expect(rotuloUltimaMsg('2026-10-08T15:00:00Z', AGORA)).toBe('Thu');
     expect(rotuloUltimaMsg('2026-10-06T15:00:00Z', AGORA)).toBe('Tue');
     expect(rotuloUltimaMsg('2026-10-05T15:00:00Z', AGORA)).toBe('5 Oct');
@@ -89,7 +89,7 @@ describe('rotuloUltimaMsg', () => {
   it('outro ano leva o ano', () => {
     expect(rotuloUltimaMsg('2025-08-12T15:00:00Z', AGORA)).toBe('12 Aug 2025');
   });
-  it('sem data ou inválida vira travessão; relógio adiantado conta como hoje', () => {
+  it('no date or invalid becomes a dash; a clock ahead counts as today', () => {
     expect(rotuloUltimaMsg(null, AGORA)).toBe('—');
     expect(rotuloUltimaMsg('lixo', AGORA)).toBe('—');
     expect(rotuloUltimaMsg('2026-10-12T18:30:00Z', AGORA)).toBe('15:30');
@@ -97,11 +97,11 @@ describe('rotuloUltimaMsg', () => {
 });
 
 describe('rotuloDoContrato', () => {
-  it('ativo sem fim próximo', () => {
+  it('active with no near end', () => {
     expect(rotuloDoContrato(contrato({ estado: 'ativo' }), AGORA)).toEqual({ tom: 'ok', texto: 'Active' });
     expect(rotuloDoContrato(contrato({ estado: 'ativo', fim: '2026-12-31' }), AGORA)).toEqual({ tom: 'ok', texto: 'Active' });
   });
-  it('ativo que vence em até 30 dias pede renovação', () => {
+  it('active that expires within 30 days asks for renewal', () => {
     expect(rotuloDoContrato(contrato({ estado: 'ativo', fim: '2026-11-04' }), AGORA)).toEqual({
       tom: 'warn',
       texto: 'Renews in 23 days',
@@ -111,13 +111,13 @@ describe('rotuloDoContrato', () => {
     expect(rotuloDoContrato(contrato({ estado: 'ativo', fim: '2026-11-11' }), AGORA).texto).toBe('Renews in 30 days');
     expect(rotuloDoContrato(contrato({ estado: 'ativo', fim: '2026-11-12' }), AGORA).texto).toBe('Active');
   });
-  it('ativo com fim que já passou está vencido', () => {
+  it('active with an end that has already passed is expired', () => {
     expect(rotuloDoContrato(contrato({ estado: 'ativo', fim: '2026-09-30' }), AGORA)).toEqual({
       tom: 'danger',
       texto: 'Expired 30/09',
     });
   });
-  it('pausado, encerrado e sem contrato', () => {
+  it('paused, ended and no contract', () => {
     expect(rotuloDoContrato(contrato({ estado: 'pausado' }), AGORA)).toEqual({ tom: 'neutro', texto: 'Paused' });
     expect(rotuloDoContrato(contrato({ estado: 'encerrado' }), AGORA)).toEqual({ tom: 'neutro', texto: 'Ended' });
     expect(rotuloDoContrato(SEM, AGORA)).toEqual({ tom: 'mudo', texto: 'No contract' });
@@ -125,25 +125,25 @@ describe('rotuloDoContrato', () => {
 });
 
 describe('formatarReais', () => {
-  it('milhar com ponto e centavos só quando há', () => {
+  it('thousands with a dot and cents only when present', () => {
     expect(formatarReais(1800)).toBe('R$ 1.800');
     expect(formatarReais(900)).toBe('R$ 900');
     expect(formatarReais(1800.5)).toBe('R$ 1.800,50');
     expect(formatarReais(0)).toBe('R$ 0');
   });
-  it('sem valor vira null', () => {
+  it('no value becomes null', () => {
     expect(formatarReais(null)).toBeNull();
     expect(formatarReais(Number.NaN)).toBeNull();
   });
 });
 
 describe('ehTrabalho', () => {
-  it('grupo é trabalho, menos o marcado só como pessoal', () => {
+  it('group is work, except one marked only as personal', () => {
     expect(ehTrabalho(linha({ tipo: 'grupo' }))).toBe(true);
     expect(ehTrabalho(linha({ tipo: 'grupo', etiquetas: ['Pessoal'] }))).toBe(false);
     expect(ehTrabalho(linha({ tipo: 'grupo', etiquetas: ['Pessoal', 'Acme'] }))).toBe(true);
   });
-  it('conversa direta só com etiqueta de empresa, contrato ou entrega', () => {
+  it('direct conversation only with a company, contract or delivery label', () => {
     expect(ehTrabalho(linha({ tipo: 'dm' }))).toBe(false);
     expect(ehTrabalho(linha({ tipo: 'dm', etiquetas: ['Pessoal'] }))).toBe(false);
     expect(ehTrabalho(linha({ tipo: 'dm', etiquetas: ['Acme'] }))).toBe(true);
@@ -171,22 +171,22 @@ describe('filtrarLinhas', () => {
     expect(slugs({})).toEqual(['g1', 'g2', 'dm-1', 'g3']);
     expect(slugs({ contexto: 'tudo' })).toEqual(['g1', 'g2', 'dm-1', 'dm-2', 'g3']);
   });
-  it('busca sem acento e sem caixa', () => {
+  it('search without accents and without case', () => {
     expect(slugs({ busca: 'clinica' })).toEqual(['g1']);
     expect(slugs({ busca: '  LOGÍS ' })).toEqual(['g2']);
   });
-  it('segmentos esperando, grupos e conversas diretas; etiqueta', () => {
+  it('segments waiting, groups and direct conversations; label', () => {
     expect(slugs({ segmento: 'esperando' })).toEqual(['g1']);
     expect(slugs({ segmento: 'grupos' })).toEqual(['g1', 'g2', 'g3']);
     expect(slugs({ segmento: 'dms' })).toEqual(['dm-1']);
     expect(slugs({ etiqueta: 'Lead' })).toEqual(['dm-1']);
   });
-  it('silenciado esperando não entra em Esperando, como no rodapé e no cabeçalho', () => {
+  it('muted waiting does not enter Waiting, as in the footer and header', () => {
     const comMudo = [...linhas, linha({ slug: 'g4', nome: 'Mudo', aguardando: true, silenciado: true })];
     expect(filtrarLinhas(comMudo, { ...base, segmento: 'esperando' }, AGORA).map((l) => l.slug)).toEqual(['g1']);
     expect(contagemDosSegmentos(comMudo, base, AGORA).esperando).toBe(1);
   });
-  it('contagem de cada segmento com os outros filtros valendo', () => {
+  it('count of each segment with the other filters applying', () => {
     expect(contagemDosSegmentos(linhas, base, AGORA)).toEqual({ todos: 4, esperando: 1, grupos: 3, dms: 1 });
     expect(contagemDosSegmentos(linhas, { ...base, contexto: 'tudo', segmento: 'grupos' }, AGORA)).toEqual({
       todos: 5,
@@ -196,7 +196,7 @@ describe('filtrarLinhas', () => {
     });
     expect(contagemDosSegmentos(linhas, { ...base, contrato: 'ativo' }, AGORA)).toEqual({ todos: 2, esperando: 1, grupos: 2, dms: 0 });
   });
-  it('contrato por estado e quem renova em 30 dias', () => {
+  it('contract by state and who renews in 30 days', () => {
     expect(slugs({ contrato: 'ativo' })).toEqual(['g1', 'g3']);
     expect(slugs({ contrato: 'pausado' })).toEqual(['g2']);
     expect(slugs({ contrato: 'sem' })).toEqual(['dm-1']);
@@ -214,23 +214,23 @@ describe('ordenarLinhas', () => {
   const ordem = (chave: Parameters<typeof ordenarLinhas>[1]['chave'], desc = true) =>
     ordenarLinhas(linhas, { chave, desc }).map((l) => l.slug);
 
-  it('espera mantém a ordem que veio do servidor', () => {
+  it('wait keeps the order that came from the server', () => {
     expect(ordem('espera')).toEqual(['a', 'b', 'c', 'd']);
   });
-  it('uso do contrato pela fração do limite, sem limite por último', () => {
+  it('contract usage by fraction of the limit, no limit last', () => {
     expect(ordem('uso')).toEqual(['b', 'd', 'a', 'c']);
     expect(ordem('uso', false)).toEqual(['a', 'd', 'b', 'c']);
   });
-  it('atividade, entregas e última mensagem', () => {
+  it('activity, deliveries and last message', () => {
     expect(ordem('atividade')).toEqual(['c', 'b', 'a', 'd']);
     expect(ordem('entregas')).toEqual(['b', 'd', 'a', 'c']);
     expect(ordem('ultima')).toEqual(['b', 'd', 'a', 'c']);
     expect(ordem('ultima', false)).toEqual(['a', 'd', 'b', 'c']);
   });
-  it('nome em ordem alfabética do português', () => {
+  it('name in Portuguese alphabetical order', () => {
     expect(ordem('nome', false)).toEqual(['b', 'a', 'd', 'c']);
   });
-  it('valor do contrato, sem valor por último', () => {
+  it('contract value, no value last', () => {
     const comValor = [
       linha({ slug: 'x', contrato: contrato({ estado: 'ativo', valorMensal: 900 }) }),
       linha({ slug: 'y' }),
@@ -242,7 +242,7 @@ describe('ordenarLinhas', () => {
 });
 
 describe('totaisDaTabela', () => {
-  it('soma o valor dos contratos valendo, conta quem passou do limite, entregas e quem espera', () => {
+  it('sums the value of the contracts in force, counts who went over the limit, deliveries and who is waiting', () => {
     const t = totaisDaTabela(
       [
         linha({ contrato: contrato({ estado: 'ativo', valorMensal: 1800 }), msgsCliente30d: 412, limite: 300, entregas30d: 3, aguardando: true }),
@@ -257,15 +257,15 @@ describe('totaisDaTabela', () => {
   });
 });
 
-// ── data pura curta, para a renovação ────────────────────────────────────────
+// ── short pure date, for the renewal ────────────────────────────────────────
 import { diaEMes } from './clientes-tabela';
 
 describe('diaEMes', () => {
-  it('dia e mês; o ano só quando não é o atual', () => {
+  it('day and month; the year only when it is not the current one', () => {
     expect(diaEMes('2026-10-30', AGORA)).toBe('30 Oct');
     expect(diaEMes('2027-01-02', AGORA)).toBe('2 Jan 2027');
   });
-  it('vazio ou inválido vira travessão', () => {
+  it('empty or invalid becomes a dash', () => {
     expect(diaEMes(null, AGORA)).toBe('—');
     expect(diaEMes('31/12/2026', AGORA)).toBe('—');
   });

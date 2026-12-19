@@ -4,8 +4,8 @@ import { assinarSessao, chaveDeSessao, lerSessao, novaSessao, VALIDADE_S } from 
 const CHAVE = 'chave-de-teste';
 const AGORA = 1_800_000_000;
 
-describe('sessão v2', () => {
-  it('ida e volta', () => {
+describe('session v2', () => {
+  it('round trip', () => {
     const s = novaSessao('ana', 'atendente', 3, AGORA);
     expect(s).toEqual({ u: 'ana', p: 'atendente', v: 3, exp: AGORA + VALIDADE_S.atendente });
     const t = assinarSessao(s, CHAVE);
@@ -16,7 +16,7 @@ describe('sessão v2', () => {
     expect(VALIDADE_S.dono).toBe(30 * 86400);
     expect(VALIDADE_S.atendente).toBe(7 * 86400);
   });
-  it('vencida, chave errada, adulterada ou formato antigo → null', () => {
+  it('expired, wrong key, tampered or old format → null', () => {
     const t = assinarSessao(novaSessao('ana', 'atendente', 1, AGORA), CHAVE);
     expect(lerSessao(t, CHAVE, AGORA + VALIDADE_S.atendente + 1)).toBeNull();
     expect(lerSessao(t, 'outra', AGORA)).toBeNull();
@@ -27,7 +27,7 @@ describe('sessão v2', () => {
     expect(lerSessao('tokenAntigoV1semPontos', CHAVE, AGORA)).toBeNull();
     expect(lerSessao('', CHAVE, AGORA)).toBeNull();
   });
-  it('chave: segredo próprio vence; senão deriva da senha do dono; sem nada → null', () => {
+  it('key: own secret wins; otherwise derives from the owner\'s password; with nothing → null', () => {
     expect(chaveDeSessao({ PANEL_SESSION_SECRET: 's', PANEL_PASS: 'p' })).toBe('s');
     expect(chaveDeSessao({ PANEL_PASS: 'p' })).toBe('wac-sessao-v2:p');
     expect(chaveDeSessao({})).toBeNull();

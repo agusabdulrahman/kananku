@@ -12,7 +12,7 @@ async function tmpFile(content: string): Promise<string> {
 }
 
 describe('cachedByStat', () => {
-  it('parseia uma vez e reusa enquanto o arquivo não muda', async () => {
+  it('parses once and reuses while the file does not change', async () => {
     const p = await tmpFile('aaa');
     const parse = vi.fn((raw: string) => raw.toUpperCase());
 
@@ -21,7 +21,7 @@ describe('cachedByStat', () => {
     expect(parse).toHaveBeenCalledTimes(1);
   });
 
-  it('re-parseia quando o arquivo cresce (append do coletor)', async () => {
+  it('re-parses when the file grows (collector append)', async () => {
     const p = await tmpFile('aaa');
     const parse = vi.fn((raw: string) => raw.toUpperCase());
 
@@ -31,7 +31,7 @@ describe('cachedByStat', () => {
     expect(parse).toHaveBeenCalledTimes(2);
   });
 
-  it('re-parseia quando só o mtime muda (mesmo tamanho)', async () => {
+  it('re-parses when only the mtime changes (same size)', async () => {
     const p = await tmpFile('aaa');
     const parse = vi.fn((raw: string) => raw.toUpperCase());
 
@@ -43,7 +43,7 @@ describe('cachedByStat', () => {
     expect(parse).toHaveBeenCalledTimes(2);
   });
 
-  it('arquivo ausente devolve null e não envenena o cache', async () => {
+  it('a missing file returns null and does not poison the cache', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'wac-cache-'));
     const p = join(dir, 'nao-existe.jsonl');
     const parse = vi.fn((raw: string) => raw);
@@ -53,7 +53,7 @@ describe('cachedByStat', () => {
     expect(await cachedByStat(p, parse)).toBe('agora sim');
   });
 
-  it('arquivo apagado depois de cacheado volta a ser null', async () => {
+  it('a file deleted after being cached goes back to null', async () => {
     const p = await tmpFile('aaa');
     const parse = vi.fn((raw: string) => raw);
     await cachedByStat(p, parse);

@@ -26,7 +26,7 @@ function estadoCom(jid: string, entregando = false) {
   return { e, t };
 }
 
-describe('vigia — mensagens', () => {
+describe('watchdog — messages', () => {
   it('client writes in a chat with a scheduled ticket: postpones and counts', () => {
     const { e, t } = estadoCom(JID);
     const r = aoReceberMensagem(
@@ -133,7 +133,7 @@ describe('vigia — mensagens', () => {
   });
 });
 
-describe('vigia — presença', () => {
+describe('watchdog — presence', () => {
   it('the client composing holds the delivery; paused/available releases', () => {
     const { e } = estadoCom(JID);
     expect(aoPresenca(e, { chatJid: JID, participant: JID, state: 'composing' }, T0 + 30_000)).toBe(

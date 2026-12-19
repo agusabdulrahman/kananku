@@ -49,8 +49,8 @@ describe('relativeLabel', () => {
   });
 });
 
-describe('buildSlaInfo, countByBand e aguardandoValido', () => {
-  it('calcula waitingMs não-negativo e agrega faixas', () => {
+describe('buildSlaInfo, countByBand and aguardandoValido', () => {
+  it('computes a non-negative waitingMs and aggregates bands', () => {
     const now = Date.parse('2026-12-07T12:00:00.000Z');
     const info = buildSlaInfo('2026-12-07T07:00:00.000Z', now);
     expect(info).toEqual({

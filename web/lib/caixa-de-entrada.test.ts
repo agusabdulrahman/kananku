@@ -34,10 +34,10 @@ const espera = (slug: string, waitingMs: number): InboxItem => ({
 });
 
 describe('projetoDe', () => {
-  it('traz cliente, pasta do repo e github do links.json', () => {
+  it('brings client, repo folder and github from links.json', () => {
     expect(projetoDe(links, 'acme-app')).toEqual({ cliente: 'Acme', repo: 'acme', github: 'org/acme' });
   });
-  it('github ausente vira null; chat sem link não tem projeto', () => {
+  it('missing github becomes null; a chat without a link has no project', () => {
     expect(projetoDe(links, 'dm-5511')?.github).toBeNull();
     expect(projetoDe(links, 'outro')).toBeNull();
   });
@@ -46,7 +46,7 @@ describe('projetoDe', () => {
 describe('montarCaixa', () => {
   const grupos = [grupo('acme-app', '2026-10-28T12:00:00.000Z'), grupo('dm-5511', '2026-10-28T14:00:00.000Z'), grupo('calado', '2026-10-28T15:00:00.000Z')];
 
-  it('pendentes: só quem espera, na ordem da fila, com projeto e espera traduzidos', () => {
+  it('pending: only those waiting, in queue order, with project and wait translated', () => {
     const itens = montarCaixa([espera('acme-app', 3 * 3600_000)], grupos, links, null, Date.parse('2026-10-28T14:30:00.000Z'));
     expect(itens).toEqual([
       {
@@ -70,7 +70,7 @@ describe('montarCaixa', () => {
     ]);
   });
 
-  it('todos: pendentes primeiro, depois quem recebeu de cliente pela última atividade; sem msg de cliente fica fora', () => {
+  it('all: pending first, then those who received from a client by last activity; with no client message it stays out', () => {
     const mov = new Map([
       ['acme-app', 2],
       ['dm-5511', 1],
@@ -95,7 +95,7 @@ describe('contarDoCliente', () => {
   } as Contacts;
   const m = (timestamp: string, sender: string, fromMe = false) => ({ timestamp, sender: `${sender}@s.whatsapp.net`, fromMe });
 
-  it('conta só cliente, desde o instante pedido', () => {
+  it('counts only the client, since the requested instant', () => {
     const msgs = [
       m('2026-10-27T10:00:00.000Z', '5511999999999'),
       m('2026-10-28T10:00:00.000Z', '5511999999999'),
@@ -142,7 +142,7 @@ describe('separarEspera', () => {
   const agora = Date.parse('2026-10-28T12:00:00.000Z');
   const item = (slug: string, timestamp: string, preview: string): InboxItem => ({ ...espera(slug, 0), timestamp, preview });
 
-  it('encerrado sai com contagem; antigo vai pela última fala do cliente, não pelo início da espera', () => {
+  it('closed leaves with a count; old goes by the client\'s last message, not by the start of the wait', () => {
     const r = separarEspera(
       [
         item('fechou', '2026-10-28T11:00:00.000Z', 'Combinado'),
@@ -157,7 +157,7 @@ describe('separarEspera', () => {
     expect(r.recentes.map((i) => i.slug)).toEqual(['voltou']);
   });
 
-  it('menção nunca é tratada como encerramento', () => {
+  it('a mention is never treated as closing', () => {
     const r = separarEspera([{ ...item('m', '2026-10-28T11:00:00.000Z', 'ok'), reason: 'mentioned' }], 7, agora);
     expect(r.recentes).toHaveLength(1);
   });

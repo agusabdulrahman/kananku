@@ -1,24 +1,24 @@
 ---
-description: Arma o plantão/monitor de mensagens do WhatsApp (SSE da nuvem) no chat indicado ou por contexto do projeto
+description: Arms the WhatsApp message standby/monitor (cloud SSE) on the given chat or on the project's chat by context
 allowed-tools: Bash, Read, Write, Edit
 ---
 
-Arma um **Monitor SSE da nuvem** que acorda o agente a cada mensagem nova em um chat do WhatsApp, sem depender de coletor local.
+Arms a **cloud SSE Monitor** that wakes the agent on every new message in a WhatsApp chat, without depending on a local collector.
 
-Siga os passos exatamente como especificados na skill `plantao`:
+Follow the steps exactly as specified in the `plantao` skill:
 
-1. **Identificar o chat/slug**:
-   - Se o projeto atual tiver `.claude/whatsapp.json`, use o `grupo` (slug) cadastrado lá.
-   - Senão, se um chat for informado pelo usuário, resolva o slug via API do painel (`$REPO/scripts/plantao-candidatos.sh` ou `curl $WAC_CLOUD_URL/api/groups/summary`).
-   - Se houver dúvida ou múltiplos candidatos, pergunte ao usuário antes de armar.
+1. **Identify the chat/slug**:
+   - If the current project has `.claude/whatsapp.json`, use the `grupo` (slug) registered there.
+   - Otherwise, if a chat is given by the user, resolve the slug through the panel API (`$REPO/scripts/plantao-candidatos.sh` or `curl $WAC_CLOUD_URL/api/groups/summary`).
+   - If there is doubt or multiple candidates, ask the user before arming.
 
-2. **Checar se o grupo está com `watch: true` na nuvem**:
-   - Se `"watch": false`, ative via `POST $WAC_CLOUD_URL/api/groups` `{"id": "<jid>", "watch": true}`.
+2. **Check whether the group has `watch: true` in the cloud**:
+   - If `"watch": false`, turn it on via `POST $WAC_CLOUD_URL/api/groups` `{"id": "<jid>", "watch": true}`.
 
-3. **Matar monitores zumbis** antigos do mesmo chat.
+3. **Kill old zombie monitors** of the same chat.
 
-4. **Armar o Monitor SSE**:
-   - Execute o script `plantao-stream.sh <slug> [slug...]` (ou `--alertar`) com `Monitor(persistent: true)` — vários chats cabem num Monitor só.
-   - Saída imediata com código 3 = já existe plantão desse conjunto; mate o antigo em vez de armar outro.
+4. **Arm the SSE Monitor**:
+   - Run the script `plantao-stream.sh <slug> [slug...]` (or `--alertar`) with `Monitor(persistent: true)` — several chats fit in a single Monitor.
+   - An immediate exit with code 3 = a standby for that set already exists; kill the old one instead of arming another.
 
-5. **Confirmar ao usuário** que o plantão está ativo: mensagens recebidas e respostas manuais dele (`Você (celular)`) acordam o agente; o que o MCP mandou não.
+5. **Confirm to the user** that the standby is active: received messages and their manual replies (`Você (celular)`) wake the agent; what the MCP sent does not.

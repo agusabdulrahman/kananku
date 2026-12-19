@@ -4,11 +4,11 @@ import { parseFiltro, parseSlugs, passaFiltro } from './sse-filtro';
 const q = (s: string) => new URLSearchParams(s);
 
 describe('parseSlugs', () => {
-  it('separa por vírgula, limpa espaços e repetições', () => {
+  it('splits by comma, cleans spaces and repeats', () => {
     expect(parseSlugs(q('slug=a,%20b,,a'))).toEqual(['a', 'b']);
   });
 
-  it('sem slug → vazio', () => {
+  it('no slug → empty', () => {
     expect(parseSlugs(q(''))).toEqual([]);
   });
 });
@@ -20,24 +20,24 @@ describe('passaFiltro', () => {
   const minhaCelular = { fromMe: true, origem: 'celular', sender: '5511888888888@s.whatsapp.net' };
   const papel = (s: string) => (s.startsWith('5511888') ? 'me' : 'client') as 'me' | 'client';
 
-  it('sem filtro passa tudo', () => {
+  it('with no filter passes everything', () => {
     expect([cliente, minhaColetor, minhaCelular].every((m) => passaFiltro(m, semFiltro, papel))).toBe(true);
   });
 
-  it('fromMe=0 derruba tudo que é meu', () => {
+  it('fromMe=0 drops everything that is mine', () => {
     const f = parseFiltro(q('fromMe=0'));
     expect(passaFiltro(cliente, f, papel)).toBe(true);
     expect(passaFiltro(minhaCelular, f, papel)).toBe(false);
   });
 
-  it('ocultar=coletor derruba só o que o coletor mandou; a resposta manual passa', () => {
+  it('ocultar=coletor drops only what the collector sent; the manual reply passes', () => {
     const f = parseFiltro(q('ocultar=coletor'));
     expect(passaFiltro(minhaColetor, f, papel)).toBe(false);
     expect(passaFiltro(minhaCelular, f, papel)).toBe(true);
     expect(passaFiltro(cliente, f, papel)).toBe(true);
   });
 
-  it('ocultar=coletor esconde o eco do agente mas não o envio de pessoa no painel', () => {
+  it('ocultar=coletor hides the agent\'s echo but not a person\'s send in the panel', () => {
     const f = parseFiltro(q('ocultar=coletor'));
     const doPainel = { fromMe: true, origem: 'coletor', ator: 'painel', sender: '5511888888888@s.whatsapp.net' };
     expect(passaFiltro(minhaColetor, f, papel)).toBe(false);
@@ -45,13 +45,13 @@ describe('passaFiltro', () => {
     expect(passaFiltro(doPainel, parseFiltro(q('ocultar=painel')), papel)).toBe(false);
   });
 
-  it('papel=client deixa só cliente', () => {
+  it('papel=client leaves only the client', () => {
     const f = parseFiltro(q('papel=client'));
     expect(passaFiltro(cliente, f, papel)).toBe(true);
     expect(passaFiltro(minhaCelular, f, papel)).toBe(false);
   });
 
-  it('papel inválido é ignorado', () => {
+  it('an invalid papel is ignored', () => {
     expect(parseFiltro(q('papel=alien,team')).papel).toEqual(new Set(['team']));
   });
 });

@@ -43,7 +43,7 @@ const AGENDAS = {
 
 type Rota = (url: URL, init?: RequestInit) => Response | undefined | Promise<Response | undefined>;
 
-/** Google simulado: cada rota pode responder; a lista de agendas tem resposta padrão. */
+/** Simulated Google: each route can answer; the calendar list has a default answer. */
 function google(...rotas: Rota[]) {
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async (entrada, init) => {
     const url = new URL(String(entrada));
@@ -72,19 +72,19 @@ const eventosPorAgenda: Rota = (url) => {
   });
 };
 
-describe('estado e configuração', () => {
-  it('sem credencial: não configurado, e chamadas recusam', async () => {
+describe('state and configuration', () => {
+  it('without credentials: not configured, and calls refuse', async () => {
     vi.stubEnv('GOOGLE_CLIENT_ID', '');
     const { estadoAgenda, listarAgendas } = await import('./calendario');
     expect(await estadoAgenda()).toEqual({ configurado: false, conectado: false, email: null, agendas: [] });
     await expect(listarAgendas()).rejects.toMatchObject({ codigo: 'nao_configurado' });
   });
-  it('sem token: desconectado', async () => {
+  it('without a token: disconnected', async () => {
     guardado = null;
     const { estadoAgenda } = await import('./calendario');
     expect(await estadoAgenda()).toMatchObject({ configurado: true, conectado: false });
   });
-  it('conectado traz e-mail e agendas com a principal primeiro', async () => {
+  it('connected brings email and calendars with the main one first', async () => {
     google();
     const { estadoAgenda } = await import('./calendario');
     const e = await estadoAgenda();
@@ -93,7 +93,7 @@ describe('estado e configuração', () => {
 });
 
 describe('leitura', () => {
-  it('eventos de todas as agendas, ordenados, com o id da agenda codificado na URL', async () => {
+  it('events from all calendars, sorted, with the calendar id encoded in the URL', async () => {
     const f = google(eventosPorAgenda);
     const { listarEventos } = await import('./calendario');
     const evs = await listarEventos('2026-10-05', '2026-10-19');
@@ -112,7 +112,7 @@ describe('leitura', () => {
       'true',
     ]);
   });
-  it('filtra por agenda e guarda em cache até uma escrita', async () => {
+  it('filters by calendar and caches until a write', async () => {
     const f = google(eventosPorAgenda);
     const { listarEventos, limparCache } = await import('./calendario');
     await listarEventos('2026-10-05', '2026-10-12', ['eu@exemplo.com']);
@@ -124,7 +124,7 @@ describe('leitura', () => {
     expect(f.mock.calls.length).toBeGreaterThan(antes);
     expect(f.mock.calls.some((c) => String(c[0]).includes('holiday'))).toBe(false);
   });
-  it('leitura que começou antes de uma escrita não volta a ocupar o cache', async () => {
+  it('a read that started before a write does not go back into the cache', async () => {
     let soltar!: () => void;
     const segura = new Promise<void>((r) => {
       soltar = r;
@@ -146,12 +146,12 @@ describe('leitura', () => {
     await listarEventos('2026-10-05', '2026-10-12', ['eu@exemplo.com']);
     expect(leituras).toBe(2);
   });
-  it('janela maior que 62 dias é recusada', async () => {
+  it('a window larger than 62 days is refused', async () => {
     google();
     const { listarEventos } = await import('./calendario');
     await expect(listarEventos('2026-10-01', '2027-01-01')).rejects.toMatchObject({ codigo: 'entrada_invalida' });
   });
-  it('403 comum numa agenda pula só ela; 403 de limite derruba a leitura', async () => {
+  it('an ordinary 403 on a calendar skips only it; a rate-limit 403 brings down the read', async () => {
     const agendaSemAcesso: Rota = (url) =>
       url.pathname.includes('holiday') ? new Response('{}', { status: 403 }) : undefined;
     google(agendaSemAcesso, eventosPorAgenda);
@@ -171,7 +171,7 @@ describe('leitura', () => {
 });
 
 describe('token', () => {
-  it('vencido: duas leituras ao mesmo tempo renovam uma vez só', async () => {
+  it('expired: two simultaneous reads renew only once', async () => {
     guardado = { ...guardado!, expira_em: 0 };
     let renovacoes = 0;
     const f = google((url) => {
@@ -186,7 +186,7 @@ describe('token', () => {
     const chamadaAoCalendario = f.mock.calls.find((c) => String(c[0]).includes('/calendarList'))!;
     expect(new Headers(chamadaAoCalendario[1]?.headers).get('authorization')).toBe('Bearer novo');
   });
-  it('invalid_grant apaga o token e responde desconectado', async () => {
+  it('invalid_grant deletes the token and answers disconnected', async () => {
     guardado = { ...guardado!, expira_em: 0 };
     google((url) =>
       url.hostname === 'oauth2.googleapis.com' ? Response.json({ error: 'invalid_grant' }, { status: 400 }) : undefined,
@@ -195,7 +195,7 @@ describe('token', () => {
     await expect(listarAgendas()).rejects.toMatchObject({ codigo: 'desconectado' });
     expect(guardado).toBeNull();
   });
-  it('401 com token dentro da validade força uma renovação e repete', async () => {
+  it('401 with a token within validity forces a renewal and retries', async () => {
     let chamadas = 0;
     google((url, init) => {
       if (url.hostname === 'oauth2.googleapis.com') return Response.json({ access_token: 'novo', expires_in: 3600 });
@@ -212,7 +212,7 @@ describe('token', () => {
 });
 
 describe('escrita', () => {
-  it('criar: principal por padrão, Meet pede conferência, sem convidado ninguém é avisado', async () => {
+  it('create: main by default, Meet asks for a conference, without a guest nobody is notified', async () => {
     const f = google((url, init) =>
       init?.method === 'POST' && url.pathname.endsWith('/events')
         ? Response.json({
@@ -232,7 +232,7 @@ describe('escrita', () => {
     expect([q.get('sendUpdates'), q.get('conferenceDataVersion')]).toEqual(['none', '1']);
     expect(JSON.parse(String(init!.body))).toHaveProperty('conferenceData');
   });
-  it('criar com convidado avisa por e-mail', async () => {
+  it('create with a guest notifies by email', async () => {
     const f = google((url, init) =>
       init?.method === 'POST'
         ? Response.json({
@@ -247,7 +247,7 @@ describe('escrita', () => {
     const [url] = f.mock.calls.find((c) => c[1]?.method === 'POST')!;
     expect(new URL(String(url)).searchParams.get('sendUpdates')).toBe('all');
   });
-  it('agenda só leitura recusa sem escrever no Google', async () => {
+  it('a read-only calendar refuses without writing to Google', async () => {
     const f = google();
     const { criarEvento } = await import('./calendario');
     await expect(criarEvento({ titulo: 'x', inicio: '2026-10-08T14:00', agenda: FERIADOS })).rejects.toMatchObject({
@@ -255,7 +255,7 @@ describe('escrita', () => {
     });
     expect(f.mock.calls.some((c) => c[1]?.method === 'POST')).toBe(false);
   });
-  it('editar: lê o atual, manda PATCH e avisa quem já está convidado', async () => {
+  it('edit: reads the current one, sends PATCH and notifies whoever is already invited', async () => {
     const atual = {
       id: 'c',
       summary: 'Call',
@@ -275,7 +275,7 @@ describe('escrita', () => {
     expect(new URL(String(url)).searchParams.get('sendUpdates')).toBe('all');
     expect(JSON.parse(String(init!.body))).not.toHaveProperty('attendees');
   });
-  it('editar convidados preserva sala, própria conta e respostas', async () => {
+  it('editing guests preserves room, own account and responses', async () => {
     const atual = {
       id: 'c',
       summary: 'Call',
@@ -301,7 +301,7 @@ describe('escrita', () => {
       { email: 'novo@exemplo.com' },
     ]);
   });
-  it('403 de quem não organizou explica o motivo', async () => {
+  it('a 403 for someone who did not organize explains the reason', async () => {
     google((url, init) => {
       if (!url.pathname.endsWith('/events/c')) return undefined;
       if (init?.method === 'PATCH') {
@@ -316,7 +316,7 @@ describe('escrita', () => {
     const { editarEvento } = await import('./calendario');
     await expect(editarEvento('eu@exemplo.com', 'c', { titulo: 'x' })).rejects.toThrow('only the organizer');
   });
-  it('apagar evento que já sumiu responde nao_existe', async () => {
+  it('deleting an event that is already gone answers nao_existe', async () => {
     google((url, init) => (init?.method === 'DELETE' ? new Response('', { status: 410 }) : undefined));
     const { apagarEvento } = await import('./calendario');
     await expect(apagarEvento('eu@exemplo.com', 'x')).rejects.toMatchObject({ codigo: 'nao_existe' });
@@ -324,7 +324,7 @@ describe('escrita', () => {
 });
 
 describe('respostaDeErroAgenda', () => {
-  it('mapeia código para status e esconde erro inesperado', () => {
+  it('maps code to status and hides an unexpected error', () => {
     expect(respostaDeErroAgenda(new ErroAgenda('desconectado'))).toEqual({
       status: 409,
       corpo: { error: 'agenda desconectada, reconecte em /agenda', codigo: 'desconectado' },

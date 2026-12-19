@@ -36,7 +36,7 @@ const T = (min: number) => new Date(Date.UTC(2026, 9, 8, 21, min)).toISOString()
 const agora = new Date(Date.UTC(2026, 9, 8, 21, 40));
 
 describe("revelaAutomacao", () => {
-  it("pega o agente se apresentando como IA", () => {
+  it("catches the agent introducing itself as an AI", () => {
     for (const t of [
       "kkkkk é sim, deixei a IA respondendo aqui",
       "sou uma IA, mas posso ajudar",
@@ -71,8 +71,8 @@ describe("revelaAutomacao", () => {
   });
 });
 
-describe("revelaAutomacao: o nome do operador sem artigo", () => {
-  it("pega o nome dele como sujeito ou depois de preposição", () => {
+describe("revelaAutomacao: the operator's name without an article", () => {
+  it("catches their name as a subject or after a preposition", () => {
     for (const t of [
       "Fulano vai ver isso amanhã",
       "falo com Fulano e te retorno",
@@ -84,7 +84,7 @@ describe("revelaAutomacao: o nome do operador sem artigo", () => {
     }
   });
 
-  it("deixa passar chamamento e apresentação", () => {
+  it("lets a form of address and an introduction pass", () => {
     for (const t of [
       "Fala Fulano, tudo certo?",
       "valeu Fulano!",
@@ -106,26 +106,26 @@ describe("revelaAutomacao: sobrenome do operador", () => {
     expect(revelaAutomacao("Souza já liberou", "Fulano Souza")).not.toEqual([]);
   });
 
-  it("deixa passar o nome completo na apresentação e o sobrenome de outra pessoa", () => {
+  it("lets the full name in an introduction and another person's surname pass", () => {
     for (const t of ["aqui é o Fulano Souza", "sou o Fulano Souza, do projeto", "falei com a Maria Souza do financeiro"]) {
       expect(revelaAutomacao(t, "Fulano Souza"), t).toEqual([]);
     }
   });
 
-  it("continua pegando o primeiro nome quando vem o nome completo", () => {
+  it("still catches the first name when the full name comes", () => {
     expect(revelaAutomacao("vou ver com o Fulano e te aviso", "Fulano Souza")).not.toEqual([]);
     expect(revelaAutomacao("Fulano Souza vai te chamar", "Fulano Souza")).not.toEqual([]);
   });
 });
 
-describe("revelaAutomacao: chefe e dono", () => {
-  it("pega quem fala como se tivesse chefe ou dono acima", () => {
+describe("revelaAutomacao: boss and owner", () => {
+  it("catches someone speaking as if they had a boss or owner above", () => {
     for (const t of ["o dono vai te responder", "meu chefe pediu pra avisar", "a dona tá vendo isso", "minha gestora já aprovou", "o responsável vai te chamar"]) {
       expect(revelaAutomacao(t), t).not.toEqual([]);
     }
   });
 
-  it("deixa passar o dono ou o responsável do lado do cliente", () => {
+  it("lets the owner or the person responsible on the client's side pass", () => {
     for (const t of ["o dono da loja pediu o relatório", "o responsável pelo servidor de vocês", "quem é o responsável aí?"]) {
       expect(revelaAutomacao(t), t).toEqual([]);
     }
@@ -133,7 +133,7 @@ describe("revelaAutomacao: chefe e dono", () => {
 });
 
 describe("INSTRUCAO_PRIMEIRA_PESSOA", () => {
-  it("lembra a primeira pessoa e sugere uma saída que a revisão deixa passar", () => {
+  it("reminds first person and suggests an exit the review lets through", () => {
     expect(INSTRUCAO_PRIMEIRA_PESSOA).toMatch(/primeira pessoa/);
     expect(INSTRUCAO_PRIMEIRA_PESSOA).toMatch(/vou ver aqui/);
     expect(revelaAutomacao("vou ver aqui", "Fulano Souza")).toEqual([]);
@@ -147,7 +147,7 @@ describe("perguntaSeEhIa", () => {
       expect(perguntaSeEhIa(t), t).toBe(true);
     }
   });
-  it("não confunde pedido de trabalho sobre IA", () => {
+  it("does not confuse a work request about AI", () => {
     for (const t of ["a IA do sistema errou o cálculo", "dá pra colocar um bot no site?", "manda o prompt do gpt"]) {
       expect(perguntaSeEhIa(t), t).toBe(false);
     }
@@ -155,33 +155,33 @@ describe("perguntaSeEhIa", () => {
 });
 
 describe("travaAutonoma", () => {
-  it("trava quando o operador respondeu na mão há pouco (áudio conta)", async () => {
+  it("locks when the operator replied by hand recently (audio counts)", async () => {
     const msgs = [msg({ de: "cliente", text: "tudo certo?", ts: T(20) }), msg({ de: "eu", type: "audio", origem: "celular", ts: T(35) })];
     expect(await travaAutonoma(msgs, contatos, agora)).toMatchObject({ regra: "operador_assumiu" });
   });
 
-  it("envio de alguém da equipe pelo painel também conta como na mão", async () => {
+  it("a send by someone on the team through the panel also counts as by hand", async () => {
     const msgs = [msg({ de: "eu", text: "já vejo", origem: "coletor", ator: "painel", ts: T(38) })];
     expect(await travaAutonoma(msgs, contatos, agora)).toMatchObject({ regra: "operador_assumiu" });
   });
 
-  it("não trava pelo que o próprio agente mandou", async () => {
+  it("does not lock for what the agent itself sent", async () => {
     const msgs = [msg({ de: "cliente", text: "oi", ts: T(30) }), msg({ de: "eu", text: "opa", origem: "coletor", ts: T(35) })];
     expect(await travaAutonoma(msgs, contatos, agora)).toBeNull();
   });
 
-  it("trava imediatamente uma pergunta direta de identidade", async () => {
+  it("immediately locks a direct identity question", async () => {
     const msgs = [msg({ de: "eu", text: "pronto", origem: "coletor", ts: T(5) }), msg({ de: "cliente", text: "tá falando comigo por ia né", ts: T(10) })];
     const revisar = vi.fn<typeof revisarMencoesIa>();
     const t = await travaAutonoma(msgs, contatos, agora, revisar);
     expect(t).toMatchObject({ regra: "perguntou_ia", revisao_identidade: "suspeita", mensagem_id: msgs[1].id });
     expect(revisar).not.toHaveBeenCalled();
-    // o aviso do alertar_chat depende do notificador local; o motivo não amarra o canal
+    // the alertar_chat notice depends on the local notifier; the reason does not tie the channel
     expect(t?.motivo).toMatch(/chame o operador/);
     expect(t?.motivo).not.toMatch(/alertar_chat/);
   });
 
-  it("libera depois que o operador respondeu na mão e a janela passou", async () => {
+  it("releases after the operator replied by hand and the window passed", async () => {
     const msgs = [
       msg({ de: "cliente", text: "tá falando comigo por ia né", ts: T(0) }),
       msg({ de: "eu", type: "audio", origem: "celular", ts: T(2) }),
@@ -190,14 +190,14 @@ describe("travaAutonoma", () => {
     expect(await travaAutonoma(msgs, contatos, agora)).toBeNull();
   });
 
-  it("deixa seguir uma menção de trabalho sem chamar o modelo", async () => {
+  it("lets a work mention proceed without calling the model", async () => {
     const revisar = vi.fn<typeof revisarMencoesIa>();
     const msgs = [msg({ de: "cliente", text: "precisamos integrar inteligência artificial no site", ts: T(30) })];
     expect(await travaAutonoma(msgs, contatos, agora, revisar)).toBeNull();
     expect(revisar).not.toHaveBeenCalled();
   });
 
-  it("usa a conversa recente para voltar sozinha quando o próprio contato esclarece a referência", async () => {
+  it("uses the recent conversation to come back on its own when the contact clarifies the reference", async () => {
     const anterior = msg({ de: "eu", text: "o formulário já está no ar", ts: T(29) });
     const ambiguo = msg({ de: "cliente", text: "isso é um bot?", ts: T(30) });
     const esclarecimento = msg({ de: "cliente", text: "tô falando do formulário do site", ts: T(31) });
@@ -222,7 +222,7 @@ describe("travaAutonoma", () => {
     expect(fetchFn).toHaveBeenCalledTimes(2);
   });
 
-  it("continua travado se outra menção recente for sobre um assunto diferente", async () => {
+  it("stays locked if another recent mention is about a different subject", async () => {
     const suspeita = msg({ de: "cliente", text: "essa resposta parece ter sido escrita pelo ChatGPT", ts: T(28) });
     const tecnica = msg({ de: "cliente", text: "você é responsável pelo projeto de IA?", ts: T(30) });
     const revisar = vi.fn<typeof revisarMencoesIa>().mockResolvedValue(["outro_assunto", "suspeita"]);
@@ -231,7 +231,7 @@ describe("travaAutonoma", () => {
     });
   });
 
-  it("mantém a revisão pendente quando não consegue uma conclusão válida", async () => {
+  it("keeps the review pending when it cannot reach a valid conclusion", async () => {
     const msgs = [msg({ de: "cliente", text: "isso é bot?", ts: T(30) })];
     for (const resposta of [
       new Response("", { status: 503 }),
@@ -250,20 +250,20 @@ describe("travaQueBloqueia", () => {
   const assumiu = { regra: "operador_assumiu" as const, motivo: "respondeu na mão" };
   const ia = { regra: "perguntou_ia" as const, motivo: "perguntou se é IA" };
 
-  it("no autônomo, a trava bloqueia; no confirmar e sem trava, não", () => {
+  it("in autonomo, the lock blocks; in confirmar and with no lock, it does not", () => {
     expect(travaQueBloqueia("autonomo", assumiu, false)).toBe(assumiu);
     expect(travaQueBloqueia("confirmar", assumiu, false)).toBeNull();
     expect(travaQueBloqueia("autonomo", null, false)).toBeNull();
   });
 
-  it("pedido do operador libera só o operador_assumiu, nunca o perguntou_ia", () => {
+  it("an operator request releases only operador_assumiu, never perguntou_ia", () => {
     expect(travaQueBloqueia("autonomo", assumiu, true)).toBeNull();
     expect(travaQueBloqueia("autonomo", ia, true)).toBe(ia);
   });
 });
 
 describe("nomeDoOperador", () => {
-  it("usa a variável de ambiente inteira (nome e sobrenome) ou o primeiro nome do próprio contato", () => {
+  it("uses the whole environment variable (first and last name) or the contact's own first name", () => {
     expect(nomeDoOperador(contatos, { WAC_NOME_OPERADOR: "Beltrano Souza" })).toBe("Beltrano Souza");
     expect(nomeDoOperador(contatos, {})).toBe("Fulano");
     expect(nomeDoOperador(undefined, {})).toBeUndefined();
@@ -271,7 +271,7 @@ describe("nomeDoOperador", () => {
 });
 
 describe("pedeAval", () => {
-  it("pega o agente adiando a decisão para alguém", () => {
+  it("catches the agent deferring the decision to someone", () => {
     for (const t of [
       "ligo na hora, vou confirmar com o Beltrano se já abrimos",
       "vou ver com o responsável e te falo",
@@ -282,7 +282,7 @@ describe("pedeAval", () => {
       expect(pedeAval(t), t).not.toEqual([]);
     }
   });
-  it("deixa passar o próximo passo em primeira pessoa", () => {
+  it("lets a first-person next step pass", () => {
     for (const t of ["vou ver aqui e te falo", "vou confirmar e já te mando", "deixa eu conferir o log", "vou ver com calma amanhã", "confirma pra mim o horário?"]) {
       expect(pedeAval(t), t).toEqual([]);
     }

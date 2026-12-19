@@ -25,7 +25,7 @@ async function makeGateway(pairNumber?: string) {
   return { priv, requestPairingCode };
 }
 
-describe('pareamento por código (PAIR_NUMBER)', () => {
+describe('pairing by code (PAIR_NUMBER)', () => {
   it('requests the code when a QR arrives (unauthenticated session), once per socket', async () => {
     const { priv, requestPairingCode } = await makeGateway('5511999999999');
     priv.onConnectionUpdate({ qr: 'qr-1' });

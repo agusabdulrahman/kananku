@@ -22,7 +22,7 @@ async function makeGateway() {
   return gw;
 }
 
-describe('DM com participant vazio no gateway', () => {
+describe('DM with an empty participant in the gateway', () => {
   it('a message deleted in the DM comes out with the contact as author', async () => {
     const gw = await makeGateway();
     const apagadas: InboundDelete[] = [];

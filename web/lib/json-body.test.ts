@@ -11,7 +11,7 @@ function corpoJson(conteudo: string) {
 }
 
 describe('parseJsonObjectBody', () => {
-  it('aceita um objeto JSON válido', async () => {
+  it('accepts a valid JSON object', async () => {
     const resultado = await parseJsonObjectBody(corpoJson('{"name":"Ana"}'));
     expect(resultado).toEqual({ ok: true, body: { name: 'Ana' } });
   });
@@ -21,7 +21,7 @@ describe('parseJsonObjectBody', () => {
     expect(resultado).toEqual({ ok: false, error: 'Invalid JSON' });
   });
 
-  it('rejeita corpo que não é um objeto', async () => {
+  it('rejects a body that is not an object', async () => {
     for (const corpo of ['"texto"', '[1, 2]', 'null', '42']) {
       const resultado = await parseJsonObjectBody(corpoJson(corpo));
       expect(resultado).toEqual({ ok: false, error: 'corpo deve ser um objeto' });
@@ -30,25 +30,25 @@ describe('parseJsonObjectBody', () => {
 });
 
 describe('validateAgentSeenUpdates', () => {
-  it('aceita updates ausente como vazio', () => {
+  it('accepts a missing updates as empty', () => {
     expect(validateAgentSeenUpdates({})).toEqual({ ok: true, updates: {} });
   });
 
-  it('aceita updates com valores string', () => {
+  it('accepts updates with string values', () => {
     expect(validateAgentSeenUpdates({ updates: { a: '123', b: '456' } })).toEqual({
       ok: true,
       updates: { a: '123', b: '456' },
     });
   });
 
-  it('rejeita updates que não é um objeto', () => {
+  it('rejects updates that is not an object', () => {
     expect(validateAgentSeenUpdates({ updates: 'nao-objeto' })).toEqual({
       ok: false,
       error: 'updates deve ser um objeto',
     });
   });
 
-  it('rejeita valor não-string em updates', () => {
+  it('rejects a non-string value in updates', () => {
     expect(validateAgentSeenUpdates({ updates: { a: '123', b: 42 } })).toEqual({
       ok: false,
       error: 'updates deve conter apenas strings',

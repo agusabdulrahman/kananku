@@ -13,7 +13,7 @@ beforeAll(async () => {
 });
 afterAll(async () => rm(tmp, { recursive: true, force: true }));
 
-it('visto é por atendente e por chat', async () => {
+it('seen state is per attendant and per chat', async () => {
   expect(await mod.lerVisto('ana')).toEqual({});
   await mod.marcarVisto('ana', 'grupo-a', '2026-10-06T12:00:00.000Z');
   await mod.marcarVisto('bia', 'grupo-a', '2026-10-06T13:00:00.000Z');
@@ -21,7 +21,7 @@ it('visto é por atendente e por chat', async () => {
   expect(await mod.lerVisto('bia')).toEqual({ 'grupo-a': '2026-10-06T13:00:00.000Z' });
 });
 
-it('marcarVisto concorrente não perde atualizações', async () => {
+it('concurrent marcarVisto does not lose updates', async () => {
   await Promise.all(['a1', 'a2', 'a3', 'a4', 'a5'].map((l) =>
     mod.marcarVisto(l, 'grupo-a', '2026-10-06T12:00:00.000Z'),
   ));

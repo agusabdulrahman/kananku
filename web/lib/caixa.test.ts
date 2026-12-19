@@ -66,7 +66,7 @@ describe('montarFila', () => {
   ];
   const aguardandoOk = [{ slug: 'mare', n: 4, texto: 'Rascunho pronto', desde: '2026-10-07T08:00:00Z' }];
 
-  it('Esperando mostra só quem espera e não está com a IA, mais antigo primeiro', () => {
+  it('Waiting shows only who is waiting and is not with the AI, oldest first', () => {
     const f = montarFila({ esperando, conversas, entregas, aguardandoOk }, { vista: 'esperando' });
     expect(f.secoes.map((s) => s.id)).toEqual(['esperando']);
     expect(f.secoes[0]?.linhas.map((l) => l.slug)).toEqual(['norte', 'ebano']);
@@ -74,7 +74,7 @@ describe('montarFila', () => {
     expect(f.abertas).toBe(4);
   });
 
-  it('linha de espera traz etiqueta, menção, prévia e não lidas da conversa', () => {
+  it('a wait row carries label, mention, preview and the conversation\'s unread', () => {
     const f = montarFila({ esperando, conversas, entregas, aguardandoOk }, { vista: 'esperando' });
     const [norte, ebano] = f.secoes[0]?.linhas ?? [];
     expect(norte).toMatchObject({ nome: 'Norte Logística', etiqueta: 'Bug', mencao: false, naoLidas: 3 });
@@ -83,7 +83,7 @@ describe('montarFila', () => {
     expect(ebano).toMatchObject({ mencao: true, etiqueta: 'Contrato' });
   });
 
-  it('Com a IA junta entregas vivas e perguntas esperando o OK', () => {
+  it('With the AI joins live deliveries and questions waiting for the OK', () => {
     const f = montarFila({ esperando, conversas, entregas, aguardandoOk }, { vista: 'ia' });
     expect(f.secoes.map((s) => s.id)).toEqual(['ia']);
     const [lume, mare] = f.secoes[0]?.linhas ?? [];
@@ -93,7 +93,7 @@ describe('montarFila', () => {
     expect(mare?.previa).toEqual({ de: 'IA', texto: 'Rascunho pronto' });
   });
 
-  it('Todas mostra cada conversa uma vez: fixadas, depois as outras, com arquivadas recolhidas', () => {
+  it('All shows each conversation once: pinned, then the others, with archived collapsed', () => {
     const f = montarFila({ esperando, conversas, entregas, aguardandoOk }, { vista: 'todas' });
     expect(f.secoes.map((s) => [s.id, s.linhas.map((l) => l.slug)])).toEqual([
       ['fixadas', ['fixa']],
@@ -104,7 +104,7 @@ describe('montarFila', () => {
     expect(f.ordem).toEqual(['fixa', 'norte', 'ebano', 'lume', 'mare', 'solta']);
   });
 
-  it('Todas ordena pela última mensagem e mostra a espera e a IA na própria linha', () => {
+  it('All sorts by last message and shows the wait and the AI on the row itself', () => {
     const agoraMs = Date.parse('2026-10-12T12:00:00Z');
     const f = montarFila(
       {
@@ -130,11 +130,11 @@ describe('montarFila', () => {
     const [b, a, c] = f.secoes[1]?.linhas ?? [];
     expect(b?.ia).toMatchObject({ tipo: 'entregando' });
     expect(a?.esperaDesde).toBe('2026-10-12T09:00:00Z');
-    // Em Todas a espera parada também aparece, no lugar dela na linha do tempo.
+    // In All a stalled wait also appears, in its place on the timeline.
     expect(c?.esperaDesde).toBe('2026-09-01T11:00:00Z');
   });
 
-  it('espera parada há mais de 7 dias vai para uma seção recolhida no fim e sai das contagens', () => {
+  it('a wait stalled for more than 7 days goes to a collapsed section at the end and leaves the counts', () => {
     const agoraMs = Date.parse('2026-10-12T12:00:00Z');
     const esp = [
       espera('antiga', '2026-09-15T10:00:00Z'),
@@ -155,17 +155,17 @@ describe('montarFila', () => {
     const aberta = montarFila(entrada, { vista: 'esperando', agoraMs, paradasAbertas: true });
     expect(aberta.secoes[1]?.linhas.map((l) => l.slug)).toEqual(['media', 'antiga']);
     expect(aberta.ordem).toEqual(['ontem', 'nova', 'media', 'antiga']);
-    // Filtro procura nas paradas também.
+    // Filter searches the stalled ones too.
     expect(montarFila(entrada, { vista: 'esperando', agoraMs, filtro: 'antig' }).ordem).toEqual(['antiga']);
   });
 
-  it('arquivadas abrem quando pedidas', () => {
+  it('archived open when requested', () => {
     const f = montarFila({ esperando, conversas, entregas, aguardandoOk }, { vista: 'todas', arquivadasAbertas: true });
     expect(f.secoes.at(-1)).toMatchObject({ recolhida: false, linhas: [expect.objectContaining({ slug: 'velha' })] });
     expect(f.ordem.at(-1)).toBe('velha');
   });
 
-  it('filtro casa nome ou etiqueta sem acento nem caixa, e abre as arquivadas', () => {
+  it('filter matches name or label ignoring accents and case, and opens the archived', () => {
     const porNome = montarFila({ esperando, conversas, entregas, aguardandoOk }, { vista: 'todas', filtro: 'clinica' });
     expect(porNome.ordem).toEqual(['ebano']);
     const porEtiqueta = montarFila({ esperando, conversas, entregas, aguardandoOk }, { vista: 'esperando', filtro: 'BUG' });
@@ -175,13 +175,13 @@ describe('montarFila', () => {
     expect(arquivada.ordem).toEqual(['velha']);
   });
 
-  it('contagens não dependem do filtro', () => {
+  it('counts do not depend on the filter', () => {
     const f = montarFila({ esperando, conversas, entregas, aguardandoOk }, { vista: 'esperando', filtro: 'nada disso' });
     expect(f.contagens).toEqual({ esperando: 2, ia: 2 });
     expect(f.secoes[0]?.linhas).toEqual([]);
   });
 
-  it('a prévia de quem espera não corta o texto no primeiro dois-pontos, só tira os colchetes da mídia', () => {
+  it('the preview of who is waiting does not cut the text at the first colon, only strips the media brackets', () => {
     const f = montarFila(
       {
         esperando: [
@@ -200,7 +200,7 @@ describe('montarFila', () => {
     ]);
   });
 
-  it('espera de chat fora da lista usa o nome que veio com ela', () => {
+  it('wait of a chat outside the list uses the name that came with it', () => {
     const f = montarFila(
       { esperando: [espera('dm-1', '2026-10-07T09:00:00Z', { nome: 'Lia' })], conversas: [], entregas: [], aguardandoOk: [] },
       { vista: 'esperando' },
@@ -208,7 +208,7 @@ describe('montarFila', () => {
     expect(f.secoes[0]?.linhas[0]).toMatchObject({ slug: 'dm-1', nome: 'Lia', tipo: 'dm' });
   });
 
-  it('entrega agendada mostra a hora de Brasília e vem depois das que estão saindo', () => {
+  it('a scheduled delivery shows the Brasília time and comes after the ones going out', () => {
     const f = montarFila(
       {
         esperando: [],
@@ -227,7 +227,7 @@ describe('montarFila', () => {
     ]);
   });
 
-  it('cliente que escreve depois da pergunta da triagem continua em Esperando, com a marca do OK', () => {
+  it('a client who writes after the triage question stays in Waiting, with the OK mark', () => {
     const f = montarFila(
       {
         esperando: [espera('mare', '2026-10-07T10:00:00Z')],
@@ -242,7 +242,7 @@ describe('montarFila', () => {
     expect(f.abertas).toBe(1);
   });
 
-  it('só a entrega viva tira o chat de Esperando; pergunta mais nova que a espera fica nos dois, sem repetir em Todas', () => {
+  it('only a live delivery takes the chat out of Waiting; a question newer than the wait stays in both, without repeating in All', () => {
     const entrada = {
       esperando: [espera('a', '2026-10-07T10:00:00Z'), espera('b', '2026-10-07T10:00:00Z')],
       conversas: [conversa('a'), conversa('b')],
@@ -260,7 +260,7 @@ describe('montarFila', () => {
     expect(todas.ordem).toEqual(['a', 'b']);
   });
 
-  it('pergunta antiga demais não prende a conversa em Com a IA', () => {
+  it('a question that is too old does not hold the conversation in With the AI', () => {
     const f = montarFila(
       { esperando: [espera('mare', '2026-10-07T09:00:00Z')], conversas: [conversa('mare')], entregas: [], aguardandoOk: [{ slug: 'mare', n: 1, texto: 'x', desde: '2026-09-01T00:00:00Z' }] },
       { vista: 'esperando', agoraMs: Date.parse('2026-10-07T12:00:00Z') },
@@ -270,7 +270,7 @@ describe('montarFila', () => {
 });
 
 describe('rotuloEstadoIa', () => {
-  it('descreve cada estado em poucas palavras', () => {
+  it('describes each state in a few words', () => {
     expect(rotuloEstadoIa({ tipo: 'entregando', atual: 1, total: 2, enviados: 0 })).toBe('delivering 1/2');
     expect(rotuloEstadoIa({ tipo: 'agendado', hora: '15:40' })).toBe('scheduled 15:40');
     expect(rotuloEstadoIa({ tipo: 'ok', n: 4 })).toBe('awaiting your OK');
@@ -278,7 +278,7 @@ describe('rotuloEstadoIa', () => {
 });
 
 describe('dividirPrevia', () => {
-  it('separa quem falou do texto e tira os colchetes da mídia', () => {
+  it('separates who spoke from the text and strips the media brackets', () => {
     expect(dividirPrevia('Carla: O relatório veio zerado')).toEqual({ de: 'Carla', texto: 'O relatório veio zerado' });
     expect(dividirPrevia('Renato: [áudio]')).toEqual({ de: 'Renato', texto: 'áudio' });
     expect(dividirPrevia('sem autor')).toEqual({ de: null, texto: 'sem autor' });
@@ -287,11 +287,11 @@ describe('dividirPrevia', () => {
 });
 
 describe('autoria', () => {
-  it('recebida não tem autoria própria', () => {
+  it('a received one has no authorship of its own', () => {
     expect(autoria({ fromMe: false }, 'dono')).toBeNull();
     expect(autoria({ fromMe: true, origem: 'coletor', ator: 'ia', usuario: 'ai' }, 'dono')).toEqual({ id: 'ia', quem: 'AI', via: 'auto-send' });
   });
-  it('separa celular, web, painel, equipe, IA e IA da Meta', () => {
+  it('separates phone, web, panel, team, AI and Meta AI', () => {
     expect(autoria({ fromMe: true, origem: 'celular' }, 'dono')).toEqual({ id: 'celular', quem: 'You', via: 'via the phone' });
     expect(autoria({ fromMe: true, origem: 'web' }, 'dono')).toEqual({ id: 'web', quem: 'You', via: 'via WhatsApp Web' });
     expect(autoria({ fromMe: true, origem: 'coletor', ator: 'painel', usuario: 'dono' }, 'dono')).toEqual({
@@ -308,7 +308,7 @@ describe('autoria', () => {
     expect(autoria({ fromMe: true, origem: 'ia_meta' }, 'dono')).toEqual({ id: 'meta', quem: 'Meta AI', via: 'on behalf of the account' });
     expect(autoria({ fromMe: true }, null)).toEqual({ id: 'voce', quem: 'You', via: null });
   });
-  it('envio do coletor sem entrega da fila (painel antigo, API) fica neutro, não vira IA', () => {
+  it('a collector send without a queue delivery (old panel, API) stays neutral, does not become AI', () => {
     expect(autoria({ fromMe: true, origem: 'coletor' }, 'dono')).toEqual({ id: 'voce', quem: 'You', via: null });
     expect(autoria({ fromMe: true, origem: 'coletor' }, 'dono', false)).toEqual({ id: 'voce', quem: 'You', via: null });
   });
@@ -316,27 +316,27 @@ describe('autoria', () => {
 
 describe('continuaSequencia', () => {
   const m = (sender: string, timestamp: string, extra: Record<string, unknown> = {}) => ({ sender, timestamp, type: 'text', ...extra });
-  it('mesma pessoa em menos de 5 min no mesmo dia continua o bloco', () => {
+  it('the same person within 5 min on the same day continues the block', () => {
     expect(continuaSequencia(m('a', '2026-10-07T12:00:00Z'), m('a', '2026-10-07T12:04:00Z'), null)).toBe(true);
     expect(continuaSequencia(m('a', '2026-10-07T12:00:00Z'), m('a', '2026-10-07T12:06:00Z'), null)).toBe(false);
     expect(continuaSequencia(m('a', '2026-10-07T12:00:00Z'), m('b', '2026-10-07T12:01:00Z'), null)).toBe(false);
   });
-  it('vira o dia em Brasília, quebra o bloco', () => {
+  it('the day turns over in Brasília, breaks the block', () => {
     expect(continuaSequencia(m('a', '2026-10-08T02:58:00Z'), m('a', '2026-10-08T03:01:00Z'), null)).toBe(false);
   });
-  it('mensagens próprias só continuam com a mesma autoria', () => {
+  it('own messages only continue with the same authorship', () => {
     const celular = m('eu', '2026-10-07T12:00:00Z', { fromMe: true, origem: 'celular' });
     const ia = m('eu', '2026-10-07T12:01:00Z', { fromMe: true, origem: 'coletor' });
     expect(continuaSequencia(celular, ia, null)).toBe(false);
     expect(continuaSequencia(ia, { ...ia, timestamp: '2026-10-07T12:02:00Z' }, null)).toBe(true);
   });
-  it('chamada nunca agrupa', () => {
+  it('a call never groups', () => {
     expect(continuaSequencia(m('a', '2026-10-07T12:00:00Z', { type: 'call' }), m('a', '2026-10-07T12:01:00Z'), null)).toBe(false);
   });
 });
 
 describe('agruparReacoes', () => {
-  it('soma por emoji na ordem em que apareceram e lista quem reagiu', () => {
+  it('sums by emoji in the order they appeared and lists who reacted', () => {
     expect(
       agruparReacoes([
         { emoji: '👍', by: 'Ana', fromMe: false },
@@ -352,7 +352,7 @@ describe('agruparReacoes', () => {
 
 describe('pessoasDaConversa', () => {
   const r = (sender: string, senderName: string, timestamp: string, fromMe = false) => ({ sender, senderName, timestamp, fromMe });
-  it('conta quem escreveu (menos a própria conta), mais ativo primeiro', () => {
+  it('counts who wrote (except the account itself), most active first', () => {
     const pessoas = pessoasDaConversa(
       [
         r('1@s', 'Paulo', '2026-10-01T10:00:00Z'),
@@ -372,7 +372,7 @@ describe('pessoasDaConversa', () => {
 });
 
 describe('midiaDaConversa', () => {
-  it('conta a mídia e devolve as mais recentes primeiro', () => {
+  it('counts the media and returns the most recent first', () => {
     const m = (id: string, type: string, mediaPath: string | null) => ({ id, type, mediaPath, timestamp: `2026-10-0${id}T10:00:00Z` });
     const r = midiaDaConversa([m('1', 'image', 'a/1.jpg'), m('2', 'text', null), m('3', 'audio', 'a/3.ogg'), m('4', 'document', 'a/4.pdf')], 2);
     expect(r.total).toBe(3);
@@ -382,7 +382,7 @@ describe('midiaDaConversa', () => {
 
 describe('resumoContrato', () => {
   const base = { estado: 'ativo' as const, inicio: '2025-03-10', fim: '2026-10-30', valorMensal: 1800, limiteMensagens: null, nota: '' };
-  it('monta estado, valor, início e renovação', () => {
+  it('builds state, value, start and renewal', () => {
     expect(resumoContrato(base, '2026-10-07')).toEqual({
       estado: { rotulo: 'active', tom: 'ok' },
       valor: 'Monthly · R$ 1.800',
@@ -390,12 +390,12 @@ describe('resumoContrato', () => {
       renova: 'Oct 30, in 23 days',
     });
   });
-  it('fala de vencido, hoje e amanhã', () => {
+  it('talks about expired, today and tomorrow', () => {
     expect(resumoContrato({ ...base, fim: '2026-10-04' }, '2026-10-07').renova).toBe('Oct 4, expired 3 days ago');
     expect(resumoContrato({ ...base, fim: '2026-10-07' }, '2026-10-07').renova).toBe('Oct 7, due today');
     expect(resumoContrato({ ...base, fim: '2026-10-08' }, '2026-10-07').renova).toBe('Oct 8, tomorrow');
   });
-  it('sem contrato e valores quebrados', () => {
+  it('without a contract and broken values', () => {
     expect(resumoContrato(null, '2026-10-07')).toEqual({ estado: { rotulo: 'no contract', tom: 'neutro' }, valor: null, inicio: null, renova: null });
     expect(resumoContrato({ ...base, estado: 'pausado', valorMensal: 1234.5 }, '2026-10-07')).toMatchObject({
       estado: { rotulo: 'paused', tom: 'warn' },
@@ -405,7 +405,7 @@ describe('resumoContrato', () => {
 });
 
 describe('rotuloSinal', () => {
-  it('encurta o sinal do painel para caber num chip', () => {
+  it('shortens the panel signal to fit in a chip', () => {
     expect(rotuloSinal('sem-contrato-ativo', null, '2026-10-07')).toEqual({ texto: 'active, no contract', tom: 'warn' });
     expect(rotuloSinal('encerrado-ativo', null, '2026-10-07')).toEqual({ texto: 'contract ended', tom: 'danger' });
     expect(rotuloSinal('sem-entrega-30d', null, '2026-10-07')).toEqual({ texto: 'no delivery in 30 days', tom: 'warn' });
@@ -417,7 +417,7 @@ describe('rotuloSinal', () => {
 });
 
 describe('desdeQuando', () => {
-  it('usa o início do contrato e cai para a primeira mensagem', () => {
+  it('uses the contract start and falls back to the first message', () => {
     expect(desdeQuando({ estado: 'ativo', inicio: '2025-03-10', fim: null, valorMensal: null, limiteMensagens: null, nota: '' }, '2024-01-01T00:00:00Z')).toBe(
       'client since Mar 2025',
     );
@@ -426,9 +426,9 @@ describe('desdeQuando', () => {
   });
 });
 
-describe('datas em Brasília', () => {
+describe('dates in Brasília', () => {
   const agora = Date.parse('2026-10-07T18:00:00Z');
-  it('hora curta e quando curto', () => {
+  it('short time and short when', () => {
     expect(horaCurta('2026-10-07T18:40:00Z')).toBe('15:40');
     expect(quandoCurto('2026-10-07T13:05:00Z', agora)).toBe('10:05');
     expect(quandoCurto('2026-10-06T13:05:00Z', agora)).toBe('yesterday');
@@ -436,7 +436,7 @@ describe('datas em Brasília', () => {
     expect(quandoCurto('2025-09-20T13:05:00Z', agora)).toBe('20/09/25');
     expect(quandoCurto(null, agora)).toBe('');
   });
-  it('rótulo do separador de dia', () => {
+  it('day separator label', () => {
     expect(rotuloDia('2026-10-07T12:00:00Z', agora)).toBe('today');
     expect(rotuloDia('2026-10-06T12:00:00Z', agora)).toBe('yesterday');
     expect(rotuloDia('2026-08-12T12:00:00Z', agora)).toBe('August 12');
@@ -458,7 +458,7 @@ describe('ligarEntregas', () => {
     ...extra,
   });
 
-  it('numera os balões da IA dentro da janela da entrega', () => {
+  it('numbers the AI bubbles within the delivery window', () => {
     const r = ligarEntregas(
       [
         { id: 'c1', timestamp: '2026-10-07T12:00:30Z', fromMe: false },
@@ -482,7 +482,7 @@ describe('ligarEntregas', () => {
     expect(r.avisos).toEqual([]);
   });
 
-  it('mensagem do painel ou do celular nunca vira balão da IA', () => {
+  it('a panel or phone message never becomes an AI bubble', () => {
     const r = ligarEntregas(
       [
         { id: 'p', timestamp: '2026-10-07T12:00:10Z', fromMe: true, origem: 'coletor', ator: 'painel' },
@@ -498,7 +498,7 @@ describe('ligarEntregas', () => {
     expect(Object.keys(r.baloes)).toEqual(['a']);
   });
 
-  it('entrega interrompida vira aviso com o que não saiu', () => {
+  it('an interrupted delivery becomes a notice with what did not go out', () => {
     const r = ligarEntregas(
       [ia('a', '2026-10-07T12:00:10Z')],
       [
@@ -519,7 +519,7 @@ describe('ligarEntregas', () => {
     ]);
   });
 
-  it('troca por resposta nova sem nada enviado não vira aviso', () => {
+  it('replacing with a new reply with nothing sent does not become a notice', () => {
     const r = ligarEntregas(
       [],
       [ev('t1', 'cancelado', '2026-10-07T12:00:20Z', { motivo: 'substituido', enviados: 0 })],
@@ -528,7 +528,7 @@ describe('ligarEntregas', () => {
     expect(r.avisos).toEqual([]);
   });
 
-  it('entrega ainda saindo numera o que já chegou', () => {
+  it('a delivery still going out numbers what has already arrived', () => {
     const r = ligarEntregas(
       [ia('a', '2026-10-07T12:00:10Z')],
       [ev('t1', 'entregando', '2026-10-07T12:00:00Z', { iniciadoEm: '2026-10-07T12:00:00Z', total: 2 })],
@@ -540,7 +540,7 @@ describe('ligarEntregas', () => {
 
 describe('rotuloDosBaloes', () => {
   const b = (n: number, total: number) => ({ ticket: 't', n, total });
-  it('um balão diz qual é; vários seguidos viram faixa', () => {
+  it('one bubble says which it is; several in a row become a band', () => {
     expect(rotuloDosBaloes([b(1, 3)])).toBe('1 of 3 bubbles');
     expect(rotuloDosBaloes([b(1, 3), b(2, 3), b(3, 3)])).toBe('1–3 of 3 bubbles');
     expect(rotuloDosBaloes([b(2, 3), b(3, 3)])).toBe('2–3 of 3 bubbles');
@@ -556,7 +556,7 @@ describe('blocosDaConversa', () => {
   });
   const ia = (id: string, timestamp: string) => msg(id, 'eu', timestamp, { fromMe: true, origem: 'coletor' });
 
-  it('mesma pessoa em sequência continua o bloco; aviso no meio quebra', () => {
+  it('the same person in sequence continues the block; a notice in the middle breaks it', () => {
     const r = blocosDaConversa(
       [
         msg('a', 'x', '2026-10-07T12:00:00Z'),
@@ -571,7 +571,7 @@ describe('blocosDaConversa', () => {
     expect([...r.continua]).toEqual(['b']);
   });
 
-  it('balões da mesma entrega viram um bloco com o rótulo no primeiro', () => {
+  it('bubbles of the same delivery become one block with the label on the first', () => {
     const t = (n: number) => ({ ticket: 't1', n, total: 3 });
     const r = blocosDaConversa(
       [ia('a', '2026-10-07T12:00:00Z'), ia('b', '2026-10-07T12:00:20Z'), ia('c', '2026-10-07T12:00:40Z')],
@@ -582,7 +582,7 @@ describe('blocosDaConversa', () => {
     expect(r.rotulos).toEqual({ a: { texto: '1–3 of 3 bubbles', ticket: 't1' } });
   });
 
-  it('entrega nova logo depois abre outro bloco, e balão depois de mensagem solta também', () => {
+  it('a new delivery right after opens another block, and so does a bubble after a loose message', () => {
     const r = blocosDaConversa(
       [ia('solta', '2026-10-07T12:00:00Z'), ia('a', '2026-10-07T12:00:10Z'), ia('b', '2026-10-07T12:00:30Z')],
       { a: { ticket: 't1', n: 1, total: 1 }, b: { ticket: 't2', n: 1, total: 2 } },
@@ -594,7 +594,7 @@ describe('blocosDaConversa', () => {
 });
 
 describe('ultimoGroupJid', () => {
-  it('pula a chamada sintética (sem jid) e acha o último jid de verdade', () => {
+  it('skips the synthetic call (no jid) and finds the last real jid', () => {
     expect(ultimoGroupJid([{ groupJid: '1@g.us' }, { groupJid: '2@g.us' }, { groupJid: '' }])).toBe('2@g.us');
     expect(ultimoGroupJid([{ groupJid: '' }])).toBeNull();
     expect(ultimoGroupJid([])).toBeNull();

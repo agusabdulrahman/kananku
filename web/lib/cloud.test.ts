@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 beforeEach(() => {
-  vi.resetModules(); // cloud.ts lê env na hora da chamada; reimporta limpo
+  vi.resetModules(); // cloud.ts reads env at call time; re-import clean
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -9,24 +9,24 @@ afterEach(() => {
 });
 
 describe('mcpRemote', () => {
-  it('false quando a flag não está setada (mesmo com cloud configurado)', async () => {
+  it('false when the flag is not set (even with cloud configured)', async () => {
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     const { mcpRemote } = await import('./cloud');
     expect(mcpRemote()).toBe(false);
   });
-  it('false quando flag=1 mas sem WAC_CLOUD_URL (cinto de segurança)', async () => {
+  it('false when flag=1 but no WAC_CLOUD_URL (belt and braces)', async () => {
     vi.stubEnv('WAC_MCP_REMOTE', '1');
     vi.stubEnv('WAC_CLOUD_URL', '');
     const { mcpRemote } = await import('./cloud');
     expect(mcpRemote()).toBe(false);
   });
-  it('true quando flag=1 E cloud configurado', async () => {
+  it('true when flag=1 AND cloud configured', async () => {
     vi.stubEnv('WAC_MCP_REMOTE', '1');
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     const { mcpRemote } = await import('./cloud');
     expect(mcpRemote()).toBe(true);
   });
-  it('false quando flag tem outro valor', async () => {
+  it('false when the flag has another value', async () => {
     vi.stubEnv('WAC_MCP_REMOTE', 'true');
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     const { mcpRemote } = await import('./cloud');
@@ -35,7 +35,7 @@ describe('mcpRemote', () => {
 });
 
 describe('cloudPost', () => {
-  it('POST com Basic Auth, JSON body e timeout', async () => {
+  it('POST with Basic Auth, JSON body and timeout', async () => {
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     vi.stubEnv('WAC_CLOUD_USER', 'u');
     vi.stubEnv('WAC_CLOUD_PASS', 'p');
@@ -57,13 +57,13 @@ describe('cloudPost', () => {
       }),
     );
   });
-  it('lança em HTTP não-2xx', async () => {
+  it('throws on non-2xx HTTP', async () => {
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('erro', { status: 500 }));
     const { cloudPost } = await import('./cloud');
     await expect(cloudPost('/api/send', {})).rejects.toThrow(/500/);
   });
-  it('propaga a mensagem real do erro (corpo {error}) da rota', async () => {
+  it('propagates the route\'s real error message (body {error})', async () => {
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(JSON.stringify({ error: 'file not found: x.jpg' }), { status: 400 }),
@@ -74,7 +74,7 @@ describe('cloudPost', () => {
 });
 
 describe('cloudPostForm', () => {
-  it('POST multipart com Basic Auth e SEM Content-Type manual (fetch põe o boundary)', async () => {
+  it('POST multipart with Basic Auth and WITHOUT a manual Content-Type (fetch sets the boundary)', async () => {
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     vi.stubEnv('WAC_CLOUD_USER', 'u');
     vi.stubEnv('WAC_CLOUD_PASS', 'p');
@@ -93,7 +93,7 @@ describe('cloudPostForm', () => {
     expect(headers.Authorization).toBe(`Basic ${Buffer.from('u:p').toString('base64')}`);
     expect(headers['Content-Type']).toBeUndefined();
   });
-  it('propaga a mensagem real do erro', async () => {
+  it('propagates the real error message', async () => {
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(JSON.stringify({ error: 'invalid kind' }), { status: 400 }),
@@ -104,7 +104,7 @@ describe('cloudPostForm', () => {
 });
 
 describe('cloudJson', () => {
-  it('2xx sem JSON (página HTML) vira erro amigável, sem o SyntaxError cru', async () => {
+  it('2xx without JSON (HTML page) becomes a friendly error, without the raw SyntaxError', async () => {
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response('<!doctype html><html></html>', {
@@ -117,7 +117,7 @@ describe('cloudJson', () => {
       /WAC_CLOUD_URL does not look like a kananku panel \(got text\/html\)/,
     );
   });
-  it('faz GET e parseia JSON', async () => {
+  it('does a GET and parses JSON', async () => {
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(JSON.stringify([{ a: 1 }]), { status: 200 }),
@@ -127,8 +127,8 @@ describe('cloudJson', () => {
   });
 });
 
-describe('cloudFetch — mensagens amigáveis por status', () => {
-  it('401 vira "login recusado" apontando WAC_CLOUD_USER/PASS, sem vazar a senha', async () => {
+describe('cloudFetch — friendly messages per status', () => {
+  it('401 becomes "login refused" pointing at WAC_CLOUD_USER/PASS, without leaking the password', async () => {
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     vi.stubEnv('WAC_CLOUD_USER', 'operador');
     vi.stubEnv('WAC_CLOUD_PASS', 'segredo-xyz');
@@ -140,7 +140,7 @@ describe('cloudFetch — mensagens amigáveis por status', () => {
     expect((erro as Error).message).not.toContain('segredo-xyz');
     expect((erro as Error).message).not.toContain('operador');
   });
-  it('403 recebe a mesma mensagem de login recusado', async () => {
+  it('403 gets the same login refused message', async () => {
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('no', { status: 403 }));
     const { cloudFetch } = await import('./cloud');
@@ -148,7 +148,7 @@ describe('cloudFetch — mensagens amigáveis por status', () => {
       /HTTP 403: login recusado pelo painel/,
     );
   });
-  it('404 em /api/* sugere conferir WAC_CLOUD_URL e a versão do painel', async () => {
+  it('404 on /api/* suggests checking WAC_CLOUD_URL and the panel version', async () => {
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('nope', { status: 404 }));
     const { cloudFetch } = await import('./cloud');
@@ -156,14 +156,14 @@ describe('cloudFetch — mensagens amigáveis por status', () => {
       /HTTP 404: route not found, check WAC_CLOUD_URL and the panel version/,
     );
   });
-  it('404 fora de /api/ mantém a mensagem crua, sem a dica', async () => {
+  it('404 outside /api/ keeps the raw message, without the hint', async () => {
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('nope', { status: 404 }));
     const { cloudFetch } = await import('./cloud');
     const erro = (await cloudFetch('/midia/x.jpg').catch((e: Error) => e)) as Error;
     expect(erro.message).toBe('cloud /midia/x.jpg -> HTTP 404');
   });
-  it('500 mantém a mensagem crua (sem dica de login nem de rota)', async () => {
+  it('500 keeps the raw message (no login or route hint)', async () => {
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('boom', { status: 500 }));
     const { cloudFetch } = await import('./cloud');
@@ -173,7 +173,7 @@ describe('cloudFetch — mensagens amigáveis por status', () => {
 });
 
 describe('cloudPost — cancelamento', () => {
-  it('repassa o sinal de quem chama: fetch recebe um signal já abortado quando o chamador abortou', async () => {
+  it('forwards the caller\'s signal: fetch receives an already-aborted signal when the caller aborted', async () => {
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
@@ -184,7 +184,7 @@ describe('cloudPost — cancelamento', () => {
     expect(init.signal.aborted).toBe(true);
   });
 
-  it('sem sinal de fora, o fetch ainda tem o timeout (signal não abortado)', async () => {
+  it('with no outside signal, fetch still has the timeout (signal not aborted)', async () => {
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
@@ -195,7 +195,7 @@ describe('cloudPost — cancelamento', () => {
     expect(init.signal.aborted).toBe(false);
   });
 
-  it('cloudPostForm também repassa o sinal', async () => {
+  it('cloudPostForm also forwards the signal', async () => {
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')

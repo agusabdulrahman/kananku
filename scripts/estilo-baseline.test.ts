@@ -8,13 +8,13 @@ let dir = "";
 afterEach(async () => { if (dir) await rm(dir, { recursive: true, force: true }); });
 
 describe("lerCorpus", () => {
-  it("lê o formato [{slug, ts, t}]", async () => {
+  it("reads the [{slug, ts, t}] format", async () => {
     dir = await mkdtemp(join(tmpdir(), "corpus-"));
     const p = join(dir, "c.json");
     await writeFile(p, JSON.stringify([{ slug: "a", ts: "2026-05-01T00:00:00Z", t: "subi tudo" }, { slug: "a", ts: "2026-05-01T00:01:00Z", t: "pode testar?" }]));
     expect(await lerCorpus(p)).toEqual(["subi tudo", "pode testar?"]);
   });
-  it("lê messages.jsonl aplicando a elegibilidade", async () => {
+  it("reads messages.jsonl applying the eligibility", async () => {
     dir = await mkdtemp(join(tmpdir(), "corpus-"));
     const p = join(dir, "messages.jsonl");
     const linhas = [

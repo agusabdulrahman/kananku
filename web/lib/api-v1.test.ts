@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-// O núcleo lê os tokens de DATA_DIR/api-tokens.json na primeira chamada, então
-// o diretório precisa existir ANTES do import do módulo.
+// The core reads the tokens from DATA_DIR/api-tokens.json on the first call, so
+// the directory has to exist BEFORE the module is imported.
 const DIR = mkdtempSync(join(tmpdir(), "wac-api-"));
 const TOKEN_LEITURA = "wac_teste_read";
 const TOKEN_ESCRITA = "wac_teste_write";
@@ -35,25 +35,25 @@ function req(token?: string, extra: Record<string, string> = {}, url = "https://
   return new Request(url, { method: "POST", headers, body: "{}" });
 }
 
-describe("autenticação", () => {
-  it("sem token responde 401 com código estável", async () => {
+describe("authentication", () => {
+  it("without a token answers 401 with a stable code", async () => {
     const h = api.rota("read", async () => api.respostaOk({ ok: true }));
     const res = await h(req());
     expect(res.status).toBe(401);
     expect((await res.json()).error.code).toBe("unauthorized");
   });
 
-  it("token desconhecido é 401", async () => {
+  it("unknown token is 401", async () => {
     const h = api.rota("read", async () => api.respostaOk({ ok: true }));
     expect((await h(req("wac_nao_existe"))).status).toBe(401);
   });
 
-  it("token revogado não vale mais", async () => {
+  it("a revoked token is no longer valid", async () => {
     const h = api.rota("read", async () => api.respostaOk({ ok: true }));
     expect((await h(req("wac_revogado"))).status).toBe(401);
   });
 
-  it("token de leitura não escreve (403), token de escrita escreve", async () => {
+  it("a read token does not write (403), a write token writes", async () => {
     const escrita = api.rota("write", async () => api.respostaOk({ ok: true }));
     const negado = await escrita(req(TOKEN_LEITURA));
     expect(negado.status).toBe(403);
@@ -61,14 +61,14 @@ describe("autenticação", () => {
     expect((await escrita(req(TOKEN_ESCRITA))).status).toBe(200);
   });
 
-  it("escopo write também dá leitura", async () => {
+  it("write scope also grants read", async () => {
     const leitura = api.rota("read", async () => api.respostaOk({ ok: true }));
     expect((await leitura(req(TOKEN_ESCRITA))).status).toBe(200);
   });
 });
 
-describe("idempotência de escrita", () => {
-  it("mesma chave não executa o handler duas vezes", async () => {
+describe("write idempotency", () => {
+  it("the same key does not run the handler twice", async () => {
     let execucoes = 0;
     const h = api.rota("write", async () => {
       execucoes += 1;
@@ -83,7 +83,7 @@ describe("idempotência de escrita", () => {
     expect((await primeira.json()).data.execucoes).toBe(1);
   });
 
-  it("requisições concorrentes com a mesma chave executam o handler uma vez", async () => {
+  it("concurrent requests with the same key run the handler once", async () => {
     let execucoes = 0;
     const h = api.rota("write", async () => {
       execucoes += 1;
@@ -111,8 +111,8 @@ describe("idempotência de escrita", () => {
   });
 });
 
-describe("erros e formato", () => {
-  it("ErroApi vira o status certo, sem vazar stack", async () => {
+describe("errors and format", () => {
+  it("ErroApi becomes the right status, without leaking the stack", async () => {
     const h = api.rota("read", async () => {
       throw new api.ErroApi("not_found", "chat sumiu");
     });
@@ -122,7 +122,7 @@ describe("erros e formato", () => {
     expect(corpo).toEqual({ error: { code: "not_found", message: "chat sumiu" } });
   });
 
-  it("erro inesperado vira 500 internal", async () => {
+  it("an unexpected error becomes 500 internal", async () => {
     const h = api.rota("read", async () => {
       throw new Error("boom");
     });
@@ -131,20 +131,20 @@ describe("erros e formato", () => {
     expect((await res.json()).error.code).toBe("internal");
   });
 
-  it("sucesso usa envelope data", async () => {
+  it("success uses the data envelope", async () => {
     const h = api.rota("read", async () => api.respostaOk([1, 2]));
     expect((await (await h(req(TOKEN_LEITURA))).json()).data).toEqual([1, 2]);
   });
 });
 
 describe("CORS", () => {
-  it("não devolve header para origem fora da allowlist", async () => {
+  it("does not return the header for an origin outside the allowlist", async () => {
     const h = api.rota("read", async () => api.respostaOk({}));
     const res = await h(req(TOKEN_LEITURA, { origin: "https://intruso.com" }));
     expect(res.headers.get("access-control-allow-origin")).toBeNull();
   });
 
-  it("devolve header para origem liberada", async () => {
+  it("returns the header for an allowed origin", async () => {
     process.env.WAC_API_CORS_ORIGINS = "https://amigo.com";
     const h = api.rota("read", async () => api.respostaOk({}));
     const res = await h(req(TOKEN_LEITURA, { origin: "https://amigo.com" }));
@@ -153,8 +153,8 @@ describe("CORS", () => {
   });
 });
 
-describe("validação", () => {
-  it("slugValido aceita slug real e recusa travessia", () => {
+describe("validation", () => {
+  it("slugValido accepts a real slug and refuses traversal", () => {
     expect(api.slugValido("acme-parceria")).toBe(true);
     expect(api.slugValido("dm-000000000000")).toBe(true);
     expect(api.slugValido("../../etc/passwd")).toBe(false);
@@ -162,7 +162,7 @@ describe("validação", () => {
     expect(api.slugValido("")).toBe(false);
   });
 
-  it("hashDeToken é estável e não devolve o token", () => {
+  it("hashDeToken is stable and does not return the token", () => {
     expect(api.hashDeToken("abc")).toBe(api.hashDeToken("abc"));
     expect(api.hashDeToken("abc")).not.toContain("abc");
   });
@@ -215,7 +215,7 @@ describe("WAC_API_RATE_LIMIT", () => {
     },
   );
 
-  it("valor válido é aplicado e a primeira requisição da janela conta", async () => {
+  it("a valid value is applied and the first request of the window counts", async () => {
     const { h, aviso } = await carregarComLimite("2");
     expect((await h(req(TOKEN_LEITURA))).status).toBe(200);
     expect((await h(req(TOKEN_LEITURA))).status).toBe(200);
@@ -225,7 +225,7 @@ describe("WAC_API_RATE_LIMIT", () => {
     expect(aviso).not.toHaveBeenCalled();
   });
 
-  it("sem a variável usa 120 e não avisa", async () => {
+  it("without the variable uses 120 and does not warn", async () => {
     const { h, aviso } = await carregarComLimite(undefined);
     expect((await h(req(TOKEN_LEITURA))).status).toBe(200);
     expect(aviso).not.toHaveBeenCalled();

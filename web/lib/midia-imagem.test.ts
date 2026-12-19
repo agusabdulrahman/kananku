@@ -7,22 +7,22 @@ import type { MessageView } from './data';
 import { descricaoImagem } from './midia-imagem';
 
 describe('descricaoImagem', () => {
-  it.each(['image', 'sticker'] as const)('usa a legenda de %s quando disponível', (tipo) => {
+  it.each(['image', 'sticker'] as const)('uses the caption of %s when available', (tipo) => {
     expect(descricaoImagem(tipo, '  Diagrama da Acme Corp  ', 'Acme Corp')).toBe(
       'Diagrama da Acme Corp',
     );
   });
 
-  it.each(['', ' \n\t '])('identifica imagem e remetente sem legenda (%j)', (legenda) => {
+  it.each(['', ' \n\t '])('identifies image and sender without a caption (%j)', (legenda) => {
     expect(descricaoImagem('image', legenda, 'Acme Corp')).toBe('Imagem de Acme Corp');
   });
 
-  it.each(['', ' \n\t '])('identifica figurinha e remetente sem legenda (%j)', (legenda) => {
+  it.each(['', ' \n\t '])('identifies sticker and sender without a caption (%j)', (legenda) => {
     expect(descricaoImagem('sticker', legenda, 'Acme Corp')).toBe('Figurinha de Acme Corp');
   });
 });
 
-describe('Bubble: imagens acessíveis', () => {
+describe('Bubble: accessible images', () => {
   const mensagem: MessageView = {
     id: 'imagem-teste',
     timestamp: '2026-01-01T12:00:00Z',
@@ -45,7 +45,7 @@ describe('Bubble: imagens acessíveis', () => {
     return renderToStaticMarkup(createElement(Bubble, { slug: 'acme', m, contacts, autoria: null }));
   }
 
-  it.each(['image', 'sticker'] as const)('oferece descrição e link para %s', (type) => {
+  it.each(['image', 'sticker'] as const)('offers a description and link for %s', (type) => {
     const html = renderizar({ ...mensagem, type });
     const descricao = type === 'image' ? 'Imagem de Acme Corp' : 'Figurinha de Acme Corp';
     expect(html).toContain(`alt="${descricao}"`);
@@ -55,18 +55,18 @@ describe('Bubble: imagens acessíveis', () => {
     expect(html).toContain('rel="noreferrer"');
   });
 
-  it('usa a legenda e escapa conteúdo no HTML', () => {
+  it('uses the caption and escapes content in the HTML', () => {
     const html = renderizar({ ...mensagem, text: 'Diagrama <Acme> & detalhes' });
     expect(html).toContain('alt="Diagrama &lt;Acme&gt; &amp; detalhes"');
   });
 
-  it('não oferece um link quando não há arquivo', () => {
+  it('does not offer a link when there is no file', () => {
     const html = renderizar({ ...mensagem, mediaPath: null });
     expect(html).toContain('imagem indisponível');
     expect(html).not.toContain('target="_blank"');
   });
 
-  it('respeita a rota de mídia da área de atendimento', () => {
+  it('respects the attendant area\'s media route', () => {
     const html = renderToStaticMarkup(
       createElement(RotasPainelProvider, {
         modo: 'atendimento',

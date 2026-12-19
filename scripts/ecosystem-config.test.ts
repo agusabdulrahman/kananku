@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// ecosystem.config.cjs é CommonJS; carrega pelo require do Node.
+// ecosystem.config.cjs is CommonJS; loaded through Node's require.
 const require = createRequire(import.meta.url);
 const config = require('../ecosystem.config.cjs') as {
   apps: Array<{ name: string; cwd: string; node_args?: string; interpreter_args?: string }>;
@@ -19,7 +19,7 @@ const app = (name: string) => {
 };
 
 describe('ecosystem.config.cjs: .env carregado no pm2', () => {
-  it.each(['wa-collector', 'wa-panel'])('%s recebe --env-file-if-exists com o .env da raiz', (name) => {
+  it.each(['wa-collector', 'wa-panel'])('%s receives --env-file-if-exists with the root .env', (name) => {
     expect(app(name).node_args ?? '').toMatch(/--env-file-if-exists=\S*\.env/);
   });
 
@@ -27,8 +27,8 @@ describe('ecosystem.config.cjs: .env carregado no pm2', () => {
     expect(app('wa-notifier').interpreter_args ?? '').toMatch(/--env-file-if-exists=\S*\.env/);
   });
 
-  it.each(['wa-collector', 'wa-panel'])('%s lê WAC_ENV_TESTE do .env da raiz (node real)', (name) => {
-    // Monta uma raiz temporária com .env, na mesma profundidade relativa do cwd do app.
+  it.each(['wa-collector', 'wa-panel'])('%s reads WAC_ENV_TESTE from the root .env (real node)', (name) => {
+    // Builds a temporary root with a .env, at the same relative depth as the app's cwd.
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ecosystem-'));
     try {
       const a = app(name);

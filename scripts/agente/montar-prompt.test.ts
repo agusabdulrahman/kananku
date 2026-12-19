@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { renderTemplate } from './montar-prompt.mjs';
 
 describe('renderTemplate', () => {
-  it('substitui todas as chaves, inclusive repetidas', () => {
+  it('replaces every key, including repeated ones', () => {
     expect(renderTemplate('a {{x}} b {{x}} {{y}}', { x: '1', y: '2' })).toBe('a 1 b 1 2');
   });
-  it('lança se ficar chave sem valor', () => {
+  it('throws if a key is left without a value', () => {
     expect(() => renderTemplate('{{slug}} {{sem}}', { slug: 'g' })).toThrow(/sem/);
   });
-  it('o template real renderiza com um item da fila', async () => {
+  it('the real template renders with a queue item', async () => {
     const tpl = await readFile(new URL('../../.github/agente/triagem.prompt.md', import.meta.url), 'utf8');
     const out = renderTemplate(tpl, {
       slug: 'grupo-x', cliente: 'Cliente X', github: 'org/repo', brainDir: '-Users-x-p',

@@ -1,67 +1,67 @@
 ---
 name: agenda-radar
-description: Passada diária — cria lembretes de follow-up (radar de sem-resposta) e eventos de reuniões combinadas nos chats, no Google Calendar do operador.
+description: Daily pass — creates follow-up reminders (the no-reply radar) and events for meetings agreed in the chats, in the operator's Google Calendar.
 ---
 
-# Agenda do radar
+# Radar calendar
 
-Rodar 1x/dia (cron da manhã) ou sob demanda via /agenda-radar. Requer o MCP
-whatsapp-collector em modo remoto com o Google conectado em /agenda no painel
+Run once a day (morning cron) or on demand via /agenda-radar. Requires the whatsapp-collector
+MCP in remote mode with Google connected at /agenda in the panel
 (tools `agenda_ver`/`agenda_marcar`).
 
-## Passo 1 — follow-ups de sem-resposta
+## Step 1 — no-reply follow-ups
 
-1. Carregar as variáveis de ambiente da raiz do repo (trio `WAC_CLOUD_*`);
-   `GET $WAC_CLOUD_URL/api/radar` com Basic `$WAC_CLOUD_USER:$WAC_CLOUD_PASS`.
-2. Para cada pendência com `horas >= 12`: `agenda_marcar` com `titulo: "Responder <nome>"`,
-   `inicio: "<hoje>T09:00"`, `duracao_min: 15` e `descricao` com o slug e a espera. Nunca
-   passar `convidados`.
-3. DEDUP OBRIGATÓRIO: antes de criar, `agenda_ver(de: <hoje>, ate: <amanhã>)` e pular qualquer
-   pendência que já tenha evento de hoje com o mesmo título "Responder <nome>". Rodar a skill 2x
-   no mesmo dia NÃO pode duplicar nada.
-4. Teto: no máximo 10 lembretes por dia (os de maior espera primeiro); o resto
-   fica só no painel.
+1. Load the environment variables from the repo root (the `WAC_CLOUD_*` trio);
+   `GET $WAC_CLOUD_URL/api/radar` with Basic `$WAC_CLOUD_USER:$WAC_CLOUD_PASS`.
+2. For each pending item with `horas >= 12`: `agenda_marcar` with `titulo: "Responder <name>"`,
+   `inicio: "<today>T09:00"`, `duracao_min: 15` and `descricao` with the slug and the wait. Never
+   pass `convidados`.
+3. MANDATORY DEDUP: before creating, `agenda_ver(de: <today>, ate: <tomorrow>)` and skip any
+   pending item that already has an event today with the same title "Responder <name>". Running the skill twice
+   on the same day MUST NOT duplicate anything.
+4. Cap: at most 10 reminders per day (the longest waits first); the rest
+   stays only in the panel.
 
-## Passo 2 — reuniões combinadas nos chats
+## Step 2 — meetings agreed in the chats
 
-1. `listar_grupos` → chats com atividade nas últimas 24h; ignorar silenciados.
-2. Para cada um, `ler_mensagens` das últimas 24h e procurar compromisso
-   AGENDADO entre as partes (data+hora explícitas ou dedutíveis: "amanhã
-   14:30", "quinta às 10"). Proposta vaga ("bora marcar?") NÃO conta.
-3. Para cada compromisso: `agenda_ver` no dia do compromisso e conferir se já existe evento no
-   horário com o mesmo assunto; se não, `agenda_marcar` com `titulo: "[radar] <descrição> — <chat>"`
-   na data/hora deduzida (30 min padrão), sem `convidados`.
-4. Em dúvida sobre data/hora, NÃO criar — listar como "incerto" no resumo.
+1. `listar_grupos` → chats with activity in the last 24h; ignore muted ones.
+2. For each one, `ler_mensagens` from the last 24h and look for a SCHEDULED
+   commitment between the parties (explicit or deducible date+time: "amanhã
+   14:30", "quinta às 10"). A vague proposal ("bora marcar?") does NOT count.
+3. For each commitment: `agenda_ver` on the commitment's day and check whether an event already exists at that
+   time with the same subject; if not, `agenda_marcar` with `titulo: "[radar] <description> — <chat>"`
+   at the deduced date/time (30 min default), without `convidados`.
+4. If in doubt about date/time, do NOT create — list it as "uncertain" in the summary.
 
-## Passo 3 — resumo
+## Step 3 — summary
 
-Se criou QUALQUER coisa (ou achou incertos): mandar UMA mensagem no chat
-"você mesmo" do operador (MCP `responder` pro próprio número, `um_balao: true`)
-com o resumo: lembretes criados, eventos detectados, incertos. Se não criou
-nada, não manda.
+If it created ANYTHING (or found uncertain items): send ONE message in the operator's
+"yourself" chat (the `responder` MCP to their own number, `um_balao: true`)
+with the summary: reminders created, events detected, uncertain ones. If it created
+nothing, it sends nothing.
 
-FORMATAÇÃO OBRIGATÓRIA (WhatsApp, nada de parágrafo corrido):
+MANDATORY FORMATTING (WhatsApp, no run-on paragraph):
 
 ```
 📅 *agenda-radar — <dd/mm>*
 
-*Lembretes criados (N)*
-• Fulano — _25d sem resposta_
+*Reminders created (N)*
+• Fulano — _25d no reply_
 • Beltrano — _12d_
 
-*Reuniões agendadas*
-• [radar] Call com Fulano — _qui 15:00_
-(ou "nenhuma com data/hora marcada")
+*Meetings scheduled*
+• [radar] Call with Fulano — _Thu 15:00_
+(or "none with a set date/time")
 
-*Incertos*
-• Sicrano quer reunir com X — _sem horário_
+*Uncertain*
+• Sicrano wants to meet with X — _no time set_
 ```
 
-Seções vazias somem (não escrever "nenhum" em tudo); listas longas cortam
-em 8 itens + `_… e mais N_`.
+Empty sections disappear (do not write "none" everywhere); long lists are cut
+at 8 items + `_… and N more_`.
 
-## Regras duras
+## Hard rules
 
-- NUNCA criar evento em agenda que não seja a principal do operador.
-- NUNCA mandar mensagem pra cliente — o único destinatário é o self-chat.
-- Nunca apagar/editar eventos existentes — só criar.
+- NEVER create an event in a calendar that is not the operator's main one.
+- NEVER message a client — the only recipient is the self-chat.
+- Never delete/edit existing events — only create.

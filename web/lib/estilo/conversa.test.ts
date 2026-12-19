@@ -26,13 +26,13 @@ const T = (min: number) => new Date(Date.UTC(2026, 8, 14, 12, min)).toISOString(
 const agora = new Date(Date.UTC(2026, 8, 14, 12, 30));
 
 describe("estadoDaConversa", () => {
-  it("ativa quando a última msg tem menos de 13 min; fria depois", () => {
+  it("active when the last msg is under 13 min old; cold afterwards", () => {
     const ativa = estadoDaConversa([msg({ de: "cliente", text: "oi", ts: T(25) })], contatos, agora);
     expect(ativa.estado).toBe("ativa");
     const fria = estadoDaConversa([msg({ de: "cliente", text: "oi", ts: T(0) })], contatos, agora);
     expect(fria.estado).toBe("fria");
   });
-  it("perguntas abertas = do cliente depois da minha última", () => {
+  it("open questions = from the client after my last", () => {
     const e = estadoDaConversa([
       msg({ de: "cliente", text: "quando sai?", ts: T(1) }),
       msg({ de: "eu", text: "hoje", ts: T(2) }),
@@ -43,17 +43,17 @@ describe("estadoDaConversa", () => {
     expect(e.perguntasAbertas).toEqual(["e o filtro?", "dá pra incluir o total"]);
     expect(e.ultimaFoiMinha).toBe(false);
   });
-  it("operador respondeu na mão nos últimos 30 min; eco do coletor não conta", () => {
+  it("operator replied by hand in the last 30 min; the collector's echo does not count", () => {
     const sim = estadoDaConversa([msg({ de: "eu", text: "vi", ts: T(20), origem: "celular" })], contatos, agora);
     expect(sim.operadorRespondeuNaMao).toBe(true);
     const nao = estadoDaConversa([msg({ de: "eu", text: "vi", ts: T(20), origem: "coletor" })], contatos, agora);
     expect(nao.operadorRespondeuNaMao).toBe(false);
   });
-  it("rajada do cliente em andamento (< 20 s)", () => {
+  it("client burst in progress (< 20 s)", () => {
     const perto = new Date(agora.getTime() - 10_000).toISOString();
     expect(estadoDaConversa([msg({ de: "cliente", text: "e", ts: perto })], contatos, agora).rajadaDoClienteEmAndamento).toBe(true);
   });
-  it("latência mediana do cliente e mensagens do time não contam como cliente", () => {
+  it("client median latency and team messages do not count as the client", () => {
     const e = estadoDaConversa([
       msg({ de: "eu", text: "a", ts: T(0) }),
       msg({ de: "cliente", text: "b", ts: T(2) }),
@@ -64,7 +64,7 @@ describe("estadoDaConversa", () => {
     expect(e.latenciaClienteMediana_s).toBe(240); // mediana de 120 s e 360 s
     expect(e.perguntasAbertas).toEqual([]);
   });
-  it("sem mensagens", () => {
+  it("no messages", () => {
     const e = estadoDaConversa([], contatos, agora);
     expect(e.estado).toBe("fria");
     expect(e.gapDesdeCliente_s).toBeNull();

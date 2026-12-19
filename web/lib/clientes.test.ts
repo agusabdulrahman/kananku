@@ -13,7 +13,7 @@ function card(over: Partial<Parameters<typeof ordenarCards>[0][number]> = {}) {
 }
 
 describe('ordenarCards', () => {
-  it('aguardando vem antes de em dia, mais antigo primeiro', () => {
+  it('waiting comes before up to date, oldest first', () => {
     const cards = [
       card({ slug: 'em-dia', ultimaTimestamp: '2026-08-24T12:00:00Z' }),
       card({ slug: 'espera-curta', aguardando: true, waitingMs: 1000 }),
@@ -35,7 +35,7 @@ describe('ordenarCards', () => {
     expect(ordenarCards(cards).map((c) => c.slug)).toEqual(['recente', 'antigo', 'sem-msg']);
   });
 
-  it('silenciados vão pro fim, mesmo aguardando', () => {
+  it('muted ones go to the end, even when waiting', () => {
     const cards = [
       card({ slug: 'mudo-esperando', aguardando: true, waitingMs: 999_999, silenciado: true }),
       card({ slug: 'em-dia', ultimaTimestamp: '2026-08-24T12:00:00Z' }),
@@ -45,39 +45,39 @@ describe('ordenarCards', () => {
 });
 
 describe('primeiraLinha', () => {
-  it('devolve a primeira linha não vazia, aparada', () => {
+  it('returns the first non-empty line, trimmed', () => {
     expect(primeiraLinha('\n  aguardando aprovação do cliente\nsegunda linha')).toBe(
       'aguardando aprovação do cliente',
     );
   });
 
-  it('trunca linha longa com reticências', () => {
+  it('truncates a long line with an ellipsis', () => {
     const longa = 'a'.repeat(100);
     const out = primeiraLinha(longa);
     expect(out?.length).toBe(80);
     expect(out?.endsWith('…')).toBe(true);
   });
 
-  it('nota vazia ou só espaço vira null', () => {
+  it('an empty or whitespace-only note becomes null', () => {
     expect(primeiraLinha('   \n  ')).toBeNull();
     expect(primeiraLinha(undefined)).toBeNull();
   });
 });
 
 describe('tipoDoSlug', () => {
-  it('slug dm-* é dm, resto é grupo', () => {
+  it('slug dm-* is dm, the rest is group', () => {
     expect(tipoDoSlug('dm-5511999998888')).toBe('dm');
     expect(tipoDoSlug('acme-x-parceria')).toBe('grupo');
   });
 });
 
-// ── rotuloTempo: relativo quando urgente, data quando histórico ──────────────
+// ── rotuloTempo: relative when urgent, date when historical ──────────────
 import { rotuloTempo } from './clientes';
 
 describe('rotuloTempo', () => {
   const agora = new Date('2026-08-24T15:00:00Z').getTime();
 
-  it('até 7 dias → relativo', () => {
+  it('up to 7 days → relative', () => {
     expect(rotuloTempo('2026-08-24T12:00:00Z', agora)).toBe('há 3h');
     expect(rotuloTempo('2026-08-22T15:00:00Z', agora)).toBe('há 2 dias');
   });
@@ -92,7 +92,7 @@ describe('rotuloTempo', () => {
   });
 });
 
-// ── negocioDoChat: o que a tabela mostra além da conversa ────────────────────
+// ── negocioDoChat: what the table shows besides the conversation ────────────────────
 import { negocioDoChat } from './clientes';
 
 describe('negocioDoChat', () => {
@@ -117,9 +117,9 @@ describe('negocioDoChat', () => {
     { login: 'caio', nome: 'Caio', ativo: false, chats: ['acme'] },
   ];
 
-  it('junta atividade do cliente, contrato com limite, entregas e equipe', () => {
+  it('joins client activity, contract with limit, deliveries and team', () => {
     const n = negocioDoChat({ slug: 'acme', nome: 'Acme', mensagens: msgs }, contratos, features, equipe, agora);
-    // A atividade e o uso contam o que o cliente mandou, a mesma régua do limite.
+    // Activity and usage count what the client sent, the same ruler as the limit.
     expect(n.atividade30d).toHaveLength(30);
     expect(n.atividade30d[29]).toBe(1);
     expect(n.atividade30d[27]).toBe(1);
@@ -134,7 +134,7 @@ describe('negocioDoChat', () => {
     expect(n.equipe).toEqual(['Ana', 'bia']);
   });
 
-  it('chat sem nada de negócio sai com o contrato padrão', () => {
+  it('a chat with no business data comes out with the default contract', () => {
     const n = negocioDoChat({ slug: 'solto', nome: 'Solto', mensagens: [] }, contratos, features, equipe, agora);
     expect(n.contrato.estado).toBe('sem');
     expect(n.limite).toBeNull();
@@ -148,7 +148,7 @@ describe('negocioDoChat', () => {
   });
 });
 
-// ── esperaDoChat: a mesma régua da Caixa, com o "Resolver" ───────────────────
+// ── esperaDoChat: the same ruler as the Inbox, with "Resolve" ───────────────────
 import { esperaDoChat } from './clientes';
 
 describe('esperaDoChat', () => {
@@ -159,24 +159,24 @@ describe('esperaDoChat', () => {
     timestamp: '2026-10-12T16:00:00Z',
   };
 
-  it('cliente esperando e sem resolução: espera desde a primeira mensagem sem resposta', () => {
+  it('client waiting and no resolution: waiting since the first unanswered message', () => {
     expect(esperaDoChat(veredito, undefined, agora)?.waitingMs).toBe(3 * 3_600_000);
   });
-  it('resolvido na Caixa depois do gatilho: não está esperando', () => {
+  it('resolved in the Inbox after the trigger: not waiting', () => {
     expect(esperaDoChat(veredito, '2026-10-12T16:00:00Z', agora)).toBeNull();
     expect(esperaDoChat(veredito, '2026-10-12T17:00:00Z', agora)).toBeNull();
   });
-  it('resolvido antes de uma mensagem nova: volta a esperar', () => {
+  it('resolved before a new message: goes back to waiting', () => {
     expect(esperaDoChat(veredito, '2026-10-12T14:00:00Z', agora)).not.toBeNull();
   });
-  it('sem veredito ou espera antiga demais: em dia', () => {
+  it('no verdict or a wait that is too old: up to date', () => {
     expect(esperaDoChat(null, undefined, agora)).toBeNull();
     expect(esperaDoChat({ ...veredito, waitingSince: '2026-08-01T12:00:00Z' }, undefined, agora)).toBeNull();
   });
 });
 
-describe('negocioDoChat — equipe não é cliente', () => {
-  it('mensagem de alguém do time não entra na atividade nem no uso', () => {
+describe('negocioDoChat — team is not a client', () => {
+  it('a message from someone on the team does not enter activity or usage', () => {
     const agora = Date.parse('2026-10-12T18:00:00Z');
     const n = negocioDoChat(
       {

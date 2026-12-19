@@ -5,7 +5,7 @@ const dono = { papel: 'dono' as const, login: 'operador' };
 const ana = { papel: 'atendente' as const, login: 'ana' };
 
 describe('areaDoAtendente', () => {
-  it('casa só a área e as rotas dela', () => {
+  it('matches only the area and its routes', () => {
     for (const p of ['/atendimento', '/atendimento/', '/atendimento/g/grupo-a', '/api/atendimento/enviar', '/api/logout']) {
       expect(areaDoAtendente(p)).toBe(true);
     }
@@ -16,15 +16,15 @@ describe('areaDoAtendente', () => {
 });
 
 describe('decidir', () => {
-  it('sem identidade: página vai pro login, API leva 401', () => {
+  it('no identity: a page goes to login, an API gets 401', () => {
     expect(decidir(null, '/clientes', true)).toEqual({ tipo: 'login' });
     expect(decidir(null, '/api/messages', false)).toEqual({ tipo: 'negar', status: 401 });
   });
-  it('dono passa em tudo', () => {
+  it('owner passes everything', () => {
     expect(decidir(dono, '/config', true)).toEqual({ tipo: 'seguir' });
     expect(decidir(dono, '/api/atendimento/chats', false)).toEqual({ tipo: 'seguir' });
   });
-  it('atendente: área passa; resto é redirecionado (página) ou 403 (API)', () => {
+  it('attendant: the area passes; the rest is redirected (page) or 403 (API)', () => {
     expect(decidir(ana, '/atendimento/g/grupo-a', true)).toEqual({ tipo: 'seguir' });
     expect(decidir(ana, '/api/atendimento/mensagens', false)).toEqual({ tipo: 'seguir' });
     expect(decidir(ana, '/config', true)).toEqual({ tipo: 'redirecionar', para: '/atendimento' });
@@ -36,11 +36,11 @@ describe('decidir', () => {
 
 describe('ehNavegacao', () => {
   const h = (o: Record<string, string>) => new Headers(o);
-  it('Sec-Fetch-Dest: document é navegação; outro destino não é', () => {
+  it('Sec-Fetch-Dest: document is navigation; another destination is not', () => {
     expect(ehNavegacao(h({ 'sec-fetch-dest': 'document' }), 'GET')).toBe(true);
     expect(ehNavegacao(h({ 'sec-fetch-dest': 'empty', accept: 'text/html' }), 'GET')).toBe(false);
   });
-  it('sem Sec-Fetch-Dest: GET que aceita HTML é navegação', () => {
+  it('without Sec-Fetch-Dest: a GET that accepts HTML is navigation', () => {
     expect(ehNavegacao(h({ accept: 'text/html,application/xhtml+xml,*/*;q=0.8' }), 'GET')).toBe(true);
     expect(ehNavegacao(h({ accept: 'application/json' }), 'GET')).toBe(false);
     expect(ehNavegacao(h({}), 'GET')).toBe(false);

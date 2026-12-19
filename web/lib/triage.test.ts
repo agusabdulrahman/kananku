@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 // .triage.json deriva de DATA_DIR (resolvido no import de ./paths a partir de
-// WAC_DATA_DIR). Seta a env e importa dinamicamente pra não tocar o data/ real.
+// WAC_DATA_DIR). Sets the env and imports dynamically so as not to touch the real data/.
 let tmp: string;
 let mod: typeof import('./triage');
 
@@ -22,11 +22,11 @@ afterAll(async () => {
 const TRIAGE = () => join(tmp, 'data', '.triage.json');
 
 describe('setAlert / readTriage.alertar', () => {
-  it('default vazio', async () => {
+  it('empty default', async () => {
     expect((await mod.readTriage()).alertar).toEqual({});
   });
 
-  it('liga, é idempotente, e desliga remove a chave', async () => {
+  it('turns on, is idempotent, and turning off removes the key', async () => {
     await mod.setAlert('dm-1', true);
     await mod.setAlert('dm-1', true); // idempotente
     expect((await mod.readTriage()).alertar).toEqual({ 'dm-1': true });
@@ -35,8 +35,8 @@ describe('setAlert / readTriage.alertar', () => {
     expect((await mod.readTriage()).alertar['dm-1']).toBeUndefined();
   });
 
-  it('normaliza a chave com slugify (nome de grupo cru vira slug da pasta)', async () => {
-    // Regressão: o notifier faz fs.watch em data/<slug>/; nome cru gerava ENOENT.
+  it('normalizes the key with slugify (a raw group name becomes the folder slug)', async () => {
+    // Regression: the notifier does fs.watch on data/<slug>/; a raw name caused ENOENT.
     await mod.setAlert('Acme Corp', true);
     const state = await mod.readTriage();
     expect(state.alertar['acme-corp']).toBe(true);
@@ -51,7 +51,7 @@ describe('setAlert / readTriage.alertar', () => {
     // liga
     await mod.setTypos('grupo-novo', true);
     expect((await mod.readTriage()).typos['grupo-novo']).toBe(true);
-    // chave crua (nome com espaço/maiúscula) normaliza pro mesmo slug
+    // a raw key (name with a space/capital) normalizes to the same slug
     await mod.setTypos('Acme Corp', true);
     expect((await mod.readTriage()).typos['acme-corp']).toBe(true);
     // desliga remove a chave
@@ -59,7 +59,7 @@ describe('setAlert / readTriage.alertar', () => {
     expect((await mod.readTriage()).typos['grupo-novo']).toBeUndefined();
   });
 
-  it('readTriage normaliza typos corrompido (descarta não-true)', async () => {
+  it('readTriage normalizes corrupted typos (discards non-true)', async () => {
     await mod.setTypos('ok2', true);
     // injeta lixo direto no arquivo
     const raw = JSON.parse(await readFile(TRIAGE(), 'utf8'));
@@ -73,7 +73,7 @@ describe('setAlert / readTriage.alertar', () => {
     expect(state.typos.falso).toBeUndefined();
   });
 
-  it('não afeta outros campos da triagem', async () => {
+  it('does not affect other triage fields', async () => {
     await mod.setNote('grupo-x', 'cliente VIP');
     await mod.setAlert('grupo-x', true);
     const state = await mod.readTriage();
@@ -81,7 +81,7 @@ describe('setAlert / readTriage.alertar', () => {
     expect(state.notes['grupo-x']).toBe('cliente VIP');
   });
 
-  it('readTriage normaliza alertar corrompido (descarta não-boolean)', async () => {
+  it('readTriage normalizes corrupted alertar (discards non-boolean)', async () => {
     await mod.setAlert('ok', true);
     // injeta lixo direto no arquivo
     const raw = JSON.parse(await readFile(TRIAGE(), 'utf8'));
@@ -97,13 +97,13 @@ describe('setAlert / readTriage.alertar', () => {
 });
 
 describe('setAgente / setExecutor', () => {
-  it('default ausente: agente e executor vazios', async () => {
+  it('missing default: agent and executor empty', async () => {
     const t = await mod.readTriage();
     expect(t.agente).toEqual({});
     expect(t.executor).toEqual({});
   });
 
-  it('issue e pr persistem; off remove a chave', async () => {
+  it('issue and pr persist; off removes the key', async () => {
     await mod.setAgente('grupo-x', 'issue');
     expect((await mod.readTriage()).agente).toEqual({ 'grupo-x': 'issue' });
     await mod.setAgente('grupo-x', 'pr');
@@ -119,7 +119,7 @@ describe('setAgente / setExecutor', () => {
     expect((await mod.readTriage()).executor).toEqual({});
   });
 
-  it('valor desconhecido gravado à mão é ignorado na leitura', async () => {
+  it('an unknown value written by hand is ignored on read', async () => {
     const raw = JSON.parse(await readFile(TRIAGE(), 'utf8')) as Record<string, unknown>;
     raw.agente = { 'grupo-y': 'banana' };
     raw.executor = { 'grupo-y': 'gemini' };
@@ -131,7 +131,7 @@ describe('setAgente / setExecutor', () => {
 });
 
 describe('setLatenciaMaxima', () => {
-  it('grava segundos inteiros; null ou 0 remove; leitura ignora lixo', async () => {
+  it('writes whole seconds; null or 0 removes; read ignores garbage', async () => {
     await mod.setLatenciaMaxima('dm-9', 900.4);
     expect((await mod.readTriage()).latenciaMaxima).toEqual({ 'dm-9': 900 });
     await mod.setLatenciaMaxima('dm-9', null);
@@ -142,7 +142,7 @@ describe('setLatenciaMaxima', () => {
 });
 
 describe('setSinalIgnorado', () => {
-  it('grava timestamp ISO ao ignorar e remove a chave ao desfazer', async () => {
+  it('writes an ISO timestamp when ignoring and removes the key when undoing', async () => {
     await mod.setSinalIgnorado('acme|espera', true);
     const t1 = await mod.readTriage();
     expect(typeof t1.sinaisIgnorados['acme|espera']).toBe('string');

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BASELINE_PADRAO, calcularBaseline, cvTamanho, distinct2, elegivelParaBaseline, temFeature } from "./baseline";
 
 describe("temFeature", () => {
-  it("cobre as features que não são tells", () => {
+  it("covers the features that are not tells", () => {
     expect(temFeature("exclamacao", "boa!")).toBe(true);
     expect(temFeature("pergunta", "pode ser hoje?")).toBe(true);
     expect(temFeature("emoji", "fechou 👍")).toBe(true);
@@ -10,7 +10,7 @@ describe("temFeature", () => {
     expect(temFeature("maiuscula", "subi tudo")).toBe(false);
     expect(temFeature("parenteses", "ficou assim (por enquanto)")).toBe(true);
   });
-  it("reusa os tells para dois-pontos, travessão, tríade, bullets, negrito", () => {
+  it("reuses the tells for colon, em dash, triad, bullets, bold", () => {
     expect(temFeature("dois_pontos_intro", "Assim: vai")).toBe(true);
     expect(temFeature("travessao", "a — b")).toBe(true);
   });
@@ -25,7 +25,7 @@ describe("calcularBaseline", () => {
     "Fechou!",
     "Amanhã cedo eu subo",
   ];
-  it("calcula fração por feature e mediana de tamanho", () => {
+  it("computes fraction per feature and median size", () => {
     const b = calcularBaseline(textos, "chat");
     expect(b.n).toBe(6);
     expect(b.origem).toBe("chat");
@@ -35,7 +35,7 @@ describe("calcularBaseline", () => {
     expect(b.tamanhoMediana).toBeGreaterThan(0);
     expect(b.aberturas.opa).toBeCloseTo(1 / 6, 5);
   });
-  it("distinct2 e cvTamanho", () => {
+  it("distinct2 and cvTamanho", () => {
     expect(distinct2(["a", "b", "a", "b"])).toBeCloseTo(2 / 3, 5);
     expect(distinct2(["a"])).toBe(0);
     expect(cvTamanho(["um dois", "um dois"])).toBe(0);
@@ -44,7 +44,7 @@ describe("calcularBaseline", () => {
 });
 
 describe("BASELINE_PADRAO", () => {
-  it("traz as constantes medidas", () => {
+  it("brings the measured constants", () => {
     expect(BASELINE_PADRAO.origem).toBe("padrao");
     expect(BASELINE_PADRAO.p.dois_pontos_intro).toBeCloseTo(0.039, 3);
     expect(BASELINE_PADRAO.p.pergunta).toBeCloseTo(0.215, 3);
@@ -55,12 +55,12 @@ describe("BASELINE_PADRAO", () => {
 });
 
 describe("elegivelParaBaseline", () => {
-  it("aceita fromMe de texto pré-automação ou mandada na mão", () => {
+  it("accepts fromMe text from before automation or sent by hand", () => {
     expect(elegivelParaBaseline({ fromMe: true, type: "text", text: "oi", timestamp: "2026-05-01T00:00:00Z" })).toBe(true);
     expect(elegivelParaBaseline({ fromMe: true, type: "text", text: "oi", timestamp: "2026-08-01T00:00:00Z", origem: "celular" })).toBe(true);
     expect(elegivelParaBaseline({ fromMe: true, type: "text", text: "oi", timestamp: "2026-08-01T00:00:00Z", origem: "web" })).toBe(true);
   });
-  it("rejeita automação, pós-junho sem origem, não-texto e recebidas", () => {
+  it("rejects automation, post-June without origin, non-text and received", () => {
     expect(elegivelParaBaseline({ fromMe: true, type: "text", text: "oi", timestamp: "2026-08-01T00:00:00Z", origem: "coletor" })).toBe(false);
     expect(elegivelParaBaseline({ fromMe: true, type: "text", text: "oi", timestamp: "2026-08-01T00:00:00Z" })).toBe(false);
     expect(elegivelParaBaseline({ fromMe: true, type: "image", text: "oi", timestamp: "2026-05-01T00:00:00Z" })).toBe(false);

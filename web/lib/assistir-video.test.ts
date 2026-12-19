@@ -13,13 +13,13 @@ import {
 } from './assistir-video';
 
 describe('ehYoutube', () => {
-  it('reconhece watch, shorts, youtu.be e live', () => {
+  it('recognizes watch, shorts, youtu.be and live', () => {
     expect(ehYoutube('https://www.youtube.com/watch?v=jNQXAC9IVRw')).toBe(true);
     expect(ehYoutube('https://youtube.com/shorts/abc123')).toBe(true);
     expect(ehYoutube('https://youtu.be/jNQXAC9IVRw?t=3')).toBe(true);
     expect(ehYoutube('https://m.youtube.com/live/xyz')).toBe(true);
   });
-  it('não confunde Instagram, TikTok nem texto qualquer', () => {
+  it('does not confuse Instagram, TikTok or arbitrary text', () => {
     expect(ehYoutube('https://www.instagram.com/reel/C1abc/')).toBe(false);
     expect(ehYoutube('https://www.tiktok.com/@x/video/1')).toBe(false);
     expect(ehYoutube('youtube.com')).toBe(false);
@@ -28,21 +28,21 @@ describe('ehYoutube', () => {
 });
 
 describe('modeloDoVideo', () => {
-  it('usa o padrão e põe o prefixo google/ quando falta', () => {
+  it('uses the default and adds the google/ prefix when missing', () => {
     expect(modeloDoVideo()).toBe('google/gemini-4-argon');
     expect(modeloDoVideo('gemini-3.7-flash')).toBe('google/gemini-3.7-flash');
     expect(modeloDoVideo('google/gemini-3.6-flash')).toBe('google/gemini-3.6-flash');
   });
 });
 
-describe('montarPrompt e montarPedido', () => {
-  it('sem pergunta, pede um resumo completo; sempre pede tempos e separação visto/ouvido', () => {
+describe('buildPrompt and buildRequest', () => {
+  it('without a question, asks for a full summary; always asks for timestamps and a seen/heard split', () => {
     const p = montarPrompt();
     expect(p).toMatch(/english/i);
     expect(p).toMatch(/MM:SS/);
     expect(montarPrompt('o cliente mostrou qual erro?')).toMatch(/^o cliente mostrou qual erro\?/);
   });
-  it('monta o pedido com o texto e o vídeo', () => {
+  it('builds the request with the text and the video', () => {
     const pedido = montarPedido('https://youtu.be/x', 'o que aparece?', 'google/gemini-4-argon');
     expect(pedido.model).toBe('google/gemini-4-argon');
     const conteudo = pedido.messages[0].content;
@@ -52,18 +52,18 @@ describe('montarPrompt e montarPedido', () => {
 });
 
 describe('lerResposta', () => {
-  it('extrai texto, tokens e custo', () => {
+  it('extracts text, tokens and cost', () => {
     const r = lerResposta({ choices: [{ message: { content: '  00:01 ele fala oi  ' } }], usage: { total_tokens: 900, cost: 0.003 } });
     expect(r).toEqual({ texto: '00:01 ele fala oi', tokens: 900, custoUsd: 0.003 });
   });
-  it('recusa resposta sem texto', () => {
+  it('refuses a response without text', () => {
     expect(() => lerResposta({ choices: [{ message: { content: '' } }] })).toThrow(/sem texto/);
     expect(() => lerResposta({})).toThrow(/sem texto/);
   });
 });
 
 describe('erroOpenRouter', () => {
-  it('traduz falta de saldo, chave inválida, limite e falha do serviço', () => {
+  it('translates missing balance, invalid key, limit and service failure', () => {
     expect(erroOpenRouter(402, 'Insufficient credits')).toMatch(/no OpenRouter balance/i);
     expect(erroOpenRouter(401, 'No auth')).toMatch(/OPENROUTER_API_KEY/);
     expect(erroOpenRouter(429, 'rate')).toMatch(/limite/i);
@@ -86,7 +86,7 @@ describe('assistirVideo', () => {
       status: 200,
     });
 
-  it('link do YouTube vai direto, sem baixar', async () => {
+  it('a YouTube link goes straight through, without downloading', async () => {
     const fetchFn = vi.fn().mockResolvedValue(respostaOk('00:01 elefantes'));
     const baixar = vi.fn();
     const r = await assistirVideo({ url: 'https://youtu.be/jNQXAC9IVRw', chave: 'k', fetchFn, baixar });
@@ -107,7 +107,7 @@ describe('assistirVideo', () => {
     expect(r.fonte).toBe('arquivo');
   });
 
-  it('link que não é YouTube é baixado antes', async () => {
+  it('a link that is not YouTube is downloaded first', async () => {
     const baixado = join(dir, 'reel.mp4');
     await writeFile(baixado, Buffer.from('REEL'));
     const fetchFn = vi.fn().mockResolvedValue(respostaOk());
@@ -123,7 +123,7 @@ describe('assistirVideo', () => {
     expect(r.fonte).toBe('link');
   });
 
-  it('recusa vídeo acima da duração máxima, sem chamar a API', async () => {
+  it('refuses a video above the maximum duration, without calling the API', async () => {
     const arquivo = join(dir, 'longo.mp4');
     await writeFile(arquivo, Buffer.from('X'));
     const fetchFn = vi.fn();
@@ -133,16 +133,16 @@ describe('assistirVideo', () => {
     expect(fetchFn).not.toHaveBeenCalled();
   });
 
-  it('sem chave, falha com instrução clara', async () => {
+  it('without a key, fails with a clear instruction', async () => {
     await expect(assistirVideo({ url: 'https://youtu.be/x', chave: '' })).rejects.toThrow(/OPENROUTER_API_KEY/);
   });
 
-  it('erro HTTP vira mensagem traduzida', async () => {
+  it('an HTTP error becomes a translated message', async () => {
     const fetchFn = vi.fn().mockResolvedValue(new Response('{"error":{"message":"Insufficient credits"}}', { status: 402 }));
     await expect(assistirVideo({ url: 'https://youtu.be/x', chave: 'k', fetchFn })).rejects.toThrow(/no OpenRouter balance/i);
   });
 
-  it('exige url ou arquivo', async () => {
+  it('requires a url or a file', async () => {
     await expect(assistirVideo({ chave: 'k' })).rejects.toThrow(/video url or file/);
   });
 });

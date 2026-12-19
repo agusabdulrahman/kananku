@@ -24,7 +24,7 @@ beforeAll(async () => {
 afterAll(async () => rm(tmp, { recursive: true, force: true }));
 
 describe('executar', () => {
-  it('criar com senha gerada: devolve a senha uma vez e guarda só o hash', async () => {
+  it('create with a generated password: returns the password once and keeps only the hash', async () => {
     const r = await admin.executar({ acao: 'criar', login: 'Ana', nome: ' Ana ' }, 'operador');
     expect(r.usuario).toMatchObject({ login: 'ana', nome: 'Ana', ativo: true, chats: [] });
     expect(r.usuario?.versao).toBeGreaterThan(1);
@@ -32,13 +32,13 @@ describe('executar', () => {
     const u = (await store.lerUsuarios())[0]!;
     expect(await senha.verificarSenha(r.senhaGerada!, u.senha)).toBe(true);
   });
-  it('recusa login inválido, repetido, igual ao do dono e senha curta', async () => {
+  it('refuses an invalid or repeated login, one equal to the owner\'s, and a short password', async () => {
     await expect(admin.executar({ acao: 'criar', login: 'a', nome: 'x' }, 'operador')).rejects.toThrow(/login/);
     await expect(admin.executar({ acao: 'criar', login: 'ana', nome: 'x' }, 'operador')).rejects.toThrow(/already exists/);
     await expect(admin.executar({ acao: 'criar', login: 'operador', nome: 'x' }, 'operador')).rejects.toThrow(/owner/);
     await expect(admin.executar({ acao: 'criar', login: 'bia', nome: 'x', senha: 'curta' }, 'operador')).rejects.toThrow(/8/);
   });
-  it('trocar senha, desativar e apagar sobem a versão (derrubam sessões)', async () => {
+  it('changing the password, deactivating and deleting bump the version (drop sessions)', async () => {
     const v0 = (await store.acharUsuario('ana'))!.versao;
     await admin.executar({ acao: 'senha', login: 'ana', senha: 'nova-senha-1' }, 'operador');
     expect((await store.acharUsuario('ana'))!.versao).toBe(v0 + 1);
@@ -47,18 +47,18 @@ describe('executar', () => {
     expect(u.ativo).toBe(false);
     expect(u.versao).toBe(v0 + 2);
   });
-  it('chats: limpa, tira repetidos e recusa slug com caractere estranho', async () => {
+  it('chats: cleans, removes duplicates and refuses a slug with a strange character', async () => {
     await admin.executar({ acao: 'chats', login: 'ana', chats: ['grupo-a', 'grupo-a', ' dm-5511999999999 '] }, 'operador');
     expect((await store.acharUsuario('ana'))!.chats).toEqual(['grupo-a', 'dm-5511999999999']);
     await expect(admin.executar({ acao: 'chats', login: 'ana', chats: ['../x'] }, 'operador')).rejects.toThrow(/slug/);
   });
-  it('conta inexistente é erro; apagar remove', async () => {
+  it('a nonexistent account is an error; delete removes', async () => {
     await expect(admin.executar({ acao: 'editar', login: 'zeca', nome: 'Z' }, 'operador')).rejects.toThrow(/does not exist/);
     await admin.executar({ acao: 'apagar', login: 'ana' }, 'operador');
     expect(await store.acharUsuario('ana')).toBeNull();
   });
 
-  it('conta recriada com o mesmo login não herda sessão nem visto da apagada', async () => {
+  it('an account recreated with the same login does not inherit the deleted one\'s session or seen state', async () => {
     const cred = { user: 'operador', pass: 'x' };
     const CHAVE = 'k';
     const velha = (await admin.executar({ acao: 'criar', login: 'caio', nome: 'Caio', senha: 'senha-velha-1' }, 'operador')).usuario!;
@@ -75,7 +75,7 @@ describe('executar', () => {
     expect(await autenticar.quemPelaSessao(tokenVelho, cred, store.acharUsuario, CHAVE)).toBeNull();
     expect(await visto.lerVisto('caio')).toEqual({});
   });
-  it('falha ao remover o visto depois de apagar a conta não vira erro', async () => {
+  it('failing to remove the seen state after deleting the account does not become an error', async () => {
     await admin.executar({ acao: 'criar', login: 'eli', nome: 'Eli' }, 'operador');
     const caminho = join(tmp, 'data', '.equipe', 'visto-eli.json');
     await mkdir(join(caminho, 'x'), { recursive: true });
@@ -88,7 +88,7 @@ describe('executar', () => {
     }
     expect(await store.acharUsuario('eli')).toBeNull();
   });
-  it('apagar conta sem visto gravado não é erro', async () => {
+  it('deleting an account with no seen state saved is not an error', async () => {
     await admin.executar({ acao: 'criar', login: 'davi', nome: 'Davi' }, 'operador');
     await expect(admin.executar({ acao: 'apagar', login: 'davi' }, 'operador')).resolves.toEqual({});
   });
@@ -97,7 +97,7 @@ describe('executar', () => {
 describe('executar: corpo vindo da rede', () => {
   const recusa = (c: unknown) => expect(admin.executar(c as never, 'operador')).rejects.toThrow('invalid command');
 
-  it('recusa o que não é objeto, unknown action e login que não é texto', async () => {
+  it('refuses what is not an object, unknown action and a login that is not text', async () => {
     await recusa(null);
     await recusa('criar');
     await recusa([]);
@@ -105,7 +105,7 @@ describe('executar: corpo vindo da rede', () => {
     await recusa({ acao: 'criar', login: 7, nome: 'Eva' });
     await recusa({ acao: 'apagar' });
   });
-  it('recusa campo de ação com tipo errado', async () => {
+  it('refuses an action field with the wrong type', async () => {
     await recusa({ acao: 'criar', login: 'eva', nome: 3 });
     await recusa({ acao: 'criar', login: 'eva', nome: 'Eva', senha: 12345678 });
     await recusa({ acao: 'editar', login: 'eva', nome: null });

@@ -13,7 +13,7 @@ function msg(de: "eu" | "cliente" | "time", text: string, ts: string, extra: Par
 const T = (i: number) => new Date(Date.UTC(2026, 8, 14, 12, 0, i)).toISOString();
 
 describe("contextoDeEscrita", () => {
-  it("últimas 5 minhas (qualquer origem) e 10 do cliente, na ordem, sem apagadas nem mídia", () => {
+  it("last 5 of mine (any origin) and 10 of the client, in order, without deleted or media", () => {
     const msgs: MessageView[] = [];
     for (let i = 0; i < 8; i++) msgs.push(msg("eu", `m${i}`, T(i * 3), { origem: i % 2 ? "coletor" : "celular" }));
     for (let i = 0; i < 12; i++) msgs.push(msg("cliente", `c${i}`, T(i * 3 + 1)));
@@ -26,7 +26,7 @@ describe("contextoDeEscrita", () => {
     expect(c.intervaloDesdeMinhaUltima_s).toBeGreaterThan(0);
     expect(c.baseline).toBe(BASELINE_PADRAO);
   });
-  it("minhasRecentes: só as minhas dos últimos 30 min, qualquer origem", () => {
+  it("minhasRecentes: only mine from the last 30 min, any origin", () => {
     const agora = new Date(Date.UTC(2026, 8, 14, 12, 40));
     const msgs = [
       msg("eu", "velha", T(0)), // 40 min antes
@@ -38,7 +38,7 @@ describe("contextoDeEscrita", () => {
     expect(c.minhasRecentes).toEqual(["recente celular", "recente coletor"]);
   });
 
-  it("sem mensagens minhas: intervalo indefinido", () => {
+  it("no messages of mine: undefined interval", () => {
     const c = contextoDeEscrita([msg("cliente", "oi", T(1))], contatos, new Date(), BASELINE_PADRAO);
     expect(c.ultimasMinhas).toEqual([]);
     expect(c.intervaloDesdeMinhaUltima_s).toBeUndefined();
@@ -46,19 +46,19 @@ describe("contextoDeEscrita", () => {
 });
 
 describe("baselineDoChat", () => {
-  it("abaixo de 100 elegíveis usa o padrão; acima calcula e cacheia", () => {
+  it("below 100 eligible uses the default; above computes and caches", () => {
     const poucas = Array.from({ length: 50 }, (_, i) => msg("eu", `texto ${i}`, `2026-05-01T00:00:${String(i).padStart(2, "0")}Z`));
     expect(baselineDoChat("chat-a", poucas, BASELINE_PADRAO)).toBe(BASELINE_PADRAO);
     const muitas = Array.from({ length: 120 }, (_, i) => msg("eu", i % 3 ? `Subi o item ${i}` : `pode testar ${i}?`, `2026-05-01T01:${String(Math.floor(i / 60)).padStart(2, "0")}:${String(i % 60).padStart(2, "0")}Z`));
     const b = baselineDoChat("chat-b", muitas, BASELINE_PADRAO, 1000);
     expect(b.origem).toBe("chat");
     expect(b.n).toBe(120);
-    // Cache: mesma referência dentro do TTL mesmo com msgs diferentes
+    // Cache: same reference within the TTL even with different msgs
     expect(baselineDoChat("chat-b", poucas, BASELINE_PADRAO, 1000 + 60_000)).toBe(b);
     // Fora do TTL recalcula
     expect(baselineDoChat("chat-b", poucas, BASELINE_PADRAO, 1000 + 3_600_001)).toBe(BASELINE_PADRAO);
   });
-  it("mensagens da automação não entram na contagem", () => {
+  it("automation messages do not enter the count", () => {
     const auto = Array.from({ length: 150 }, (_, i) => msg("eu", `x ${i}`, `2026-08-01T00:00:00Z`, { origem: "coletor" }));
     expect(baselineDoChat("chat-c", auto, BASELINE_PADRAO)).toBe(BASELINE_PADRAO);
   });

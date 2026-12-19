@@ -12,7 +12,7 @@ const contacts = {
   hasSidecar: false,
 } as Contacts;
 
-/** MessageView mínima pro selectNew (só os campos que ele lê). */
+/** Minimal MessageView for selectNew (only the fields it reads). */
 function msg(p: Partial<MessageView> & { timestamp: string; sender: string }): MessageView {
   return {
     id: p.sender + p.timestamp,
@@ -36,7 +36,7 @@ const TEAM = '5511@s.whatsapp.net';
 const CLIENT = '5522@s.whatsapp.net';
 
 describe('selectNew', () => {
-  it('pega só mensagens de cliente após o since (estrito)', () => {
+  it('takes only client messages after since (strict)', () => {
     const msgs = [
       msg({ timestamp: '2026-06-24T10:00:00.000Z', sender: CLIENT, text: 'antiga' }),
       msg({ timestamp: '2026-06-24T11:00:00.000Z', sender: CLIENT, text: 'no since' }),
@@ -48,7 +48,7 @@ describe('selectNew', () => {
     expect(latest).toBe('2026-06-24T12:00:00.000Z');
   });
 
-  it('descarta fromMe e mensagens do meu time, mas avança o checkpoint até o fim', () => {
+  it('discards fromMe and my team\'s messages, but advances the checkpoint to the end', () => {
     const msgs = [
       msg({ timestamp: '2026-06-24T12:00:00.000Z', sender: CLIENT, text: 'cliente' }),
       msg({ timestamp: '2026-06-24T12:01:00.000Z', sender: TEAM, text: 'time' }),
@@ -56,11 +56,11 @@ describe('selectNew', () => {
     ];
     const { mensagens, latest } = selectNew(msgs, undefined, contacts);
     expect(mensagens.map((m) => m.texto)).toEqual(['cliente']);
-    // latest avança até a última (mesmo sendo minha) pra não re-escanear depois.
+    // latest advances to the last one (even if it is mine) so it does not re-scan later.
     expect(latest).toBe('2026-06-24T12:02:00.000Z');
   });
 
-  it('since ausente traz todas as de cliente', () => {
+  it('missing since brings all the client ones', () => {
     const msgs = [
       msg({ timestamp: '2026-06-24T09:00:00.000Z', sender: CLIENT, text: 'a' }),
       msg({ timestamp: '2026-06-24T10:00:00.000Z', sender: CLIENT, text: 'b' }),
@@ -68,12 +68,12 @@ describe('selectNew', () => {
     expect(selectNew(msgs, undefined, contacts).mensagens).toHaveLength(2);
   });
 
-  it('rotula mídia sem texto', () => {
+  it('labels media with no text', () => {
     const msgs = [msg({ timestamp: '2026-06-24T12:00:00.000Z', sender: CLIENT, type: 'audio', text: '' })];
     expect(selectNew(msgs, undefined, contacts).mensagens[0].texto).toBe('[audio]');
   });
 
-  it('nada novo → vazio e latest null', () => {
+  it('nothing new → empty and latest null', () => {
     const msgs = [msg({ timestamp: '2026-06-24T09:00:00.000Z', sender: CLIENT })];
     const r = selectNew(msgs, '2026-06-24T10:00:00.000Z', contacts);
     expect(r.mensagens).toEqual([]);
@@ -81,7 +81,7 @@ describe('selectNew', () => {
     expect(r.ignoradasNaoCliente).toBe(0);
   });
 
-  it('inclui o reply (citacao/citacao_de) quando a msg responde outra', () => {
+  it('includes the reply (citacao/citacao_de) when the msg replies to another', () => {
     const msgs = [
       msg({
         timestamp: '2026-06-24T12:00:00.000Z',
@@ -96,15 +96,15 @@ describe('selectNew', () => {
     expect(r.mensagens[0].citacao_de).toBeDefined();
   });
 
-  it('sem reply, citacao fica ausente', () => {
+  it('without a reply, citacao is absent', () => {
     const msgs = [msg({ timestamp: '2026-06-24T12:00:00.000Z', sender: CLIENT, text: 'oi' })];
     const r = selectNew(msgs, undefined, contacts);
     expect(r.mensagens[0].citacao).toBeUndefined();
     expect(r.mensagens[0].citacao_de).toBeUndefined();
   });
 
-  it('conta as ignoradas por papel (grupo interno: só team) sem contar fromMe', () => {
-    // grupo onde todos são team → mensagens=0 mas
+  it('counts the ones ignored by role (internal group: team only) without counting fromMe', () => {
+    // group where everyone is team → mensagens=0 but
     // ignoradasNaoCliente>0, pra distinguir de "nada novo".
     const msgs = [
       msg({ timestamp: '2026-06-24T12:00:00.000Z', sender: TEAM, text: 'a' }),
@@ -113,6 +113,6 @@ describe('selectNew', () => {
     ];
     const r = selectNew(msgs, undefined, contacts);
     expect(r.mensagens).toEqual([]);
-    expect(r.ignoradasNaoCliente).toBe(2); // os 2 do team; a minha (fromMe) não conta
+    expect(r.ignoradasNaoCliente).toBe(2); // the 2 from the team; mine (fromMe) does not count
   });
 });

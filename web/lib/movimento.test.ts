@@ -10,28 +10,28 @@ function comMatchMedia(matches: boolean) {
 describe("movimento reduzido", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("rolagem é suave sem preferência de movimento reduzido", () => {
+  it("scrolling is smooth with no reduced-motion preference", () => {
     comMatchMedia(false);
     expect(comportamentoDeRolagem()).toBe("smooth");
     expect(reduzirMovimento()).toBe(false);
   });
 
-  it("rolagem é instantânea com movimento reduzido", () => {
+  it("scrolling is instant with reduced motion", () => {
     comMatchMedia(true);
     expect(comportamentoDeRolagem()).toBe("instant");
     expect(reduzirMovimento()).toBe(true);
   });
 
-  it("fora do browser vale a rolagem suave", () => {
+  it("outside the browser, smooth scrolling applies", () => {
     expect(comportamentoDeRolagem()).toBe("smooth");
   });
 });
 
-// Os componentes são checados no código-fonte (o vitest deste repo roda em node, sem DOM):
-// um teste só do helper passaria mesmo com todos os call sites revertidos.
+// The components are checked in the source code (this repo's vitest runs in node, with no DOM):
+// a test of just the helper would pass even with all the call sites reverted.
 const lerFonte = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
 
-describe("movimento reduzido nos componentes", () => {
+describe("reduced motion in the components", () => {
   const rolagens = [
     "../app/(painel)/equipe/EquipeView.tsx",
     "../app/(painel)/links/LinksView.tsx",
@@ -42,14 +42,14 @@ describe("movimento reduzido nos componentes", () => {
   ];
 
   for (const rel of rolagens) {
-    it(`${rel} rola pelo helper e não tem "smooth" fixo`, () => {
+    it(`${rel} scrolls through the helper and has no fixed "smooth"`, () => {
       const src = lerFonte(rel);
       expect(src).toContain("comportamentoDeRolagem()");
       expect(src).not.toContain('behavior: "smooth"');
     });
   }
 
-  it("GifVideo começa sem autoplay/loop e mostra controles até ler a preferência", () => {
+  it("GifVideo starts without autoplay/loop and shows controls until it reads the preference", () => {
     const src = lerFonte("../app/components/chat/Bubble.tsx");
     const gif = src.slice(src.indexOf("function GifVideo"), src.indexOf("function Media"));
     expect(gif).toContain("useState(true)");

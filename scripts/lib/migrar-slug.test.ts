@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { rewriteMediaPrefix } from './migrar-slug';
 
 describe('rewriteMediaPrefix', () => {
-  it('troca o prefixo do mediaPath das linhas do slug duplicado', () => {
+  it('swaps the mediaPath prefix of the duplicate slug\'s lines', () => {
     const jsonl =
       JSON.stringify({ id: '1', mediaPath: 'grupo-novo/image/a.jpg' }) +
       '\n' +
@@ -17,7 +17,7 @@ describe('rewriteMediaPrefix', () => {
     expect(linhas[2].text).toBe('sem mídia');
   });
 
-  it('não toca em mediaPath de outro slug nem em linha inválida', () => {
+  it('does not touch another slug\'s mediaPath or an invalid line', () => {
     const jsonl = JSON.stringify({ id: '1', mediaPath: 'outro-grupo/image/a.jpg' }) + '\nlinha-invalida\n';
     const out = rewriteMediaPrefix(jsonl, 'grupo-novo', 'grupo-canonico');
     expect(out).toContain('outro-grupo/image/a.jpg');

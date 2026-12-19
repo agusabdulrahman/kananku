@@ -11,8 +11,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('modo LOCAL (sem flag) — delega à lib, não toca a rede', () => {
-  it('dsGroupMessages não chama fetch e devolve o que a lib local devolve', async () => {
+describe('LOCAL mode (no flag) — delegates to the lib, does not touch the network', () => {
+  it('dsGroupMessages does not call fetch and returns what the local lib returns', async () => {
     vi.stubEnv('WAC_CLOUD_URL', '');
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     vi.doMock('./data', () => ({
@@ -25,7 +25,7 @@ describe('modo LOCAL (sem flag) — delega à lib, não toca a rede', () => {
   });
 });
 
-it.each(['0', '1'])('preserva a revisão de anti-flood com WAC_MCP_REMOTE=%s', async (modo) => {
+it.each(['0', '1'])('preserves the anti-flood review with WAC_MCP_REMOTE=%s', async (modo) => {
   vi.stubEnv('WAC_MCP_REMOTE', modo);
   vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
   const feedback = {
@@ -50,7 +50,7 @@ describe('modo REMOTO (flag=1) — busca via HTTP', () => {
     vi.stubEnv('WAC_CLOUD_PASS', 'p');
   });
 
-  it('dsGroupMessages chama /api/messages com all=1 (histórico inteiro, igual ao modo local)', async () => {
+  it('dsGroupMessages calls /api/messages with all=1 (whole history, same as local mode)', async () => {
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(new Response(JSON.stringify([{ id: 'r1' }]), { status: 200 }));
@@ -62,7 +62,7 @@ describe('modo REMOTO (flag=1) — busca via HTTP', () => {
     );
   });
 
-  it('dsContacts rehidrata os Maps/Sets de /api/contacts/raw', async () => {
+  it('dsContacts rehydrates the Maps/Sets from /api/contacts/raw', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -178,7 +178,7 @@ describe('modo REMOTO (flag=1) — busca via HTTP', () => {
     expect(fetchSpy).toHaveBeenCalledWith('https://nuvem.exemplo/api/react', expect.anything());
   });
 
-  it('dsSendMedia remoto sobe os BYTES do arquivo local via multipart (não o path)', async () => {
+  it('remote dsSendMedia uploads the local file\'s BYTES via multipart (not the path)', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'wac-send-'));
     const file = join(dir, 'foto.jpg');
     const bytes = Buffer.from('conteudo-binario-fake-da-imagem');
@@ -201,7 +201,7 @@ describe('modo REMOTO (flag=1) — busca via HTTP', () => {
     expect(Buffer.from(await (fileField as Blob).arrayBuffer())).toEqual(bytes);
   });
 
-  it('dsSendMedia remoto encaminha o path (JSON) quando o arquivo não existe no disco local', async () => {
+  it('remote dsSendMedia forwards the path (JSON) when the file does not exist on the local disk', async () => {
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(new Response('{"ok":true}', { status: 200 }));
@@ -212,7 +212,7 @@ describe('modo REMOTO (flag=1) — busca via HTTP', () => {
     expect(body.dataBase64).toBeUndefined();
   });
 
-  it('mediaPath relativo não baixado: caminhoEnvioMidia devolve relativo e dsSendMedia remoto o posta assim', async () => {
+  it('relative mediaPath not downloaded: caminhoEnvioMidia returns relative and remote dsSendMedia posts it that way', async () => {
     vi.stubEnv('WAC_MCP_REMOTE', '1');
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     const fetchSpy = vi
@@ -228,7 +228,7 @@ describe('modo REMOTO (flag=1) — busca via HTTP', () => {
     expect(body.dataBase64).toBeUndefined();
   });
 
-  it('mediaPath relativo baixado localmente (remoto): caminhoEnvioMidia devolve o absoluto local', async () => {
+  it('relative mediaPath downloaded locally (remote): caminhoEnvioMidia returns the local absolute', async () => {
     vi.stubEnv('WAC_MCP_REMOTE', '1');
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     const { caminhoEnvioMidia } = await import('./data-source');
@@ -236,7 +236,7 @@ describe('modo REMOTO (flag=1) — busca via HTTP', () => {
     expect(caminhoEnvioMidia(rel, (r) => join('/dados', r), () => true)).toBe(join('/dados', rel));
   });
 
-  it('mediaPath relativo em modo LOCAL: caminhoEnvioMidia continua devolvendo o absoluto, sem checar existência', async () => {
+  it('relative mediaPath in LOCAL mode: caminhoEnvioMidia keeps returning the absolute, without checking existence', async () => {
     vi.stubEnv('WAC_MCP_REMOTE', '0');
     vi.stubEnv('WAC_CLOUD_URL', '');
     const { caminhoEnvioMidia } = await import('./data-source');
@@ -244,7 +244,7 @@ describe('modo REMOTO (flag=1) — busca via HTTP', () => {
     expect(caminhoEnvioMidia(rel, (r) => join('/dados', r), () => false)).toBe(join('/dados', rel));
   });
 
-  it('caminho absoluto (Windows, POSIX) não passa por resolveLocal; relativo passa', async () => {
+  it('an absolute path (Windows, POSIX) does not go through resolveLocal; relative does', async () => {
     vi.stubEnv('WAC_MCP_REMOTE', '0');
     vi.stubEnv('WAC_CLOUD_URL', '');
     const { caminhoEnvioMidia } = await import('./data-source');
@@ -261,7 +261,7 @@ describe('modo REMOTO (flag=1) — busca via HTTP', () => {
     expect(caminhoEnvioMidia(rel, (r) => join('/dados', r), () => false)).toBe(join('/dados', rel));
   });
 
-  it('mediaPath relativo fora do DATA_DIR: resolveLocal lança antes de qualquer envio', async () => {
+  it('relative mediaPath outside DATA_DIR: resolveLocal throws before any send', async () => {
     vi.stubEnv('WAC_MCP_REMOTE', '1');
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     const { caminhoEnvioMidia } = await import('./data-source');
@@ -273,8 +273,8 @@ describe('modo REMOTO (flag=1) — busca via HTTP', () => {
   });
 });
 
-describe('escrita LOCAL — delega à lib, sem rede', () => {
-  it('dsSetAutonomo chama setAutonomo e não faz fetch', async () => {
+describe('LOCAL write — delegates to the lib, no network', () => {
+  it('dsSetAutonomo calls setAutonomo and does not fetch', async () => {
     vi.stubEnv('WAC_CLOUD_URL', '');
     const setAutonomo = vi.fn(async () => {});
     vi.doMock('./triage', () => ({ setAutonomo }));
@@ -286,7 +286,7 @@ describe('escrita LOCAL — delega à lib, sem rede', () => {
   });
 });
 
-describe('dsGroupsConfig remoto — id tem que ser o JID real (bug do envio-por-slug)', () => {
+describe('remote dsGroupsConfig — id has to be the real JID (the send-by-slug bug)', () => {
   beforeEach(() => {
     vi.stubEnv('WAC_MCP_REMOTE', '1');
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
@@ -294,7 +294,7 @@ describe('dsGroupsConfig remoto — id tem que ser o JID real (bug do envio-por-
     vi.stubEnv('WAC_CLOUD_PASS', 'p');
   });
 
-  it('devolve entries com id = jid @g.us (o responder usa id como destino do envio)', async () => {
+  it('returns entries with id = jid @g.us (responder uses id as the send destination)', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(
         JSON.stringify([
@@ -314,8 +314,8 @@ describe('dsGroupsConfig remoto — id tem que ser o JID real (bug do envio-por-
   });
 });
 
-describe('cancelamento de envio', () => {
-  it('REMOTO: dsSend repassa o sinal ao fetch e devolve cancelado/enviados da rota', async () => {
+describe('send cancellation', () => {
+  it('REMOTE: dsSend forwards the signal to fetch and returns cancelado/enviados from the route', async () => {
     vi.stubEnv('WAC_MCP_REMOTE', '1');
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     vi.stubEnv('WAC_CLOUD_USER', 'u');
@@ -335,7 +335,7 @@ describe('cancelamento de envio', () => {
     expect(init.signal.aborted).toBe(true);
   });
 
-  it('REMOTO: dsSend repassa duração, substituição (com os balões já enviados) e descartados', async () => {
+  it('REMOTE: dsSend forwards duration, replacement (with the bubbles already sent) and discarded ones', async () => {
     vi.stubEnv('WAC_MCP_REMOTE', '1');
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     vi.stubEnv('WAC_CLOUD_USER', 'u');
@@ -368,7 +368,7 @@ describe('cancelamento de envio', () => {
     });
   });
 
-  it('REMOTO: dsCancelarEnvio faz POST /api/cancelar-envio {jid}', async () => {
+  it('REMOTE: dsCancelarEnvio does POST /api/cancelar-envio {jid}', async () => {
     vi.stubEnv('WAC_MCP_REMOTE', '1');
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     vi.stubEnv('WAC_CLOUD_USER', 'u');
@@ -396,7 +396,7 @@ describe('cancelamento de envio', () => {
   });
 });
 
-describe('balões explícitos', () => {
+describe('explicit bubbles', () => {
   it('REMOTO: dsSend repassa baloes no body do /api/send', async () => {
     vi.stubEnv('WAC_MCP_REMOTE', '1');
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
@@ -413,7 +413,7 @@ describe('balões explícitos', () => {
 });
 
 describe('ticket de entrega', () => {
-  it('REMOTO: dsSend devolve o ticket do 202 e repassa urgencia/citar/aguardar', async () => {
+  it('REMOTE: dsSend returns the 202\'s ticket and forwards urgencia/citar/aguardar', async () => {
     vi.stubEnv('WAC_MCP_REMOTE', '1');
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     vi.stubEnv('WAC_CLOUD_USER', 'u');
@@ -430,7 +430,7 @@ describe('ticket de entrega', () => {
     expect(body).toMatchObject({ urgencia: 'calma', citar: 'M1', decorrido_s: 3 });
   });
 
-  it('REMOTO: dsStatusEntrega consulta /api/entregas por ticket; 404 vira null', async () => {
+  it('REMOTE: dsStatusEntrega queries /api/entregas by ticket; 404 becomes null', async () => {
     vi.stubEnv('WAC_MCP_REMOTE', '1');
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     vi.stubEnv('WAC_CLOUD_USER', 'u');
@@ -459,8 +459,8 @@ describe('ticket de entrega', () => {
   });
 });
 
-describe('agenda (só na nuvem)', () => {
-  it('modo local recusa sem tocar a rede', async () => {
+describe('calendar (cloud only)', () => {
+  it('local mode refuses without touching the network', async () => {
     vi.stubEnv('WAC_CLOUD_URL', '');
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     const { dsAgendaEventos } = await import('./data-source');
@@ -476,7 +476,7 @@ describe('agenda (só na nuvem)', () => {
       vi.stubEnv('WAC_CLOUD_PASS', 'p');
     });
 
-    it('eventos: GET com janela e agendas na query', async () => {
+    it('events: GET with window and calendars in the query', async () => {
       const f = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json([{ id: 'c' }]));
       const { dsAgendaEventos } = await import('./data-source');
       expect(await dsAgendaEventos('2026-10-05', '2026-10-12', ['eu@exemplo.com'])).toEqual([{ id: 'c' }]);
@@ -487,7 +487,7 @@ describe('agenda (só na nuvem)', () => {
       expect(init?.method).toBe('GET');
     });
 
-    it('apagar: DELETE com id de agenda codificado', async () => {
+    it('delete: DELETE with an encoded calendar id', async () => {
       const f = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ ok: true }));
       const { dsAgendaApagar } = await import('./data-source');
       await dsAgendaApagar('pt.brazilian#holiday@group.v.calendar.google.com', 'e1');
@@ -498,7 +498,7 @@ describe('agenda (só na nuvem)', () => {
       expect(init?.method).toBe('DELETE');
     });
 
-    it('editar: PATCH com agenda e id no corpo', async () => {
+    it('edit: PATCH with calendar and id in the body', async () => {
       const f = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ evento: { id: 'c' } }));
       const { dsAgendaEditar } = await import('./data-source');
       expect(await dsAgendaEditar('eu@exemplo.com', 'c', { titulo: 'Nova' })).toEqual({ id: 'c' });
@@ -509,7 +509,7 @@ describe('agenda (só na nuvem)', () => {
       ]);
     });
 
-    it('desconectado chega com a mensagem da rota', async () => {
+    it('disconnected arrives with the route\'s message', async () => {
       vi.spyOn(globalThis, 'fetch').mockResolvedValue(
         Response.json({ error: 'agenda desconectada, reconecte em /agenda', codigo: 'desconectado' }, { status: 409 }),
       );

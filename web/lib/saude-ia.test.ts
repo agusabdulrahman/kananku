@@ -8,8 +8,8 @@ const falhar = (estado: SaudeIa, n: number, erro: string): SaudeIa => {
   return e;
 };
 
-describe('saúde da IA', () => {
-  it('chave recusada avisa já na primeira falha, com o início da sequência', () => {
+describe('AI health', () => {
+  it('a refused key warns on the first failure, with the start of the sequence', () => {
     const avisos = avisosDeSaude(falhar({}, 1, 'OpenRouter HTTP 401: User not found'));
     expect(avisos).toHaveLength(1);
     expect(avisos[0]).toContain('posture review');
@@ -17,20 +17,20 @@ describe('saúde da IA', () => {
     expect(avisos[0]).toContain('401');
   });
 
-  it('erro passageiro só avisa quando se repete', () => {
+  it('a transient error only warns when it repeats', () => {
     const erro = 'postura não avaliada: The operation was aborted due to timeout';
     expect(avisosDeSaude(falhar({}, FALHAS_PRA_AVISAR - 1, erro))).toEqual([]);
     expect(avisosDeSaude(falhar({}, FALHAS_PRA_AVISAR, erro))[0]).toContain(`${FALHAS_PRA_AVISAR} falhas seguidas`);
   });
 
-  it('um sucesso zera a sequência e some o aviso', () => {
+  it('a success resets the sequence and the warning goes away', () => {
     const quebrado = falhar({}, 5, 'OpenRouter HTTP 402: sem saldo');
     const voltou = registrar(quebrado, 'postura', null, t(20));
     expect(avisosDeSaude(voltou)).toEqual([]);
     expect(voltou.postura).toMatchObject({ falhasSeguidas: 0, desde: null, ultimoOk: t(20) });
   });
 
-  it('cada serviço tem a própria sequência', () => {
+  it('each service has its own sequence', () => {
     const e = registrar(falhar({}, 1, 'HTTP 401'), 'transcricao', null, t(13));
     expect(avisosDeSaude(e)).toHaveLength(1);
     expect(e.transcricao?.falhasSeguidas).toBe(0);

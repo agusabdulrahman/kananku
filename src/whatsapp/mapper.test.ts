@@ -47,7 +47,7 @@ describe('mentions', () => {
   });
 });
 
-describe('remetente em DM com participant vazio', () => {
+describe('sender in a DM with an empty participant', () => {
   it('a received message has the remoteJid as sender', () => {
     const m = mapMessage(recebidaNaDm(), sock, 'Fulano');
     expect(m?.sender).toBe(DM);
@@ -125,7 +125,7 @@ describe('remetente em DM com participant vazio', () => {
   });
 });
 
-describe('duração e páginas da mídia', () => {
+describe('media duration and pages', () => {
   it('video and audio keep the seconds; a document keeps the pages', () => {
     const video = mapMessage(
       recebidaNaDm({ message: { videoMessage: { seconds: 312, mimetype: 'video/mp4' } } }),

@@ -31,7 +31,7 @@ function request(query: string) {
 }
 
 describe('proxy /api/control', () => {
-  it('encaminha a query string ao coletor', async () => {
+  it('forwards the query string to the collector', async () => {
     const fetchMock = vi.fn(async (_url: string | URL | Request, _init?: RequestInit) => new Response(JSON.stringify({ ok: true }), { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
 
@@ -42,7 +42,7 @@ describe('proxy /api/control', () => {
     expect(url).toBe(`http://127.0.0.1:4310/entregas?jid=${encodeURIComponent(JID)}`);
   });
 
-  it('responde 502 com JSON quando o coletor está fora do ar', async () => {
+  it('answers 502 with JSON when the collector is down', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => {

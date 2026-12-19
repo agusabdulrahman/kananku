@@ -15,81 +15,81 @@ const base: ExpedienteConfig = {
   recado_fora: 'Fora do expediente',
 };
 
-// Helper: cria um Date a partir de um horário em São Paulo (UTC-3, sem horário de verão hoje).
-// 2026-06-26 é uma sexta-feira.
+// Helper: creates a Date from a São Paulo time (UTC-3, no daylight saving today).
+// 2026-06-26 is a Friday.
 function spt(iso: string): Date {
-  // iso no formato 'YYYY-MM-DDTHH:MM' interpretado como horário de Brasília (UTC-3)
+  // iso in the 'YYYY-MM-DDTHH:MM' format interpreted as Brasília time (UTC-3)
   return new Date(`${iso}:00-03:00`);
 }
 
 describe('estadoExpediente', () => {
-  it('dentro: sexta 10:00 em dia útil com faixa 09-18', () => {
+  it('inside: Friday 10:00 on a business day with a 09-18 range', () => {
     expect(estadoExpediente(spt('2026-06-26T10:00'), base)).toBe('dentro');
   });
 
-  it('fora: sexta 08:59 antes de abrir', () => {
+  it('outside: Friday 08:59 before opening', () => {
     expect(estadoExpediente(spt('2026-06-26T08:59'), base)).toBe('fora');
   });
 
-  it('fora: sexta 18:00 no fechamento (faixa é [abre, fecha))', () => {
+  it('outside: Friday 18:00 at closing (the range is [opens, closes))', () => {
     expect(estadoExpediente(spt('2026-06-26T18:00'), base)).toBe('fora');
   });
 
-  it('dentro: sexta 17:59 ainda dentro', () => {
+  it('inside: Friday 17:59 still inside', () => {
     expect(estadoExpediente(spt('2026-06-26T17:59'), base)).toBe('dentro');
   });
 
-  it('fora: sábado o dia todo (dia ausente na config)', () => {
-    // 2026-06-27 é sábado
+  it('outside: Saturday all day (day absent from the config)', () => {
+    // 2026-06-27 is a Saturday
     expect(estadoExpediente(spt('2026-06-27T12:00'), base)).toBe('fora');
   });
 
-  it('respeita o timezone do config: o mesmo instante UTC muda de estado conforme a TZ', () => {
-    // 2026-06-26T11:30Z = 08:30 em São Paulo (fora) mas 11:30 em Lisboa (dentro, se TZ fosse Europe/Lisbon)
+  it('respects the config timezone: the same UTC instant changes state depending on the TZ', () => {
+    // 2026-06-26T11:30Z = 08:30 in São Paulo (outside) but 11:30 in Lisbon (inside, if the TZ were Europe/Lisbon)
     const instante = new Date('2026-06-26T11:30:00Z');
     expect(estadoExpediente(instante, base)).toBe('fora'); // 08:30 BRT
     expect(estadoExpediente(instante, { ...base, timezone: 'Europe/Lisbon' })).toBe('dentro'); // 12:30 WEST
   });
 
-  it('faixa vazia [] no dia = fora o dia todo', () => {
+  it('empty range [] on the day = outside all day', () => {
     const cfg: ExpedienteConfig = { ...base, dias: { ...base.dias, sex: undefined } };
     expect(estadoExpediente(spt('2026-06-26T10:00'), cfg)).toBe('fora');
   });
 });
 
 describe('recadoPara', () => {
-  it('dentro → recado_dentro', () => {
+  it('inside → recado_dentro', () => {
     expect(recadoPara('dentro', base)).toBe('Disponível');
   });
-  it('fora → recado_fora', () => {
+  it('outside → recado_fora', () => {
     expect(recadoPara('fora', base)).toBe('Fora do expediente');
   });
 });
 
 describe('decidirAcao', () => {
-  it('não aplica quando ativo:false (mesmo havendo transição)', () => {
+  it('does not apply when ativo:false (even with a transition)', () => {
     const cfg = { ...base, ativo: false };
     const a = decidirAcao(spt('2026-06-26T10:00'), cfg, 'fora');
     expect(a.aplicar).toBe(false);
   });
 
-  it('aplica na transição fora→dentro', () => {
+  it('applies on the outside→inside transition', () => {
     const a = decidirAcao(spt('2026-06-26T10:00'), base, 'fora');
     expect(a).toEqual({ aplicar: true, estado: 'dentro', recado: base.recado_dentro });
   });
 
-  it('aplica na transição dentro→fora', () => {
+  it('applies on the inside→outside transition', () => {
     const a = decidirAcao(spt('2026-06-26T19:00'), base, 'dentro');
     expect(a).toEqual({ aplicar: true, estado: 'fora', recado: base.recado_fora });
   });
 
-  it('NÃO reaplica quando o estado não mudou (dentro==dentro) — antispam', () => {
+  it('does NOT reapply when the state did not change (inside==inside), anti-spam', () => {
     const a = decidirAcao(spt('2026-06-26T10:00'), base, 'dentro');
     expect(a.aplicar).toBe(false);
     expect(a.estado).toBe('dentro');
   });
 
-  it('primeiro boot (último=null) aplica o estado atual', () => {
+  it('first boot (last=null) applies the current state', () => {
     const a = decidirAcao(spt('2026-06-26T10:00'), base, null);
     expect(a.aplicar).toBe(true);
     expect(a.estado).toBe('dentro');

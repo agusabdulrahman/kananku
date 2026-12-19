@@ -1,78 +1,78 @@
 ---
 name: plantao
-description: Use quando o operador pedir para ficar de olho, monitorar ou avisar quando chegar mensagem em um chat de WhatsApp. Resolve o chat, garante a captura e usa o mecanismo de monitoramento persistente disponível no runtime.
+description: Use when the operator asks to keep an eye on, monitor, or be told when a message arrives in a WhatsApp chat. Resolves the chat, ensures capture and uses the persistent monitoring mechanism available in the runtime.
 ---
 
-# Plantão de mensagens WhatsApp (adaptador de runtime)
+# WhatsApp message standby (runtime adapter)
 
-Leia completamente a skill canônica antes de agir:
+Read the canonical skill completely before acting:
 
-`<raiz-do-repo>/.claude/skills/plantao/SKILL.md` (a partir desta pasta: `../../../.claude/skills/plantao/SKILL.md`)
+`<repo-root>/.claude/skills/plantao/SKILL.md` (from this folder: `../../../.claude/skills/plantao/SKILL.md`)
 
-Preserve dela:
+Preserve from it:
 
-- a descoberta e confirmação do chat;
-- a resolução do slug;
-- a verificação de `watch` para grupos;
-- a remoção de monitores duplicados;
-- o filtro de mensagens `fromMe`;
-- a regra de nunca responder automaticamente.
+- the discovery and confirmation of the chat;
+- the slug resolution;
+- the `watch` check for groups;
+- the removal of duplicate monitors;
+- the `fromMe` message filter;
+- the rule of never replying automatically.
 
-## Adaptação de runtime
+## Runtime adaptation
 
-As ferramentas `Monitor`, `TaskList` e `TaskStop` citadas na skill canônica são específicas do
-Claude Code. O equivalente muda por runtime:
+The `Monitor`, `TaskList` and `TaskStop` tools cited in the canonical skill are specific to
+Claude Code. The equivalent changes per runtime:
 
-| Runtime | Armar | Inspecionar | Encerrar |
+| Runtime | Arm | Inspect | End |
 |---|---|---|---|
-| Claude Code | `Monitor(timeout_ms: 1800000, command: …)`, rearmar quando expirar | `TaskList` | `TaskStop` |
+| Claude Code | `Monitor(timeout_ms: 1800000, command: …)`, re-arm when it expires | `TaskList` | `TaskStop` |
 | Qwen Code | `monitor(command: …, idle_timeout_ms: 600000, max_events: 10000)` | `list_agents` | `task_stop` |
-| Antigravity, Codex e outros que só acordam quando a tarefa termina | comando em segundo plano com `--uma-vez` (abaixo) | a tarefa em segundo plano | encerrar a tarefa |
+| Antigravity, Codex and others that only wake when the task finishes | background command with `--uma-vez` (below) | the background task | end the task |
 
-O comando vigiado é o mesmo (com `--uma-vez` nos runtimes da última linha):
+The watched command is the same (with `--uma-vez` in the runtimes of the last row):
 
 ```bash
-<raiz-do-repo>/scripts/plantao-stream.sh <slug>
+<repo-root>/scripts/plantao-stream.sh <slug>
 ```
 
-Instalado como plugin, `<raiz-do-repo>` é a pasta do plugin (no Antigravity,
+Installed as a plugin, `<repo-root>` is the plugin folder (in Antigravity,
 `~/.gemini/config/plugins/wacrew`).
 
-### Runtimes que acordam só quando a tarefa termina (`--uma-vez`)
+### Runtimes that only wake when the task finishes (`--uma-vez`)
 
-No Antigravity e no Codex, uma tarefa em segundo plano acorda o agente quando SAI, não a cada
-linha. O script tem um modo para isso:
+In Antigravity and Codex, a background task wakes the agent when it EXITS, not on each
+line. The script has a mode for this:
 
 ```bash
-<raiz-do-repo>/scripts/plantao-stream.sh --uma-vez <slug> [<slug2> ...]
+<repo-root>/scripts/plantao-stream.sh --uma-vez <slug> [<slug2> ...]
 ```
 
-Ele espera o primeiro evento, imprime a linha (mesmo formato do plantão normal) e sai com 0.
-O ciclo é:
+It waits for the first event, prints the line (same format as the normal standby) and exits with 0.
+The cycle is:
 
-1. Rode o comando acima em segundo plano.
-2. Quando ele terminar, leia a linha que saiu e trate pela skill (`ler_mensagens` se precisar de
-   contexto; no autônomo, a tabela da skill `autonomo`).
-3. Rode o mesmo comando de novo, na hora. Ele retoma de onde parou: o que chegou enquanto você
-   tratava o evento sai na próxima execução, sem buraco.
+1. Run the command above in the background.
+2. When it finishes, read the line that came out and handle it per the skill (`ler_mensagens` if you need
+   context; in autonomous, the table of the `autonomo` skill).
+3. Run the same command again, right away. It resumes where it left off: what arrived while you
+   were handling the event comes out on the next run, with no gap.
 
-Saída com código 3 = já existe plantão desse conjunto nesta máquina; não arme outro. O cursor só
-vale por 60 min (`PLANTAO_CURSOR_MAX_MIN`): plantão parado há mais tempo recomeça em "agora".
+An exit with code 3 = a standby for that set already exists on this machine; do not arm another. The cursor is only
+valid for 60 min (`PLANTAO_CURSOR_MAX_MIN`): a standby stopped for longer restarts at "now".
 
-**Credenciais:** fora do repositório não há o arquivo de variáveis da raiz. O script lê então
-`~/.wacrew/env` (ou o arquivo em `WAC_ENV_FILE`), no mesmo formato: `WAC_CLOUD_URL`,
-`WAC_CLOUD_USER`, `WAC_CLOUD_PASS` e, para o coletor pessoal (`PLANTAO_CLOUD=pessoal`),
-`WAC_PESSOAL_URL`, `WAC_PESSOAL_USER`, `WAC_PESSOAL_PASS`. Se o script sair com
-"WAC_CLOUD_URL não configurado", peça ao operador para criar esse arquivo (com permissão só
-dele); não copie senha para dentro de nenhum outro lugar.
+**Credentials:** outside the repository there is no root variables file. The script then reads
+`~/.wacrew/env` (or the file in `WAC_ENV_FILE`), in the same format: `WAC_CLOUD_URL`,
+`WAC_CLOUD_USER`, `WAC_CLOUD_PASS` and, for the personal collector (`PLANTAO_CLOUD=pessoal`),
+`WAC_PESSOAL_URL`, `WAC_PESSOAL_USER`, `WAC_PESSOAL_PASS`. If the script exits with
+"WAC_CLOUD_URL not configured", ask the operator to create that file (with permission only for
+them); do not copy a password into any other place.
 
-**Limite do Qwen Code (importante):** o `monitor` para sozinho após `idle_timeout_ms` sem saída
-(teto 600000 ms = 10 min) ou `max_events` eventos. Chat quieto derruba o plantão — então, pra
-vigília longa, prefira `/loop` ou `cron_create` chamando `novidades` em intervalo, e diga ao
-operador qual dos dois você armou. Nunca declare plantão armado com o `monitor` prometendo horas.
+**Qwen Code limit (important):** `monitor` stops on its own after `idle_timeout_ms` with no output
+(cap 600000 ms = 10 min) or `max_events` events. A quiet chat brings the standby down — so, for a
+long watch, prefer `/loop` or `cron_create` calling `novidades` at an interval, and tell the
+operator which of the two you armed. Never declare the standby armed with `monitor` promising hours.
 
-Antes de armar, encerre o monitor anterior do mesmo chat (zumbi duplica resposta). Se o runtime não
-oferecer monitoramento persistente capaz de despertar o agente, não declare que o plantão foi
-armado: explique a limitação e ofereça `novidades` sob demanda ou `alertar_chat` (notificação no Mac).
+Before arming, end the previous monitor of the same chat (a zombie duplicates replies). If the runtime does not
+offer persistent monitoring able to wake the agent, do not declare the standby armed:
+explain the limitation and offer `novidades` on demand or `alertar_chat` (notification on the Mac).
 
-Nunca substitua o plantão por um loop bloqueante improvisado nem envie mensagens ao chat.
+Never replace the standby with an improvised blocking loop nor send messages to the chat.

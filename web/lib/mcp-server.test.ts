@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 // Smoke test do servidor MCP: sobe `web/mcp/server.ts` de verdade (stdio, via tsx),
 // faz initialize + tools/list e confere a contagem de tools e o teto de 2 KB das
 // `instructions` (o Claude Code trunca acima disso). Pega import ruim (ex.: alias "@/"
-// que só quebra na hora de subir o MCP) e instructions grandes demais.
+// that only breaks when the MCP starts) and instructions that are too large.
 
 const RAIZ = resolve(__dirname, "..", "..");
 const TSX = join(RAIZ, "node_modules", "tsx", "dist", "cli.mjs");
@@ -32,7 +32,7 @@ async function subirServidor(env: Record<string, string>): Promise<{ init: Respo
       ...process.env,
       WAC_DATA_DIR: dir,
       WAC_ORCA_RELAY: "0",
-      // Zera a nuvem: o teste não pode herdar contas do .env de quem roda.
+      // Zeroes the cloud: the test cannot inherit accounts from the .env of whoever runs it.
       WAC_CLOUD_URL: "",
       WAC_CLOUD_USER: "",
       WAC_CLOUD_PASS: "",
@@ -56,7 +56,7 @@ async function subirServidor(env: Record<string, string>): Promise<{ init: Respo
         const msg = JSON.parse(linha) as Resposta;
         if (typeof msg.id === "number") respostas.set(msg.id, msg);
       } catch {
-        // ruído fora do protocolo: ignora
+        // noise outside the protocol: ignores
       }
     }
   });
@@ -97,7 +97,7 @@ async function subirServidor(env: Record<string, string>): Promise<{ init: Respo
 }
 
 describe("servidor MCP (smoke)", () => {
-  it("sobe, lista as tools e mantém as instructions até 2 KB com uma conta", async () => {
+  it("starts, lists the tools and keeps the instructions up to 2 KB with one account", async () => {
     const { init, lista } = await subirServidor({});
     const instructions: string = init.result?.instructions ?? "";
     expect(instructions.length).toBeGreaterThan(0);
@@ -105,7 +105,7 @@ describe("servidor MCP (smoke)", () => {
     expect(Buffer.byteLength(instructions, "utf8")).toBeLessThanOrEqual(LIMITE_INSTRUCTIONS);
   }, 60_000);
 
-  it("mantém as instructions até 2 KB com duas contas", async () => {
+  it("keeps the instructions up to 2 KB with two accounts", async () => {
     const { init, lista } = await subirServidor({
       WAC_CLOUD_URL: "https://painel.example.com",
       WAC_CLOUD_USER: "usuario",

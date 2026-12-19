@@ -6,7 +6,7 @@ import { bloqueiosDe, LIMIAR, revisar } from "./revisar";
 const ctx = { ultimasMinhas: [] as string[], ultimasDoCliente: [] as string[], baseline: BASELINE_PADRAO };
 
 describe("revisar — bloqueios", () => {
-  it("'tu' e culpa grupo A bloqueiam mesmo sem contexto e mesmo com ignorarScore", () => {
+  it("'tu' and group A guilt block even without context and even with ignorarScore", () => {
     const tu = revisar({ ...ctx, baloes: ["tu viu isso?"], ignorarScore: true });
     expect(tu.ok).toBe(false);
     expect(tu.bloqueios.map((b) => b.regra)).toContain("tratamento");
@@ -15,17 +15,17 @@ describe("revisar — bloqueios", () => {
     expect(culpa.bloqueios.map((b) => b.regra)).toContain("culpa");
   });
 
-  it("balão idêntico a uma mensagem minha recente bloqueia, mesmo com ignorarScore, e diz qual", () => {
+  it("a bubble identical to a recent message of mine blocks, even with ignorarScore, and says which", () => {
     const r = revisar({ ...ctx, minhasRecentes: ["Bom dia irmão", "vi o vídeo"], baloes: ["bom dia irmão!", "novidade"], ignorarScore: true });
     expect(r.ok).toBe(false);
     expect(r.bloqueios.map((b) => b.regra)).toEqual(["repetido"]);
     expect(r.bloqueios[0]?.motivo).toContain("bom dia irmão");
-    // só os últimos 30 min contam: o mesmo texto fora de `minhasRecentes` passa
+    // only the last 30 min count: the same text outside `minhasRecentes` passes
     const antigo = revisar({ ...ctx, ultimasMinhas: ["bom dia irmão"], baloes: ["bom dia irmão"] });
     expect(antigo.bloqueios).toEqual([]);
   });
 
-  it("o nome do operador sem artigo bloqueia mesmo com ignorarScore, e a sugestão ensina a vírgula do chamamento", () => {
+  it("the operator's name without an article blocks even with ignorarScore, and the suggestion teaches the comma of the form of address", () => {
     const r = revisar({ ...ctx, nomeOperador: "Fulano Souza", baloes: ["Fulano vai ver isso amanhã"], ignorarScore: true });
     expect(r.ok).toBe(false);
     expect(r.bloqueios.map((b) => b.regra)).toEqual(["revela_ia"]);
@@ -34,8 +34,8 @@ describe("revisar — bloqueios", () => {
   });
 });
 
-describe("revisar — saudação do horário", () => {
-  it("saudação fora do horário de Brasília recusa e diz qual cabe; com ignorarScore passa", () => {
+describe("revisar — time-of-day greeting", () => {
+  it("a greeting outside Brasília hours refuses and says which fits; with ignorarScore it passes", () => {
     const tarde = new Date("2026-10-13T15:00:00-03:00");
     const r = revisar({ ...ctx, agora: tarde, baloes: ["Bom dia! subiu a correção"] });
     expect(r.ok).toBe(false);
@@ -44,7 +44,7 @@ describe("revisar — saudação do horário", () => {
     expect(revisar({ ...ctx, agora: tarde, baloes: ["Bom dia! subiu a correção"], ignorarScore: true }).ok).toBe(true);
   });
 
-  it("sem `agora` (edição de mensagem antiga) não confere o horário", () => {
+  it("without `agora` (editing an old message) does not check the time", () => {
     const r = revisar({ ...ctx, baloes: ["Bom dia! subiu a correção"] });
     expect(r.hits.map((h) => h.regra)).not.toContain("saudacao_horario");
     const manha = revisar({ ...ctx, agora: new Date("2026-10-13T09:00:00-03:00"), baloes: ["Bom dia! subiu a correção"] });
@@ -53,45 +53,45 @@ describe("revisar — saudação do horário", () => {
 });
 
 describe("revisar — score", () => {
-  it("rascunho limpo passa com score 0", () => {
+  it("a clean draft passes with score 0", () => {
     const r = revisar({ ...ctx, baloes: ["subi o ajuste, pode testar quando puder?"] });
     expect(r.ok).toBe(true);
     expect(r.score).toBe(0);
     expect(r.hits).toEqual([]);
   });
-  it("soma tells e culpa; recusa a partir do LIMIAR", () => {
+  it("adds tells and guilt; refuses from the LIMIAR", () => {
     const r = revisar({ ...ctx, baloes: ["A mais séria: acabei derrubando o total — já voltou."] });
-    // dois_pontos_intro (2) + travessao (2) + ponto_final (1) + B acabei (2) + C a mais séria (2)
+    // dois_pontos_intro (2) + travessao (2) + ponto_final (1) + B acabei (2) + C the most serious (2)
     expect(r.score).toBeGreaterThanOrEqual(LIMIAR);
     expect(r.ok).toBe(false);
     expect(r.sugestoes.length).toBeGreaterThan(0);
     for (const s of r.sugestoes) expect(s).not.toMatch(/não use/i);
   });
-  it("tell e feature do mesmo id não dobram", () => {
+  it("a tell and a feature with the same id do not double", () => {
     const r = revisar({ ...ctx, baloes: ["Assim: fica"], ultimasMinhas: ["Um: dois", "Três: quatro", "ok", "boa", "vou"] });
     expect(r.hits.filter((h) => h.regra === "dois_pontos_intro")).toHaveLength(1);
   });
-  it("minimizadores somam com teto 3", () => {
+  it("minimizers add up with a cap of 3", () => {
     const r = revisar({ ...ctx, baloes: ["acho que talvez seja só uma coisinha, vou tentar ver rapidinho"] });
     const d = r.hits.filter((h) => h.regra === "minimizador");
     expect(d.reduce((a, h) => a + h.peso, 0)).toBeLessThanOrEqual(3);
   });
-  it("desculpa: uma passa; duas no rascunho, ou uma com outra recente, é peso 3", () => {
+  it("apology: one passes; two in the draft, or one with another recent, is weight 3", () => {
     expect(revisar({ ...ctx, baloes: ["desculpa o atraso, subi agora"] }).hits.map((h) => h.regra)).not.toContain("desculpa");
     const duas = revisar({ ...ctx, baloes: ["desculpa, sinto muito"] });
     expect(duas.hits.find((h) => h.regra === "desculpa")?.peso).toBe(3);
     const recente = revisar({ ...ctx, baloes: ["desculpa de novo"], ultimasMinhas: ["desculpa pelo erro"] });
     expect(recente.ok).toBe(false);
   });
-  it("ignorarScore pula hits de score mas não bloqueios", () => {
+  it("ignorarScore skips score hits but not blocks", () => {
     const r = revisar({ ...ctx, baloes: ["A mais séria: acabei derrubando o total — já voltou."], ignorarScore: true });
     expect(r.ok).toBe(true);
   });
-  it("resumo é uma frase", () => {
+  it("the summary is a sentence", () => {
     const r = revisar({ ...ctx, baloes: ["Assim: fica."] });
     expect(r.resumo).toMatch(/score/);
   });
-  it("recusa paredão de texto (balao_longo grave) mesmo sem nenhum outro tell", () => {
+  it("refuses a wall of text (severe balao_longo) even with no other tell", () => {
     const paredao =
       "fiz a conferência completa do módulo de exportação do relatório mensal e também revisei todas as permissões de acesso do painel administrativo para garantir que nenhum dado ficasse de fora na listagem geral que você pediu ontem à tarde durante a nossa conversa sobre o fechamento do mês e já deixei o lote separado no servidor para rodarmos assim que você confirmar";
     expect(paredao.length).toBeGreaterThan(350);
@@ -103,7 +103,7 @@ describe("revisar — score", () => {
 });
 
 describe("propriedade: janelas humanas variadas passam", () => {
-  it("≥ 95% de 200 janelas sintéticas com score < LIMIAR", () => {
+  it("≥ 95% of 200 synthetic windows with score < LIMIAR", () => {
     const aberturas = ["subi", "vou ver", "boa", "fechou", "pode testar?", "amanhã sai", "vi aqui", "tá no ar", "consegue olhar?", "ok", "beleza", "fica pra tarde", "o total bate", "não é isso, é o filtro", "valeu", "deixa comigo", "já olho", "tô vendo", "ficou pronto", "me manda o print?", "qual conta?", "hoje não dá, amanhã cedo", "rodou certo", "faltou o campo", "vou subir agora", "bateu aqui", "testa de novo", "era cache", "chegou", "sim"];
     const meio = ["o ajuste do painel", "a conta de hoje", "o filtro de período", "as datas do alerta", "o relatório", "a tela nova", "o deploy", "a regra da comissão", "o cadastro", "a exportação", "o login", "a soma do mês", "o gráfico", "a notificação", "o backup", "a planilha", "o boleto", "o cupom", "a fila", "o webhook"];
     const quando = ["amanhã", "hoje", "à tarde", "depois do almoço", "na segunda", "mais tarde"];
@@ -127,12 +127,12 @@ describe("propriedade: janelas humanas variadas passam", () => {
   });
 });
 
-describe('bloqueiosDe com a detecção de culpa já feita', () => {
-  it('usa a lista recebida em vez de detectar de novo', () => {
+describe('bloqueiosDe with the guilt detection already done', () => {
+  it('uses the received list instead of detecting again', () => {
     expect(bloqueiosDe(['foi culpa minha, desculpa']).map((b) => b.regra)).toContain('culpa');
     expect(bloqueiosDe(['foi culpa minha, desculpa'], [], []).map((b) => b.regra)).not.toContain('culpa');
   });
-  it('sem a lista, o resultado é o mesmo de passar a detecção do texto', () => {
+  it('without the list, the result is the same as passing the text\'s detection', () => {
     const baloes = ['foi culpa minha', 'tu viu?'];
     expect(bloqueiosDe(baloes, [])).toEqual(bloqueiosDe(baloes, [], detectarCulpa(baloes.join('\n'))));
   });

@@ -8,7 +8,7 @@ let dir = "";
 afterEach(async () => { if (dir) await rm(dir, { recursive: true, force: true }); });
 
 describe("registrarRevisao", () => {
-  it("faz append de uma linha JSON por chamada", async () => {
+  it("appends one JSON line per call", async () => {
     dir = await mkdtemp(join(tmpdir(), "rev-"));
     const linha = { ts: "2026-09-14T12:00:00Z", slug: "chat-x", tool: "responder", score: 2, hits: ["ponto_final"], bloqueios: [], enviado: true };
     await registrarRevisao(dir, linha);
@@ -18,7 +18,7 @@ describe("registrarRevisao", () => {
     expect(linhas).toHaveLength(2);
     expect(linhas[1].score).toBe(5);
   });
-  it("nunca lança, mesmo com diretório inválido", async () => {
+  it("never throws, even with an invalid directory", async () => {
     await expect(registrarRevisao("/dev/null/nao-existe", { ts: "x", slug: "s", tool: "t", score: 0, hits: [], bloqueios: [], enviado: false })).resolves.toBeUndefined();
   });
 });

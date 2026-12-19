@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { ehCaminhoDeMidia, slugDoCaminho } from './caminho-midia';
 
 describe('ehCaminhoDeMidia', () => {
-  it('aceita <slug>/<pasta de mídia>/<arquivo> e a foto do chat', () => {
+  it('accepts <slug>/<media folder>/<file> and the chat photo', () => {
     expect(ehCaminhoDeMidia('grupo-a/audio/2026-10-01_x.ogg')).toBe(true);
     expect(ehCaminhoDeMidia('dm-5511999999999/document/contrato.pdf')).toBe(true);
     expect(ehCaminhoDeMidia('grupo-a/gif/a.mp4')).toBe(true);
     expect(ehCaminhoDeMidia('grupo-a/avatar.jpg')).toBe(true);
   });
-  it('recusa estado e histórico', () => {
+  it('refuses state and history', () => {
     expect(ehCaminhoDeMidia('grupo-a/messages.jsonl')).toBe(false);
     expect(ehCaminhoDeMidia('grupo-a/audio/x.jsonl')).toBe(false);
     expect(ehCaminhoDeMidia('api-tokens.json')).toBe(false);
@@ -16,7 +16,7 @@ describe('ehCaminhoDeMidia', () => {
     expect(ehCaminhoDeMidia('grupo-a/transcripts/x.txt')).toBe(false);
     expect(ehCaminhoDeMidia('grupo-a/copilot/memory.md')).toBe(false);
   });
-  it('recusa traversal, segmento com ponto e profundidade errada', () => {
+  it('refuses traversal, a dotted segment and wrong depth', () => {
     expect(ehCaminhoDeMidia('grupo-a/audio/../../api-tokens.json')).toBe(false);
     expect(ehCaminhoDeMidia('../grupo-a/audio/x.ogg')).toBe(false);
     expect(ehCaminhoDeMidia('grupo-a/audio/.oculto')).toBe(false);
@@ -28,7 +28,7 @@ describe('ehCaminhoDeMidia', () => {
 });
 
 describe('slugDoCaminho', () => {
-  it('é o primeiro segmento', () => {
+  it('is the first segment', () => {
     expect(slugDoCaminho('grupo-a/audio/x.ogg')).toBe('grupo-a');
   });
 });

@@ -15,7 +15,7 @@ afterAll(async () => {
 });
 
 describe('lock do relay por destino', () => {
-  it('destinos diferentes usam arquivos diferentes; barra final não muda o nome', () => {
+  it('different destinations use different files; a trailing slash does not change the name', () => {
     const a = orcaRelayLockFile({ url: 'https://business.example' });
     const b = orcaRelayLockFile({ url: 'https://pessoal.example' });
     expect(a).not.toBe(b);
@@ -23,12 +23,12 @@ describe('lock do relay por destino', () => {
     expect(a).toMatch(/wac-orca-relay-[0-9a-f]{8}\.lock$/);
   });
 
-  it('o dono mantém o lock sem regravar; outro pid só entra quando o lock envelhece', async () => {
+  it('the owner keeps the lock without rewriting; another pid only enters when the lock ages', async () => {
     const lock = join(tmp, 'a.lock');
     expect(await acquireOrcaRelayLock(lock, 100)).toBe(true);
     const gravado = await readFile(lock, 'utf8');
 
-    // Dono de novo: aceita sem renovar o timestamp.
+    // Owner again: accepts without renewing the timestamp.
     expect(await acquireOrcaRelayLock(lock, 100)).toBe(true);
     expect(await readFile(lock, 'utf8')).toBe(gravado);
 
@@ -50,7 +50,7 @@ describe('lock do relay por destino', () => {
     expect(Date.now() - ts).toBeLessThan(5000);
   });
 
-  it('lock corrompido é tratado como livre', async () => {
+  it('a corrupted lock is treated as free', async () => {
     const lock = join(tmp, 'c.lock');
     await writeFile(lock, '{broken', 'utf8');
     expect(await acquireOrcaRelayLock(lock, 300)).toBe(true);

@@ -23,8 +23,8 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-describe('formatação de notificações', () => {
-  it('formata prévias de mensagem de texto e mídias variadas', () => {
+describe('notification formatting', () => {
+  it('formats previews of text messages and varied media', () => {
     expect(previaMensagemNotificacao({ type: 'text', text: '  Bom dia, tudo certo?  ' })).toBe(
       'Bom dia, tudo certo?',
     );
@@ -33,7 +33,7 @@ describe('formatação de notificações', () => {
     expect(previaMensagemNotificacao({ type: 'document', text: '' })).toBe('[document]');
   });
 
-  it('ignora mensagens enviadas pela própria conta (fromMe: true)', () => {
+  it('ignores messages sent by the account itself (fromMe: true)', () => {
     const item = formatarNotificacaoMensagem(
       {
         id: 'm1',
@@ -49,7 +49,7 @@ describe('formatação de notificações', () => {
     expect(item).toBeNull();
   });
 
-  it('mapeia estados de entregas humanizadas (.entregas.jsonl) para textos claros', () => {
+  it('maps states of humanized deliveries (.entregas.jsonl) to clear texts', () => {
     expect(normalizarEstadoEntrega('agendado')).toBe('enfileirada');
     expect(normalizarEstadoEntrega('enfileirada')).toBe('enfileirada');
     expect(normalizarEstadoEntrega('entregando')).toBe('entregando');
@@ -95,7 +95,7 @@ describe('formatação de notificações', () => {
 });
 
 describe('listarNotificacoes', () => {
-  it('combina mensagens recebidas e eventos de .entregas.jsonl ordenados por recência e exclui chats silenciados', async () => {
+  it('combines received messages and .entregas.jsonl events sorted by recency and excludes muted chats', async () => {
     const agoraMs = Date.parse('2026-02-10T15:00:00.000Z');
 
     await mkdir(join(dir, 'chat-ativo'), { recursive: true });

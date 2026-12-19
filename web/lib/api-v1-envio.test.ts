@@ -21,7 +21,7 @@ process.env.WAC_DATA_DIR = DIR;
 process.env.WAC_MCP_REMOTE = "0";
 process.env.WAC_CLOUD_URL = "";
 
-// dm-<dígitos> resolve o JID sem ler o arquivo de grupos.
+// dm-<digits> resolves the JID without reading the groups file.
 const SLUG = "dm-551199999999";
 const URL_MSG = `https://x/api/v1/chats/${SLUG}/messages`;
 
@@ -44,7 +44,7 @@ function envio(corpo: unknown) {
   });
 }
 
-/** Coletor local: responde `status` para /send e /send-media-url. */
+/** Local collector: answers `status` for /send and /send-media-url. */
 function coletorResponde(status: number, error: string) {
   return vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
     new Response(JSON.stringify({ ok: false, error }), {
@@ -54,8 +54,8 @@ function coletorResponde(status: number, error: string) {
   );
 }
 
-describe("POST /messages: recusa do coletor", () => {
-  it("mídia com invalid kind vira 400 invalid_request", async () => {
+describe("POST /messages: collector refusal", () => {
+  it("media with an invalid kind becomes 400 invalid_request", async () => {
     coletorResponde(400, "tipo de mídia não suportado: foo");
     const res = await post(envio({ media: { url: "https://exemplo.com/a.bin", kind: "foo" } }));
     expect(res.status).toBe(400);
@@ -64,7 +64,7 @@ describe("POST /messages: recusa do coletor", () => {
     expect(corpo.error.message).toContain("tipo de mídia não suportado");
   });
 
-  it("texto recusado pelo coletor vira 400 invalid_request", async () => {
+  it("text refused by the collector becomes 400 invalid_request", async () => {
     coletorResponde(400, "texto recusado");
     const res = await post(envio({ text: "oi" }));
     expect(res.status).toBe(400);
@@ -81,8 +81,8 @@ describe("POST /messages: recusa do coletor", () => {
   });
 });
 
-describe("POST /messages: entrega humanizada devolve o ticket", () => {
-  it("repassa ticket, startsInSeconds e typingSeconds do coletor", async () => {
+describe("POST /messages: a humanized delivery returns the ticket", () => {
+  it("forwards ticket, startsInSeconds and typingSeconds from the collector", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
       new Response(
         JSON.stringify({ ok: true, ticket: "tk_envio_1", previsao_s: 42, duracao_s: 7, estado: "agendado" }),

@@ -21,25 +21,25 @@ function base(): KanbanState {
 }
 
 describe('kanban', () => {
-  it('estadoInicial nasce com a coluna Entrada', () => {
+  it('estadoInicial is born with the Entrada column', () => {
     const s = estadoInicial();
     expect(s.colunas.length).toBe(1);
     expect(s.colunas[0]?.nome).toBe('Entrada');
   });
 
-  it('cartão sem atribuição cai na primeira coluna', () => {
+  it('a card with no assignment falls into the first column', () => {
     const s = base();
     expect(colunaDoCartao(s, 'grupo-novo')).toBe('c1');
     expect(colunaDoCartao(s, 'grupo-a')).toBe('c2');
   });
 
-  it('cartão atribuído a coluna que não existe mais cai na primeira', () => {
+  it('a card assigned to a column that no longer exists falls into the first', () => {
     const s = base();
     s.cartoes['orfao'] = 'c-apagada';
     expect(colunaDoCartao(s, 'orfao')).toBe('c1');
   });
 
-  it('moverCartao atribui e mover pra primeira coluna limpa a atribuição', () => {
+  it('moverCartao assigns and moving to the first column clears the assignment', () => {
     let s = base();
     s = moverCartao(s, 'grupo-b', 'c2');
     expect(s.cartoes['grupo-b']).toBe('c2');
@@ -47,31 +47,31 @@ describe('kanban', () => {
     expect(s.cartoes['grupo-b']).toBeUndefined();
   });
 
-  it('criarColuna gera id único e preserva as existentes', () => {
+  it('criarColuna generates a unique id and preserves the existing ones', () => {
     const s = criarColuna(base(), 'Follow-up');
     expect(s.colunas.map((c) => c.nome)).toEqual(['Entrada', 'Importante', 'Follow-up']);
     const ids = new Set(s.colunas.map((c) => c.id));
     expect(ids.size).toBe(3);
   });
 
-  it('renomearColuna troca só o nome; vazio é ignorado', () => {
+  it('renomearColuna changes only the name; empty is ignored', () => {
     let s = renomearColuna(base(), 'c2', 'VIP');
     expect(s.colunas[1]?.nome).toBe('VIP');
     s = renomearColuna(s, 'c2', '   ');
     expect(s.colunas[1]?.nome).toBe('VIP');
   });
 
-  it('excluirColuna devolve os cartões pra primeira e não exclui a última', () => {
+  it('excluirColuna returns the cards to the first and does not delete the last', () => {
     let s = excluirColuna(base(), 'c2');
     expect(s.colunas.length).toBe(1);
     expect(s.cartoes['grupo-a']).toBeUndefined(); // voltou pra Entrada (default)
     s = excluirColuna(s, 'c1');
-    expect(s.colunas.length).toBe(1); // última coluna não sai
+    expect(s.colunas.length).toBe(1); // the last column does not leave
   });
 });
 
 describe('salvarComRollback', () => {
-  it('volta ao estado anterior quando o salvamento falha', async () => {
+  it('goes back to the previous state when saving fails', async () => {
     const anterior = estadoInicial();
     const r = await salvarComRollback(anterior, async () => null);
     expect(r.ok).toBe(false);

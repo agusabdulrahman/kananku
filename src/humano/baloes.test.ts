@@ -48,7 +48,7 @@ describe('quebrarEmBaloes', () => {
       'e acabei de publicar a versão 2.1.0 no servidor de produção agora há pouco. ' +
       'dá uma olhada quando puder e me fala se ficou do jeito que vc queria, qualquer coisa eu ajusto ainda hoje.';
     const baloes = quebrarEmBaloes(t, { ...PERFIL_DEFAULT, tamanhoMedioBalao: 80 });
-    // no bubble may end in the middle of the version (e.g. "... versão 2." / "1.")
+    // no bubble may end in the middle of the version (e.g. "... version 2." / "1.")
     for (const b of baloes) {
       expect(b).not.toMatch(/\d\.$/);
     }

@@ -35,22 +35,22 @@ function view(over: Partial<MessageView>): MessageView {
 }
 
 describe('compact — origem', () => {
-  it('repassa origem quando existe', () => {
+  it('forwards origem when it exists', () => {
     expect(compact(view({ origem: 'celular' }), contatos).origem).toBe('celular');
   });
 
-  it('sem origem a chave não aparece', () => {
+  it('without origem the key does not appear', () => {
     expect('origem' in compact(view({}), contatos)).toBe(false);
   });
 
-  it('envio de pessoa pelo painel vira "<login> (painel)" e expõe ator/usuario', () => {
+  it('a send by a person through the panel becomes "<login> (painel)" and exposes ator/usuario', () => {
     const c = compact(view({ origem: 'coletor', ator: 'painel', usuario: 'ana' }), contatos);
     expect(c.de).toBe('ana (painel)');
     expect(c.ator).toBe('painel');
     expect(c.usuario).toBe('ana');
   });
 
-  it('sem ator mantém o remetente e as chaves ausentes', () => {
+  it('without ator keeps the sender and the keys absent', () => {
     const c = compact(view({ origem: 'coletor' }), contatos);
     expect(c.de).toBe('Você');
     expect('ator' in c).toBe(false);

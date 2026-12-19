@@ -18,8 +18,8 @@ const reg = (timestamp: string, text: string, extra: Partial<RegistroVoz> = {}):
   ...extra,
 });
 
-describe('quem digitou', () => {
-  it('celular é da pessoa; web só antes do corte; coletor e IA da Meta nunca', () => {
+describe('who typed it', () => {
+  it('phone is the person\'s; web only before the cutoff; collector and Meta AI never', () => {
     expect(digitadaPelaPessoa(reg('2026-10-01', 'oi', { origem: 'celular' }), '2026-01-01')).toBe(true);
     expect(digitadaPelaPessoa(reg('2026-10-01', 'oi', { origem: 'web' }), '2026-01-01')).toBe(false);
     expect(digitadaPelaPessoa(reg('2025-10-01', 'oi', { origem: 'web' }), '2026-01-01')).toBe(true);
@@ -28,19 +28,19 @@ describe('quem digitou', () => {
     expect(digitadaPelaPessoa(reg('2026-10-01', 'oi', { fromMe: false }), null)).toBe(false);
   });
 
-  it('sem origem só vale antes do corte', () => {
+  it('without origin only counts before the cutoff', () => {
     expect(digitadaPelaPessoa(reg('2026-05-01', 'oi'), '2026-06-01')).toBe(true);
     expect(digitadaPelaPessoa(reg('2026-07-01', 'oi'), '2026-06-01')).toBe(false);
     expect(digitadaPelaPessoa(reg('2026-07-01', 'oi'), null)).toBe(true);
   });
 
-  it('painel: só o login do dono conta', () => {
+  it('panel: only the owner\'s login counts', () => {
     const r = reg('2026-10-01', 'oi', { ator: 'painel', usuario: 'rodrigo', origem: 'coletor' });
     expect(digitadaPelaPessoa(r, null, { donoPainel: 'rodrigo' })).toBe(true);
     expect(digitadaPelaPessoa({ ...r, usuario: 'ana' }, null, { donoPainel: 'rodrigo' })).toBe(false);
   });
 
-  it('o corte é o primeiro envio automático, ou `antes` se vier antes dele', () => {
+  it('the cutoff is the first automatic send, or `antes` if it comes before it', () => {
     const regs = [reg('2026-08-01', 'a', { origem: 'coletor' }), reg('2026-07-01', 'b', { origem: 'coletor' }), reg('2026-01-01', 'c')];
     expect(corteAutomatico(regs)).toBe('2026-07-01');
     expect(corteAutomatico(regs, { antes: '2026-06-01' })).toBe('2026-06-01');
@@ -58,7 +58,7 @@ describe('medirPerfil', () => {
   ];
   const p = medirPerfil({ a: msgs });
 
-  it('mede pontuação, vírgula e mediana', () => {
+  it('measures punctuation, comma and median', () => {
     expect(p.msgs).toBe(4);
     expect(p.ponto).toBe(25);
     expect(p.virgula).toBe(25);
@@ -66,7 +66,7 @@ describe('medirPerfil', () => {
     expect(p.mediana).toBe(msgs.map((m) => m.t.length).sort((a, b) => a - b)[2]);
   });
 
-  it('conta os dois lados das abreviações e o tratamento', () => {
+  it('counts both sides of the abbreviations and the form of address', () => {
     const vc = p.pares.find(([a]) => a === 'vc');
     expect(vc).toEqual(['vc', 1, 'você', 1]);
     expect(p.pares.find(([a]) => a === 'q')?.[1]).toBe(1);
@@ -74,7 +74,7 @@ describe('medirPerfil', () => {
     expect(p.tratamento.tu).toBe(0);
   });
 
-  it('rajada junta balões com menos de 90 s', () => {
+  it('a burst joins bubbles less than 90 s apart', () => {
     expect(p.rajada).toBe(2);
   });
 });
@@ -87,7 +87,7 @@ describe('triagem', () => {
     pouco: muitas('oi').slice(0, 3),
   };
 
-  it('separa pessoal de trabalho e ignora chat com pouca mensagem', () => {
+  it('separates personal from work and ignores a chat with few messages', () => {
     const t = triagem(porChat);
     expect(t.map((l) => [l.slug, l.modo])).toEqual([
       ['amigo', 'pessoal'],
@@ -101,8 +101,8 @@ describe('triagem', () => {
   });
 });
 
-describe('exemplos e skill', () => {
-  it('não usa exemplo com link, e-mail ou número longo', () => {
+describe('examples and skill', () => {
+  it('does not use an example with a link, email or long number', () => {
     const e = escolherExemplos({
       a: [
         { ts: '2026-05-01T10:00:00Z', t: 'Olá, tudo bem? segue https://exemplo.com' },
@@ -113,7 +113,7 @@ describe('exemplos e skill', () => {
     expect(e.primeiroContato).toEqual(['Olá, tudo bem? Sou eu de novo']);
   });
 
-  it('a skill sai sem nenhum campo {{...}} e com o nome pedido', () => {
+  it('the skill comes out with no {{...}} field and with the requested name', () => {
     const pf = medirPerfil({ a: [{ ts: '2026-05-01T10:00:00Z', t: 'opa, tudo certo?' }] });
     const md = montarSkill({
       nome: 'minha-voz',

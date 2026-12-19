@@ -4,7 +4,7 @@ import { marcarRajadas } from './rajada';
 const t = (s: number) => new Date(2026, 5, 26, 12, 0, s).toISOString();
 
 describe('marcarRajadas', () => {
-  it('marca msgs coladas do mesmo remetente como uma rajada', () => {
+  it('marks glued msgs from the same sender as a burst', () => {
     const r = marcarRajadas([
       { de: 'Pedro', timestamp: t(0) },
       { de: 'Pedro', timestamp: t(10) },
@@ -13,12 +13,12 @@ describe('marcarRajadas', () => {
     expect(r.map((m) => m.rajada)).toEqual([1, 1, 1]);
   });
 
-  it('msg isolada não recebe rajada', () => {
+  it('an isolated msg gets no burst', () => {
     const r = marcarRajadas([{ de: 'Pedro', timestamp: t(0) }]);
     expect(r[0].rajada).toBeUndefined();
   });
 
-  it('quebra rajada quando muda o remetente', () => {
+  it('breaks the burst when the sender changes', () => {
     const r = marcarRajadas([
       { de: 'Pedro', timestamp: t(0) },
       { de: 'Pedro', timestamp: t(5) },
@@ -29,7 +29,7 @@ describe('marcarRajadas', () => {
     expect(r[2].rajada).toBeUndefined(); // Ana sozinha
   });
 
-  it('quebra rajada quando o gap passa de 90s', () => {
+  it('breaks the burst when the gap exceeds 90s', () => {
     const r = marcarRajadas([
       { de: 'Pedro', timestamp: t(0) },
       { de: 'Pedro', timestamp: t(30) }, // ainda dentro
@@ -40,7 +40,7 @@ describe('marcarRajadas', () => {
     expect(r[2].rajada).toBeUndefined();
   });
 
-  it('numera rajadas distintas em sequência', () => {
+  it('numbers distinct bursts in sequence', () => {
     const r = marcarRajadas([
       { de: 'Pedro', timestamp: t(0) },
       { de: 'Pedro', timestamp: t(5) },

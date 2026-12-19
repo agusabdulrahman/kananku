@@ -24,35 +24,35 @@ describe('mediaPathPorId', () => {
     { id: 'T1', type: 'text' as const, mediaPath: null },
     { id: 'P1', type: 'video' as const, mediaPath: null },
   ];
-  it('acha o mediaPath de um áudio pelo id da mensagem', async () => {
+  it('finds an audio\'s mediaPath by the message id', async () => {
     const { mediaPathPorId } = await import('./transcribe');
     expect(mediaPathPorId(msgs, 'A1')).toEqual({ ok: true, mediaPath: 'g/audio/a1.ogg' });
   });
-  it('id de mensagem de texto não tem o que transcrever', async () => {
+  it('the id of a text message has nothing to transcribe', async () => {
     const { mediaPathPorId } = await import('./transcribe');
     expect(mediaPathPorId(msgs, 'T1')).toMatchObject({ ok: false });
   });
-  it('id desconhecido explica que não achou', async () => {
+  it('an unknown id explains that it was not found', async () => {
     const { mediaPathPorId } = await import('./transcribe');
     expect(mediaPathPorId(msgs, 'ZZ')).toMatchObject({ ok: false, motivo: expect.stringContaining('ZZ') });
   });
 });
 
 describe('transcribeBatch — cache local', () => {
-  it('mídia já transcrita aqui não ocupa vaga do lote: vai em emCache e o lote avança', async () => {
+  it('media already transcribed here does not take a batch slot: goes to emCache and the batch advances', async () => {
     await mkdir(join(dataDir, 'g', 'transcripts'), { recursive: true });
     await writeFile(join(dataDir, 'g', 'transcripts', 'a1.ogg.txt'), 'texto do a1\n');
     const { transcribeBatch } = await import('./transcribe');
     const r = await transcribeBatch('g', ['g/audio/a1.ogg', 'g/audio/a2.ogg'], 1);
     expect(r.emCache).toEqual(['g/audio/a1.ogg']);
-    // a2 não existe nem local nem na nuvem → falha isolada, não conta como transcrito
+    // a2 exists neither locally nor in the cloud → isolated failure, does not count as transcribed
     expect(r.textos).toEqual([]);
     expect(r.restantes).toBe(0);
   });
 });
 
 describe('publicarTranscricao', () => {
-  it('em modo remoto sobe o texto pra /api/transcripts (a nuvem passa a saber que já foi transcrito)', async () => {
+  it('in remote mode uploads the text to /api/transcripts (the cloud learns it was already transcribed)', async () => {
     vi.stubEnv('WAC_MCP_REMOTE', '1');
     vi.stubEnv('WAC_CLOUD_URL', 'https://nuvem.exemplo');
     vi.stubEnv('WAC_CLOUD_USER', 'u');
@@ -67,7 +67,7 @@ describe('publicarTranscricao', () => {
       expect.objectContaining({ body: JSON.stringify({ slug: 'g', mediaPath: 'g/audio/a1.ogg', text: 'texto' }) }),
     );
   });
-  it('em modo local não faz nada', async () => {
+  it('in local mode does nothing', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     const { publicarTranscricao } = await import('./transcribe');
     await publicarTranscricao('g', 'g/audio/a1.ogg', 'texto');
@@ -110,7 +110,7 @@ describe('transcribe — backend whispercpp', () => {
     vi.doUnmock('node:child_process');
   });
 
-  it('TRANSCRIBE_BACKEND=whispercpp usa o binário local (não o OpenRouter) e erra citando o binário quando ele não existe', async () => {
+  it('TRANSCRIBE_BACKEND=whispercpp uses the local binary (not OpenRouter) and errors citing the binary when it does not exist', async () => {
     const bin = join(dataDir, 'nao-existe-whisper-cli');
     vi.stubEnv('WAC_WHISPERCPP_BIN', bin);
     await mkdir(join(dataDir, 'g', 'audio'), { recursive: true });
@@ -124,7 +124,7 @@ describe('transcribe — backend whispercpp', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it('converte o .ogg para WAV 16 kHz mono com ffmpeg, roda o whisper-cli com -l/-otxt e devolve o texto aparado', async () => {
+  it('converts the .ogg to 16 kHz mono WAV with ffmpeg, runs whisper-cli with -l/-otxt and returns the trimmed text', async () => {
     const bin = join(dataDir, 'whisper-cli-falso');
     const modelo = join(dataDir, 'ggml-base.bin');
     vi.stubEnv('WAC_WHISPERCPP_BIN', bin);
@@ -153,7 +153,7 @@ describe('transcribe — backend whispercpp', () => {
     expect(valorDe(wcpp!.args, '-f')).toBe(ff!.args[ff!.args.length - 1]);
     expect(valorDe(wcpp!.args, '-l')).toBe('pt');
     expect(wcpp!.args).toEqual(expect.arrayContaining(['-otxt', '-np']));
-    // o temporário some depois da leitura
+    // the temp file vanishes after reading
     await expect(readFile(`${saida}.txt`, 'utf8')).rejects.toThrow();
     expect(fetchSpy).not.toHaveBeenCalled();
   });
