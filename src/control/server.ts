@@ -37,9 +37,7 @@ function isWithin(path: string, allowedDirs: string[]): boolean {
 /** Stamp of who sent from the panel (a person, or its AI auto-send); anything else is ignored. */
 function metaDoCorpo(b: { ator?: unknown; usuario?: unknown }): MetaEnvio | undefined {
   if (b.ator === 'ia') return { ator: 'ia', usuario: 'ai' };
-  return b.ator === 'painel' && typeof b.usuario === 'string' && b.usuario
-    ? { ator: 'painel', usuario: b.usuario }
-    : undefined;
+  return b.ator === 'painel' && typeof b.usuario === 'string' && b.usuario ? { ator: 'painel', usuario: b.usuario } : undefined;
 }
 
 /** Only a PERSON in the panel gets the human anti-flood regime; the AI auto-send is automation. */
@@ -114,10 +112,7 @@ const MEDIA_KINDS = new Set(['image', 'document', 'audio', 'video', 'gif']);
  * Validates the /send-media body and builds the OutboundMedia.
  * Returns `{ error }` with the message of the first problem found.
  */
-function parseOutboundMedia(
-  body: SendMediaBody,
-  allowedDirs: string[],
-): { media: OutboundMedia } | { error: string } {
+function parseOutboundMedia(body: SendMediaBody, allowedDirs: string[]): { media: OutboundMedia } | { error: string } {
   const { jid, kind, path, caption, fileName, mimetype } = body;
   if (!jid || !kind || !path) return { error: 'jid, kind and path are required' };
   if (!MEDIA_KINDS.has(kind)) {
@@ -184,11 +179,7 @@ interface ConversationMessage {
  * replied yet) returns an empty list. Does not apply edits/deletes — it is a
  * simple read for display, not the panel's canonical source.
  */
-export async function readRecentMessages(
-  dataDir: string,
-  slug: string,
-  limit: number,
-): Promise<ConversationMessage[]> {
+export async function readRecentMessages(dataDir: string, slug: string, limit: number): Promise<ConversationMessage[]> {
   const file = join(dataDir, slug, 'messages.jsonl');
   if (!existsSync(file)) return [];
   const raw = await readFile(file, 'utf8');
@@ -237,14 +228,7 @@ export function startControlServer(
       res.end(JSON.stringify(body));
     };
     /** Anti-flood: true = may send; false = already replied 429 with the reason. */
-    const passaAntiFlood = (p: {
-      jid: string;
-      regime: Regime;
-      citar?: string;
-      slug?: string;
-      texto?: string;
-      ignorarTicket?: string;
-    }): boolean => {
+    const passaAntiFlood = (p: { jid: string; regime: Regime; citar?: string; slug?: string; texto?: string; ignorarTicket?: string }): boolean => {
       if (!antiFlood) return true;
       const d = antiFlood.verificar(p);
       if (d.ok) return true;
@@ -258,9 +242,7 @@ export function startControlServer(
         error:
           `anti-flood (${d.regra}): ${d.mensagem} Nothing was sent.` +
           (requerRevisao
-            ? ` requer_revisao=true. If the review confirms a pending reply, release only this chat with ` +
-              `liberar_anti_flood(${JSON.stringify(liberar.args)}) ou POST /api/anti-flood ` +
-              `${JSON.stringify(liberar.api.corpo)}.`
+            ? ` requer_revisao=true. If the review confirms a pending reply, release only this chat with ` + `liberar_anti_flood(${JSON.stringify(liberar.args)}) ou POST /api/anti-flood ` + `${JSON.stringify(liberar.api.corpo)}.`
             : ''),
         anti_flood: {
           regra: d.regra,
@@ -397,18 +379,9 @@ export function startControlServer(
     if (req.method === 'POST' && req.url === '/send') {
       readJson(req)
         .then(async (parsed) => {
-          const {
-            jid: jidPedido,
-            mentions,
-            humano,
-            slug: slugPedido,
-            typos,
-            umBalao,
-          } = (parsed ?? {}) as SendBody;
+          const { jid: jidPedido, mentions, humano, slug: slugPedido, typos, umBalao } = (parsed ?? {}) as SendBody;
           const body = (parsed ?? {}) as SendBody;
-          const baloes = Array.isArray(body.baloes)
-            ? body.baloes.filter((b): b is string => typeof b === 'string' && b.trim() !== '')
-            : [];
+          const baloes = Array.isArray(body.baloes) ? body.baloes.filter((b): b is string => typeof b === 'string' && b.trim() !== '') : [];
           const text = body.text?.trim() || baloes.join('\n\n');
           if (!jidPedido || !text) {
             json(400, { error: 'jid and text (or baloes) are required' });
@@ -418,23 +391,15 @@ export function startControlServer(
           // not even exist); the DM slug follows, so it lands in the same history.
           const destino = await resolverJid(jidPedido);
           const jid = destino.jid;
-          const slug =
-            destino.corrigidoDe && slugPedido && /^dm-\d+$/.test(slugPedido)
-              ? `dm-${jid.split('@')[0]}`
-              : slugPedido;
+          const slug = destino.corrigidoDe && slugPedido && /^dm-\d+$/.test(slugPedido) ? `dm-${jid.split('@')[0]}` : slugPedido;
           if (destino.corrigidoDe) {
-            logger.info(
-              { pedido: destino.corrigidoDe, jid },
-              '🔎 JID de envio corrigido pelo WhatsApp.',
-            );
+            logger.info({ pedido: destino.corrigidoDe, jid }, '🔎 JID for sending corrected via WhatsApp.');
           }
           const regime: Regime = regimeDoCorpo(body);
           const meta = metaDoCorpo(body);
           const citar = typeof body.citar === 'string' && body.citar ? body.citar : undefined;
           // A live ticket with nothing sent is replaced by this one: it does not count twice.
-          const substituido = humano
-            ? fila?.listar().find((t) => t.jid === jid && t.enviados === 0)?.id
-            : undefined;
+          const substituido = humano ? fila?.listar().find((t) => t.jid === jid && t.enviados === 0)?.id : undefined;
           if (
             !passaAntiFlood({
               jid,
@@ -451,8 +416,7 @@ export function startControlServer(
               json(503, { error: 'delivery queue unavailable' });
               return;
             }
-            const urgencia =
-              body.urgencia === 'agora' || body.urgencia === 'calma' ? body.urgencia : 'normal';
+            const urgencia = body.urgencia === 'agora' || body.urgencia === 'calma' ? body.urgencia : 'normal';
             const { ticket, descartados, ...substituicao } = await fila.enfileirar({
               jid,
               slug,
@@ -465,12 +429,8 @@ export function startControlServer(
               ...(baloes.length ? { baloes } : {}),
               ...(citar ? { citar } : {}),
               ...(typeof body.decorrido_s === 'number' ? { decorrido_s: body.decorrido_s } : {}),
-              ...(typeof body.latenciaMaxima_s === 'number'
-                ? { latenciaMaxima_s: body.latenciaMaxima_s }
-                : {}),
-              ...(typeof body.tempoHumano_s === 'number' && body.tempoHumano_s >= 0
-                ? { tempoHumano_s: body.tempoHumano_s }
-                : {}),
+              ...(typeof body.latenciaMaxima_s === 'number' ? { latenciaMaxima_s: body.latenciaMaxima_s } : {}),
+              ...(typeof body.tempoHumano_s === 'number' && body.tempoHumano_s >= 0 ? { tempoHumano_s: body.tempoHumano_s } : {}),
             });
             if (substituido) antiFlood?.estornar(substituido);
             antiFlood?.registrar({ jid, regime, citou: !!citar, ticket: ticket.id });
@@ -501,13 +461,7 @@ export function startControlServer(
             });
             return;
           }
-          await gateway.sendText(
-            jid,
-            text,
-            Array.isArray(mentions) ? mentions : undefined,
-            metaDoCorpo(body),
-            citar,
-          );
+          await gateway.sendText(jid, text, Array.isArray(mentions) ? mentions : undefined, metaDoCorpo(body), citar);
           antiFlood?.registrar({ jid, regime, citou: !!citar });
           logger.info({ jid }, '📤 Mensagem enviada via API de controle.');
           json(200, { ok: true });
@@ -568,10 +522,7 @@ export function startControlServer(
             return;
           }
           if (t.enviados === 0) antiFlood?.estornar(t.id);
-          logger.warn(
-            { jid: t.jid, ticket: t.id },
-            '📵 Cancelamento de envio pedido pelo operador.',
-          );
+          logger.warn({ jid: t.jid, ticket: t.id }, '📵 Cancelamento de envio pedido pelo operador.');
           json(200, { ok: true, cancelado: true, ticket: t.id, enviados: t.enviados });
         })
         .catch((err) => json(400, { error: err instanceof Error ? err.message : 'erro' }));
@@ -663,7 +614,7 @@ export function startControlServer(
             return;
           }
           await gateway.editText(jid, msgId, text.trim());
-          logger.info({ jid, msgId }, '✏️  Mensagem editada via API de controle.');
+          logger.info({ jid, msgId }, '✏️  Message edited via control API.');
           json(200, { ok: true });
         })
         .catch((err) => json(500, { error: err instanceof Error ? err.message : 'erro' }));
@@ -679,7 +630,7 @@ export function startControlServer(
             return;
           }
           await gateway.updateProfileName(name.trim());
-          logger.info('👤 Nome do perfil atualizado via API de controle.');
+          logger.info('👤 Profile name updated via control API.');
           json(200, { ok: true });
         })
         .catch((err) => json(500, { error: err instanceof Error ? err.message : 'erro' }));
@@ -695,7 +646,7 @@ export function startControlServer(
             return;
           }
           await gateway.updateProfileStatus(status.trim());
-          logger.info('💬 Recado do perfil atualizado via API de controle.');
+          logger.info('💬 Profile message updated via control API.');
           json(200, { ok: true });
         })
         .catch((err) => json(500, { error: err instanceof Error ? err.message : 'erro' }));
@@ -719,7 +670,7 @@ export function startControlServer(
             return;
           }
           await gateway.updateProfilePicture(path);
-          logger.info('🖼️  Foto do perfil atualizada via API de controle.');
+          logger.info('🖼️  Profile photo updated via control API.');
           json(200, { ok: true });
         })
         .catch((err) => json(500, { error: err instanceof Error ? err.message : 'erro' }));
@@ -744,7 +695,7 @@ export function startControlServer(
   });
 
   server.listen(port, '127.0.0.1', () => {
-    logger.info({ port }, '🎛️  API de controle (envio) ouvindo em 127.0.0.1.');
+    logger.info({ port }, '🎛️  Control API (sending) listening on 127.0.0.1.');
   });
   return server;
 }
