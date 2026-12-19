@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Junta os despacho/<slug>.json produzidos pelos jobs da matriz num único corpo
-// pro POST /api/v1/agente/despacho. Node puro.
+// Joins the despacho/<slug>.json files produced by the matrix jobs into a single body
+// for POST /api/v1/agente/despacho. Plain Node.
 //   PASSADA=2026-09-04T0610 node juntar-despacho.mjs despacho/
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

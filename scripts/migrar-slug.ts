@@ -1,7 +1,7 @@
-// Migra um diretório de grupo criado por renomeação de volta pro slug estável:
-//   npx tsx scripts/migrar-slug.ts <slug-canonico> <slug-duplicado>
-// Funde os .jsonl (merge por id / dedup), move mídia e transcrições, grava o
-// slug estável no groups.config.json e remove o diretório duplicado.
+// Migrates a group directory created by a rename back to the stable slug:
+//   npx tsx scripts/migrar-slug.ts <canonical-slug> <duplicate-slug>
+// Merges the .jsonl files (merge by id / dedup), moves media and transcriptions, writes the
+// stable slug into groups.config.json and removes the duplicate directory.
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -28,8 +28,8 @@ async function main(): Promise<void> {
   }
   await mkdir(canonDir, { recursive: true });
 
-  // Config PRIMEIRO: o coletor (hot-reload) passa a gravar no diretório
-  // canônico antes da fusão — nada novo cai no duplicado durante a migração.
+  // Config FIRST: the collector (hot-reload) starts writing to the
+  // canonical directory before the merge — nothing new lands in the duplicate during the migration.
   await gravarSlugEstavel(canon, dup);
   await new Promise((r) => setTimeout(r, 2000));
 
@@ -66,7 +66,7 @@ async function main(): Promise<void> {
   console.log(`✅ migration complete: ${dup} → ${canon}`);
 }
 
-/** Grava o slug estável na entrada do grupo que hoje aponta pro slug duplicado. */
+/** Writes the stable slug into the group entry that currently points to the duplicate slug. */
 async function gravarSlugEstavel(canon: string, dup: string): Promise<void> {
   try {
     const raw = JSON.parse(await readFile(GROUPS_CONFIG, 'utf8')) as Array<{

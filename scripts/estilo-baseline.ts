@@ -1,18 +1,18 @@
 /**
- * Calibra o baseline de estilo a partir do corpus do operador e mede a taxa
- * de falso positivo do guard nas janelas reais dele, POR CHAT (o guard roda
- * por chat). Grava data/.estilo-baseline.json (o MCP lê no boot) e imprime
- * uma tabela: a configuração atual e os passos de afrouxamento em ordem.
+ * Calibrates the style baseline from the operator's corpus and measures the guard's
+ * false-positive rate on their real windows, PER CHAT (the guard runs
+ * per chat). Writes data/.estilo-baseline.json (the MCP reads it at boot) and prints
+ * a table: the current configuration and the loosening steps in order.
  *
- * Uso: npm run estilo-baseline [caminho.json | messages.jsonl]
+ * Usage: npm run estilo-baseline [path.json | messages.jsonl]
  * Default: .private/voz/corpus-profissional.json
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
-// web/lib/paths.ts resolve DATA_DIR relativo ao cwd (pensado pra rodar de
-// dentro de web/). Da raiz, fixa WAC_DATA_DIR ANTES do import — precisa de
-// import DINÂMICO, porque import estático é hoisted acima deste statement.
+// web/lib/paths.ts resolves DATA_DIR relative to the cwd (meant to run from
+// inside web/). From the root, set WAC_DATA_DIR BEFORE the import — it needs a
+// DYNAMIC import, because a static import is hoisted above this statement.
 process.env.WAC_DATA_DIR ??= resolve(process.cwd(), "data");
 
 export interface MsgCorpus {
@@ -38,8 +38,8 @@ export async function lerCorpusAgrupado(caminho: string): Promise<MsgCorpus[]> {
       .filter((m): m is NonNullable<typeof m> => Boolean(m) && elegivelParaBaseline(m!))
       .map((m) => ({ slug: "chat", ts: m.timestamp, t: m.text! }));
   }
-  // O JSON `[{slug, ts, t}]` é o corpus já filtrado (só mensagens do operador, pré-automação);
-  // a elegibilidade por `origem`/data só se aplica ao messages.jsonl cru.
+  // The JSON `[{slug, ts, t}]` is the already-filtered corpus (operator messages only, pre-automation);
+  // eligibility by `origem`/date only applies to the raw messages.jsonl.
   const lista = JSON.parse(raw) as Array<{ slug?: string; ts?: string; t?: string; text?: string }>;
   return lista
     .map((m) => ({ slug: m.slug ?? "chat", ts: m.ts ?? "", t: (m.t ?? m.text ?? "").trim() }))
@@ -55,7 +55,7 @@ interface Janela {
   ultimas: string[];
 }
 
-/** Janelas reais: 5 mensagens anteriores do MESMO chat + a 6ª como rascunho (só rascunho com ≥ 4 palavras), sem registros duplicados. */
+/** Real windows: 5 previous messages from the SAME chat + the 6th as the draft (only drafts with ≥ 4 words), with no duplicate records. */
 export function janelasPorChat(msgs: MsgCorpus[]): Janela[] {
   const porChat = new Map<string, MsgCorpus[]>();
   for (const m of msgs) {
@@ -67,8 +67,8 @@ export function janelasPorChat(msgs: MsgCorpus[]): Janela[] {
   for (const lista of porChat.values()) {
     if (lista.length < 6) continue;
     lista.sort((a, b) => (a.ts < b.ts ? -1 : 1));
-    // Registro duplicado (mesmo texto repetido no chat em sequência curta) é
-    // artefato de coleta, não repetição humana: fica fora da janela.
+    // A duplicate record (same text repeated in the chat in a short sequence) is
+    // a collection artifact, not human repetition: it stays out of the window.
     const limpa: MsgCorpus[] = [];
     for (const m of lista) {
       if (limpa.slice(-5).some((x) => x.t === m.t)) continue;

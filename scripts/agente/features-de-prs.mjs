@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Lista PRs mergeados de um repositório que fecham issues da triagem (label `whatsapp`)
-// e monta as entregas para o POST /api/v1/features. Node puro; usa `gh api` (GH_TOKEN).
-//   node features-de-prs.mjs <slug> <owner/repo> <desde-ISO>   → JSON no stdout
+// Lists merged PRs of a repository that close triage issues (label `whatsapp`)
+// and builds the deliveries for POST /api/v1/features. Plain Node; uses `gh api` (GH_TOKEN).
+//   node features-de-prs.mjs <slug> <owner/repo> <since-ISO>   → JSON on stdout
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -51,7 +51,7 @@ function main() {
       const issue = gh([`repos/${repo}/issues/${n}`]);
       if ((issue.labels ?? []).some((l) => l.name === 'whatsapp')) whatsapp.add(n);
     } catch {
-      // issue inexistente ou sem acesso: não conta
+      // issue does not exist or no access: does not count
     }
   }
   process.stdout.write(JSON.stringify(montarEntregas(prs, slug, whatsapp)));

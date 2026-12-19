@@ -25,9 +25,9 @@ import { promisify } from "node:util";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-// Imports do painel entram por caminho RELATIVO, nunca pelo alias "@/": este
-// arquivo roda sob tsx (fora do Next), que não resolve os paths do tsconfig —
-// o alias passa no tsc e no next build e só quebra na hora de subir o MCP.
+// Panel imports go by RELATIVE path, never by the "@/" alias: this
+// file runs under tsx (outside Next), which does not resolve the tsconfig paths —
+// the alias passes tsc and next build and only breaks when the MCP starts.
 import { ErroAntiFlood } from "../lib/anti-flood-feedback";
 import { comConta, contaAtiva, contas } from "../lib/contas";
 import { casaMensagemBusca, normalizarBusca } from "../lib/busca";
@@ -102,15 +102,15 @@ import { numberFromJid, roleOf, sendableDmJid } from "../lib/contacts";
 import { patchDaTool } from "../lib/contrato-mcp";
 import { explicarSinal } from "../lib/dashboard";
 
-// Ambiente (.env da raiz, WAC_DATA_DIR fixo neste repo) é resolvido em ./env, importado
-// antes de qualquer lib pra chegar em `paths` já definido.
+// Environment (root .env, fixed WAC_DATA_DIR in this repo) is resolved in ./env, imported
+// before any lib so that `paths` arrives already defined.
 
 /**
- * contacts() varre TODOS os messages.jsonl pra montar o índice de ~18k
- * contatos — caro. Cada tool chamava do zero (atrito #15: pesava no envio DM e
- * no modo autônomo). O MCP server fica vivo durante a sessão MCP, então cacheamos
- * com TTL curto: várias tools na mesma sessão reusam, mas contatos novos entram
- * em até CONTACTS_TTL_MS. Invalida sozinho — sem stale eterno.
+ * contacts() scans ALL messages.jsonl files to build the index of ~18k
+ * contacts — expensive. Each tool used to call it from scratch (friction #15: it weighed on DM sends and
+ * on autonomous mode). The MCP server stays alive during the MCP session, so we cache
+ * with a short TTL: several tools in the same session reuse it, but new contacts show up
+ * within CONTACTS_TTL_MS. It invalidates itself — no eternal staleness.
  */
 const CONTACTS_TTL_MS = 60_000;
 let contactsCache: { at: number; value: Awaited<ReturnType<typeof dsContacts>> } | null = null;
@@ -123,9 +123,9 @@ async function contacts(): Promise<Awaited<ReturnType<typeof dsContacts>>> {
 }
 
 /**
- * Mensagens de uma conversa. Pra DM, funde os slugs irmãos (telefone e LID da
- * mesma pessoa) — senão quem lê um só perde metade da conversa até o
- * reconciliador do coletor fundir os diretórios.
+ * Messages of a conversation. For a DM, merges the sibling slugs (phone and LID of the
+ * same person) — otherwise whoever reads only one loses half the conversation until the
+ * collector's reconciler merges the directories.
  */
 async function mensagensDaConversa(slug: string): Promise<{ msgs: MessageView[]; slugs: string[] }> {
   if (!/^dm-\d+$/.test(slug)) return { msgs: await dsGroupMessages(slug), slugs: [slug] };
@@ -137,9 +137,9 @@ async function mensagensDaConversa(slug: string): Promise<{ msgs: MessageView[];
 }
 
 /**
- * Contexto de escrita de um chat: últimas mensagens da conta e do cliente,
- * estado da conversa e baseline do operador. Falha em qualquer ponto degrada
- * para "sem janela" (o guard ainda roda nos bloqueios), nunca para pular.
+ * Write context of a chat: latest messages from the account and from the client,
+ * conversation state and the operator's baseline. A failure at any point degrades
+ * to "no window" (the guard still runs on the blocks), never to skipping.
  */
 async function contextoDoChat(
   grupo: string,
@@ -158,7 +158,7 @@ async function contextoDoChat(
   const destino = await resolveDestino(grupo);
   const slug = destino.slug ?? slugify(grupo);
   const padrao = await carregarBaselinePadrao(DATA_DIR);
-  // Um fetch de triagem serve modo, typos e latência.
+  // One triage fetch serves mode, typos and latency.
   const t = await dsTriage().catch(() => ({
     autonomo: {} as Record<string, boolean>,
     typos: {} as Record<string, boolean>,
@@ -187,7 +187,7 @@ async function contextoDoChat(
   return { slug, label: destino.label, jid: destino.jid, ctx, modo, typos, latenciaMaxima_s, trava, historico };
 }
 
-/** Postura do rascunho (entendimento, concordância, conserto); falha da chamada não segura o envio. */
+/** Posture of the draft (understanding, agreement, fix); a failed call does not hold the send. */
 async function posturaDoRascunho(historico: LinhaHistorico[], baloes: string[]) {
   const p = await avaliarPostura({ historico, baloes });
   if (p.erro) process.stderr.write(`[whatsapp-mcp] ${p.erro}\n`);
@@ -195,7 +195,7 @@ async function posturaDoRascunho(historico: LinhaHistorico[], baloes: string[]) 
   return p;
 }
 
-/** Só conta o que de fato tentou avaliar: "não precisava" não é sucesso nem falha. */
+/** Only counts what actually tried to evaluate: "not needed" is neither success nor failure. */
 async function anotarPostura(p: { avaliado: boolean; erro?: string }) {
   if (p.erro) await anotarSaude("postura", p.erro);
   else if (p.avaliado) await anotarSaude("postura", null);
@@ -283,9 +283,7 @@ function pendingMedia(msgs: MessageView[]): string[] {
  * the group's latest media among `tipos` (when `ultima` or no path was
  * given). Returns {path} or {erro} so the tool fails with a clear message.
  */
-/** Resolves the `grupo` the agent passed (slug, name, jid or new name of a renamed one) to the stable slug.
- */
-/** Resolve o `grupo` que o agente passou (slug, nome, jid ou nome novo de renomeado) pro slug estável. */
+/** Resolves the `grupo` the agent passed (slug, name, jid or new name of a renamed one) to the stable slug. */
 async function slugDeChat(grupo: string): Promise<{ slug: string; nota_slug?: string }> {
   return slugDoChat(grupo, await dsGroupsConfig());
 }
@@ -411,9 +409,9 @@ export function novoServidor(somenteLeitura = false): McpServer {
 }
 
 /**
- * Com mais de uma conta configurada (`lib/contas.ts`), toda ferramenta ganha o parâmetro
- * opcional `conta` e roda com aquela conta ativa: o acesso à nuvem lê dela. Com uma conta
- * só, nada muda no schema.
+ * With more than one account configured (`lib/contas.ts`), every tool gets the optional
+ * `conta` parameter and runs with that account active: cloud access reads from it. With a single
+ * account, nothing changes in the schema.
  */
 if (CONTAS.length > 1) {
   const nomes = CONTAS.map((c) => c.nome) as [string, ...string[]];
@@ -461,11 +459,11 @@ function falhaEnvio(erro: unknown) {
 }
 
 /**
- * Retorno padronizado das tools de ESCRITA (responder, marcar_resolvido, etc.).
- * Antes elas devolviam só uma frase PT, enquanto as de leitura devolviam JSON —
- * difícil de encadear ("enviei → agora marca resolvido"). Agora devolve
- * `{ ok: true, ...campos, msg }`: campos estáveis pra encadear + a frase amigável
- * em `msg`. `text()` já serializa o objeto.
+ * Standardized return of the WRITE tools (responder, marcar_resolvido, etc.).
+ * They used to return only a PT sentence, while the read ones returned JSON —
+ * hard to chain ("sent → now mark resolved"). Now it returns
+ * `{ ok: true, ...fields, msg }`: stable fields to chain + the friendly sentence
+ * in `msg`. `text()` already serializes the object.
  */
 function ok(fields: Record<string, unknown>, msg: string) {
   return text({ ok: true, ...fields, msg });
@@ -484,8 +482,8 @@ server.registerTool(
     try {
       const grupos = await dsListGroups();
       const config = await dsGroupsConfig();
-      // Grupo renomeado: o nome atual não bate mais com o slug do diretório.
-      // Avisa pro agente continuar usando o slug estável (o histórico está lá).
+      // Renamed group: the current name no longer matches the directory slug.
+      // Tells the agent to keep using the stable slug (the history is there).
       const renomeados = config
         .filter((g) => g.slug && slugify(g.name) !== g.slug)
         .map((g) => ({ slug: g.slug, nome_atual: g.name }));
@@ -535,8 +533,8 @@ server.registerTool(
   },
   async ({ grupo, desde, limite }) => {
     try {
-      // Canonicaliza: se o agente passou nome/jid/slug-do-nome-novo de um grupo
-      // renomeado, lê do diretório estável em vez de falhar num dir vazio.
+      // Canonicalizes: if the agent passed the name/jid/new-name slug of a renamed
+      // group, read from the stable directory instead of failing on an empty dir.
       const { slug, nota_slug } = await slugDeChat(grupo);
       const notaRename = nota_slug ? { nota_slug } : {};
       const conversa = await mensagensDaConversa(slug);
@@ -547,8 +545,8 @@ server.registerTool(
           ? { nota_fusao: `DM read from ${conversa.slugs.length} slugs of the same person: ${conversa.slugs.join(", ")}` }
           : {};
       if (desde) msgs = msgs.filter((m) => m.timestamp >= desde);
-      // Default de 50 só quando nenhum filtro foi dado — senão respeita o que o
-      // agente pediu (desde sem limite traz tudo do período; limite explícito manda).
+      // Default of 50 only when no filter was given — otherwise respect what the
+      // agent asked for (desde without limite brings the whole period; an explicit limite wins).
       const teto = limite ?? (desde ? undefined : 50);
       if (teto) msgs = msgs.slice(-teto);
       const c = await contacts();
@@ -561,8 +559,8 @@ server.registerTool(
         ...(msgs.length < totalGrupo && !desde && !limite
           ? { nota: `showing the ${msgs.length} most recent of ${totalGrupo}; pass limite/desde for more` }
           : {}),
-        // marcarRajadas agrupa msgs coladas do mesmo remetente (vídeo+texto+áudio
-        // numa tacada só ganham o mesmo `rajada` — a IA não mistura assuntos).
+        // marcarRajadas groups msgs stuck together from the same sender (video+text+audio
+        // in one go get the same `rajada` — so the AI does not mix subjects).
         mensagens: marcarRajadas(msgs.map((m) => compact(m, c))),
       });
     } catch (e) {
@@ -664,9 +662,9 @@ server.registerTool(
           ? { content: [{ type: "text" as const, text: t }, { type: "text" as const, text: nota_slug }] }
           : text(t);
       }
-      // Sem mediaPath: lote dos pendentes LOCAIS, com teto (absorve o antigo
-      // transcrever_lote). Pula os que só estão na nuvem e limita por chamada pra
-      // não pendurar a chamada baixando/transcrevendo dezenas em série.
+      // Without mediaPath: batch of LOCAL pending items, capped (absorbs the old
+      // transcrever_lote). Skips those only in the cloud and limits per call so the
+      // call does not hang downloading/transcribing dozens in series.
       const pend = pendingMedia((await mensagensDaConversa(grupo)).msgs);
       if (!pend.length) return text("No audio/video pending transcription.");
       const { textos, restantes, emCache } = await transcribeBatch(grupo, pend);
@@ -704,8 +702,8 @@ server.registerTool(
       const { slug: grupo, nota_slug } = await slugDeChat(grupoPedido);
       const dia = data === undefined ? diaBrt(Date.now()) : validarDataDia(data);
       let msgs = mensagensDoDiaBrt((await mensagensDaConversa(grupo)).msgs, dia);
-      // Transcreve os áudios/vídeos LOCAIS do dia que faltam (modelo morno, com
-      // teto — não pendura a chamada nos que só estão na nuvem nem em lotes grandes).
+      // Transcribes the day's missing LOCAL audio/video (warm model, capped —
+      // does not hang the call on those only in the cloud nor on big batches).
       const pend = pendingMedia(msgs);
       let restantes = 0;
       if (pend.length) {
@@ -773,7 +771,7 @@ server.registerTool(
 
 const pexec = promisify(execFile);
 
-/** Amostra até `count` frames de um vídeo/GIF (via ffmpeg) e devolve como JPEGs base64. */
+/** Samples up to `count` frames from a video/GIF (via ffmpeg) and returns them as base64 JPEGs. */
 async function sampleVideoFrames(absPath: string, count: number): Promise<string[]> {
   let duration = 0;
   try {
@@ -812,7 +810,7 @@ async function sampleVideoFrames(absPath: string, count: number): Promise<string
         ]);
         frames.push((await readFile(out)).toString("base64"));
       } catch {
-        // frame específico falhou; segue para o próximo
+        // a specific frame failed; continue to the next
       }
     }
     return frames;
@@ -904,7 +902,7 @@ server.registerTool(
       return text({ ...nota, fonte: "anexo do chat", midia: m.path, modelo: r.modelo, custo_usd: r.custoUsd, resposta: r.texto });
     } catch (e) {
       const msg = e instanceof Error ? e.message : "failed to watch the video";
-      // Vídeo longo demais ou link inválido é problema do pedido, não do serviço.
+      // A video that is too long or an invalid link is a problem with the request, not the service.
       if (/OpenRouter|OPENROUTER_API_KEY|Gemini|timeout|aborted|fetch failed/i.test(msg)) await anotarSaude("video", msg);
       return fail(msg);
     }
@@ -977,12 +975,12 @@ server.registerTool(
 );
 
 /**
- * Resolve o destino de envio a partir de `grupo`:
- *  - jid `@g.us`           → grupo, direto;
- *  - DM (jid c/ @, ou número/LID puro) → SEMPRE re-resolve o user-part pelo sidecar
- *    via `sendableDmJid`, pra um LID (ex.: `212...@s.whatsapp.net`) virar o telefone
- *    real em vez de destino inexistente (a antiga causa das "mensagens fantasma");
- *  - senão                 → nome/id de grupo em groups.config.json.
+ * Resolves the send destination from `grupo`:
+ *  - `@g.us` jid           → group, directly;
+ *  - DM (jid with @, or a bare number/LID) → ALWAYS re-resolves the user-part through the sidecar
+ *    via `sendableDmJid`, so a LID (e.g. `212...@s.whatsapp.net`) becomes the real
+ *    phone instead of a nonexistent destination (the old cause of "ghost messages");
+ *  - otherwise            → group name/id in groups.config.json.
  */
 async function resolveDestino(
   grupo: string,
@@ -992,8 +990,8 @@ async function resolveDestino(
     const match = matchGrupo(g, await dsGroupsConfig());
     return { jid: g, label: match?.name ?? g, ...(match ? { slug: canonicalSlug(match) } : {}) };
   }
-  // Slug de DM (`dm-<telefone>` ou `dm-<lid>`): resolve pelo sidecar; o slug
-  // canônico (perfil/typos/modo) é o do telefone quando ele é conhecido.
+  // DM slug (`dm-<phone>` or `dm-<lid>`): resolves through the sidecar; the canonical
+  // slug (profile/typos/mode) is the phone's when it is known.
   const dm = /^dm-(\d+)$/.exec(g);
   if (dm?.[1]) {
     const jid = sendableDmJid(await contacts(), dm[1]);
@@ -1005,13 +1003,13 @@ async function resolveDestino(
     const userPart = numberFromJid(g);
     const jid = sendableDmJid(await contacts(), userPart);
     if (!jid) return { jid: null, label: g };
-    // Mesma regra do ramo `dm-<n>`: pasta real é `dm-<telefone>` (ou o handle
-    // quando só o LID é conhecido). Sem isso, `reagir`/`contextoDoChat` caem
-    // no slugify do jid (`5511...-s-whatsapp-net`) e erram a pasta.
+    // Same rule as the `dm-<n>` branch: the real folder is `dm-<phone>` (or the handle
+    // when only the LID is known). Without this, `reagir`/`contextoDoChat` fall
+    // back to the jid's slugify (`5511...-s-whatsapp-net`) and get the folder wrong.
     return { jid, label: jid, slug: `dm-${numberFromJid(jid)}` };
   }
-  // Grupo: casa por jid, nome exato OU slug (ver matchGrupo / resolve-grupo.ts).
-  // O slug devolvido é o CANÔNICO (persistido) — estável mesmo se renomearem o grupo.
+  // Group: matches by jid, exact name OR slug (see matchGrupo / resolve-grupo.ts).
+  // The returned slug is the CANONICAL (persisted) one — stable even if the group is renamed.
   const match = matchGrupo(g, await dsGroupsConfig());
   return match
     ? { jid: match.id, label: match.name, slug: canonicalSlug(match) }
@@ -1255,8 +1253,8 @@ server.registerTool(
 
       if (candidatos) {
         const cands = candidatos.map((c) => c.map((b) => b.trim()).filter(Boolean));
-        // Candidato vazio é recusado de saída: descartar em silêncio desalinharia os
-        // índices de `escolhido`/`descartados` e o registro de calibração.
+        // An empty candidate is refused up front: silently dropping it would misalign the
+        // `escolhido`/`descartados` indexes and the calibration log.
         const vazio = cands.findIndex((c) => !c.length);
         if (vazio >= 0) return fail(`candidate ${vazio} is empty; send only candidates with text`);
         const r = escolherCandidato(cands, { ...ctx, ignorarScore, agora: new Date() });
@@ -1306,7 +1304,7 @@ server.registerTool(
 
       if (!rev) return fail("review not produced");
 
-      // Texto aprovado pelo operador (revisao: 'ignorar') não passa pela postura.
+      // Text approved by the operator (revisao: 'ignorar') does not go through the posture check.
       if (!ignorarScore) {
         const postura = await posturaDoRascunho(historico, lista.length ? lista : [texto]);
         if (postura.hits.length) {
@@ -1326,8 +1324,8 @@ server.registerTool(
         }
       }
 
-      // extra.signal aborta quando o cliente cancela a tool (Esc do operador):
-      // viaja até o coletor, que segura o próximo balão.
+      // extra.signal aborts when the client cancels the tool (operator's Esc):
+      // it travels to the collector, which holds the next bubble.
       const decorrido_s = decorridoDesdeLeitura(slug);
       const r = await dsSend(
         jid,
@@ -1347,8 +1345,8 @@ server.registerTool(
         },
         { signal: extra.signal },
       );
-      // A entrega sai com latência humana: saudação de período que só sairia no
-      // período seguinte ("bom dia" às 12h40) é cancelada antes do primeiro balão.
+      // Delivery goes out with human latency: a period greeting that would only go out in the
+      // next period ("bom dia" at 12:40) is cancelled before the first bubble.
       const avisoSaudacao = r.ticket && aguardar !== true ? saudacaoNaEntrega(texto, r.entregarEm) : null;
       if (avisoSaudacao && r.ticket) {
         const c = await dsCancelarEnvio({ ticket: r.ticket }).catch(() => null);
@@ -1469,9 +1467,9 @@ server.registerTool(
       }
       const { jid, label } = await resolveDestino(grupo);
       if (!jid) return fail(`destination not found: ${grupo}`);
-      // path absoluto = arquivo no disco; relativo = mediaPath dentro de DATA_DIR.
-      // Relativo que não existe aqui (mídia recebida, ainda só na nuvem) segue como veio:
-      // a nuvem resolve no DATA_DIR dela; virar absoluto local seria recusado lá.
+      // absolute path = file on disk; relative = mediaPath inside DATA_DIR.
+      // A relative path that does not exist here (received media, still only in the cloud) goes as it came:
+      // the cloud resolves it in its own DATA_DIR; making it a local absolute path would be refused there.
       const abs = caminhoEnvioMidia(path, (rel) => safeDataPath(rel), existsSync);
       if (kind === "document" && !fileName) return fail("fileName is required for document");
       await dsSendMedia({ jid, kind, path: abs, caption, fileName, mimetype }, { signal: extra.signal });
@@ -1652,10 +1650,10 @@ server.registerTool(
       const destino = await resolveDestino(grupo);
       const { jid, label } = destino;
       if (!jid) return fail(`destination not found: ${grupo}`);
-      // A key da reação precisa de fromMe (e, em grupo, do participant autor) —
-      // sem eles o WhatsApp descarta a reação em silêncio no aparelho. O
-      // histórico sabe de quem é a msg, então resolvemos aqui em vez de exigir
-      // do chamador. Override manual só quando o chamador passa explicitamente.
+      // The reaction key needs fromMe (and, in a group, the author participant) —
+      // without them WhatsApp silently drops the reaction on the device. The
+      // history knows whose msg it is, so we resolve it here instead of requiring it
+      // from the caller. Manual override only when the caller passes it explicitly.
       if (participant === undefined && fromMe === undefined) {
         const slug = pastaDoChat(destino, grupo);
         const alvo = alvoDaReacao((await mensagensDaConversa(slug)).msgs, msgId);
@@ -1954,8 +1952,8 @@ server.registerTool(
         });
       }
       if (marcar !== false) await dsSetAgentSeen(updates);
-      // Vazio silencioso era atrito: distinguir "nada novo" de "tinha coisa nova
-      // mas filtrei tudo por papel" (comum em grupo interno onde todos são team).
+      // A silent empty result was friction: distinguish "nothing new" from "there was something new
+      // but I filtered it all by role" (common in an internal group where everyone is team).
       if (total === 0 && ignoradas > 0) {
         return text({
           chats: [],
@@ -2121,7 +2119,7 @@ server.registerTool(
         ...(dias ? { dias } : {}),
       });
       const esperando = c.itens.filter((i) => i.esperando).length;
-      // A nuvem traz a saúde do que roda lá; postura e vídeo rodam aqui no MCP.
+      // The cloud brings the health of what runs there; posture and video run here in the MCP.
       const avisos = [...new Set([...(await lerAvisosDeSaude()), ...(c.avisos ?? [])])];
       return text({
         ...(avisos.length ? { avisos } : {}),
@@ -2335,10 +2333,10 @@ server.registerTool(
 );
 
 /**
- * Modo HTTP (MCP remoto, ex.: conector do claude.ai): escuta só em 127.0.0.1 e
- * é exposto pelo painel em /mcp, que autentica (OAuth) e repassa o escopo no
- * header `x-wac-escopo` ("envio" = tudo; qualquer outra coisa = só leitura).
- * Sem estado: um servidor e um transporte por requisição.
+ * HTTP mode (remote MCP, e.g. the claude.ai connector): listens only on 127.0.0.1 and
+ * is exposed by the panel at /mcp, which authenticates (OAuth) and forwards the scope in the
+ * `x-wac-escopo` header ("envio" = everything; anything else = read-only).
+ * Stateless: one server and one transport per request.
  */
 async function servirHttp(porta: number) {
   const { createServer } = await import("node:http");

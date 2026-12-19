@@ -1,3 +1,3 @@
-// Tipos dos imports estáticos de imagem (.webp, .png…). O next-env.d.ts, que já traz
-// isto, só nasce no primeiro build; sem esta linha o tsc de um clone novo falha.
+// Types of the static image imports (.webp, .png…). next-env.d.ts, which already brings
+// this, is only born on the first build; without this line tsc on a fresh clone fails.
 /// <reference types="next/image-types/global" />

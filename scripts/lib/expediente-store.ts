@@ -2,7 +2,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import type { ExpedienteConfig } from './expediente';
 
-/** Config padrão: DESLIGADO até o operador configurar. Seg–sex 09–18, fuso BR. */
+/** Default config: OFF until the operator configures it. Mon–Fri 09–18, BR timezone. */
 export const EXPEDIENTE_DEFAULT: ExpedienteConfig = {
   ativo: false,
   timezone: 'America/Sao_Paulo',
@@ -24,7 +24,7 @@ function caminhoEstado(dataDir: string): string {
   return join(dataDir, '.expediente-state.json');
 }
 
-/** Lê o config do disco e faz merge raso com o default (ausente/ inválido ⇒ default). */
+/** Reads the config from disk and shallow-merges it with the default (missing/invalid ⇒ default). */
 export async function lerExpediente(dataDir: string): Promise<ExpedienteConfig> {
   try {
     const raw = await readFile(caminhoConfig(dataDir), 'utf8');
@@ -41,7 +41,7 @@ export async function lerExpediente(dataDir: string): Promise<ExpedienteConfig> 
   }
 }
 
-/** Último estado aplicado (para detectar transição). `null` se nunca aplicado/corrompido. */
+/** Last applied state (to detect a transition). `null` if never applied/corrupted. */
 export async function lerEstadoAplicado(dataDir: string): Promise<'dentro' | 'fora' | null> {
   try {
     const raw = await readFile(caminhoEstado(dataDir), 'utf8');
@@ -52,7 +52,7 @@ export async function lerEstadoAplicado(dataDir: string): Promise<'dentro' | 'fo
   }
 }
 
-/** Persiste o estado aplicado (escrita atômica via tmp+rename). */
+/** Persists the applied state (atomic write via tmp+rename). */
 export async function gravarEstadoAplicado(
   dataDir: string,
   estado: 'dentro' | 'fora',

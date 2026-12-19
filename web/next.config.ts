@@ -2,12 +2,12 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Fixa a raiz de tracing nesta pasta (há lockfiles fora que confundem o Next).
+  // Pins the tracing root to this folder (lockfiles outside confuse Next).
   outputFileTracingRoot: path.join(__dirname),
   allowedDevOrigins: ["*.trycloudflare.com"],
   experimental: {
-    // O proxy guarda o corpo do pedido pra repassar à rota, com teto padrão de
-    // 10 MB (acima disso trunca). Anexo vai até 64 MB nas rotas de envio.
+    // The proxy buffers the request body to forward it to the route, with a default cap of
+    // 10 MB (above that it truncates). Attachments go up to 64 MB on the send routes.
     proxyClientMaxBodySize: "70mb",
   },
 };

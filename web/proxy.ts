@@ -3,19 +3,19 @@ import { credenciaisDoDono, quemDoPedido, SESSION_COOKIE } from "@/lib/equipe/au
 import { decidir, ehNavegacao } from "@/lib/equipe/politica";
 
 /**
- * Autenticação e autorização do painel. Ativa SÓ quando PANEL_USER e
- * PANEL_PASS estão definidas (na nuvem); sem elas (dev local) fica aberto.
+ * Panel authentication and authorization. Active ONLY when PANEL_USER and
+ * PANEL_PASS are defined (in the cloud); without them (local dev) it stays open.
  *
- * Quem entra:
- *  - dono: Basic Auth por header (MCP remoto, sync, plantão, CI) ou cookie de sessão;
- *  - atendente: cookie de sessão de uma conta ativa da equipe.
+ * Who gets in:
+ *  - owner: Basic Auth by header (remote MCP, sync, standby, CI) or session cookie;
+ *  - attendant: session cookie of an active team account.
  *
- * Nega por padrão: o atendente só alcança a área de atendimento (ver
- * lib/equipe/politica). A identidade não viaja por header até as rotas: cada
- * rota ou página que precisa saber quem é revalida o cookie por conta própria.
+ * Deny by default: the attendant only reaches the support area (see
+ * lib/equipe/politica). Identity does not travel by header to the routes: each
+ * route or page that needs to know who it is revalidates the cookie on its own.
  *
- * Roda no runtime Node (padrão do proxy no Next 16), por isso pode ler o
- * arquivo de contas.
+ * Runs in the Node runtime (the default for the proxy in Next 16), so it can read the
+ * accounts file.
  */
 export async function proxy(req: NextRequest) {
   const cred = credenciaisDoDono();
@@ -36,7 +36,7 @@ export async function proxy(req: NextRequest) {
   }
   if (d.tipo === "redirecionar") return NextResponse.redirect(new URL(d.para, req.url));
   if (d.tipo === "negar") {
-    // Sem WWW-Authenticate: é ele que dispara o popup nativo do navegador.
+    // No WWW-Authenticate: it is what triggers the browser's native popup.
     return new NextResponse(d.status === 401 ? "Authentication required." : "No access.", {
       status: d.status,
     });
@@ -46,14 +46,14 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  // protege tudo, menos: assets estáticos do Next, favicon, o proxy da API de
-  // controle, a API pública v1 e o MCP remoto (com auth própria por Bearer;
-  // o MCP usa OAuth: descoberta, registro e token ficam abertos, a tela de
-  // autorização não), o
-  // fluxo de login (senha, Google e código: é por elas que a sessão nasce) e
-  // de saída, o manifest e os ícones (o fetch do manifest é sem
-  // cookies; sem ele o "Instalar app" não aparece) e a política de privacidade
-  // (a tela de consentimento do Google exige link público).
+  // protects everything, except: Next's static assets, favicon, the control API
+  // proxy, the public v1 API and the remote MCP (with its own Bearer auth;
+  // the MCP uses OAuth: discovery, registration and token stay open, the authorization
+  // screen does not), the
+  // login flow (password, Google and code: they are how the session is born) and
+  // logout, the manifest and the icons (the manifest fetch has no
+  // cookies; without it "Install app" does not show up) and the privacy policy
+  // (Google's consent screen requires a public link).
   matcher: [
     "/((?!_next/static|_next/image|favicon.ico|api/control(?:/|$)|api/v1(?:/|$)|mcp$|\\.well-known/oauth-|api/oauth/(?:register|token)$|api/login(?:/|$)|api/checkout(?:/|$)|api/logout$|login$|privacidade$|manifest.webmanifest|icon-192.png|icon-512.png|apple-touch-icon.png).*)",
   ],

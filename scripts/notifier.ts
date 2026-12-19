@@ -1,14 +1,14 @@
-// Notifica no Mac quando chega mensagem de CLIENTE num chat marcado com `alertar`.
-// Processo independente do coletor (não toca src/): observa os messages.jsonl via
-// fs.watch e dispara `osascript display notification`. O agente, ao ser avisado,
-// usa a tool MCP `novidades` pra puxar o conteúdo.
+// Notifies on the Mac when a CLIENT message arrives in a chat flagged with `alertar`.
+// Independent process from the collector (does not touch src/): watches the messages.jsonl via
+// fs.watch and fires `osascript display notification`. The agent, once alerted,
+// uses the MCP tool `novidades` to pull the content.
 import { execFile } from 'node:child_process';
 import { type FSWatcher, statSync, watch } from 'node:fs';
 import { open } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import type { Contacts } from '../web/lib/contacts';
 
-// As libs do painel resolvem DATA_DIR por cwd — fixa antes de importá-las (dinâmico).
+// The panel libs resolve DATA_DIR by cwd — set it before importing them (dynamic).
 const DATA_DIR = process.env.WAC_DATA_DIR ?? resolve(process.cwd(), 'data');
 process.env.WAC_DATA_DIR = DATA_DIR;
 
@@ -41,8 +41,8 @@ function bodyOf(m: RawMsg): string {
   return m.type && m.type !== 'text' ? `[${TYPE_LABEL[m.type] ?? m.type}]` : '';
 }
 
-/** Dispara a notificação macOS. Corpo/título vão como argv pro AppleScript — nunca
- * interpolados no script — pra escaping seguro de aspas/emoji. */
+/** Fires the macOS notification. Body/title go as argv to AppleScript — never
+ * interpolated into the script — for safe escaping of quotes/emoji. */
 function notify(title: string, body: string): void {
   execFile(
     'osascript',
@@ -68,7 +68,7 @@ async function main(): Promise<void> {
   const { buildContacts, numberFromJid, roleOf } = await import('../web/lib/contacts');
 
   let contacts: Contacts = await buildContacts();
-  // Revalida o mapa de contatos de tempos em tempos (buildContacts varre tudo, é caro).
+  // Revalidates the contact map from time to time (buildContacts scans everything, it is expensive).
   setInterval(
     () => {
       void buildContacts()
@@ -85,7 +85,7 @@ async function main(): Promise<void> {
   const watchers = new Map<string, FSWatcher>();
   let alertSlugs = new Set<string>();
 
-  // Debounce por chat: agrupa rajada numa única notificação.
+  // Debounce per chat: groups a burst into a single notification.
   interface Pending {
     items: { quem: string; texto: string }[];
     nome: string;
@@ -162,7 +162,7 @@ async function main(): Promise<void> {
   function startWatch(slug: string): void {
     if (watchers.has(slug)) return;
     const dir = join(DATA_DIR, slug);
-    // Offset inicial = tamanho atual: não notifica o histórico já existente.
+    // Initial offset = current size: does not notify the already existing history.
     try {
       offsets.set(slug, statSync(join(dir, 'messages.jsonl')).size);
     } catch {

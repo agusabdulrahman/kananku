@@ -1,7 +1,7 @@
-// Puxa os .jsonl da nuvem e mergeia no data/ local (Mac-side).
-// No-op silencioso sem WAC_CLOUD_URL. Sai 0 mesmo em erro (não bloqueia o `dev`).
-// Incremental: pula arquivos cujo mtime na nuvem não mudou desde a última sync.
-// Baixa em paralelo (o gargalo é latência por request via Tailscale, não banda).
+// Pulls the .jsonl files from the cloud and merges them into the local data/ (Mac side).
+// Silent no-op without WAC_CLOUD_URL. Exits 0 even on error (does not block `dev`).
+// Incremental: skips files whose cloud mtime did not change since the last sync.
+// Downloads in parallel (the bottleneck is per-request latency over Tailscale, not bandwidth).
 import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { gunzipSync } from 'node:zlib';
@@ -43,7 +43,7 @@ async function fetchText(rel: string): Promise<string> {
   return res.headers.get('x-wac-gzip') === '1' ? gunzipSync(buf).toString('utf8') : buf.toString('utf8');
 }
 
-/** Roda `fn` sobre `items` com no máx. `n` em voo ao mesmo tempo. */
+/** Runs `fn` over `items` with at most `n` in flight at the same time. */
 async function pool<T>(items: T[], n: number, fn: (item: T) => Promise<void>): Promise<void> {
   let i = 0;
   const worker = async (): Promise<void> => {
@@ -63,8 +63,8 @@ async function main(): Promise<void> {
   const manifest = (await (await cloudFetch('/api/sync/manifest')).json()) as {
     files: { path: string; mtime: number }[];
   };
-  // Escopo: 'local' (default) só sincroniza grupos que o Mac JÁ acompanha — evita
-  // puxar as centenas de DMs/grupos que a history sync trouxe pra nuvem. 'all' = tudo.
+  // Scope: 'local' (default) only syncs groups the Mac ALREADY follows — avoids
+  // pulling the hundreds of DMs/groups that the history sync brought to the cloud. 'all' = everything.
   let files = manifest.files;
   if ((process.env.WAC_SYNC_SCOPE ?? 'local') === 'local') {
     const localGroups = new Set(await readdir(DATA_DIR).catch(() => []));

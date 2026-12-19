@@ -1,14 +1,14 @@
 export type DiaSemana = 'dom' | 'seg' | 'ter' | 'qua' | 'qui' | 'sex' | 'sab';
 
-/** Config do recado automático de expediente. Vive em `<DATA_DIR>/expediente.json`. */
+/** Config of the automatic business-hours status. Lives in `<DATA_DIR>/expediente.json`. */
 export interface ExpedienteConfig {
   /** Liga/desliga o agendador. */
   ativo: boolean;
-  /** Fuso para interpretar os horários (ex.: 'America/Sao_Paulo'). */
+  /** Timezone used to interpret the hours (e.g. 'America/Sao_Paulo'). */
   timezone: string;
   /**
-   * Faixa [abre, fecha) por dia da semana, no formato 'HH:MM'. Dia ausente ou
-   * faixa undefined = fora o dia todo (ex.: sáb/dom sem entrada = sempre fora).
+   * [opens, closes) range per weekday, in 'HH:MM' format. A missing day or
+   * undefined range = closed all day (e.g. Sat/Sun with no entry = always closed).
    */
   dias: Partial<Record<DiaSemana, [string, string]>>;
   /** Recado aplicado quando DENTRO do expediente. */
@@ -19,8 +19,8 @@ export interface ExpedienteConfig {
 
 /** Extrai {dia, minutos-desde-meia-noite} de um instante NO fuso pedido. */
 function noFuso(agora: Date, timezone: string): { dia: DiaSemana; minutos: number } {
-  // 'en-US' com weekday short dá 'Mon'/'Tue'/...; mapeamos via getUTCDay sobre um
-  // instante reconstruído? Mais robusto: usar Intl com as partes e o weekday.
+  // 'en-US' with weekday short gives 'Mon'/'Tue'/...; do we map via getUTCDay over a
+  // reconstructed instant? More robust: use Intl with the parts and the weekday.
   const fmt = new Intl.DateTimeFormat('en-US', {
     timeZone: timezone,
     weekday: 'short',
@@ -32,7 +32,7 @@ function noFuso(agora: Date, timezone: string): { dia: DiaSemana; minutos: numbe
   const wd = parts.find((p) => p.type === 'weekday')?.value ?? 'Sun';
   let hh = Number(parts.find((p) => p.type === 'hour')?.value ?? '0');
   const mm = Number(parts.find((p) => p.type === 'minute')?.value ?? '0');
-  // Intl pode devolver '24' à meia-noite em alguns ambientes; normaliza.
+  // Intl may return '24' at midnight in some environments; normalize.
   if (hh === 24) hh = 0;
   const mapa: Record<string, DiaSemana> = {
     Sun: 'dom',
@@ -53,8 +53,8 @@ function hhmmEmMin(s: string): number {
 }
 
 /**
- * 'dentro' se `agora` (no fuso do config) cai na faixa [abre, fecha) do dia
- * correspondente; senão 'fora'. Dia ausente ou faixa indefinida = 'fora'.
+ * 'dentro' if `agora` (in the config's timezone) falls in the [opens, closes) range of the
+ * matching day; otherwise 'fora'. A missing day or undefined range = 'fora'.
  */
 export function estadoExpediente(agora: Date, cfg: ExpedienteConfig): 'dentro' | 'fora' {
   const { dia, minutos } = noFuso(agora, cfg.timezone);
@@ -75,14 +75,14 @@ export interface AcaoExpediente {
   aplicar: boolean;
   /** Estado calculado para `agora`. */
   estado: 'dentro' | 'fora';
-  /** Recado a aplicar (só quando `aplicar` é true), senão null. */
+  /** Status to apply (only when `aplicar` is true), otherwise null. */
   recado: string | null;
 }
 
 /**
- * Regra do agendador: troca o recado SÓ na transição. Não aplica se o expediente
- * está desligado (`ativo:false`) ou se o estado novo é igual ao último aplicado
- * (antispam). No primeiro boot (`ultimoAplicado === null`) aplica o estado atual.
+ * Scheduler rule: swap the status ONLY on the transition. Does not apply if business hours
+ * are off (`ativo:false`) or if the new state equals the last applied one
+ * (anti-spam). On the first boot (`ultimoAplicado === null`) it applies the current state.
  */
 export function decidirAcao(
   agora: Date,

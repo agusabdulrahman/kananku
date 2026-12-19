@@ -1,18 +1,18 @@
 /**
- * Agendador do recado de expediente. A cada tick: lê expediente.json, calcula se
- * estamos DENTRO/FORA do expediente e, SÓ na transição, troca o recado/"sobre" do
- * perfil via a API de controle do coletor (POST /profile/status). Processo
- * standalone (igual scripts/notifier.ts), idempotente: se o coletor estiver
- * offline na hora, a troca falha e tenta de novo no próximo tick.
+ * Business-hours status scheduler. On each tick: reads expediente.json, computes whether
+ * we are INSIDE/OUTSIDE business hours and, ONLY on the transition, swaps the profile
+ * status/"about" via the collector's control API (POST /profile/status). Standalone
+ * process (like scripts/notifier.ts), idempotent: if the collector is
+ * offline at that moment, the swap fails and is retried on the next tick.
  *
- * Rodar: `npm run expediente` (via tsx). Variáveis:
- *   WAC_DATA_DIR              raiz dos dados (default ./data)
- *   WAC_CONTROL_PORT          porta do control server (default 4310)
- *   WAC_EXPEDIENTE_INTERVALO_MS  intervalo do tick (default 300000 = 5min)
+ * Run: `npm run expediente` (via tsx). Variables:
+ *   WAC_DATA_DIR              data root (default ./data)
+ *   WAC_CONTROL_PORT          control server port (default 4310)
+ *   WAC_EXPEDIENTE_INTERVALO_MS  tick interval (default 300000 = 5min)
  */
 import { resolve } from 'node:path';
 
-// As libs do painel resolvem DATA_DIR/CONTROL por env — fixa antes de importá-las.
+// The panel libs resolve DATA_DIR/CONTROL from env — set it before importing them.
 const DATA_DIR = process.env.WAC_DATA_DIR ?? resolve(process.cwd(), 'data');
 process.env.WAC_DATA_DIR = DATA_DIR;
 

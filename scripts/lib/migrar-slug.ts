@@ -1,5 +1,5 @@
-// Núcleo puro da migração de rename: reescreve o prefixo de mediaPath nas
-// linhas jsonl que apontavam pro diretório do slug duplicado.
+// Pure core of the rename migration: rewrites the mediaPath prefix in the
+// jsonl lines that pointed to the duplicate slug's directory.
 
 export function rewriteMediaPrefix(jsonl: string, from: string, to: string): string {
   const prefix = `${from}/`;

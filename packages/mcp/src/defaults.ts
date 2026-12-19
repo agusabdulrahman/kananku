@@ -1,8 +1,8 @@
 /**
- * Padrões do pacote npm, aplicados antes de o servidor carregar.
- * O pacote roda fora do repositório: os dados de trabalho (cache de mídia,
- * registro de revisões) ficam em ~/.wacrew, e com WAC_CLOUD_URL definido o
- * MCP lê e envia pelo painel do WACrew (modo remoto), que é o uso esperado.
+ * Defaults of the npm package, applied before the server loads.
+ * The package runs outside the repository: working data (media cache,
+ * review log) lives in ~/.wacrew, and with WAC_CLOUD_URL set the
+ * MCP reads and sends through the WACrew panel (remote mode), which is the expected use.
  */
 import { homedir } from "node:os";
 import { join } from "node:path";

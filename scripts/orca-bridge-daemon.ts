@@ -1,21 +1,21 @@
 /**
- * Daemon da ponte Orca: mantém o relay Mac -> nuvem vivo mesmo sem nenhuma sessão de
- * Claude Code (o MCP também roda o relay, mas só enquanto está aberto). A cada ciclo
- * lê o estado do Orca pela CLI local, publica o snapshot no painel da nuvem e executa
- * os comandos que a UI enfileirou lá. O lock em tmpdir garante que só um processo
- * sincroniza por vez (MCP ou daemon, quem pegou primeiro).
+ * Orca bridge daemon: keeps the Mac -> cloud relay alive even with no Claude Code
+ * session (the MCP also runs the relay, but only while it is open). On each cycle it
+ * reads the Orca state through the local CLI, publishes the snapshot to the cloud panel and runs
+ * the commands the UI queued there. The tmpdir lock guarantees only one process
+ * syncs at a time (MCP or daemon, whichever got it first).
  *
- * Rodar: `npm run orca-bridge` (carrega o .env da raiz). Variáveis:
- *   WAC_CLOUD_URL/USER/PASS        destino principal (sem elas o daemon sai com código 2)
- *   WAC_PESSOAL_URL/USER/PASS      segundo destino (coletor pessoal), opcional
- *   WAC_DATA_DIR                   raiz dos dados (default ./data)
- *   WAC_ORCA_BRIDGE_INTERVALO_MS   intervalo do ciclo (default 3500: snapshot na nuvem < 10 s)
- *   WAC_ORCA_BRIDGE_VERBOSE=1      loga todo ciclo (default: só erro)
+ * Run: `npm run orca-bridge` (loads the root .env). Variables:
+ *   WAC_CLOUD_URL/USER/PASS        main destination (without them the daemon exits with code 2)
+ *   WAC_PESSOAL_URL/USER/PASS      second destination (personal collector), optional
+ *   WAC_DATA_DIR                   data root (default ./data)
+ *   WAC_ORCA_BRIDGE_INTERVALO_MS   cycle interval (default 3500: cloud snapshot < 10 s)
+ *   WAC_ORCA_BRIDGE_VERBOSE=1      logs every cycle (default: errors only)
  */
 import { resolve } from 'node:path';
 import type { OrcaRelayDestino } from '../web/lib/orca-relay';
 
-// As libs do painel resolvem DATA_DIR por env — fixa antes de importá-las (dinâmico).
+// The panel libs resolve DATA_DIR from env — set it before importing them (dynamic).
 const DATA_DIR = process.env.WAC_DATA_DIR ?? resolve(process.cwd(), 'data');
 process.env.WAC_DATA_DIR = DATA_DIR;
 
@@ -63,7 +63,7 @@ async function main(): Promise<void> {
     destinos,
     onError: (err, destino) => {
       const msg = err instanceof Error ? err.message : String(err);
-      // Um erro repetido (nuvem fora do ar) vira uma linha só, não uma por ciclo.
+      // A repeated error (cloud down) becomes a single line, not one per cycle.
       if (msg !== ultimoErro.get(destino.url) || VERBOSE) log(`[${destino.rotulo}] ciclo falhou: ${msg}`);
       ultimoErro.set(destino.url, msg);
     },

@@ -1,3 +1,3 @@
-// Ordem importa: os padrões precisam existir antes de qualquer módulo do servidor.
+// Order matters: the defaults must exist before any server module.
 import "./defaults";
 import "../../../web/mcp/server";

@@ -1,5 +1,5 @@
-// Empacota o servidor MCP do WACrew num único arquivo para o npm.
-// Uso (na raiz do repositório): node packages/mcp/build.mjs
+// Bundles the WACrew MCP server into a single file for npm.
+// Usage (from the repository root): node packages/mcp/build.mjs
 import { build } from "esbuild";
 import { readFileSync, copyFileSync } from "node:fs";
 import { dirname, join } from "node:path";

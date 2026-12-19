@@ -1,26 +1,26 @@
 /**
- * Ambiente do MCP, resolvido ANTES de qualquer outro import (este módulo é o
- * primeiro da lista em server.ts, então roda antes de `../lib/paths` fixar
- * DATA_DIR). O MCP é registrado globalmente e nasce com o diretório de trabalho
- * da sessão, que pode ser qualquer repositório: sem isto, cada projeto ganharia
- * um `data/` próprio e o registro de revisões, o baseline de estilo e o cache de
- * mídia ficariam espalhados.
+ * MCP environment, resolved BEFORE any other import (this module is the
+ * first in the list in server.ts, so it runs before `../lib/paths` fixes
+ * DATA_DIR). The MCP is registered globally and is born with the session's
+ * working directory, which can be any repository: without this, each project would get
+ * its own `data/` and the review log, the style baseline and the media
+ * cache would end up scattered.
  */
 import { resolve } from "node:path";
 
-// Lançado pelo Claude Code, não pelo `npm run dev`: não herda o .env da raiz.
-// loadEnvFile NÃO sobrescreve o que já veio do registro do MCP.
-// No pacote npm (`wacrew-mcp`) a configuração vem só do registro do MCP: o
-// arquivo de variáveis vizinho seria o de um projeto qualquer.
+// Launched by Claude Code, not by `npm run dev`: it does not inherit the root .env.
+// loadEnvFile does NOT overwrite what already came from the MCP registration.
+// In the npm package (`wacrew-mcp`) the configuration only comes from the MCP registration: the
+// neighboring variables file would belong to some arbitrary project.
 if (!process.env.WACREW_MCP_PACKAGED) {
   try {
     process.loadEnvFile(resolve(__dirname, "../../.env"));
   } catch {
-    // Sem arquivo de variáveis (ou Node < 20.12): segue sem nuvem.
+    // No variables file (or Node < 20.12): continues without the cloud.
   }
 }
 
-// Raiz de dados deste repositório, independente de onde a sessão foi aberta.
+// Data root of this repository, regardless of where the session was opened.
 process.env.WAC_DATA_DIR ??= resolve(__dirname, "../../data");
 process.env.WAC_GROUPS_CONFIG ??= resolve(__dirname, "../../groups.config.json");
 

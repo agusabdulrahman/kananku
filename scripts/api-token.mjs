@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Gera, lista e revoga tokens da API v1.
+ * Creates, lists and revokes API v1 tokens.
  *
- * O token cru aparece UMA vez, na criação: o arquivo guarda só o sha256, então
- * um vazamento do volume não entrega credencial utilizável.
+ * The raw token appears ONCE, on creation: the file only stores the sha256, so
+ * a leaked volume does not hand out a usable credential.
  *
- *   node scripts/api-token.mjs criar <nome> [--escopos read,write]
+ *   node scripts/api-token.mjs criar <name> [--escopos read,write]
  *   node scripts/api-token.mjs listar
  *   node scripts/api-token.mjs revogar <id>
  */

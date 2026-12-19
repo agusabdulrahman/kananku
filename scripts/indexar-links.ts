@@ -1,8 +1,8 @@
-// Indexa na nuvem os vínculos grupo↔repo que existem no Mac (`.claude/whatsapp.json`
-// em cada repo), com o repositório GitHub de cada um. Idempotente: cada POST é
-// upsert por slug. Requer WAC_CLOUD_* no ambiente (o runner do npm carrega o arquivo de env).
-//   npm run indexar-links            → varre ~/projetos (profundidade 4)
-//   npm run indexar-links -- <raiz>  → outra raiz
+// Indexes in the cloud the group↔repo links that exist on the Mac (`.claude/whatsapp.json`
+// in each repo), with each one's GitHub repository. Idempotent: each POST is an
+// upsert by slug. Requires WAC_CLOUD_* in the environment (the npm runner loads the env file).
+//   npm run indexar-links            → scans ~/projetos (depth 4)
+//   npm run indexar-links -- <root>  → another root
 import { execFile } from 'node:child_process';
 import type { Dirent } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
