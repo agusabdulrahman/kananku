@@ -1,117 +1,117 @@
-# Instruções do projeto (Codex e outros agentes)
+# Project instructions (Codex and other agents)
 
-WhatsApp deste projeto: `<slug-do-grupo>` (<nome do chat>). Consulte o histórico via MCP
-`whatsapp-collector` usando esse slug (ex: resumo_do_dia, ler_mensagens, buscar).
-Detalhes em `.claude/whatsapp.json`. As skills do projeto estão em `.agents/skills/`
-(mesmo padrão Agent Skills; fonte em `.claude/skills/`).
+This project's WhatsApp: `<group-slug>` (<chat name>). Query the history through the MCP
+`whatsapp-collector` using that slug (e.g. resumo_do_dia, ler_mensagens, buscar).
+Details in `.claude/whatsapp.json`. The project skills are in `.agents/skills/`
+(same Agent Skills pattern; source in `.claude/skills/`).
 
-Este arquivo é o espelho do `CLAUDE.md` pra agentes fora do Claude Code. A skill
-`plantao` possui um adaptador em `.agents/skills/plantao/`: ele usa o mecanismo
-persistente de monitoramento disponível no runtime. Se o runtime atual não conseguir
-despertar o agente quando chegar um evento, não declare que o plantão foi armado;
-ofereça checar `novidades` sob demanda ou ligar `alertar_chat` (notificação no Mac).
+This file is the mirror of `CLAUDE.md` for agents outside Claude Code. The `plantao` skill
+has an adapter in `.agents/skills/plantao/`: it uses the persistent monitoring mechanism
+available in the runtime. If the current runtime cannot wake the agent when an event arrives,
+do not claim the standby was armed; offer to check `novidades` on demand or to turn on
+`alertar_chat` (Mac notification).
 
-## Memória do projeto = memória do Claude Code (leia antes de começar)
+## Project memory = Claude Code memory (read before starting)
 
-"Memória do projeto" e "memórias do Claude" são a MESMA coisa: `.memoria/` é um link local para
-`~/.claude/projects/<este projeto>/memory`, a memória que o Claude Code grava (fora do git porque
-tem dado de cliente). Decisões, incidentes e preferências do operador que não estão no código
-ficam lá. Se o link existir, leia `.memoria/MEMORY.md` no início: é o índice, cada linha é um fato
-com um gancho, e o arquivo apontado tem o detalhe. Abra só os que tocam a tarefa (o índice tem
-~6 mil tokens, a memória inteira ~60 mil); se o operador pedir pra ler tudo, leia. O que estiver
-lá vale como contexto, mas confira no código antes de afirmar que uma função, flag ou arquivo
-citado ainda existe.
+"Project memory" and "Claude's memories" are the SAME thing: `.memoria/` is a local link to
+`~/.claude/projects/<this project>/memory`, the memory Claude Code writes (kept out of git because
+it holds client data). Decisions, incidents and operator preferences that are not in the code
+live there. If the link exists, read `.memoria/MEMORY.md` at the start: it is the index, each line is a fact
+with a hook, and the file it points to has the detail. Open only the ones that touch the task (the index is
+~6k tokens, the whole memory ~60k); if the operator asks you to read everything, do. What is
+there counts as context, but check the code before asserting that a function, flag or file
+mentioned still exists.
 
-Pra registrar algo novo (correção do operador, decisão de projeto, incidente), crie um arquivo
-por fato no mesmo formato dos que já estão lá (frontmatter com `name`, `description` e
-`metadata.type`; corpo com o fato, **Why:** e **How to apply:**), antes confira se já não existe
-um sobre o assunto, e acrescente uma linha em `MEMORY.md`. Não grave o que o git ou o código já
-contam.
+To record something new (operator correction, project decision, incident), create one file
+per fact in the same format as the ones already there (frontmatter with `name`, `description` and
+`metadata.type`; body with the fact, **Why:** and **How to apply:**), first check that there is not already
+one on the subject, and add a line to `MEMORY.md`. Do not record what git or the code already
+tell.
 
-## Config por runtime
+## Per-runtime config
 
-Cada agente lê a sua pasta, mas o comportamento esperado é o mesmo nos três:
+Each agent reads its own folder, but the expected behavior is the same across all three:
 
-| Runtime | MCP | Hooks | Skills de projeto | Contexto |
+| Runtime | MCP | Hooks | Project skills | Context |
 |---|---|---|---|---|
-| Claude Code | `.mcp.json` (raiz) ou escopo de usuário | `.claude/settings.json` + `.claude/hooks/` | `.claude/skills/` | `CLAUDE.md` |
-| Codex | idem | `.codex/hooks.json` + `.codex/hooks/` | `.agents/skills/` | `AGENTS.md` |
-| Qwen Code | `.mcp.json` (raiz) ou `.qwen/settings.json` | `.qwen/settings.json` + `.qwen/hooks/` | `.agents/skills/` | `AGENTS.md` |
+| Claude Code | `.mcp.json` (root) or user scope | `.claude/settings.json` + `.claude/hooks/` | `.claude/skills/` | `CLAUDE.md` |
+| Codex | same | `.codex/hooks.json` + `.codex/hooks/` | `.agents/skills/` | `AGENTS.md` |
+| Qwen Code | `.mcp.json` (root) or `.qwen/settings.json` | `.qwen/settings.json` + `.qwen/hooks/` | `.agents/skills/` | `AGENTS.md` |
 
-- **`.mcp.json` é gitignored** (pode carregar segredo): parta de `.mcp.json.example` (modo local)
-  ou `.mcp.json.remote.example` (modo remoto). Segredo bom vive no `.env` da raiz — o server MCP
-  carrega esse arquivo no boot, então o registro não precisa repetir o trio da nuvem.
-- **Qwen Code** lê o `.mcp.json` da raiz nativamente, mas servidor declarado por arquivo do
-  workspace nasce *gated*: aprove uma vez com `qwen mcp approve <nome>` (ou pelo `/mcp`).
-  A aprovação é chaveada pelo hash da config — editar o `.mcp.json` pede aprovação de novo.
-  `qwen mcp list` mostra o estado de cada um.
-- **Trava de voz** (nos três): `responder`/`responder_midia`/`editar_mensagem` são negadas quando
-  a skill de voz do operador não foi carregada na sessão. O script `exigir-voz.sh` vive na pasta de
-  hooks de cada runtime e `WAC_SKILLS_VOZ` lista os nomes que contam. Falha aberta se nenhuma skill
-  de voz estiver instalada, se não houver transcript legível, e depois de 2 avisos na mesma sessão —
-  é lembrete, não parede. Ao receber a negativa, carregue a skill e reescreva; não contorne.
+- **`.mcp.json` is gitignored** (it may carry secrets): start from `.mcp.json.example` (local mode)
+  or `.mcp.json.remote.example` (remote mode). Good secrets live in the root `.env` — the MCP server
+  loads that file at boot, so the registration does not need to repeat the cloud trio.
+- **Qwen Code** reads the root `.mcp.json` natively, but a server declared by a workspace file
+  is born *gated*: approve once with `qwen mcp approve <name>` (or via `/mcp`).
+  The approval is keyed by the config hash — editing `.mcp.json` asks for approval again.
+  `qwen mcp list` shows each one's state.
+- **Voice lock** (all three): `responder`/`responder_midia`/`editar_mensagem` are denied when
+  the operator's voice skill was not loaded in the session. The `exigir-voz.sh` script lives in each
+  runtime's hooks folder and `WAC_SKILLS_VOZ` lists the names that count. It fails open if no voice
+  skill is installed, if there is no readable transcript, and after 2 warnings in the same session —
+  it is a reminder, not a wall. On receiving the denial, load the skill and rewrite; do not work around it.
 
-## REGRAS DURAS de envio (não negociáveis)
+## HARD send RULES (non-negotiable)
 
-1. **NUNCA envie mensagem sem pedido explícito do operador PARA AQUELE chat** — nem "de
-   teste", nem diagnóstico. Falhou? Reporte a falha, não contorne enviando.
-2. **Teste de envio é SÓ no grupo "Teste"** (slug `teste`) — nunca em chat de cliente/DM real.
-3. **Antes de re-tentar um envio que "falhou" (por QUALQUER canal):** `ler_mensagens` no chat
-   e confira se a mensagem original saiu (fromMe recente com o mesmo texto). Só re-envie se
-   comprovadamente NÃO saiu — e mesmo assim confirmando com o operador. Retry cego já
-   duplicou mensagens na frente de cliente.
-4. **`editar_mensagem`: nunca escolha o msgId por posição ("a última").** Mensagem que o
-   operador manda do celular também é `fromMe` (mesma conta). Sempre confira o TEXTO da msg
-   alvo no `ler_mensagens` antes de editar.
-5. Erro de conexão no `responder` = problema de transporte/config do MCP. NÃO improvise
-   envio via curl na API.
+1. **NEVER send a message without an explicit request from the operator FOR THAT chat** — not even a
+   "test", not even a diagnostic. Did it fail? Report the failure, do not work around it by sending.
+2. **Send tests happen ONLY in the "Teste" group** (slug `teste`) — never in a real client chat/DM.
+3. **Before retrying a send that "failed" (through ANY channel):** `ler_mensagens` on the chat
+   and check whether the original message went out (recent fromMe with the same text). Only resend if
+   provably it did NOT go out — and even then confirming with the operator. Blind retry has already
+   duplicated messages in front of a client.
+4. **`editar_mensagem`: never choose the msgId by position ("the last one").** A message the
+   operator sends from their phone is also `fromMe` (same account). Always check the TEXT of the target
+   message in `ler_mensagens` before editing.
+5. A connection error in `responder` = an MCP transport/config problem. Do NOT improvise
+   a send via curl on the API.
 
-## Redação de mensagem pra cliente
+## Writing messages for clients
 
-Antes de enviar qualquer mensagem a cliente/parceiro: rascunho → skill `humanizer`
-(nível de usuário) → skill `comunicacao-cliente` (deste repo) → mostrar o texto ao
-operador e esperar OK (ver modo abaixo).
+Before sending any message to a client/partner: draft → `humanizer` skill
+(user level) → `comunicacao-cliente` skill (from this repo) → show the text to the
+operator and wait for OK (see mode below).
 
-## Modo de envio por chat (confirmar vs autônomo)
+## Send mode per chat (confirm vs autonomous)
 
-Cada chat tem um modo, persistido (tool `definir_modo`, lido pelo `responder`):
+Each chat has a mode, persisted (tool `definir_modo`, read by `responder`):
 
-- **`confirmar` (DEFAULT)** — antes de enviar pra esse chat, MOSTRE o texto e espere o OK do
-  operador. Nenhum cliente real recebe msg sem ele ver.
-- **`autonomo`** — pode enviar direto, sem confirmar.
+- **`confirmar` (DEFAULT)** — before sending to that chat, SHOW the text and wait for the
+  operator's OK. No real client gets a message without the operator seeing it.
+- **`autonomo`** — may send directly, without confirming.
 
-O retorno do `responder` traz o `modo` do chat. É **convenção que a IA respeita**, não trava
-de código — NÃO burle o `confirmar`. Pra saber o modo sem enviar, use `estado_triagem`.
+`responder`'s return includes the chat's `modo`. It is a **convention the AI respects**, not a code
+lock — do NOT bypass `confirmar`. To learn the mode without sending, use `estado_triagem`.
 
-O `responder` entrega humanizado (visto → digitando → balões; demora ~10-40s, é normal).
-Por default fatia em até 3 balões; `um_balao: true` manda o texto inteiro num balão só —
-use pra texto coeso/técnico ou quando o operador pedir.
+`responder` delivers in a humanized way (seen → typing → bubbles; takes ~10-40s, that is normal).
+By default it slices into up to 3 bubbles; `um_balao: true` sends the whole text in a single bubble —
+use it for cohesive/technical text or when the operator asks.
 
-## Mídia na nuvem (`midia_pendente`) — NÃO é erro
+## Cloud media (`midia_pendente`) — NOT an error
 
-Com a nuvem ligada (`WAC_CLOUD_*` no `.env`), mensagem de mídia com `midia_pendente: true`
-é normal: o arquivo está na nuvem e `ver_imagem`/`ver_video`/`transcrever`/`ler_documento`
-baixam sob demanda. Chame a tool de mídia normalmente. Só num setup 100% local é que
-significa "não capturada aqui".
+With the cloud on (`WAC_CLOUD_*` in `.env`), a media message with `midia_pendente: true`
+is normal: the file is in the cloud and `ver_imagem`/`ver_video`/`transcrever`/`ler_documento`
+download it on demand. Call the media tool normally. Only in a 100% local setup does it
+mean "not captured here".
 
-## Grupo renomeado ≠ chat morto (slug é estável)
+## Renamed group ≠ dead chat (the slug is stable)
 
-O slug é estável por jid (persistido no `groups.config.json`); renomear o grupo muda só o nome
-exibido. `listar_grupos` traz `renomeados` quando nome atual ≠ slug, e `ler_mensagens`/`responder`
-traduzem o nome novo pro slug estável. Chat "mudo" com os outros vivos → suspeite de rename.
-Split legado: `npm run migrar-slug -- <canonico> <duplicado>`.
+The slug is stable per jid (persisted in `groups.config.json`); renaming the group changes only the
+displayed name. `listar_grupos` returns `renomeados` when current name ≠ slug, and `ler_mensagens`/`responder`
+translate the new name to the stable slug. A "silent" chat with the others alive → suspect a rename.
+Legacy split: `npm run migrar-slug -- <canonical> <duplicate>`.
 
-## Organização da info de mensagem
+## How message info is organized
 
-O `ler_mensagens` separa: **`legenda`** (texto que veio COM a mídia) vs **`texto`** (msg
-solta); **`rajada`** (id de msgs coladas do mesmo remetente, gap < 90s — trate como um
-bloco); **`citacao`/`citacao_de`** (reply — o texto citado e quem mandou).
+`ler_mensagens` separates: **`legenda`** (text that came WITH the media) vs **`texto`** (loose
+message); **`rajada`** (id of messages stuck together from the same sender, gap < 90s — treat as one
+block); **`citacao`/`citacao_de`** (reply — the quoted text and who sent it).
 
-## Ferramentas do repo
+## Repo tools
 
-- Gerenciador: **npm** (NUNCA pnpm — quebra o node_modules). Subir tudo local: `npm run dev`.
-- Testes: `npm test` (vitest). Deploy da nuvem: `railway up --service coletor --detach`
-  (merge na main NÃO redeploya sozinho).
-- Escritório 2D (`/escritorio`): planta `50×36` multi-salas (`scripts/gerar-escritorio-modern-loft.cjs`),
-  bundle de sprites em `web/public/assets/office-sprites-bundle.json` (`scripts/bake-aioffice-sprites.cjs`)
-  e ponte com agentes do Orca (`npm run orca-bridge` para sincronizar o Orca local com o painel na nuvem).
+- Package manager: **npm** (NEVER pnpm — it breaks node_modules). Bring everything up locally: `npm run dev`.
+- Tests: `npm test` (vitest). Cloud deploy: `railway up --service coletor --detach`
+  (merging to main does NOT redeploy on its own).
+- 2D Office (`/escritorio`): `50×36` multi-room floor plan (`scripts/gerar-escritorio-modern-loft.cjs`),
+  sprite bundle in `web/public/assets/office-sprites-bundle.json` (`scripts/bake-aioffice-sprites.cjs`)
+  and a bridge to Orca agents (`npm run orca-bridge` to sync the local Orca with the cloud panel).
