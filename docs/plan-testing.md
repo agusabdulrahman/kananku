@@ -63,7 +63,6 @@ Still Portuguese, to review next:
 
 Notes:
 - Do not rename identifiers that are data (tag "Pessoal", default column "Entrada") without a migration.
-- Currency stays `pt-BR` (BRL).
 - Update tests when a label changes (done for `agenda-semana` and `clientes-tabela`). Known stale test: `clientes.test.ts > rotuloTempo` expects "há 3h" but code returns "3h ago".
 
 ## 5. Glossary (Portuguese → English, as seen in connector login and the panel)
