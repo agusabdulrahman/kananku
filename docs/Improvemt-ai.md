@@ -26,3 +26,9 @@ tidak boleh bocor ke grup lain, dan info penting/sensitif tidak boleh diberikan 
 ### Sementara (workaround)
 - Jangan hubungkan sumber memori bersama ke grup klien. Pakai memori per grup.
 - Hidupkan auto-send hanya di grup yang memorinya bersih dari data sensitif.
+
+
+sekarang bautkan readme yang khush bahs untuk architenture
+agent gimna cara kerja gimana self lerning, react
+agentya, looping engineering dll, conneksi ke mpc dll atau
+data dll
