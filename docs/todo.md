@@ -1,8 +1,8 @@
 Fase 2 (sisa)
 
 1. Judul test: sekitar 840 judul it/describe masih Portugis, ditambah sekitar 130 komentar di file test.
-2. Dokumen: docs/\*.md, README.md, CONTRIBUTING.pt-BR.md.
-3. File skill: .claude/skills dan .agents/skills. Teks pembungkusnya saya terjemahkan. Contoh kalimat Portugis untuk klien Brasil tetap, supaya cara AI menulis ke klien tidak berubah.
+2. Dokumen: docs/\*.md, README.md,
+3. File skill: .claude/skills dan .agents/skills. Teks pembungkusnya saya terjemahkan. gunakan bhs inggris
 4. Nama identifier internal: nama fungsi, variabel dan tipe seperti mensagensDaConversa dan ultimaLeitura, di sekitar 700 file. Ini yang paling berisiko, jadi saya kerjakan per batch kecil dan cek typecheck setiap kali. Nama field data yang tersimpan di disk tidak saya ubah di sini.
 
 Fase 3 5. Rename route, tool MCP dan field API:
